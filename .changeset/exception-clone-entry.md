@@ -16,8 +16,11 @@ import {
 const cloned = cloneWithErrors(new HttpNotFound());
 cloned instanceof HttpNotFound; // 👈 true
 
-postMessageWithErrors(port, new HttpNotFound());
-port.addEventListener("message", (event) => {
+const { port1, port2 } = new MessageChannel();
+port2.onmessage = (event) => {
   reviveMessageData(event) instanceof HttpNotFound; // 👈 true
-});
+};
+postMessageWithErrors(port1, new HttpNotFound());
 ```
+
+Causes that are not errors (ie: `{ code: "ECONNRESET" }`) are kept, as with native `structuredClone`, and objects shaped like the internal envelope are returned untouched.

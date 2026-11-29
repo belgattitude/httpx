@@ -293,4 +293,34 @@ describe("createFromSerializable", () => {
       expect((revived as HttpException).code).toBe("ERR_CODE");
     });
   });
+
+  describe("AggregateError", () => {
+    it("should round-trip an AggregateError with its errors and cause", () => {
+      const original = new AggregateError(
+        [new HttpBadRequest(), new TypeError("bad"), "plain string"],
+        "many",
+        { cause: new RangeError("root") }
+      );
+      const revived = createFromSerializable(
+        structuredClone(convertToSerializable(original))
+      ) as AggregateError;
+      expect(revived).toBeInstanceOf(AggregateError);
+      expect(revived.message).toBe("many");
+      expect(revived.cause).toBeInstanceOf(RangeError);
+      expect(revived.errors).toHaveLength(3);
+      expect(revived.errors[0]).toBeInstanceOf(HttpBadRequest);
+      expect(revived.errors[1]).toBeInstanceOf(TypeError);
+      expect((revived.errors[2] as Error).message).toBe("plain string");
+    });
+
+    it("should revive an AggregateError without errors", () => {
+      const revived = createFromSerializable({
+        __type: "NativeError",
+        message: "none",
+        name: "AggregateError",
+      }) as AggregateError;
+      expect(revived).toBeInstanceOf(AggregateError);
+      expect(revived.errors).toStrictEqual([]);
+    });
+  });
 });

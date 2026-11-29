@@ -68,6 +68,52 @@ describe("clone", () => {
       expect(cloned.error).not.toBeInstanceOf(HttpNotFound);
     });
 
+    it("should return objects shaped like the envelope untouched", () => {
+      for (const value of [
+        { __httpxException: { name: "Nope" } },
+        { __httpxException: { __escaped: 1 } },
+        {
+          __httpxException: {
+            __type: "NativeError",
+            message: "m",
+            name: "Error",
+          },
+        },
+        { __httpxException: { __httpxException: { name: "Nope" } } },
+      ]) {
+        expect(cloneWithErrors(value)).toStrictEqual(value);
+      }
+    });
+
+    it("should keep non-Error causes", () => {
+      const cloned = cloneWithErrors(
+        new Error("failed", { cause: { code: "ECONNRESET" } })
+      );
+      expect(cloned.cause).toStrictEqual({ code: "ECONNRESET" });
+    });
+
+    it("should keep non-Error causes nested in an error chain", () => {
+      const cloned = cloneWithErrors(
+        new HttpNotFound({
+          cause: new TypeError("bad", { cause: "a string cause" }),
+        })
+      );
+      expect(cloned).toBeInstanceOf(HttpNotFound);
+      expect(cloned.cause).toBeInstanceOf(TypeError);
+      expect(cloned.cause?.cause).toBe("a string cause");
+    });
+
+    it("should keep AggregateError and its errors", () => {
+      const cloned = cloneWithErrors(
+        new AggregateError([new HttpNotFound(), new TypeError("bad")], "many")
+      );
+      expect(cloned).toBeInstanceOf(AggregateError);
+      expect(cloned.message).toBe("many");
+      expect(cloned.errors).toHaveLength(2);
+      expect(cloned.errors[0]).toBeInstanceOf(HttpNotFound);
+      expect(cloned.errors[1]).toBeInstanceOf(TypeError);
+    });
+
     it("should not revive a user object looking like a serialized error", () => {
       const lookalike = { __type: "HttpException", name: "HttpException" };
       expect(cloneWithErrors(lookalike)).toStrictEqual(lookalike);
@@ -98,6 +144,26 @@ describe("clone", () => {
       expect(revived).toBeInstanceOf(HttpNotFound);
       expect(revived.statusCode).toBe(404);
       expect(revived.message).toBe("nf");
+    });
+
+    it("should send objects shaped like the envelope as-is", async () => {
+      const value = { __httpxException: { name: "Nope" } };
+      const event = await receive((port) => {
+        postMessageWithErrors(port, value);
+      });
+      expect(reviveMessageData(event)).toStrictEqual(value);
+    });
+
+    it("should keep non-Error causes through a MessagePort", async () => {
+      const event = await receive((port) => {
+        postMessageWithErrors(
+          port,
+          new Error("failed", { cause: { code: "ECONNRESET" } })
+        );
+      });
+      expect(reviveMessageData<Error>(event).cause).toStrictEqual({
+        code: "ECONNRESET",
+      });
     });
 
     it("should send other values as-is", async () => {

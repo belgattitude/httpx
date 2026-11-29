@@ -65,9 +65,22 @@ const convert = (
       ...(hasIssues(e) ? { issues: e.issues } : {}),
     };
   }
+  if (!isNativeError(e)) {
+    return { __type: "NonNativeError", ...common };
+  }
+  const { errors } = e as { errors?: unknown };
   return {
-    __type: isNativeError(e) ? "NativeError" : "NonNativeError",
+    __type: "NativeError",
     ...common,
+    ...(name === "AggregateError" &&
+    Array.isArray(errors) &&
+    depth < maxCauseDepth
+      ? {
+          errors: errors.map((item) =>
+            convert(item as Error, undefined, depth + 1)
+          ),
+        }
+      : {}),
   };
 };
 

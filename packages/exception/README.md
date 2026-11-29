@@ -313,7 +313,7 @@ Nested error causes are supported but ignored [if not supported](#nested-errors)
 
 Payloads might come from untrusted sources: `fromJson` never throws and returns a `SerializerError` when the json or the payload is invalid (`createFromSerializable` throws a `SerializerError`).
 
-Additionally, you can pass any native errors (`Error`, `EvalError`, `RangeError`, `ReferenceError`, `SyntaxError`, `TypeError`, `URIError`) as well as a custom one (the later will be transformed to the base type Error).
+Additionally, you can pass any native errors (`Error`, `EvalError`, `RangeError`, `ReferenceError`, `SyntaxError`, `TypeError`, `URIError`, `AggregateError`) as well as a custom one (the later will be transformed to the base type Error).
 
 ⚠️ **Since v3.0.0**:
 
@@ -408,12 +408,15 @@ const cloned = cloneWithErrors(new HttpNotFound({ message: "nf" }));
 cloned instanceof HttpNotFound; // 👈 true
 
 // postMessage: MessagePort, Worker, BroadcastChannel...
-postMessageWithErrors(port, new HttpNotFound());
+const { port1, port2 } = new MessageChannel();
 
-// receiving side
-port.addEventListener("message", (event) => {
+// receiving side (onmessage starts the port, with addEventListener call port2.start())
+port2.onmessage = (event) => {
   const value = reviveMessageData(event); // 👈 HttpNotFound
-});
+};
+
+// sending side, on the peer port
+postMessageWithErrors(port1, new HttpNotFound());
 ```
 
 | Function | Description |
@@ -422,6 +425,8 @@ port.addEventListener("message", (event) => {
 | `postMessageWithErrors(target, v, …)` | `target.postMessage` serializing errors. Extra arguments (transfer...) are forwarded. |
 | `reviveMessageData(event)` | Revives `event.data` when it holds an error, returns it untouched otherwise. |
 | `toCloneable` / `reviveFromCloneable` | Low-level pair behind the helpers, to integrate with other transports. |
+
+Native errors (including `AggregateError` and its `errors`) and causes that are not errors (ie: `{ code: "ECONNRESET" }`, which must be cloneable like with native `structuredClone`) are preserved. Objects shaped like the internal envelope are escaped, so they are always returned as-is.
 
 > **Note** Only the value itself is inspected. An error nested in an object, array or map keeps the native `structuredClone` behavior (a plain `Error`). Serialize it explicitly with [convertToSerializable](#serializable) if needed. As with the serializer, stack traces are not included.
 
@@ -586,11 +591,11 @@ ESM individual imports are tracked by a [size-limit configuration](https://githu
 | Import 2 client exceptions                         |            ~ 500b |
 | Import 6 client exceptions                         |            ~ 555b |
 | Import `createHttpException` (all 43 exceptions)   |           ~ 1120b |
-| Import `fromJson` (incl all + createHttpException) |           ~ 1645b |
+| Import `fromJson` (incl all + createHttpException) |           ~ 1700b |
 | Import everything (exceptions + typeguards)        |           ~ 1730b |
-| All serializer functions + exceptions              |           ~ 2045b |
-| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2050b |
-| All clone functions + exceptions                   |           ~ 2080b |
+| All serializer functions + exceptions              |           ~ 2130b |
+| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2320b |
+| All clone functions + exceptions                   |           ~ 2340b |
 
 ### Packaging
 

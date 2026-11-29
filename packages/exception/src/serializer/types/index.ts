@@ -14,7 +14,8 @@ export type NativeError =
   | ReferenceError
   | SyntaxError
   | TypeError
-  | URIError;
+  | URIError
+  | AggregateError;
 
 type DiscriminateSerializable<T extends Serializable["__type"]> = Extract<
   Serializable,
@@ -52,7 +53,10 @@ export type Serializable =
     } & HttpExceptionFields)
   | ({
       __type: "NativeError";
-    } & NativeErrorFields)
+    } & NativeErrorFields & {
+        /** Aggregated errors, only for AggregateError */
+        errors?: Serializable[];
+      })
   | ({
       __type: "NonNativeError";
     } & NativeErrorFields);
