@@ -25,6 +25,11 @@ const cases = [
   { import: "{ HttpNotFound, HttpInternalServerError }", classes: 2 },
   { import: "{ createHttpException }", classes: allClasses },
   { import: "{ toJson }", from: "serializer/index.js", classes: 0 },
+  {
+    import: "{ cloneWithErrors }",
+    from: "clone/index.js",
+    classes: allClasses,
+  },
 ];
 
 /** @type {Record<string, (entry: string, outDir: string) => Promise<string>>} */

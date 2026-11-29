@@ -46,6 +46,7 @@ pnpm add @httpx/exception     # via pnpm
 - [Serializer](#serializer)
   - [JSON](#json)
   - [Serializable](#serializable)
+  - [Clone and postMessage](#clone-and-postmessage)
 - [Default messages](#default-messages)
   - [Non-official status codes](#non-official-status-codes)
 - [Helpers](#helpers)
@@ -389,6 +390,41 @@ const deserialized = createFromSerializable(serializableObject, {
 
 </details>
 
+### Clone and postMessage
+
+`structuredClone` (and thus `postMessage`, workers, `BroadcastChannel`...) only keeps the `name`, `message`, `stack` and `cause` of an `Error`. The prototype and fields such as `statusCode`, `code` or `url` are lost, so the clone is a plain `Error` and `instanceof` fails.
+
+The `@httpx/exception/clone` entry point wraps the [serializable](#serializable) conversion: when the value is an `Error` (native or HttpException) the class is preserved, any other value keeps the native behavior.
+
+```typescript
+import {
+  cloneWithErrors,
+  postMessageWithErrors,
+  reviveMessageData,
+} from "@httpx/exception/clone";
+
+// structuredClone
+const cloned = cloneWithErrors(new HttpNotFound({ message: "nf" }));
+cloned instanceof HttpNotFound; // 👈 true
+
+// postMessage: MessagePort, Worker, BroadcastChannel...
+postMessageWithErrors(port, new HttpNotFound());
+
+// receiving side
+port.addEventListener("message", (event) => {
+  const value = reviveMessageData(event); // 👈 HttpNotFound
+});
+```
+
+| Function | Description |
+| --- | --- |
+| `cloneWithErrors(value, options?)` | `structuredClone` preserving error classes. `options` are forwarded (ie: `transfer`). |
+| `postMessageWithErrors(target, v, …)` | `target.postMessage` serializing errors. Extra arguments (transfer...) are forwarded. |
+| `reviveMessageData(event)` | Revives `event.data` when it holds an error, returns it untouched otherwise. |
+| `toCloneable` / `reviveFromCloneable` | Low-level pair behind the helpers, to integrate with other transports. |
+
+> **Note** Only the value itself is inspected. An error nested in an object, array or map keeps the native `structuredClone` behavior (a plain `Error`). Serialize it explicitly with [convertToSerializable](#serializable) if needed. As with the serializer, stack traces are not included.
+
 ## Default messages
 
 Messages are inferred from the Http exception class name. They are [compatible](https://github.com/belgattitude/httpx/blob/main/packages/exception/test/specs/statuses-messages-compatibility.test.ts) with the popular [statuses](https://www.npmjs.com/package/statuses) package.
@@ -553,6 +589,8 @@ ESM individual imports are tracked by a [size-limit configuration](https://githu
 | Import `fromJson` (incl all + createHttpException) |           ~ 1645b |
 | Import everything (exceptions + typeguards)        |           ~ 1730b |
 | All serializer functions + exceptions              |           ~ 2045b |
+| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2050b |
+| All clone functions + exceptions                   |           ~ 2080b |
 
 ### Packaging
 

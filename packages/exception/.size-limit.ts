@@ -93,6 +93,18 @@ const config = [
     limit: "2058B",
   },
   {
+    name: "ESM clone ({ cloneWithErrors })",
+    path: ["dist/clone/index.js"],
+    import: "{ cloneWithErrors }",
+    limit: "2058B",
+  },
+  {
+    name: "ESM all clone ({ cloneWithErrors, postMessageWithErrors, reviveMessageData })",
+    path: ["dist/clone/index.js"],
+    import: "{ cloneWithErrors, postMessageWithErrors, reviveMessageData }",
+    limit: "2087B",
+  },
+  {
     name: "ESM experimental ({ tryOrFail })",
     path: ["dist/experimental/index.js"],
     import: "{ tryOrFail }",

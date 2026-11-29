@@ -36,6 +36,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./clone": {
+      "httpx-monorepo-source": "./src/clone/index.ts",
+      "types": "./dist/clone/index.d.ts",
+      "default": "./dist/clone/index.js"
+    },
     "./experimental": {
       "httpx-monorepo-source": "./src/experimental/index.ts",
       "types": "./dist/experimental/index.d.ts",
@@ -85,7 +90,7 @@
     "@size-limit/file": "14.3.0",
     "@size-limit/webpack": "14.3.0",
     "@size-limit/webpack-why": "14.3.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/statuses": "2.0.6",
     "browserslist": "4.29.6",
     "cross-env": "10.1.0",
@@ -94,7 +99,7 @@
     "npm-run-all2": "9.1.0",
     "publint": "0.3.25",
     "rimraf": "6.1.4",
-    "rolldown": "1.3.3",
+    "rolldown": "1.3.4",
     "size-limit": "14.3.0",
     "statuses": "2.0.2",
     "superjson": "2.2.7",
@@ -102,7 +107,7 @@
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.14.1",
     "typescript": "7.0.2",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "vitest": "5.1.2",
     "webpack": "5.113.0"
   },

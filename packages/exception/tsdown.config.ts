@@ -11,6 +11,7 @@ export default defineConfig({
   dts: { tsconfig: "./tsconfig.build.json" },
   entry: {
     index: "src/index.ts",
+    "clone/index": "src/clone/index.ts",
     "experimental/index": "src/experimental/index.ts",
     "serializer/index": "src/serializer/index.ts",
   },
