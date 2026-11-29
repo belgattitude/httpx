@@ -1,5 +1,34 @@
 # @httpx/exception
 
+## 4.2.0
+
+### Minor Changes
+
+- [#2969](https://github.com/belgattitude/httpx/pull/2969) [`a532016`](https://github.com/belgattitude/httpx/commit/a53201605a3befe4ea63e367a200d3715421b12f) Thanks [@belgattitude](https://github.com/belgattitude)! - Add the `@httpx/exception/clone` entry point: `cloneWithErrors`, `postMessageWithErrors` and `reviveMessageData` to keep `HttpException` (and native errors) classes through `structuredClone` and `postMessage`.
+  
+  `structuredClone` only keeps `name`, `message`, `stack` and `cause` of an `Error`: the prototype, `statusCode` and other fields are lost, so `instanceof` fails. When the value is an `Error` the helpers go through the serializer, any other value keeps the native behavior. Errors nested in other values are not inspected.
+  
+  ```typescript
+  import {
+    cloneWithErrors,
+    postMessageWithErrors,
+    reviveMessageData,
+  } from "@httpx/exception/clone";
+  
+  const cloned = cloneWithErrors(new HttpNotFound());
+  cloned instanceof HttpNotFound; // 👈 true
+  
+  const { port1, port2 } = new MessageChannel();
+  port2.onmessage = (event) => {
+    reviveMessageData(event) instanceof HttpNotFound; // 👈 true
+  };
+  postMessageWithErrors(port1, new HttpNotFound());
+  ```
+  
+  Causes that are not errors (ie: `{ code: "ECONNRESET" }`) are kept, as with native `structuredClone`, and objects shaped like the internal envelope are returned untouched.
+
+- [#2969](https://github.com/belgattitude/httpx/pull/2969) [`a532016`](https://github.com/belgattitude/httpx/commit/a53201605a3befe4ea63e367a200d3715421b12f) Thanks [@belgattitude](https://github.com/belgattitude)! - Add `AggregateError` support to the serializer (`convertToSerializable`, `createFromSerializable`, `toJson`, `fromJson`): its `errors` and `cause` are preserved. Elements of `errors` that are not errors are serialized as an `Error` carrying their message.
+
 ## 4.1.0
 
 ### Minor Changes
