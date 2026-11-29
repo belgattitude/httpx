@@ -6,7 +6,11 @@ import { isNativeError, nativeErrorMap } from "../isNativeError";
 describe("isNativeError", () => {
   describe("when a native error is provided", () => {
     const native = Object.values(nativeErrorMap).map((errorCls) => {
-      const err = new errorCls();
+      // AggregateError requires an iterable of errors as first argument
+      const err =
+        errorCls === AggregateError
+          ? new AggregateError([])
+          : new (errorCls as ErrorConstructor)();
       return [err.name, err];
     }) as [name: string, err: NativeError][];
 

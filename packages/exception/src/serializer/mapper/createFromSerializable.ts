@@ -31,16 +31,34 @@ const createCustomError = (
 ): Error | NativeError => {
   const { includeStack = false } = params ?? {};
   const { cause, message, name, stack } = serializable;
-  // own keys only: inherited ones (ie: 'constructor', 'toString') are not error classes
-  const cls = Object.hasOwn(nativeErrorMap, name)
-    ? nativeErrorMap[name as keyof typeof nativeErrorMap]
-    : Error;
-  const e: Error | NativeError = isCauseAllowed(cause, depth)
-    ? new cls(message, {
+  const options = isCauseAllowed(cause, depth)
+    ? {
         // oxlint-disable-next-line no-use-before-define -- mutual recursion, only called once the module is initialized
         cause: fromSerializable(cause, params, depth + 1),
-      })
-    : new cls(message);
+      }
+    : undefined;
+  let e: Error | NativeError;
+  if (name === "AggregateError") {
+    const { errors } = serializable as { errors?: unknown };
+    e = new AggregateError(
+      Array.isArray(errors) && depth < maxCauseDepth
+        ? errors.map((item: Serializable) =>
+            // oxlint-disable-next-line no-use-before-define -- mutual recursion, only called once the module is initialized
+            fromSerializable(item, params, depth + 1)
+          )
+        : [],
+      message,
+      options
+    );
+  } else {
+    // own keys only: inherited ones (ie: 'constructor', 'toString') are not error classes
+    const cls = Object.hasOwn(nativeErrorMap, name)
+      ? (nativeErrorMap[
+          name as keyof typeof nativeErrorMap
+        ] as ErrorConstructor)
+      : Error;
+    e = new cls(message, options);
+  }
   if (!includeStack) {
     e.stack =
       undefined as unknown as MaskedUndefinedAsStringTillLibEs5SupportsExactTypes;

@@ -77,20 +77,32 @@ const config = [
     name: "ESM serializer ({ toJson })",
     path: ["dist/serializer/index.js"],
     import: "{ toJson }",
-    limit: "1011B",
+    limit: "1053B",
   },
   {
     name: "ESM serializer ({ fromJson })",
     path: ["dist/serializer/index.js"],
     import: "{ fromJson }",
-    limit: "1647B",
+    limit: "1712B",
   },
   {
     name: "ESM all serializer ({ fromJson, toJson, convertToSerializable, createFromSerializable })",
     path: ["dist/serializer/index.js"],
     import:
       "{ fromJson, toJson, createFromSerializable, convertToSerializable }",
-    limit: "2058B",
+    limit: "2139B",
+  },
+  {
+    name: "ESM clone ({ cloneWithErrors })",
+    path: ["dist/clone/index.js"],
+    import: "{ cloneWithErrors }",
+    limit: "2328B",
+  },
+  {
+    name: "ESM all clone ({ cloneWithErrors, postMessageWithErrors, reviveMessageData })",
+    path: ["dist/clone/index.js"],
+    import: "{ cloneWithErrors, postMessageWithErrors, reviveMessageData }",
+    limit: "2349B",
   },
   {
     name: "ESM experimental ({ tryOrFail })",

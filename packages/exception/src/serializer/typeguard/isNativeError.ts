@@ -6,6 +6,7 @@
 import type { NativeError } from "../types";
 
 export const nativeErrorMap = {
+  AggregateError,
   Error,
   EvalError,
   RangeError,

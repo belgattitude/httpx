@@ -239,4 +239,88 @@ describe("createFromSerializable", () => {
       });
     });
   });
+
+  describe("when the serializable form went through structuredClone", () => {
+    it("should revive an instanceof working exception", () => {
+      const original = new HttpUnprocessableEntity({
+        code: "ERR_CODE",
+        message: "msg",
+        url: "http://localhost",
+      });
+      const cloned = structuredClone(convertToSerializable(original));
+      const revived = createFromSerializable(cloned);
+
+      expect(revived).toBeInstanceOf(HttpUnprocessableEntity);
+      expect(revived).toBeInstanceOf(HttpException);
+      expect(revived).toBeInstanceOf(Error);
+      expect(isHttpException(revived)).toBe(true);
+      expect((revived as HttpException).statusCode).toBe(422);
+      expect((revived as HttpException).message).toBe("msg");
+      expect((revived as HttpException).code).toBe("ERR_CODE");
+      expect((revived as HttpException).url).toBe("http://localhost");
+    });
+  });
+
+  describe("when the serializable form is sent through a MessageChannel", () => {
+    it("should revive an instanceof working exception", async () => {
+      const { port1, port2 } = new MessageChannel();
+      const original = new HttpUnprocessableEntity({
+        code: "ERR_CODE",
+        message: "msg",
+      });
+      // oxlint-disable-next-line promise/avoid-new
+      const received = new Promise<unknown>((resolve) => {
+        port2.addEventListener(
+          "message",
+          (e) => {
+            resolve(e.data);
+          },
+          { once: true }
+        );
+        port2.start();
+      });
+      port1.postMessage(convertToSerializable(original));
+      const revived = createFromSerializable(
+        (await received) as ReturnType<typeof convertToSerializable>
+      );
+      port1.close();
+      port2.close();
+
+      expect(revived).toBeInstanceOf(HttpUnprocessableEntity);
+      expect(revived).toBeInstanceOf(HttpException);
+      expect(isHttpException(revived)).toBe(true);
+      expect((revived as HttpException).statusCode).toBe(422);
+      expect((revived as HttpException).code).toBe("ERR_CODE");
+    });
+  });
+
+  describe("AggregateError", () => {
+    it("should round-trip an AggregateError with its errors and cause", () => {
+      const original = new AggregateError(
+        [new HttpBadRequest(), new TypeError("bad"), "plain string"],
+        "many",
+        { cause: new RangeError("root") }
+      );
+      const revived = createFromSerializable(
+        structuredClone(convertToSerializable(original))
+      ) as AggregateError;
+      expect(revived).toBeInstanceOf(AggregateError);
+      expect(revived.message).toBe("many");
+      expect(revived.cause).toBeInstanceOf(RangeError);
+      expect(revived.errors).toHaveLength(3);
+      expect(revived.errors[0]).toBeInstanceOf(HttpBadRequest);
+      expect(revived.errors[1]).toBeInstanceOf(TypeError);
+      expect((revived.errors[2] as Error).message).toBe("plain string");
+    });
+
+    it("should revive an AggregateError without errors", () => {
+      const revived = createFromSerializable({
+        __type: "NativeError",
+        message: "none",
+        name: "AggregateError",
+      }) as AggregateError;
+      expect(revived).toBeInstanceOf(AggregateError);
+      expect(revived.errors).toStrictEqual([]);
+    });
+  });
 });

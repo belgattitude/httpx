@@ -148,6 +148,81 @@ describe("isPlainObject", () => {
     }
   );
 
+  describe("structuredClone", () => {
+    it("should return true for a plain object passed to structuredClone", () => {
+      const cloned = structuredClone({
+        name: "plain",
+        nested: { list: [1, 2, 3], date: new Date() },
+      });
+      expect(isPlainObject(cloned)).toBe(true);
+      expect(isPlainObject(cloned.nested)).toBe(true);
+    });
+
+    it("should return true for a null-prototype object passed to structuredClone", () => {
+      const cloned = structuredClone(Object.create(null) as object);
+      expect(isPlainObject(cloned)).toBe(true);
+    });
+
+    it("should return true for a class instance passed to structuredClone", () => {
+      class Foo {
+        x = 1;
+      }
+      // structuredClone drops the prototype: the clone is a plain object
+      const cloned = structuredClone(new Foo());
+      expect(isPlainObject(cloned)).toBe(true);
+    });
+
+    it("should return false for non-plain values passed to structuredClone", () => {
+      expect(isPlainObject(structuredClone(new Date()))).toBe(false);
+      expect(isPlainObject(structuredClone(new Map()))).toBe(false);
+      expect(isPlainObject(structuredClone([1, 2]))).toBe(false);
+    });
+  });
+
+  describe("postMessage", () => {
+    const receive = async (value: unknown): Promise<unknown> => {
+      const { port1, port2 } = new MessageChannel();
+      // oxlint-disable-next-line promise/avoid-new
+      const received = new Promise<unknown>((resolve) => {
+        port2.addEventListener(
+          "message",
+          (e) => {
+            resolve(e.data);
+          },
+          { once: true }
+        );
+        port2.start();
+      });
+      port1.postMessage(value);
+      const data = await received;
+      port1.close();
+      port2.close();
+      return data;
+    };
+
+    it("should return true for a plain object received through postMessage", async () => {
+      const data = (await receive({
+        name: "plain",
+        nested: { list: [1, 2, 3] },
+      })) as { nested: unknown };
+      expect(isPlainObject(data)).toBe(true);
+      expect(isPlainObject(data.nested)).toBe(true);
+    });
+
+    it("should return true for a class instance received through postMessage (prototype is dropped)", async () => {
+      class Foo {
+        x = 1;
+      }
+      expect(isPlainObject(await receive(new Foo()))).toBe(true);
+    });
+
+    it("should return false for non-plain values received through postMessage", async () => {
+      expect(isPlainObject(await receive(new Date()))).toBe(false);
+      expect(isPlainObject(await receive(new Map()))).toBe(false);
+      expect(isPlainObject(await receive([1, 2]))).toBe(false);
+    });
+  });
+
   describe("Allowed edge cases for static built-ins", () => {
     const javascriptStaticBuiltIn = [
       // Static built-in classes
