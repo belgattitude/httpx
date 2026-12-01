@@ -204,8 +204,8 @@ importers:
   .:
     devDependencies:
       '@changesets/changelog-github':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 2.0.0
+        version: 2.0.0
       '@changesets/cli':
         specifier: 3.0.3
         version: 3.0.3
@@ -2110,8 +2110,8 @@ packages:
     resolution: {integrity: sha512-cllQ6FaOh1SHiH7N9SNLuOr062SKihYuLPgyCjnfVmbVGNsqE53GHG9wi2UsQr6zRvV997AhlzdVcQFCtPTrSQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/changelog-github@1.0.1':
-    resolution: {integrity: sha512-sDNzU90N5yvHLN9XGmAB9zV7xLVCmUTJbRAMxaqE2epNVlvqxhlL/SKXuv2a5f7WhJoMrigbr4++EvNehMhOcA==}
+  '@changesets/changelog-github@2.0.0':
+    resolution: {integrity: sha512-6dp3SpYOMBAa8IqW/xm5rj2z+aJy2BPKYCz4SAvCLkaVrBQZW5q9xG/BM92K9S5gYiNaSt71C7x9eJ7/x0EzDQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/cli@3.0.3':
@@ -2159,8 +2159,8 @@ packages:
     resolution: {integrity: sha512-t4tpC4I+pHENwdI7M8gXMfKBRSMocQZcQ2GW3vovJ7bddS7SG/T5WFq1K2gYxQf+s8lQ0jEhOKc/5mzXlri5jg==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/types@7.0.0':
-    resolution: {integrity: sha512-1VGFE0H5gwTGqDyKtiE4P/Q+ynUv5+Dwp6fic1ObE1jYVZ2aJ0mLnjzll84XjzAS8vNnyMndAD55elFQ6PIkKQ==}
+  '@changesets/types@7.1.0':
+    resolution: {integrity: sha512-DSNZmvSrfPrsxnKxlPhvbIGkdfnHgge1nvAVxr/qcbLCyDr0F1v8+f9HsauqpZNJomL/HhXBFiFyu8fj/3XwvQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/write@1.0.1':
@@ -8677,7 +8677,7 @@ snapshots:
       '@changesets/format': 0.1.3
       '@changesets/git': 4.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       import-meta-resolve: 4.2.0
       jsonc-parser: 3.3.1
       semver: 7.8.6
@@ -8689,17 +8689,17 @@ snapshots:
       '@changesets/errors': 1.0.0
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/changelog-git@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
-  '@changesets/changelog-github@1.0.1':
+  '@changesets/changelog-github@2.0.0':
     dependencies:
       '@changesets/get-github-info': 1.0.1
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
   '@changesets/cli@3.0.3':
     dependencies:
@@ -8713,7 +8713,7 @@ snapshots:
       '@changesets/pre': 3.0.0
       '@changesets/read': 1.0.1
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@changesets/write': 1.0.1
       '@clack/prompts': 1.8.1
       '@manypkg/get-packages': 3.1.0
@@ -8731,7 +8731,7 @@ snapshots:
     dependencies:
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
     transitivePeerDependencies:
@@ -8746,7 +8746,7 @@ snapshots:
 
   '@changesets/get-dependents-graph@3.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       semver: 7.8.6
 
   '@changesets/get-github-info@1.0.1':
@@ -8756,7 +8756,7 @@ snapshots:
   '@changesets/git@4.0.1':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
       tinyexec: 1.3.1
@@ -8765,13 +8765,13 @@ snapshots:
 
   '@changesets/parse@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       yaml: 2.9.1
 
   '@changesets/pre@3.0.0':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
     transitivePeerDependencies:
       - '@types/picomatch'
@@ -8780,20 +8780,20 @@ snapshots:
     dependencies:
       '@changesets/git': 4.0.1
       '@changesets/parse': 1.0.0
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
     transitivePeerDependencies:
       - '@types/picomatch'
 
   '@changesets/should-skip-package@1.0.0':
     dependencies:
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
 
-  '@changesets/types@7.0.0': {}
+  '@changesets/types@7.1.0': {}
 
   '@changesets/write@1.0.1':
     dependencies:
       '@changesets/format': 0.1.3
-      '@changesets/types': 7.0.0
+      '@changesets/types': 7.1.0
       human-id: 4.2.2
 
   '@clack/core@1.5.1':
