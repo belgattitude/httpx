@@ -207,8 +207,8 @@ importers:
         specifier: 2.0.0
         version: 2.0.0
       '@changesets/cli':
-        specifier: 3.0.3
-        version: 3.0.3
+        specifier: 3.1.0
+        version: 3.1.0
       '@httpx/dx':
         specifier: workspace:^
         version: link:tools/dx
@@ -2098,29 +2098,29 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@changesets/apply-release-plan@8.1.1':
-    resolution: {integrity: sha512-7BZLEMd0zrZfk7igkvDJeK2Q1TjRWXrWedQfSjpYQ4JT7uaEOScqfZBJDThj+32O7GX1cAf5DXUn20//OfY0WA==}
+  '@changesets/apply-release-plan@8.2.0':
+    resolution: {integrity: sha512-VAh7cRaIlJcJGG8ffd16wSWgyxC/SRSwGREJbHW43twu0Vc8S7p2q2oUKEiDv/1dAzZOeytuNT8uFXJ7npudHw==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/assemble-release-plan@7.0.0':
-    resolution: {integrity: sha512-QS9iOhNPMrkplHyzQasF8UnbtsvZI8SOdO/pg+iV21DCdk2jHkXXa/h1nhCW/ZNp98XVcqSbXFI9IG5EMW3s4w==}
+  '@changesets/assemble-release-plan@7.1.0':
+    resolution: {integrity: sha512-p3h6E1LDBppifGHoV7KFdvJz8lPfSJQOC26rJ3gdyQ+LWtbwRpGZ6i8CZ+LBxb+F1sCSNZfWbE/r6COuvyxLDw==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/changelog-git@1.0.0':
-    resolution: {integrity: sha512-cllQ6FaOh1SHiH7N9SNLuOr062SKihYuLPgyCjnfVmbVGNsqE53GHG9wi2UsQr6zRvV997AhlzdVcQFCtPTrSQ==}
+  '@changesets/changelog-git@1.0.1':
+    resolution: {integrity: sha512-PKkV5smTwo5EJQJI9NMsqkDLgIsJC5OEagnjbqU5BOBAcLAbGTVkTz43ezV/k9YTMI4WN/vTJPox+0Bnfvc6KA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/changelog-github@2.0.0':
     resolution: {integrity: sha512-6dp3SpYOMBAa8IqW/xm5rj2z+aJy2BPKYCz4SAvCLkaVrBQZW5q9xG/BM92K9S5gYiNaSt71C7x9eJ7/x0EzDQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/cli@3.0.3':
-    resolution: {integrity: sha512-Tx2C4mt/aIfO9Ke+dzOwp6WIGLldCV3IMJM11f+UPL9JWrZPd5FAqhkn1XKtz2EIvtGZv5qMD/KGCGSRxqYzjQ==}
+  '@changesets/cli@3.1.0':
+    resolution: {integrity: sha512-bZyf26OFbZN0bC8xTG7nqgSN1HNipXwbR3QezKx3r+w/bgMPXY/DFk2npU+drk5MPJoQfr64zp/30wCT6SqFpQ==}
     engines: {node: ^22.11 || ^24 || >=26, npm: '>=10.9.0', pnpm: '>=10.0.0', yarn: '>=4.5.2'}
     hasBin: true
 
-  '@changesets/config@4.0.1':
-    resolution: {integrity: sha512-3QBicbMKaYxlTvlq/jgNCg4hY/57cmtsdlwq1dgf8/7GgqQEHUjUZyFNIrx09mdHKjMNpWXL/TTSbyArFidPnQ==}
+  '@changesets/config@4.1.0':
+    resolution: {integrity: sha512-GhySXifhS927pl7Y5rMX4ZjAGQZ05AqYJcG3B9TfASugSIOc6a0TiWjFlXBqyllXHBVE0OAblPdgh3Z9efcooQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/errors@1.0.0':
@@ -2131,40 +2131,40 @@ packages:
     resolution: {integrity: sha512-OgsRdazpFgbtYbJ2K8OQ1MNN7a6gc4oshwQAoxQ3UXqLQhyEAB8KAwjt9MDB8zIRhhrxPeUrcsh6XVwU+6Sgmw==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/get-dependents-graph@3.0.0':
-    resolution: {integrity: sha512-7sgmjhoDBPV0Vj9ZaqYq3+yLQBhWi8sPb7PJlW14wBSDd+TR9c+GsmsHhY7gNQI+3WJZ5irOnCNj8sU/zntnqA==}
+  '@changesets/get-dependents-graph@3.0.1':
+    resolution: {integrity: sha512-OouiMiXActS5AbFGN1StH5ytVBpS0/l/lujdcMCLzgMogW28jg1Ejufgg86RRLBasnZr3NElDZHt9znG/EDvHQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/get-github-info@1.0.1':
     resolution: {integrity: sha512-9cxTQf0NG88aRAb7MD18hOOOVWm7RenpQVJ+PMJzWUGniJUEeGrk9Fb07dFrKdmDxlzd9jFeuh5ZkrDC1p2VgQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/git@4.0.1':
-    resolution: {integrity: sha512-MCwDGkx1TMEaQB580cBPU3D6wXNMdy8VCUD6JMa1kOdO0B9rQOzvhamXN1JdPHDW513++gi8hcJbU42hA9fyMg==}
+  '@changesets/git@4.0.2':
+    resolution: {integrity: sha512-xWXXB1Q0Ius8G0PQSSTi0SgerUwHCBcsshBea//GPjIAnqko7dhRA+wuC545utyLYnHeiGFFMKrgEWKn2ycIzQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/parse@1.0.0':
-    resolution: {integrity: sha512-M4TFnemYGZTK79+AECFvgOwBhhsuhCqlqByQshnaT/7nDKOn7YJbN16ashC6A1YIVBEuaGIL5ekHScFmBLA3lw==}
+  '@changesets/parse@1.1.0':
+    resolution: {integrity: sha512-J9pttUH/j/GeHUcxW1KN45eTFHqqOFrnMwCezoe6i55UPooSC+wGsR37dzSTb4a9XsHHk69gJXWH6LWAJ8bnsQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/pre@3.0.0':
-    resolution: {integrity: sha512-xEo3k3St+oKhG7rAuIWsiSU6p3MYD0NHiq2vMdqKRdix6ZQpLT/DVw4rtx3ShJowXvXH25y/Q2zqRlKYiC/lJA==}
+  '@changesets/pre@3.0.1':
+    resolution: {integrity: sha512-ys4sKmvKr6WsAccWhnl/9kMf1u9qhw1Sp/b1CSxHWo3OtY5HHoAnY5y96EztzVmfucCqniH/8PT9xick6UA/5A==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/read@1.0.1':
-    resolution: {integrity: sha512-/VAo9T6uy1Xq4vnqH96iSxjTmcjGEAIYmgjdgBz2e0bzn+2LbrOmiOx7SNW3yyJOHNorSJ9qh2ghIx+MNoP0sw==}
+  '@changesets/read@1.1.0':
+    resolution: {integrity: sha512-M3HAIu5XDWNAfyTTh38TqAAlGmeblBw+Q6zStSneBq1v7lOmGdu5/vp6kZq9+Apl2vpWs0qZpuIDGbYAmb5VJQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/should-skip-package@1.0.0':
-    resolution: {integrity: sha512-t4tpC4I+pHENwdI7M8gXMfKBRSMocQZcQ2GW3vovJ7bddS7SG/T5WFq1K2gYxQf+s8lQ0jEhOKc/5mzXlri5jg==}
+  '@changesets/should-skip-package@1.0.1':
+    resolution: {integrity: sha512-2kn7gjGbwp9nin+9bRzVtuGSk0Rhtq/89IUd6AWsBPNqX0tvkrWbZMB9bOSqZAxvnJMDmSFzScwasuLR3ZbiXA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@changesets/types@7.1.0':
     resolution: {integrity: sha512-DSNZmvSrfPrsxnKxlPhvbIGkdfnHgge1nvAVxr/qcbLCyDr0F1v8+f9HsauqpZNJomL/HhXBFiFyu8fj/3XwvQ==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@changesets/write@1.0.1':
-    resolution: {integrity: sha512-bfyu5Y4kWSETobaAH1xGl60uXCh6A52dR4aM+0pwZ7aK5YBhYMR0W4096TPUVEQgCQys5Phbgqm0nV934yu9pg==}
+  '@changesets/write@1.1.0':
+    resolution: {integrity: sha512-tOI5FNKNvuGcixjjW/XW9nq0DA+UxXTAIrML/UwPEJURXU2+baJZHNCnwqwCvf9tZN9dZ4y7Dni2pJ756UeN4A==}
     engines: {node: ^22.11 || ^24 || >=26}
 
   '@clack/core@1.5.1':
@@ -8671,12 +8671,12 @@ snapshots:
   '@cbor-extract/cbor-extract-win32-x64@2.2.3':
     optional: true
 
-  '@changesets/apply-release-plan@8.1.1':
+  '@changesets/apply-release-plan@8.2.0':
     dependencies:
-      '@changesets/config': 4.0.1
+      '@changesets/config': 4.1.0
       '@changesets/format': 0.1.3
-      '@changesets/git': 4.0.1
-      '@changesets/should-skip-package': 1.0.0
+      '@changesets/git': 4.0.2
+      '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
       import-meta-resolve: 4.2.0
       jsonc-parser: 3.3.1
@@ -8684,15 +8684,15 @@ snapshots:
     transitivePeerDependencies:
       - '@types/picomatch'
 
-  '@changesets/assemble-release-plan@7.0.0':
+  '@changesets/assemble-release-plan@7.1.0':
     dependencies:
       '@changesets/errors': 1.0.0
-      '@changesets/get-dependents-graph': 3.0.0
-      '@changesets/should-skip-package': 1.0.0
+      '@changesets/get-dependents-graph': 3.0.1
+      '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
       semver: 7.8.6
 
-  '@changesets/changelog-git@1.0.0':
+  '@changesets/changelog-git@1.0.1':
     dependencies:
       '@changesets/types': 7.1.0
 
@@ -8701,20 +8701,20 @@ snapshots:
       '@changesets/get-github-info': 1.0.1
       '@changesets/types': 7.1.0
 
-  '@changesets/cli@3.0.3':
+  '@changesets/cli@3.1.0':
     dependencies:
-      '@changesets/apply-release-plan': 8.1.1
-      '@changesets/assemble-release-plan': 7.0.0
-      '@changesets/changelog-git': 1.0.0
-      '@changesets/config': 4.0.1
+      '@changesets/apply-release-plan': 8.2.0
+      '@changesets/assemble-release-plan': 7.1.0
+      '@changesets/changelog-git': 1.0.1
+      '@changesets/config': 4.1.0
       '@changesets/errors': 1.0.0
-      '@changesets/get-dependents-graph': 3.0.0
-      '@changesets/git': 4.0.1
-      '@changesets/pre': 3.0.0
-      '@changesets/read': 1.0.1
-      '@changesets/should-skip-package': 1.0.0
+      '@changesets/get-dependents-graph': 3.0.1
+      '@changesets/git': 4.0.2
+      '@changesets/pre': 3.0.1
+      '@changesets/read': 1.1.0
+      '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
-      '@changesets/write': 1.0.1
+      '@changesets/write': 1.1.0
       '@clack/prompts': 1.8.1
       '@manypkg/get-packages': 3.1.0
       '@pnpm/deps.graph-sequencer': 1100.0.1
@@ -8727,10 +8727,10 @@ snapshots:
     transitivePeerDependencies:
       - '@types/picomatch'
 
-  '@changesets/config@4.0.1':
+  '@changesets/config@4.1.0':
     dependencies:
-      '@changesets/get-dependents-graph': 3.0.0
-      '@changesets/should-skip-package': 1.0.0
+      '@changesets/get-dependents-graph': 3.0.1
+      '@changesets/should-skip-package': 1.0.1
       '@changesets/types': 7.1.0
       '@manypkg/get-packages': 3.1.0
       picomatch: 4.0.7
@@ -8744,7 +8744,7 @@ snapshots:
       package-manager-detector: 1.9.0
       tinyexec: 1.3.1
 
-  '@changesets/get-dependents-graph@3.0.0':
+  '@changesets/get-dependents-graph@3.0.1':
     dependencies:
       '@changesets/types': 7.1.0
       semver: 7.8.6
@@ -8753,7 +8753,7 @@ snapshots:
     dependencies:
       dataloader: 2.2.3
 
-  '@changesets/git@4.0.1':
+  '@changesets/git@4.0.2':
     dependencies:
       '@changesets/errors': 1.0.0
       '@changesets/types': 7.1.0
@@ -8763,12 +8763,12 @@ snapshots:
     transitivePeerDependencies:
       - '@types/picomatch'
 
-  '@changesets/parse@1.0.0':
+  '@changesets/parse@1.1.0':
     dependencies:
       '@changesets/types': 7.1.0
       yaml: 2.9.1
 
-  '@changesets/pre@3.0.0':
+  '@changesets/pre@3.0.1':
     dependencies:
       '@changesets/errors': 1.0.0
       '@changesets/types': 7.1.0
@@ -8776,25 +8776,26 @@ snapshots:
     transitivePeerDependencies:
       - '@types/picomatch'
 
-  '@changesets/read@1.0.1':
+  '@changesets/read@1.1.0':
     dependencies:
-      '@changesets/git': 4.0.1
-      '@changesets/parse': 1.0.0
+      '@changesets/git': 4.0.2
+      '@changesets/parse': 1.1.0
       '@changesets/types': 7.1.0
     transitivePeerDependencies:
       - '@types/picomatch'
 
-  '@changesets/should-skip-package@1.0.0':
+  '@changesets/should-skip-package@1.0.1':
     dependencies:
       '@changesets/types': 7.1.0
 
   '@changesets/types@7.1.0': {}
 
-  '@changesets/write@1.0.1':
+  '@changesets/write@1.1.0':
     dependencies:
       '@changesets/format': 0.1.3
       '@changesets/types': 7.1.0
       human-id: 4.2.2
+      yaml: 2.9.1
 
   '@clack/core@1.5.1':
     dependencies:
