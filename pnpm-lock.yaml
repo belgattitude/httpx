@@ -340,14 +340,14 @@ importers:
         specifier: 0.5.2
         version: 0.5.2
       fumadocs-core:
-        specifier: 16.19.7
-        version: 16.19.7(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+        specifier: 16.20.1
+        version: 16.20.1(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
       fumadocs-mdx:
         specifier: 15.6.4
-        version: 15.6.4(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.19.7)(next@16.4.6)(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.0)
+        version: 15.6.4(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.1)(next@16.4.6)(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.0)
       fumadocs-ui:
         specifier: npm:@fumadocs/base-ui@16.19.7
-        version: '@fumadocs/base-ui@16.19.7(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.3)(fumadocs-core@16.19.7)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)'
+        version: '@fumadocs/base-ui@16.19.7(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.3)(fumadocs-core@16.20.1)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)'
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@26.6.11)(@types/react-dom@19.3.0)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)
@@ -4968,8 +4968,8 @@ packages:
   commondir@1.0.1:
     resolution: {integrity: sha512-dK8+tVy4EFern7pGBGXoapeFxZzuE/NVKobUpFUCVXRgP7DkFpb7kwEXLjm5OspTY/4hBWyIxdmNDBud48+H5Q==}
 
-  compute-scroll-into-view@3.1.1:
-    resolution: {integrity: sha512-B74TErBj8NK5XA/2p+6ynLimCNzrfWIRgJl/IPDkZa8Whr1huyZhqNqon+FCL1s7X2HMyKFFjYH1bpZBfemDeA==}
+  compute-scroll-into-view@3.2.2:
+    resolution: {integrity: sha512-JlltDzZjuGYuhlQF4bixv0pe3LvrgHaguqP2jQvTxiUpFgzBOSBhuxphG3E//kHWF17HZCK0nn3oeG0CX33jiw==}
 
   confbox@0.1.8:
     resolution: {integrity: sha512-a/kiM4wXMtvdQ1mKpryKfAySt/UVx709xP0hh9o71n+CHdmWqWzIU+k7Gu4rTVKE7hpzTtJQbX7EnMIB8tT6GA==}
@@ -5217,6 +5217,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-0UC7DcwgJAaOoiKhkU4QYq1t7D5InHTVDoCAd6HGnmYzJjMIWPvHZrnF938u8wKk1B0SP7xX5bY/RXBf6hBX3Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       '@types/oxc-resolver': '*'
       oxc-resolver: '>=11.0.0'
@@ -5558,8 +5559,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  fumadocs-core@16.19.7:
-    resolution: {integrity: sha512-/Tg+qvbRUapbaxUWhC+FzsAC8jsj4d29N/rkcrBixa511jD9k9jrdmCorF7f9l81BhKUhMBg+hjydusX9mQZ9Q==}
+  fumadocs-core@16.20.1:
+    resolution: {integrity: sha512-uuBqgpGXYm+qvPLduUiEdnFraqxnpyiEP4rV8pqEflbc3xpcz1fWK16HyE5tj+opWInm78ikeHxbNGrO0tNsyQ==}
     peerDependencies:
       '@mdx-js/mdx': '*'
       '@mixedbread/sdk': 0.x.x
@@ -7419,8 +7420,8 @@ packages:
       webpack:
         optional: true
 
-  scroll-into-view-if-needed@3.1.0:
-    resolution: {integrity: sha512-SPBvSMM37qKqTcUcAw4P844ZRIxASQwwVptpOhW+A25IaFbhFrTxaigjpc3rsWEo7L+/VAGtQ2goSV538nDT3g==}
+  scroll-into-view-if-needed@3.2.1:
+    resolution: {integrity: sha512-EpP+hb+qZugBGUOLax7WUl0tlfSQfHQEmh1Kll5O3tLxCSvlUfXMhJPF5LO/u1MeW2K0xl6ry8Gn6UA6y9pvrA==}
 
   semiver@1.1.0:
     resolution: {integrity: sha512-IqS7A9qRd2JtSucs/uqu2j8QGPY3GcR3XGQBVXLM9Vsg8rmdGRKkAwRPhg4vWGP6RZCHJ0U+MwD58ITIjPEfbQ==}
@@ -8366,8 +8367,8 @@ packages:
       '@yuku-toolchain/wasm':
         optional: true
 
-  zbsearch@4.0.2:
-    resolution: {integrity: sha512-SIacm6gElzz6r7RYX6OaQtgmQ/egT+zOlCPbhqrO9uevvwIdYMP27NrFN8dwnoPPq/6mnM3BsPtRcJ1gL4A9/A==}
+  zbsearch@4.0.4:
+    resolution: {integrity: sha512-TUU6zsSyYD6dbJUzNmDI6AtEvVtQF5/xH8SJmWeF1EZQYgN2Rq7VHM7MFXkLBhzHpx6WCarlWpKmStcYLxXR9Q==}
     engines: {node: '>= 20.0.0'}
 
   zod@4.6.7:
@@ -9043,21 +9044,21 @@ snapshots:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
-  '@fumadocs/base-ui@16.19.7(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.3)(fumadocs-core@16.19.7)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)':
+  '@fumadocs/base-ui@16.19.7(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.3)(fumadocs-core@16.20.1)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react-dom@19.3.0)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react-dom@19.3.0)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)
       '@fumadocs/tailwind': 0.1.5(tailwindcss@4.3.5)
       class-variance-authority: 0.7.1
       cn: 0.5.2
-      fumadocs-core: 16.19.7(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-core: 16.20.1(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
       lucide-react: 1.79.0(@types/react@19.3.3)(react@19.3.1)
       motion: 14.14.0(@types/react-dom@19.3.0)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)
       next-themes: 0.4.6(@types/react-dom@19.3.0)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(@types/react@19.3.3)(react@19.3.1)
       react-remove-scroll: 2.7.2(@types/react@19.3.3)(react@19.3.1)
-      scroll-into-view-if-needed: 3.1.0
+      scroll-into-view-if-needed: 3.2.1
       shiki: 4.6.0
     optionalDependencies:
       '@types/mdx': 2.0.14
@@ -11056,7 +11057,7 @@ snapshots:
 
   commondir@1.0.1: {}
 
-  compute-scroll-into-view@3.1.1: {}
+  compute-scroll-into-view@3.2.2: {}
 
   confbox@0.1.8: {}
 
@@ -11656,7 +11657,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  fumadocs-core@16.19.7(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7):
+  fumadocs-core@16.20.1(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7):
     dependencies:
       '@fumari/image-size': 0.1.1
       acorn: 8.19.0
@@ -11672,13 +11673,13 @@ snapshots:
       remark: 15.0.1(supports-color@10.2.2)
       remark-gfm: 4.0.1(supports-color@10.2.2)
       remark-rehype: 11.1.2
-      scroll-into-view-if-needed: 3.1.0
+      scroll-into-view-if-needed: 3.2.1
       shiki: 4.6.0
       tinyglobby: 0.2.17
       unified: 11.0.5
       vfile: 6.0.3
       yaml: 2.9.1
-      zbsearch: 4.0.2
+      zbsearch: 4.0.4
     optionalDependencies:
       '@mdx-js/mdx': 3.1.1(supports-color@10.2.2)
       '@types/estree-jsx': 1.0.5
@@ -11696,7 +11697,7 @@ snapshots:
       - '@types/picomatch'
       - supports-color
 
-  fumadocs-mdx@15.6.4(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.19.7)(next@16.4.6)(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.0):
+  fumadocs-mdx@15.6.4(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.3)(fumadocs-core@16.20.1)(next@16.4.6)(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.0):
     dependencies:
       '@mdx-js/mdx': 3.1.1(supports-color@10.2.2)
       '@standard-schema/spec': 1.1.0
@@ -11705,7 +11706,7 @@ snapshots:
       chokidar: 6.0.0
       esbuild: 0.28.2
       estree-util-value-to-estree: 3.5.0
-      fumadocs-core: 16.19.7(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
+      fumadocs-core: 16.20.1(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react-dom@19.3.0)(@types/react@19.3.3)(lucide-react@1.79.0)(next@16.4.6)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(zod@4.6.7)
       github-slugger: 2.0.0
       magic-string: 1.4.5
       mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
@@ -13652,9 +13653,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/ajv'
 
-  scroll-into-view-if-needed@3.1.0:
+  scroll-into-view-if-needed@3.2.1:
     dependencies:
-      compute-scroll-into-view: 3.1.1
+      compute-scroll-into-view: 3.2.2
 
   semiver@1.1.0: {}
 
@@ -14436,7 +14437,7 @@ snapshots:
       '@yuku-toolchain/win32-arm64': 0.27.0
       '@yuku-toolchain/win32-x64': 0.27.0
 
-  zbsearch@4.0.2: {}
+  zbsearch@4.0.4: {}
 
   zod@4.6.7: {}
 
