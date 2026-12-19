@@ -104,6 +104,39 @@ const decompressedString =
   await decompressor.fromEncodedString(compressedString);
 ```
 
+## Zstandard (opt-in)
+
+`zstd` is **not** part of the main entry, which stays browser-safe. It lives in a separate subpath, `@httpx/compress/zstd`, and uses `CompressionStream('zstd')` when the runtime supports it (bun), otherwise `node:zlib` (node). When neither is available it throws `zstd is not supported in this runtime`.
+
+The subpath is only exported for the `node`, `bun` and `deno` [conditions](https://nodejs.org/api/packages.html#conditional-exports), with no `default`. Bundling it for browsers, edge or workers therefore fails at resolve time instead of shipping code that breaks at runtime.
+
+| Runtime | zstd |
+| --- | --- |
+| Node (with `node:zlib` zstd) | ✅ via `node:zlib` |
+| Bun | ✅ via `CompressionStream` |
+| Browsers, edge, cloudflare | ❌ unless the runtime exposes `CompressionStream('zstd')` |
+
+```typescript
+import {
+  isZstdSupported,
+  ZstdCompressor,
+  ZstdDecompressor,
+} from "@httpx/compress/zstd";
+
+if (await isZstdSupported()) {
+  const compressed = await new ZstdCompressor().toEncodedString("Hello 🦆");
+  const original = await new ZstdDecompressor().fromEncodedString(compressed);
+}
+```
+
+`ZstdCompressor` accepts an optional compression level (integer, zstd default is 3, up to 22; out-of-range values are clamped). Setting it uses `node:zlib`, since `CompressionStream` has no options.
+
+```typescript
+const compressor = new ZstdCompressor({ level: 19 }); // smaller output, slower
+```
+
+`ZstdCompressor` and `ZstdDecompressor` expose the same methods as `Compressor` and `Decompressor`. Zstd payloads can only be decoded where zstd is supported, so use `isZstdSupported()` to fall back to `gzip` when the data must be portable.
+
 ## Benchmarks
 
 > Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).

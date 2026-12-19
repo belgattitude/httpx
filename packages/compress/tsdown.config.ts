@@ -6,7 +6,7 @@ export default defineConfig((_options) => {
   return {
     clean: true,
     dts: { tsconfig: "./tsconfig.build.json" },
-    entry: ["src/index.ts"],
+    entry: ["src/index.ts", "src/zstd.ts"],
     minify: "dce-only",
     platform: "neutral",
     treeshake: true,

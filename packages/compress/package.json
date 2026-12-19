@@ -29,6 +29,13 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./zstd": {
+      "httpx-monorepo-source": "./src/zstd.ts",
+      "types": "./dist/zstd.d.ts",
+      "node": "./dist/zstd.js",
+      "bun": "./dist/zstd.js",
+      "deno": "./dist/zstd.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
