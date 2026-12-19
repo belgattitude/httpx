@@ -17,7 +17,7 @@ $ pnpm add @httpx/compress
 - 👉&nbsp; Compress and decompress strings or Uint8Array.
 - 🦄&nbsp; Support base64 encoding for strings (and base64-urlsafe).
 - 📐&nbsp; Lightweight (starts at [~570B](#bundle-size))
-- 🛡️&nbsp; Tested on [node 20-25, browser, bun, cloudflare workers and runtime/edge](#compatibility).
+- 🛡️&nbsp; Tested on [node 22-26, browser, bun, cloudflare workers and runtime/edge](#compatibility).
 - 🙏&nbsp; Works cross-realms (workers, browser, bun, edge, node, cloudflare...)
 - 🗝️&nbsp; Available in ESM.
 
@@ -143,58 +143,74 @@ const compressor = new ZstdCompressor({ level: 19 }); // smaller output, slower
 >
 > [![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/belgattitude/httpx)
 
-### Node 24.21.0
+### Node 26.15.1
 
 ```
- RUN  v5.0.5 /home/user/github/httpx/packages/compress
+ RUN  v5.1.2 /Users/sebastien/github/httpx/packages/compress
 
- ✓ |bench| bench/compress-string.bench.ts > Compressor > Compressor.toEncodedString 9225ms
-   name                                                                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   Compressor('deflate').toEncodedString/base64 (original: 3.31 MB / compressed: 1.07 MB)          12.7453  77.6035  82.1225  78.4761  78.5545  81.7325  81.9275  82.0835  ±0.91%       13   fastest
-   Compressor('gzip').toEncodedString/base64 (original: 3.31 MB / compressed: 1.07 MB)             12.7067  78.2275  79.2755  78.6997  78.8480  79.2638  79.2696  79.2743  ±0.23%       13
-   Compressor('gzip').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.07 MB)     12.3829  79.7760  84.1340  80.7747  80.6680  83.9903  84.0621  84.1196  ±0.96%       13
-   Compressor('deflate').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.07 MB)  11.7483  79.7090   115.83  86.1456  85.5781   113.64   114.73   115.61  ±8.01%       12   slowest
- ✓ |bench| bench/decompress-string.bench.ts > Decompressor > Decompressor.fromEncodedString 5045ms
-   name                                                                                                     hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   Decompressor('deflate').fromEncodedString/base64 (compressed: 1.07 MB / original: 3.31 MB)          89.0010   9.9040  14.7938  11.3323  12.3246  14.5819  14.6879  14.7726  ±2.01%       89   fastest
-   Decompressor('gzip').fromEncodedString/base64 (compressed: 1.07 MB / original: 3.31 MB)             84.6527  10.0388  15.4635  11.9274  12.4554  15.2310  15.3472  15.4402  ±2.17%       84
-   Decompressor('gzip').fromEncodedString/base64_urlsafe (compressed: 1.07 MB / original: 3.31 MB)     77.6760  11.9233  16.9433  12.9318  13.5896  15.3419  16.1426  16.7832  ±1.58%       78
-   Decompressor('deflate').fromEncodedString/base64_urlsafe (compressed: 1.07 MB / original: 3.31 MB)  75.2743  11.9687  16.7283  13.3572  14.0732  16.4362  16.5822  16.6990  ±1.73%       75   slowest
- ✓ |bench| bench/compress-uint8array.bench.ts > Compressor > Compressor.toUint8Array 4621ms
-   name                                                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   Compressor('deflate').toUint8Array (original: 3.31 MB / compressed: 1.07 MB)  12.5240  78.0126  82.0908  79.8634  80.9149  82.0394  82.0651  82.0857  ±0.92%       13   fastest
-   Compressor('gzip').toUint8Array (original: 3.31 MB / compressed: 1.07 MB)     12.3127  77.9430  85.0685  81.2591  82.2691  84.9368  85.0026  85.0553  ±1.44%       13
- ✓ |bench| bench/decompress-uint8array.bench.ts > Decompressor > Decompressor.fromUint8Array 2517ms
-   name                                                                                  hz     min      max    mean      p75      p99     p995     p999     rme  samples
-   Decompressor('gzip').fromUint8Array (compressed: 1.07 MB / original: 3.31 MB)     111.86  7.2479  13.9325  9.1907  10.3817  13.2496  13.5824  13.8625  ±3.24%      109   fastest
-   Decompressor('deflate').fromUint8Array (compressed: 1.07 MB / original: 3.31 MB)  106.67  7.1352  14.3146  9.6228  10.3212  13.3875  13.8425  14.2202  ±3.13%      104
+ ✓  bench  bench/compress-string.bench.ts (1 test) 8944ms
+   ✓ Compressor (1)
+     ✓ Compressor.toEncodedString 8943ms
+       name                                                                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       Compressor('gzip').toEncodedString/base64 (original: 3.31 MB / compressed: 1.07 MB)             12.9856  75.0738  79.2510  77.0298  77.2841  79.2289  79.2399  79.2487  ±1.05%       13   fastest
+       Compressor('gzip').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.07 MB)     12.7577  75.9784  80.3606  78.4144  79.5110  80.3347  80.3477  80.3580  ±1.23%       13
+       Compressor('deflate').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.07 MB)  12.7217  75.6291  80.7430  78.6309  79.4720  80.6200  80.6815  80.7307  ±1.11%       13
+       Compressor('deflate').toEncodedString/base64 (original: 3.31 MB / compressed: 1.07 MB)          12.6125  76.3373  82.6381  79.3212  79.6105  82.6007  82.6194  82.6343  ±1.33%       13   slowest
+ ✓  bench  bench/decompress-string.bench.ts (1 test) 5063ms
+   ✓ Decompressor (1)
+     ✓ Decompressor.fromEncodedString 5063ms
+       name                                                                                                     hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       Decompressor('gzip').fromEncodedString/base64 (compressed: 1.07 MB / original: 3.31 MB)             92.0752   9.5093  13.3304  10.9344  11.6167  12.7047  13.0176  13.2678  ±1.72%       92   fastest
+       Decompressor('deflate').fromEncodedString/base64 (compressed: 1.07 MB / original: 3.31 MB)          89.5914   9.4245  13.2817  11.2002  11.5129  13.0637  13.1727  13.2599  ±1.23%       90
+       Decompressor('deflate').fromEncodedString/base64_urlsafe (compressed: 1.07 MB / original: 3.31 MB)  78.4446  11.2830  15.4498  12.7765  12.9777  14.6186  15.0342  15.3667  ±1.07%       79
+       Decompressor('gzip').fromEncodedString/base64_urlsafe (compressed: 1.07 MB / original: 3.31 MB)     73.4144  11.9657  16.5625  13.6586  13.8989  16.1173  16.3399  16.5179  ±1.26%       74   slowest
+ ✓  bench  bench/compress-uint8array.bench.ts (1 test) 4605ms
+   ✓ Compressor (1)
+     ✓ Compressor.toUint8Array 4604ms
+       name                                                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       Compressor('deflate').toUint8Array (original: 3.31 MB / compressed: 1.07 MB)  13.1080  75.3787  77.2850  76.2933  76.7405  77.2612  77.2731  77.2827  ±0.45%       14   fastest
+       Compressor('gzip').toUint8Array (original: 3.31 MB / compressed: 1.07 MB)     13.0644  75.5002  79.2113  76.5532  76.6437  78.9511  79.0812  79.1853  ±0.66%       14
+ ✓  bench  bench/decompress-uint8array.bench.ts (1 test) 2527ms
+   ✓ Decompressor (1)
+     ✓ Decompressor.fromUint8Array 2526ms
+       name                                                                                  hz     min      max    mean     p75      p99     p995     p999     rme  samples
+       Decompressor('deflate').fromUint8Array (compressed: 1.07 MB / original: 3.31 MB)  129.51  6.8639  11.5240  7.7941  8.5117   9.6648  10.3819  11.2956  ±1.78%      129   fastest
+       Decompressor('gzip').fromUint8Array (compressed: 1.07 MB / original: 3.31 MB)     123.59  7.1768  10.9475  8.1779  8.8047  10.3391  10.5836  10.8747  ±1.90%      123
 ```
 
-### Bun 1.4.3
+### Bun 1.5.0
 
 ```
- RUN  v5.0.5 /home/user/github/httpx/packages/compress
+ RUN  v5.1.2 /Users/sebastien/github/httpx/packages/compress
 
- ✓ |bench| bench/compress-string.bench.ts > Compressor > Compressor.toEncodedString 6916ms
-   name                                                                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   Compressor('deflate').toEncodedString/base64 (original: 3.31 MB / compressed: 1.09 MB)          23.0670  42.8258  44.8892  43.3579  43.4411  44.8863  44.8877  44.8889  ±0.51%       24   fastest
-   Compressor('deflate').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.09 MB)  22.9634  43.0586  44.9174  43.5523  43.6212  44.8111  44.8643  44.9068  ±0.46%       23
-   Compressor('gzip').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.09 MB)     22.6117  43.3122  47.7166  44.2446  44.2799  47.3951  47.5558  47.6844  ±0.96%       23
-   Compressor('gzip').toEncodedString/base64 (original: 3.31 MB / compressed: 1.09 MB)             21.0691  43.8277  66.5849  47.8850  50.8022  63.8492  65.2170  66.3113  ±4.86%       21   slowest
- ✓ |bench| bench/decompress-string.bench.ts > Decompressor > Decompressor.fromEncodedString 5037ms
-   name                                                                                                    hz     min      max    mean     p75      p99     p995     p999     rme  samples
-   Decompressor('deflate').fromEncodedString/base64 (compressed: 1.09 MB / original: 3.31 MB)          160.56  5.9158   9.7013  6.2538  6.2996   8.5647   8.8361   9.5283  ±1.15%      160   fastest
-   Decompressor('gzip').fromEncodedString/base64 (compressed: 1.09 MB / original: 3.31 MB)             150.15  6.2145   9.0339  6.6789  6.8474   8.2441   8.9960   9.0263  ±0.92%      150
-   Decompressor('deflate').fromEncodedString/base64_urlsafe (compressed: 1.09 MB / original: 3.31 MB)  130.21  7.1285  10.6706  7.7052  7.8141   9.8755  10.2115  10.5788  ±1.09%      130
-   Decompressor('gzip').fromEncodedString/base64_urlsafe (compressed: 1.09 MB / original: 3.31 MB)     128.56  7.3215  10.3359  7.7997  7.9550  10.0484  10.1880  10.3063  ±0.99%      129   slowest
- ✓ |bench| bench/compress-uint8array.bench.ts > Compressor > Compressor.toUint8Array 3424ms
-   name                                                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   Compressor('deflate').toUint8Array (original: 3.31 MB / compressed: 1.09 MB)  22.7442  43.1852  44.8152  43.9725  44.2885  44.7975  44.8063  44.8134  ±0.48%       23   fastest
-   Compressor('gzip').toUint8Array (original: 3.31 MB / compressed: 1.09 MB)     22.7150  43.2287  46.1322  44.0358  44.0897  46.1081  46.1201  46.1298  ±0.74%       23
- ✓ |bench| bench/decompress-uint8array.bench.ts > Decompressor > Decompressor.fromUint8Array 2516ms
-   name                                                                                  hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   Decompressor('deflate').fromUint8Array (compressed: 1.09 MB / original: 3.31 MB)  256.62  3.6778  5.8420  3.9085  4.0303  4.6724  4.8808  5.6130  ±0.73%      256   fastest
-   Decompressor('gzip').fromUint8Array (compressed: 1.09 MB / original: 3.31 MB)     233.80  3.8565  5.9667  4.3075  4.4352  5.5952  5.6334  5.8909  ±1.16%      233
+ ✓  bench  bench/compress-string.bench.ts (1 test) 5046ms
+   ✓ Compressor (1)
+     ✓ Compressor.toEncodedString 5045ms
+       name                                                                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       Compressor('deflate').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.04 MB)  96.2523  10.0130  13.5507  10.4030  10.4895  11.4527  12.5017  13.3409  ±0.80%       97   fastest
+       Compressor('deflate').toEncodedString/base64 (original: 3.31 MB / compressed: 1.04 MB)          95.4169  10.0365  12.2642  10.4906  10.5488  12.0021  12.1331  12.2380  ±0.66%       96
+       Compressor('gzip').toEncodedString/base64 (original: 3.31 MB / compressed: 1.04 MB)             93.6530  10.1620  12.4032  10.6907  10.8306  12.2967  12.3499  12.3926  ±0.74%       94
+       Compressor('gzip').toEncodedString/base64_urlsafe (original: 3.31 MB / compressed: 1.04 MB)     93.6600  10.0503  15.7840  10.7143  10.8593  13.4513  14.6176  15.5508  ±1.37%       94   slowest
+ ✓  bench  bench/decompress-string.bench.ts (1 test) 5022ms
+   ✓ Decompressor (1)
+     ✓ Decompressor.fromEncodedString 5021ms
+       name                                                                                                    hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       Decompressor('deflate').fromEncodedString/base64 (compressed: 1.04 MB / original: 3.31 MB)          298.39  3.0355  6.7267  3.3838  3.5227  5.0721  5.6814  6.4882  ±1.31%      296   fastest
+       Decompressor('gzip').fromEncodedString/base64 (compressed: 1.04 MB / original: 3.31 MB)             293.73  3.0947  7.0388  3.4390  3.5412  5.8854  6.2737  6.9000  ±1.42%      291
+       Decompressor('deflate').fromEncodedString/base64_urlsafe (compressed: 1.04 MB / original: 3.31 MB)  232.47  4.0380  6.7888  4.3247  4.4363  6.5983  6.7305  6.7760  ±1.10%      232
+       Decompressor('gzip').fromEncodedString/base64_urlsafe (compressed: 1.04 MB / original: 3.31 MB)     219.04  4.0288  7.8431  4.6056  4.7362  6.7497  7.3466  7.7468  ±1.41%      218   slowest
+ ✓  bench  bench/compress-uint8array.bench.ts (1 test) 2520ms
+   ✓ Compressor (1)
+     ✓ Compressor.toUint8Array 2518ms
+       name                                                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       Compressor('deflate').toUint8Array (original: 3.31 MB / compressed: 1.04 MB)  94.8002  10.2172  11.1682  10.5516  10.6789  11.1420  11.1551  11.1656  ±0.35%       95   fastest
+       Compressor('gzip').toUint8Array (original: 3.31 MB / compressed: 1.04 MB)     94.4636  10.0913  11.1378  10.5907  10.7195  11.0880  11.1129  11.1328  ±0.43%       95
+ ✓  bench  bench/decompress-uint8array.bench.ts (1 test) 2508ms
+   ✓ Decompressor (1)
+     ✓ Decompressor.fromUint8Array 2507ms
+       name                                                                                  hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       Decompressor('deflate').fromUint8Array (compressed: 1.04 MB / original: 3.31 MB)  990.30  0.9237  2.9355  1.0262  1.0175  1.5327  1.6551  2.7870  ±1.02%      975   fastest
+       Decompressor('gzip').fromUint8Array (compressed: 1.04 MB / original: 3.31 MB)     982.04  0.9242  3.1837  1.0355  1.0258  1.5774  1.9206  3.1338  ±1.09%      966
 ```
 
 > See [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/compress/bench) for details.
@@ -213,7 +229,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Level | CI | Description |
 | --- | --- | --- |
-| Node | ✅ | CI for 20.x, 22.x, 24.x & 26.x. |
+| Node | ✅ | CI for 22.x, 24.x & 26.x. |
 | Browser | ✅ | Tested with latest chrome (vitest/playwright) |
 | Browserslist | ✅ | [> 95%](https://browserslist.dev/?q=ZGVmYXVsdHMsIGNocm9tZSA%2BPSA5NiwgZmlyZWZveCA%2BPSAxMDUsIGVkZ2UgPj0gMTEzLCBzYWZhcmkgPj0gMTUsIGlvcyA%2BPSAxNSwgb3BlcmEgPj0gMTAzLCBub3QgZGVhZA%3D%3D) on 01/2025. [defaults, chrome >= 96, firefox >= 105, edge >= 113, safari >= 15, ios >= 15, opera >= 103, not dead](https://github.com/belgattitude/httpx/blob/main/packages/compress/.browserslistrc) |
 | Bun | ✅ | Tested with latest (at time of writing >= 1.3.3) |
@@ -228,10 +244,6 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 ## Contributors
 
 Contributions are welcome. Have a look to the [CONTRIBUTING](https://github.com/belgattitude/httpx/blob/main/CONTRIBUTING.md) document.
-
-## Sponsors
-
-If my OSS work brightens your day, let's take it to new heights together! [Sponsor](<[sponsorship](https://github.com/sponsors/belgattitude)>), [coffee](<(https://ko-fi.com/belgattitude)>), or star – any gesture of support fuels my passion to improve. Thanks for being awesome! 🙏❤️
 
 ### Special thanks to
 
