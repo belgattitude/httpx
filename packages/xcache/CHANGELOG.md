@@ -1,5 +1,16 @@
 # @httpx/xcache
 
+## 0.19.1
+
+### Patch Changes
+
+- [#2988](https://github.com/belgattitude/httpx/pull/2988) [`c09b06e`](https://github.com/belgattitude/httpx/commit/c09b06ead5244a41f2cc1e3aefd713cd4b7fc751) Thanks [@belgattitude](https://github.com/belgattitude)! - Rebuilt with latest toolchain (oxc, tsup). No code change
+- Updated dependencies [[`c09b06e`](https://github.com/belgattitude/httpx/commit/c09b06ead5244a41f2cc1e3aefd713cd4b7fc751)]:
+  - @httpx/compress@0.5.1
+  - @httpx/encode@0.4.1
+  - @httpx/lru@0.18.1
+  - @httpx/stable-hash@0.6.1
+
 ## 0.19.0
 
 ### Minor Changes

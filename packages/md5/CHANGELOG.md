@@ -1,5 +1,11 @@
 # @httpx/md5
 
+## 1.1.2
+
+### Patch Changes
+
+- [#2988](https://github.com/belgattitude/httpx/pull/2988) [`c09b06e`](https://github.com/belgattitude/httpx/commit/c09b06ead5244a41f2cc1e3aefd713cd4b7fc751) Thanks [@belgattitude](https://github.com/belgattitude)! - Rebuilt with latest toolchain (oxc, tsup). No code change
+
 ## 1.1.1
 
 ### Patch Changes
