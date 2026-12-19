@@ -29,6 +29,13 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./brotli": {
+      "httpx-monorepo-source": "./src/brotli.ts",
+      "types": "./dist/brotli.d.ts",
+      "node": "./dist/brotli.js",
+      "bun": "./dist/brotli.js",
+      "deno": "./dist/brotli.js"
+    },
     "./zstd": {
       "httpx-monorepo-source": "./src/zstd.ts",
       "types": "./dist/zstd.d.ts",
