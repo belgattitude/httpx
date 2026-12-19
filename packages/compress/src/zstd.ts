@@ -154,6 +154,9 @@ const runZlib = (
     });
   });
 
+const ZSTD_MIN_LEVEL = -131_072;
+const ZSTD_MAX_LEVEL = 22;
+
 export type ZstdCompressorOptions = {
   /** Compression level, an integer (zstd default is 3, up to 22) */
   level?: number;
@@ -177,7 +180,7 @@ export class ZstdCompressor {
    * @param options.level zstd compression level (integer, higher compresses
    * more but is slower, zstd default is 3). Setting it forces the node:zlib
    * backend since CompressionStream has no options. Out-of-range values are
-   * clamped by zstd.
+   * clamped to the zstd range (-131072 to 22).
    * @throws TypeError if level is not an integer
    */
   constructor(options?: ZstdCompressorOptions) {
@@ -185,7 +188,12 @@ export class ZstdCompressor {
     if (level !== undefined && !Number.isInteger(level)) {
       throw new TypeError(`Invalid zstd level: ${level}`);
     }
-    this.#level = level;
+    // Clamp here: zlib wraps values outside the signed 32-bit range
+    // before zstd gets a chance to clamp them.
+    this.#level =
+      level === undefined
+        ? undefined
+        : Math.min(ZSTD_MAX_LEVEL, Math.max(ZSTD_MIN_LEVEL, level));
   }
 
   /**

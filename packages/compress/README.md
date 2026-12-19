@@ -114,7 +114,7 @@ The subpath is only exported for the `node`, `bun` and `deno` [conditions](https
 | --- | --- |
 | Node (with `node:zlib` zstd) | ✅ via `node:zlib` |
 | Bun | ✅ via `CompressionStream` |
-| Browsers, edge, cloudflare | ❌ unless the runtime exposes `CompressionStream('zstd')` |
+| Browsers, edge, cloudflare | ❌ cannot import this subpath (no `default` export condition), even if the runtime exposes `CompressionStream('zstd')` |
 
 ```typescript
 import {
@@ -129,7 +129,7 @@ if (await isZstdSupported()) {
 }
 ```
 
-`ZstdCompressor` accepts an optional compression level (integer, zstd default is 3, up to 22; out-of-range values are clamped). Setting it uses `node:zlib`, since `CompressionStream` has no options.
+`ZstdCompressor` accepts an optional compression level (integer, zstd default is 3, up to 22; out-of-range values are clamped to -131072..22). Setting it uses `node:zlib`, since `CompressionStream` has no options.
 
 ```typescript
 const compressor = new ZstdCompressor({ level: 19 }); // smaller output, slower

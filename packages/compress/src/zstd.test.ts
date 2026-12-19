@@ -69,13 +69,40 @@ describe("zstd", () => {
         }
       );
 
-      it("clamps an out-of-range level", async () => {
-        const compressed = await new ZstdCompressor({
-          level: 1000,
-        }).toUint8Array(text);
-        await expect(
-          new ZstdDecompressor().fromUint8Array(compressed)
-        ).resolves.toStrictEqual(new TextEncoder().encode(text));
+      it.each([1000, 2_147_483_647, 2_147_483_648, 4_294_967_296])(
+        "clamps level %s to the max level (no 32-bit wrapping)",
+        async (level) => {
+          const max = await new ZstdCompressor({ level: 22 }).toUint8Array(
+            text
+          );
+          const min = await new ZstdCompressor({
+            level: -131_072,
+          }).toUint8Array(text);
+          expect(max.length).toBeLessThan(min.length);
+          const compressed = await new ZstdCompressor({
+            level,
+          }).toUint8Array(text);
+          expect(compressed).toStrictEqual(max);
+        }
+      );
+
+      it.each([-131_073, -2_147_483_649, -4_294_967_296])(
+        "clamps level %s to the min level",
+        async (level) => {
+          const min = await new ZstdCompressor({
+            level: -131_072,
+          }).toUint8Array(text);
+          const compressed = await new ZstdCompressor({
+            level,
+          }).toUint8Array(text);
+          expect(compressed).toStrictEqual(min);
+        }
+      );
+
+      it("treats level 0 as the zstd default level (3)", async () => {
+        const def = await new ZstdCompressor({ level: 3 }).toUint8Array(text);
+        const zero = await new ZstdCompressor({ level: 0 }).toUint8Array(text);
+        expect(zero).toStrictEqual(def);
       });
     });
 
