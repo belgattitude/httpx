@@ -31,6 +31,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
     notFound();
   }
 
+  const { toc } = await page.data.load();
   const MdxContent = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
   const { user, repo, branch, contentDir } = gitConfig;
@@ -39,7 +40,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       footer={{
         items: {

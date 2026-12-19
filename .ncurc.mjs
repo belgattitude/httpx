@@ -13,10 +13,5 @@ export default {
   root: true,
   deprecated: false,
   packageManager: "pnpm",
-  reject: [
-    "primereact",
-    // Till documentation website is upgraded
-    "nextra",
-    "nextra-theme-docs",
-  ],
+  reject: ["primereact", "statuses"],
 };
