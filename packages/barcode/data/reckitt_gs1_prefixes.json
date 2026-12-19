@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "conglomerate": "Reckitt",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:5000158|5011417|8710552)\\d{6}|(?:0{1,2})?(?:062338|067981|041000)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Reckitt Benckiser Group plc",
+      "gs1_prefix": "5000158",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (GS1 UK)",
+      "typical_usage_products": "Core UK & European hygiene, home care, and health products",
+      "regex_pattern": "^[0-8]?5000158\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Reckitt Benckiser LLC",
+      "gs1_prefix": "062338",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US air care, surface cleaners, and pest control",
+      "regex_pattern": "^(?:0{1,2})?062338\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Dettol & Lysol",
+      "gs1_prefix": "5000158",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Reckitt)",
+      "typical_usage_products": "Antiseptic liquids, disinfectant sprays, and surface wipes",
+      "regex_pattern": "^[0-8]?5000158\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Finish & Vanish",
+      "gs1_prefix": "5011417",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Reckitt)",
+      "typical_usage_products": "Dishwasher tablets, rinse aids, and stain removers across Europe",
+      "regex_pattern": "^[0-8]?5011417\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Air Wick",
+      "gs1_prefix": "062338",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Reckitt)",
+      "typical_usage_products": "US scented oil refills, automatic sprays, and stick-ups",
+      "regex_pattern": "^(?:0{1,2})?062338\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Air Wick",
+      "gs1_prefix": "8710552",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (Reckitt)",
+      "typical_usage_products": "European Air Wick electrical diffusers, candles, and refills",
+      "regex_pattern": "^[0-8]?8710552\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Durex & Veet",
+      "gs1_prefix": "5011417",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Reckitt Health)",
+      "typical_usage_products": "Sexual wellbeing products and hair removal creams/strips",
+      "regex_pattern": "^[0-8]?5011417\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Mucinex & Strepsils",
+      "gs1_prefix": "067981",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Reckitt Health)",
+      "typical_usage_products": "Over-the-counter cold, sinus, and throat relief medications",
+      "regex_pattern": "^(?:0{1,2})?067981\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "French's & Frank's RedHot",
+      "gs1_prefix": "041000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Reckitt)",
+      "typical_usage_products": "Mustards, hot sauces, and culinary condiments",
+      "regex_pattern": "^(?:0{1,2})?041000\\d{6}$"
+    }
+  ]
+}

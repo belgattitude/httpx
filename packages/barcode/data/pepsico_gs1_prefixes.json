@@ -1,0 +1,324 @@
+{
+  "metadata": {
+    "conglomerate": "PepsiCo",
+    "total_entries": 34,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:3168930|3502110|4060800|5000328|5410126|7290011|8001160|8710398)\\d{6}|(?:0{1,2})?(?:012000|028400|030000|040822|048500|052000|8180940)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo North America (Beverages)",
+      "gs1_prefix": "012000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US & Canadian PepsiCo soft drinks, carbonated beverages, and multipacks",
+      "regex_pattern": "^(?:0{1,2})?012000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo North America (Frito-Lay)",
+      "gs1_prefix": "028400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US & Canadian Frito-Lay savory snacks, chips, and multipack variety boxes",
+      "regex_pattern": "^(?:0{1,2})?028400\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo Nederland / Benelux",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (GS1 Nederland)",
+      "typical_usage_products": "Primary Benelux savory snacks, chips, and nuts distribution prefix",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo UK & Ireland",
+      "gs1_prefix": "5000328",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (GS1 UK)",
+      "typical_usage_products": "UK & Irish Walkers crisps, snacks, and regional beverage lines",
+      "regex_pattern": "^[0-8]?5000328\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo France",
+      "gs1_prefix": "3168930",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (GS1 France)",
+      "typical_usage_products": "French & Benelux savory snacks, Lay's, Bénénuts, and beverage lines",
+      "regex_pattern": "^[0-8]?3168930\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "PepsiCo Deutschland",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (GS1 Germany)",
+      "typical_usage_products": "German & Central European Pepsi, 7UP, Mirinda, and Punica bottles/cans",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pepsi / Pepsi Max",
+      "gs1_prefix": "012000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (PepsiCo North America)",
+      "typical_usage_products": "North American Pepsi, Diet Pepsi, and Pepsi Zero Sugar cans and bottles",
+      "regex_pattern": "^(?:0{1,2})?012000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pepsi / Pepsi Max",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (PepsiCo Deutschland)",
+      "typical_usage_products": "German & European Pepsi and Pepsi Max cans and PET bottles",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pepsi / Pepsi Max",
+      "gs1_prefix": "5410126",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (Vrumona / PepsiCo BeLux)",
+      "typical_usage_products": "Belgian & Dutch Pepsi, Pepsi Max, and regional soft drink bottles/cans",
+      "regex_pattern": "^[0-8]?5410126\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lay's",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (PepsiCo Nederland)",
+      "typical_usage_products": "Lay's Classic, Bugles, Sensations, and Oven Baked crisps in Benelux",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lay's",
+      "gs1_prefix": "3168930",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (PepsiCo France)",
+      "typical_usage_products": "French & Belgian Lay's potato chips and specialty flavors",
+      "regex_pattern": "^[0-8]?3168930\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lay's",
+      "gs1_prefix": "028400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Frito-Lay)",
+      "typical_usage_products": "North American Lay's Classic, Kettle Cooked, and Wavy potato chips",
+      "regex_pattern": "^(?:0{1,2})?028400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Doritos & Cheetos",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (PepsiCo Nederland)",
+      "typical_usage_products": "European Doritos tortilla chips, dips, and Cheetos corn snacks",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Doritos & Cheetos",
+      "gs1_prefix": "028400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Frito-Lay)",
+      "typical_usage_products": "US Doritos Nacho Cheese, Cool Ranch, and Cheetos Crunchy/Puffs",
+      "regex_pattern": "^(?:0{1,2})?028400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Mountain Dew",
+      "gs1_prefix": "012000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (PepsiCo North America)",
+      "typical_usage_products": "US Mountain Dew, Baja Blast, and energy variants",
+      "regex_pattern": "^(?:0{1,2})?012000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Mountain Dew",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (PepsiCo Europe)",
+      "typical_usage_products": "European Mountain Dew citrus bottles and cans",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "7UP & Mirinda",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (PepsiCo Europe)",
+      "typical_usage_products": "European 7UP, 7UP Free, and Mirinda cans and PET bottles",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "7UP & Mirinda",
+      "gs1_prefix": "5410126",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (PepsiCo BeLux)",
+      "typical_usage_products": "Benelux 7UP and Mirinda bottles and multipacks",
+      "regex_pattern": "^[0-8]?5410126\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Quaker Oats",
+      "gs1_prefix": "030000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Quaker Oats Company)",
+      "typical_usage_products": "US Quaker rolled oats, instant oatmeal, granola bars, and rice cakes",
+      "regex_pattern": "^(?:0{1,2})?030000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Quaker Oats",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (PepsiCo Nederland)",
+      "typical_usage_products": "European Quaker Cruesli, Havermout oats, and oat bars",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Quaker Oats",
+      "gs1_prefix": "5000328",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (PepsiCo UK)",
+      "typical_usage_products": "UK Quaker Oat So Simple sachets, porridge oats, and Snack a Jacks",
+      "regex_pattern": "^[0-8]?5000328\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gatorade",
+      "gs1_prefix": "052000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Stokely-Van Camp / PepsiCo)",
+      "typical_usage_products": "North American Gatorade Thirst Quencher, G Zero, and sports fuel",
+      "regex_pattern": "^(?:0{1,2})?052000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gatorade",
+      "gs1_prefix": "8001160",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (PepsiCo Beverages Europe)",
+      "typical_usage_products": "European Gatorade sports drink bottles",
+      "regex_pattern": "^[0-8]?8001160\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Tropicana & Naked Juice",
+      "gs1_prefix": "048500",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Tropicana Brands Group - PepsiCo JV)",
+      "typical_usage_products": "North American Tropicana Pure Premium orange juice and Twister",
+      "regex_pattern": "^(?:0{1,2})?048500\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Tropicana & Naked Juice",
+      "gs1_prefix": "3502110",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Tropicana Europe - PepsiCo JV)",
+      "typical_usage_products": "European Tropicana chilled fruit juices and smoothies",
+      "regex_pattern": "^[0-8]?3502110\\d{6}$"
+    },
+    {
+      "category": "Joint Venture",
+      "brand_entity": "Lipton Ice Tea (Pepsi-Lipton)",
+      "gs1_prefix": "5410126",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (Pepsi-Lipton JV)",
+      "typical_usage_products": "Benelux Lipton Ice Tea Sparkling, Peach, and Green bottles and cans",
+      "regex_pattern": "^[0-8]?5410126\\d{6}$"
+    },
+    {
+      "category": "Joint Venture",
+      "brand_entity": "Lipton Ice Tea (Pepsi-Lipton)",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Pepsi-Lipton JV)",
+      "typical_usage_products": "German & Central European Lipton Ice Tea PET bottles and cans",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "SodaStream",
+      "gs1_prefix": "7290011",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Israel (SodaStream International Ltd.)",
+      "typical_usage_products": "SodaStream sparkling water makers, CO2 cylinders, and flavor syrups",
+      "regex_pattern": "^[0-8]?7290011\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Rockstar Energy",
+      "gs1_prefix": "8180940",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Rockstar Inc. / PepsiCo)",
+      "typical_usage_products": "North American Rockstar Energy Drink cans",
+      "regex_pattern": "^(?:0{1,2})?8180940\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Rockstar Energy",
+      "gs1_prefix": "4060800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (PepsiCo Europe)",
+      "typical_usage_products": "European Rockstar Energy cans",
+      "regex_pattern": "^[0-8]?4060800\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Duyvis",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (PepsiCo Nederland)",
+      "typical_usage_products": "Dutch & Belgian Duyvis roasted nuts, Tijgernootjes, and party dips",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Smiths & Snack a Jacks",
+      "gs1_prefix": "8710398",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (PepsiCo Nederland)",
+      "typical_usage_products": "Smiths Bugles, Wokkels, Mama Mia's, and Snack a Jacks rice cakes",
+      "regex_pattern": "^[0-8]?8710398\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Sabra & Obela",
+      "gs1_prefix": "040822",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Sabra Dipping Company - PepsiCo JV)",
+      "typical_usage_products": "North American Sabra hummus and guacamole tubs",
+      "regex_pattern": "^(?:0{1,2})?040822\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Stacy's, PopCorners & Siete",
+      "gs1_prefix": "028400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Frito-Lay / PepsiCo)",
+      "typical_usage_products": "US Stacy's Pita Chips, PopCorners popped-corn snacks, and Siete grain-free chips",
+      "regex_pattern": "^(?:0{1,2})?028400\\d{6}$"
+    }
+  ]
+}
