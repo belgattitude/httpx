@@ -7,10 +7,10 @@ import {
   HttpException,
   HttpUnprocessableEntity,
 } from "../../src";
-import { fromJson, type SerializerError, toJson } from "../../src/serializer";
+import { fromJson, toJson } from "../../src/serializer";
 
 describe("Ecosystem:tupleson", () => {
-  const httpException: TsonType<HttpException | SerializerError, string> = {
+  const httpException: TsonType<Error, string> = {
     deserialize: (v) => fromJson(v),
     key: "HttpException",
     serialize: (v) => toJson(v),

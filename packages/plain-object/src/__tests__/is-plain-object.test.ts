@@ -245,6 +245,7 @@ describe("isPlainObject", () => {
       it.skipIf(!isBun)("BUN: should return true for globalThis", () => {
         expect(isPlainObject(globalThis)).toBe(true);
       });
+
       it.skipIf(isBun)("Not Bun: should return false for globalThis", () => {
         expect(isPlainObject(globalThis)).toBe(false);
       });
@@ -309,6 +310,7 @@ describe("isPlainObject", () => {
             expect(reduxIsPlainObject(v)).toBe(isPlainObject(v));
           }
         );
+
         it.skipIf(!isNodeLike)(
           "should support cross-realms - node:runInNewContext",
           async () => {
@@ -347,6 +349,7 @@ describe("isPlainObject", () => {
             expect(immerIsPlainObject(v)).toBe(isPlainObject(v));
           }
         );
+
         it.skipIf(!isNodeLike)(
           "should support cross-realms - node:runInNewContext",
           async () => {
