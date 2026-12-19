@@ -35,6 +35,7 @@ describe.skipIf(isNode18)("createStableHashOrThrow", () => {
     const hash2 = await createStableHashOrThrow(params1DifferentOrder);
     expect(hash1).toStrictEqual(hash2);
   });
+
   describe("Example", () => {
     it("should match expected sha", async () => {
       const params = {

@@ -158,7 +158,7 @@ describe("Serializer hardening", () => {
       expect(isHttpException(e, false)).toBe(false);
     });
 
-    it.each([
+    it.each<[string, HttpException]>([
       ["HttpException", new HttpException("404" as unknown as number)],
       [
         "HttpClientException",

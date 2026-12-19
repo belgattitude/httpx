@@ -131,6 +131,7 @@ describe("Object typeguards tests", () => {
       it.skipIf(!isBun)("BUN: should return true for globalThis", () => {
         expect(isPlainObject(globalThis)).toBe(true);
       });
+
       it.skipIf(!isBun)("Not Bun: should return false for globalThis", () => {
         expect(isPlainObject(globalThis)).toBe(true);
       });

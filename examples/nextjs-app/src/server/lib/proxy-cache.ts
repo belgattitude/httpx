@@ -20,7 +20,7 @@ export type ProxyCacheItem = {
     body?: Record<string, string | File> | null;
     contentType: string | null;
     method: string;
-    query?: Record<string, string[]> | null;
+    query?: Record<string, string[] | undefined> | null;
     url: string;
   };
   responseText: string;

@@ -107,7 +107,7 @@ export class OidcDiscoveryFetcher {
     } catch (error) {
       return fail(
         new InvalidOidcConfigError("Json parsing error", {
-          cause: error as Error,
+          cause: error,
         })
       );
     }

@@ -31,6 +31,7 @@ describe("type assertions", () => {
           })
         ).toBe("loading");
       });
+
       describe("when some cases are missing", () => {
         it("should throw a TypeError", () => {
           type Network = {
@@ -92,6 +93,7 @@ describe("type assertions", () => {
           })
         ).toBe("loading");
       });
+
       describe("when some cases are missing", () => {
         it("should not throw and return the value", () => {
           type Network = {
