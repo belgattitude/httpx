@@ -10,6 +10,7 @@
   "repository": "belgattitude/httpx",
   "type": "module",
   "scripts": {
+    "actions:update": "npx actions-up",
     "check:security": "pnpm audit",
     "clean:global-cache": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false dx-cache clean",
     "clean:turbo": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false rimraf .turbo",

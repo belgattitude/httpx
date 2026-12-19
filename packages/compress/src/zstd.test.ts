@@ -1,0 +1,123 @@
+import { isZstdSupported, ZstdCompressor, ZstdDecompressor } from "./zstd";
+
+const supported = await isZstdSupported();
+
+describe("zstd", () => {
+  it("isZstdSupported returns a boolean", () => {
+    expect(supported).toBeTypeOf("boolean");
+  });
+
+  describe.skipIf(!supported)("when supported", () => {
+    const longString = `😊-abcdef-éàù-012345/?=`.repeat(1000);
+
+    it.each(["base64", "base64_urlsafe"] as const)(
+      "roundtrips strings with %s",
+      async (encoding) => {
+        const compressed = await new ZstdCompressor().toEncodedString(
+          longString,
+          { encoding }
+        );
+        expect(compressed.length).toBeLessThan(longString.length / 15);
+        await expect(
+          new ZstdDecompressor().fromEncodedString(compressed, { encoding })
+        ).resolves.toBe(longString);
+      }
+    );
+
+    it("roundtrips Uint8Array and emits the zstd magic number", async () => {
+      const input = new TextEncoder().encode(longString);
+      const bin = await new ZstdCompressor().toUint8Array(input);
+      expect(bin.slice(0, 4)).toStrictEqual(
+        new Uint8Array([0x28, 0xb5, 0x2f, 0xfd])
+      );
+      await expect(
+        new ZstdDecompressor().fromUint8Array(bin)
+      ).resolves.toStrictEqual(input);
+    });
+
+    describe("level option", () => {
+      // pseudo random but compressible text, so levels give different sizes
+      const text = Array.from(
+        { length: 30_000 },
+        (_, i) => `w${(i * 7919) % 1013} ${i % 97}`
+      ).join(" ");
+
+      it("roundtrips with a level and compresses more at a higher level", async () => {
+        const low = await new ZstdCompressor({ level: 1 }).toUint8Array(text);
+        const high = await new ZstdCompressor({ level: 19 }).toUint8Array(text);
+        expect(high.length).toBeLessThan(low.length);
+        await expect(
+          new ZstdDecompressor().fromUint8Array(high)
+        ).resolves.toStrictEqual(new TextEncoder().encode(text));
+      });
+
+      it("works with toEncodedString", async () => {
+        const compressed = await new ZstdCompressor({
+          level: 5,
+        }).toEncodedString(text);
+        await expect(
+          new ZstdDecompressor().fromEncodedString(compressed)
+        ).resolves.toBe(text);
+      });
+
+      it.each([1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+        "throws a TypeError for non-integer level %s",
+        (level) => {
+          expect(() => new ZstdCompressor({ level })).toThrow(
+            /Invalid zstd level/
+          );
+        }
+      );
+
+      it.each([1000, 2_147_483_647, 2_147_483_648, 4_294_967_296])(
+        "clamps level %s to the max level (no 32-bit wrapping)",
+        async (level) => {
+          const max = await new ZstdCompressor({ level: 22 }).toUint8Array(
+            text
+          );
+          const min = await new ZstdCompressor({
+            level: -131_072,
+          }).toUint8Array(text);
+          expect(max.length).toBeLessThan(min.length);
+          const compressed = await new ZstdCompressor({
+            level,
+          }).toUint8Array(text);
+          expect(compressed).toStrictEqual(max);
+        }
+      );
+
+      it.each([-131_073, -2_147_483_649, -4_294_967_296])(
+        "clamps level %s to the min level",
+        async (level) => {
+          const min = await new ZstdCompressor({
+            level: -131_072,
+          }).toUint8Array(text);
+          const compressed = await new ZstdCompressor({
+            level,
+          }).toUint8Array(text);
+          expect(compressed).toStrictEqual(min);
+        }
+      );
+
+      it("treats level 0 as the zstd default level (3)", async () => {
+        const def = await new ZstdCompressor({ level: 3 }).toUint8Array(text);
+        const zero = await new ZstdCompressor({ level: 0 }).toUint8Array(text);
+        expect(zero).toStrictEqual(def);
+      });
+    });
+
+    it("rejects invalid data", async () => {
+      await expect(
+        new ZstdDecompressor().fromUint8Array(new Uint8Array([1, 2, 3]))
+      ).rejects.toThrow(/./);
+    });
+
+    it("rejects unsupported encodings", async () => {
+      await expect(
+        new ZstdCompressor().toEncodedString("a", {
+          encoding: "hex" as never,
+        })
+      ).rejects.toThrow(/Unsupported string encoding/);
+    });
+  });
+});
