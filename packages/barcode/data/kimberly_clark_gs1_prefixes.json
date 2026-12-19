@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "conglomerate": "Kimberly-Clark",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:5029053|5029054|5036250|4000508)\\d{6}|(?:0{1,2})?(?:036000|054000)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kimberly-Clark Corporation",
+      "gs1_prefix": "036000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "North American facial tissues, paper towels, diapers, and feminine care",
+      "regex_pattern": "^(?:0{1,2})?036000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kimberly-Clark Europe",
+      "gs1_prefix": "5029053",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (GS1 UK)",
+      "typical_usage_products": "European Kleenex tissues, Scottex toilet paper, and Huggies wipes",
+      "regex_pattern": "^[0-8]?5029053\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kimberly-Clark Europe",
+      "gs1_prefix": "5029054",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (GS1 UK)",
+      "typical_usage_products": "European Andrex, Page, and Hakle household paper goods",
+      "regex_pattern": "^[0-8]?5029054\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kleenex",
+      "gs1_prefix": "5029053",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Kimberly-Clark)",
+      "typical_usage_products": "Kleenex facial tissue boxes, pocket packs, and Balsam tissues across Europe",
+      "regex_pattern": "^[0-8]?5029053\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kleenex",
+      "gs1_prefix": "036000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kimberly-Clark)",
+      "typical_usage_products": "US Kleenex tissue cubes, flat boxes, and hand towels",
+      "regex_pattern": "^(?:0{1,2})?036000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Huggies & Pull-Ups",
+      "gs1_prefix": "5029053",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Kimberly-Clark)",
+      "typical_usage_products": "Huggies baby wipes, DryNites, and Little Swimmers in Europe",
+      "regex_pattern": "^[0-8]?5029053\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Huggies & Pull-Ups",
+      "gs1_prefix": "036000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kimberly-Clark)",
+      "typical_usage_products": "North American Huggies diapers, Pull-Ups training pants, and baby wipes",
+      "regex_pattern": "^(?:0{1,2})?036000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kotex & U by Kotex",
+      "gs1_prefix": "036000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States / Global (Kimberly-Clark)",
+      "typical_usage_products": "Feminine pads, liners, and tampons",
+      "regex_pattern": "^(?:0{1,2})?036000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Depend & Poise",
+      "gs1_prefix": "036000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States / International (Kimberly-Clark)",
+      "typical_usage_products": "Adult incontinence underwear, guards, and pads",
+      "regex_pattern": "^(?:0{1,2})?036000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Scott, Cottonelle & Viva",
+      "gs1_prefix": "054000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Scott Paper / Kimberly-Clark)",
+      "typical_usage_products": "North American bath tissue, paper towels, and flushable wipes",
+      "regex_pattern": "^(?:0{1,2})?054000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Scottex, Page & Andrex",
+      "gs1_prefix": "5029054",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Kimberly-Clark Europe)",
+      "typical_usage_products": "Regional European toilet paper and kitchen rolls (Page in Benelux, Scottex in FR/ES/IT, Andrex in UK)",
+      "regex_pattern": "^[0-8]?5029054\\d{6}$"
+    }
+  ]
+}

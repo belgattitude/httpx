@@ -1,0 +1,278 @@
+{
+  "metadata": {
+    "conglomerate": "Danone",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:3033490|3033491|3041090|3057640|3068320|5000309|5410146|5411188|5900820|8410500|8712400|8886008)\\d{6}|(?:0{1,2})?(?:025293|036632|041271|079298|744473|852697)\\d{6}|(?:0{5,6})?(?:5411188)\\d{3})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Danone France / International",
+      "gs1_prefix": "3033490",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Danone Produits Frais France)",
+      "typical_usage_products": "Primary French corporate prefix for Danone yogurts, Activia, Actimel, and Danette",
+      "regex_pattern": "^[0-8]?3033490\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Danone France / International",
+      "gs1_prefix": "3033491",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Danone Produits Frais France)",
+      "typical_usage_products": "Expanded French & Benelux fresh dairy SKUs",
+      "regex_pattern": "^[0-8]?3033491\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Danone Belgium / Netherlands",
+      "gs1_prefix": "5410146",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Danone Belux - Rotselaar)",
+      "typical_usage_products": "Belgian-produced Danone yogurts, Actimel, and fresh dairy desserts",
+      "regex_pattern": "^[0-8]?5410146\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Danone Spain",
+      "gs1_prefix": "8410500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain (Danone S.A. España)",
+      "typical_usage_products": "Spanish & Southern European Danone dairy lines",
+      "regex_pattern": "^[0-8]?8410500\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Danone North America",
+      "gs1_prefix": "036632",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Danone US LLC)",
+      "typical_usage_products": "Primary US corporate prefix for Dannon, Oikos, Activia, and Two Good",
+      "regex_pattern": "^(?:0{1,2})?036632\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Activia",
+      "gs1_prefix": "3033490",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Danone)",
+      "typical_usage_products": "European Activia probiotic yogurts and drinkable yogurts",
+      "regex_pattern": "^[0-8]?3033490\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Activia",
+      "gs1_prefix": "5410146",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Danone Belux)",
+      "typical_usage_products": "Belgian & Dutch Activia fruit and plain yogurt multipacks",
+      "regex_pattern": "^[0-8]?5410146\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Activia",
+      "gs1_prefix": "036632",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Danone North America)",
+      "typical_usage_products": "US Activia probiotic yogurt cups and dailies",
+      "regex_pattern": "^(?:0{1,2})?036632\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Actimel",
+      "gs1_prefix": "5410146",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Danone Belux - Rotselaar)",
+      "typical_usage_products": "European Actimel probiotic yogurt drink bottles (produced in Rotselaar, Belgium)",
+      "regex_pattern": "^[0-8]?5410146\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Actimel",
+      "gs1_prefix": "3033490",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Danone)",
+      "typical_usage_products": "French & European Actimel multipacks and kids ranges",
+      "regex_pattern": "^[0-8]?3033490\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Danette & Danonino (Petit Gervais)",
+      "gs1_prefix": "3033490",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Danone)",
+      "typical_usage_products": "Danette chilled dairy desserts and Danonino / Petit Gervais kids fromage frais",
+      "regex_pattern": "^[0-8]?3033490\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Danette & Danonino",
+      "gs1_prefix": "5410146",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Danone Belux)",
+      "typical_usage_products": "Benelux Danette puddings and Danonino cups",
+      "regex_pattern": "^[0-8]?5410146\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "HiPRO / YoPRO",
+      "gs1_prefix": "3033490",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Danone)",
+      "typical_usage_products": "High-protein yogurts, puddings, and protein drinks across Europe",
+      "regex_pattern": "^[0-8]?3033490\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Oikos & Dannon",
+      "gs1_prefix": "036632",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Danone North America)",
+      "typical_usage_products": "US Oikos Greek yogurt, Oikos Pro, and Dannon Light + Fit",
+      "regex_pattern": "^(?:0{1,2})?036632\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Alpro",
+      "gs1_prefix": "5411188",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Alpro Comm. VA - Ghent)",
+      "typical_usage_products": "Plant-based soy, oat, almond, and coconut drinks, yogurts, and desserts across Europe",
+      "regex_pattern": "^[0-8]?5411188\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Alpro",
+      "gs1_prefix": "5411188",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Belgium (Alpro Comm. VA)",
+      "typical_usage_products": "Small 250ml single-serve Alpro plant-based drinks",
+      "regex_pattern": "^(?:0{5,6})?5411188\\d{3}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Silk & So Delicious",
+      "gs1_prefix": "025293",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (WhiteWave / Danone North America)",
+      "typical_usage_products": "US Silk soy/almond/oat milks and creamers",
+      "regex_pattern": "^(?:0{1,2})?025293\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Silk & So Delicious",
+      "gs1_prefix": "744473",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (WhiteWave / Danone North America)",
+      "typical_usage_products": "So Delicious Dairy Free frozen desserts, yogurts, and coconut milks",
+      "regex_pattern": "^(?:0{1,2})?744473\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "International Delight & STōK",
+      "gs1_prefix": "041271",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Danone North America)",
+      "typical_usage_products": "US International Delight coffee creamers and STōK Cold Brew coffee",
+      "regex_pattern": "^(?:0{1,2})?041271\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Evian",
+      "gs1_prefix": "3068320",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (S.A. des Eaux Minérales d'Évian)",
+      "typical_usage_products": "Evian natural mineral water bottles (33cl, 50cl, 75cl, 1L, 1.5L) and multipacks",
+      "regex_pattern": "^[0-8]?3068320\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Evian",
+      "gs1_prefix": "079298",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Danone Waters of America)",
+      "typical_usage_products": "North American imported Evian water bottles and multipacks",
+      "regex_pattern": "^(?:0{1,2})?079298\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Volvic",
+      "gs1_prefix": "3057640",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Société des Eaux de Volvic / Danone)",
+      "typical_usage_products": "Volvic natural volcanic mineral water and Volvic Touch of Fruit",
+      "regex_pattern": "^[0-8]?3057640\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Badoit & La Salvetat",
+      "gs1_prefix": "3068320",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Danone Waters France)",
+      "typical_usage_products": "French sparkling mineral waters Badoit and La Salvetat",
+      "regex_pattern": "^[0-8]?3068320\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Żywiec Zdrój",
+      "gs1_prefix": "5900820",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland (Żywiec Zdrój S.A. / Danone)",
+      "typical_usage_products": "Polish bottled still and sparkling water",
+      "regex_pattern": "^[0-8]?5900820\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Aqua",
+      "gs1_prefix": "8886008",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Indonesia (PT Tirta Investama / Danone)",
+      "typical_usage_products": "Indonesian Aqua bottled water",
+      "regex_pattern": "^[0-8]?8886008\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Nutricia / Aptamil / Nutrilon",
+      "gs1_prefix": "8712400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Nutricia / Danone Specialized Nutrition)",
+      "typical_usage_products": "Nutrilon, Aptamil infant formulas, and Nutricia medical nutrition across Benelux/EU",
+      "regex_pattern": "^[0-8]?8712400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Nutricia / Aptamil / Cow & Gate",
+      "gs1_prefix": "5000309",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Nutricia Ltd / Danone)",
+      "typical_usage_products": "UK Aptamil and Cow & Gate infant milk formulas",
+      "regex_pattern": "^[0-8]?5000309\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Bledina",
+      "gs1_prefix": "3041090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Blédina SAS / Danone)",
+      "typical_usage_products": "French baby food jars, infant cereals, and toddler snacks",
+      "regex_pattern": "^[0-8]?3041090\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Happy Family Organics",
+      "gs1_prefix": "852697",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nurture Inc. / Danone)",
+      "typical_usage_products": "Happy Baby and Happy Tot organic baby food pouches and snacks",
+      "regex_pattern": "^(?:0{1,2})?852697\\d{6}$"
+    }
+  ]
+}

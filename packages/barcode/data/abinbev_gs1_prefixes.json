@@ -1,0 +1,215 @@
+{
+  "metadata": {
+    "conglomerate": "AB InBev",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:4010000|4072700|4100130|5010017|5410228|5410769|7501064|8710624)\\d{6}|(?:0{1,2})?(?:018200|078615|736040|796030|816751)\\d{6}|(?:0{5,6})?(?:541022)\\d{3})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "AB InBev Belgium (Global HQ)",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Anheuser-Busch InBev Belgium)",
+      "typical_usage_products": "Primary Belgian & European brewery prefix (Stella Artois, Jupiler, Leffe, Hoegaarden)",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "AB InBev Belgium (Multipacks / Returnables)",
+      "gs1_prefix": "541022",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Belgium (AB InBev Belgium)",
+      "typical_usage_products": "Single returnable glass bottles (25cl/33cl) sold in Belgian bars and crates",
+      "regex_pattern": "^(?:0{5,6})?541022\\d{2}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "AB InBev Germany",
+      "gs1_prefix": "4010000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Anheuser-Busch InBev Deutschland)",
+      "typical_usage_products": "German brewery prefix (Beck's, Franziskaner, Hasseroeder, Löwenbräu)",
+      "regex_pattern": "^[0-8]?4010000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "AB InBev Netherlands",
+      "gs1_prefix": "8710624",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (AB InBev Nederland)",
+      "typical_usage_products": "Dutch market Hertog Jan, Dommelsch, and Benelux distribution",
+      "regex_pattern": "^[0-8]?8710624\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "AB InBev UK (Budweiser Brewing Group)",
+      "gs1_prefix": "5010017",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (AB InBev UK)",
+      "typical_usage_products": "UK-brewed Stella Artois, Budweiser, and Boddingtons",
+      "regex_pattern": "^[0-8]?5010017\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Anheuser-Busch (US)",
+      "gs1_prefix": "018200",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Anheuser-Busch Companies)",
+      "typical_usage_products": "Primary North American brewery prefix (Budweiser, Bud Light, Michelob ULTRA, Busch)",
+      "regex_pattern": "^(?:0{1,2})?018200\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Stella Artois",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (AB InBev)",
+      "typical_usage_products": "Stella Artois cans, bottles, and supermarket multipacks",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Stella Artois",
+      "gs1_prefix": "078615",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Anheuser-Busch Import)",
+      "typical_usage_products": "North American imported Stella Artois bottles and cans",
+      "regex_pattern": "^(?:0{1,2})?078615\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Jupiler",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Piedboeuf / AB InBev)",
+      "typical_usage_products": "Jupiler Pils, Jupiler 0.0%, and Blue cans/crates in Benelux",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Budweiser & Bud Light",
+      "gs1_prefix": "018200",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Anheuser-Busch)",
+      "typical_usage_products": "US Budweiser, Bud Light, and Bud Zero cans/bottles",
+      "regex_pattern": "^(?:0{1,2})?018200\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Budweiser & Bud Light",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (AB InBev)",
+      "typical_usage_products": "European-brewed Budweiser cans and bottles",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Corona Extra / Corona Cero (Global ex-US)",
+      "gs1_prefix": "7501064",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Mexico (Grupo Modelo / AB InBev)",
+      "typical_usage_products": "Corona Extra, Corona Cero, Modelo Especial, and Pacifico outside the US",
+      "regex_pattern": "^[0-8]?7501064\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Michelob ULTRA",
+      "gs1_prefix": "018200",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Anheuser-Busch)",
+      "typical_usage_products": "Michelob ULTRA light lager cans and bottles",
+      "regex_pattern": "^(?:0{1,2})?018200\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Leffe",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Abbaye de Leffe / AB InBev)",
+      "typical_usage_products": "Leffe Blonde, Brune, Ruby, Triple, and 0.0% bottles and multipacks",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Hoegaarden",
+      "gs1_prefix": "5410228",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Brouwerij Hoegaarden / AB InBev)",
+      "typical_usage_products": "Hoegaarden Witbier, Rosée, and 0.0% bottles/cans",
+      "regex_pattern": "^[0-8]?5410228\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Tripel Karmeliet / Kwak / Deus (Bosteels)",
+      "gs1_prefix": "5410769",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Brouwerij Bosteels / AB InBev)",
+      "typical_usage_products": "Tripel Karmeliet, Pauwel Kwak, and DeuS Brut des Flandres bottles and gift packs",
+      "regex_pattern": "^[0-8]?5410769\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Beck's",
+      "gs1_prefix": "4100130",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Brauerei Beck & Co / AB InBev)",
+      "typical_usage_products": "Beck's Pils, Beck's Blue, and German export bottles/cans",
+      "regex_pattern": "^[0-8]?4100130\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Franziskaner & Spaten / Löwenbräu",
+      "gs1_prefix": "4072700",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Spaten-Franziskaner-Bräu / AB InBev)",
+      "typical_usage_products": "Franziskaner Weissbier, Spaten Münchner Hell, and Löwenbräu",
+      "regex_pattern": "^[0-8]?4072700\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Hertog Jan",
+      "gs1_prefix": "8710624",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Hertog Jan Brouwerij / AB InBev)",
+      "typical_usage_products": "Hertog Jan Pilsener, Grand Prestige, and specialty Dutch beers",
+      "regex_pattern": "^[0-8]?8710624\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Goose Island",
+      "gs1_prefix": "736040",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Goose Island Beer Co. / AB InBev)",
+      "typical_usage_products": "Goose IPA, 312 Urban Wheat Ale, and Bourbon County Stout",
+      "regex_pattern": "^(?:0{1,2})?736040\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Kona Brewing Co.",
+      "gs1_prefix": "796030",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kona Brewing / AB InBev)",
+      "typical_usage_products": "Big Wave Golden Ale, Longboard Island Lager, and Hanalei Island IPA",
+      "regex_pattern": "^(?:0{1,2})?796030\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Cutwater Spirits & NÜTRL",
+      "gs1_prefix": "816751",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Cutwater Spirits / AB InBev)",
+      "typical_usage_products": "Ready-to-drink canned cocktails and vodka seltzers",
+      "regex_pattern": "^(?:0{1,2})?816751\\d{6}$"
+    }
+  ]
+}
