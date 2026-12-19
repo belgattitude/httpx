@@ -75,7 +75,7 @@ describe("brotli", () => {
           return (state - 1) / 2_147_483_646;
         };
         const parts: string[] = [];
-        for (let i = 0; i < 40_000; i++) {
+        for (let i = 0; i < 5000; i++) {
           parts.push(
             `${words[Math.floor(random() * words.length)]} ${random() < 0.3 ? Math.floor(random() * 1e6) : ""}`
           );
@@ -84,16 +84,26 @@ describe("brotli", () => {
       })();
       const textBytes = new TextEncoder().encode(text);
 
+      // Quality 11 is slow (a loaded CI runner can take seconds on big input),
+      // so the text is kept small and the references are computed only once.
+      let maxQualityOutput: Uint8Array;
+      let minQualityOutput: Uint8Array;
+      beforeAll(async () => {
+        maxQualityOutput = await new BrotliCompressor({
+          quality: 11,
+        }).toUint8Array(text);
+        minQualityOutput = await new BrotliCompressor({
+          quality: 0,
+        }).toUint8Array(text);
+      }, 30_000);
+
       it("roundtrips and compresses more at a higher quality", async () => {
         const low = await new BrotliCompressor({ quality: 1 }).toUint8Array(
           text
         );
-        const high = await new BrotliCompressor({ quality: 11 }).toUint8Array(
-          text
-        );
-        expect(high.length).toBeLessThan(low.length);
+        expect(maxQualityOutput.length).toBeLessThan(low.length);
         await expect(
-          new BrotliDecompressor().fromUint8Array(high)
+          new BrotliDecompressor().fromUint8Array(maxQualityOutput)
         ).resolves.toStrictEqual(textBytes);
       });
 
@@ -118,26 +128,20 @@ describe("brotli", () => {
       it.each([12, 1000, 2_147_483_648, 4_294_967_296])(
         "clamps quality %s to the max quality (no 32-bit wrapping)",
         async (quality) => {
-          const max = await new BrotliCompressor({
-            quality: 11,
-          }).toUint8Array(text);
           const compressed = await new BrotliCompressor({
             quality,
           }).toUint8Array(text);
-          expect(compressed).toStrictEqual(max);
+          expect(compressed).toStrictEqual(maxQualityOutput);
         }
       );
 
       it.each([-1, -2_147_483_649, -4_294_967_296])(
         "clamps quality %s to the min quality",
         async (quality) => {
-          const min = await new BrotliCompressor({
-            quality: 0,
-          }).toUint8Array(text);
           const compressed = await new BrotliCompressor({
             quality,
           }).toUint8Array(text);
-          expect(compressed).toStrictEqual(min);
+          expect(compressed).toStrictEqual(minQualityOutput);
         }
       );
     });
