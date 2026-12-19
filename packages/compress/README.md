@@ -137,6 +137,30 @@ const compressor = new ZstdCompressor({ level: 19 }); // smaller output, slower
 
 `ZstdCompressor` and `ZstdDecompressor` expose the same methods as `Compressor` and `Decompressor`. Zstd payloads can only be decoded where zstd is supported, so use `isZstdSupported()` to fall back to `gzip` when the data must be portable.
 
+## Brotli (opt-in)
+
+`brotli` is **not** part of the main entry either. It lives in `@httpx/compress/brotli` and uses `CompressionStream('brotli')` when the runtime supports it (Node 24.7+, Bun, Deno), otherwise `node:zlib` (any supported Node version). Like zstd, the subpath is only exported for the `node`, `bun` and `deno` conditions, so bundling it for browsers, edge or workers fails at resolve time. Browsers other than Chromium-based ones support `CompressionStream('brotli')`, but cannot import this subpath.
+
+```typescript
+import {
+  BrotliCompressor,
+  BrotliDecompressor,
+  isBrotliSupported,
+} from "@httpx/compress/brotli";
+
+if (await isBrotliSupported()) {
+  const compressed = await new BrotliCompressor({ quality: 6 }).toEncodedString(
+    "Hello 🦆"
+  );
+  const original = await new BrotliDecompressor().fromEncodedString(compressed);
+}
+```
+
+`BrotliCompressor` accepts an optional `quality` (integer from 0 to 11, out-of-range values are clamped). Setting it uses `node:zlib`, since `CompressionStream` has no options.
+
+> [!WARNING]
+> Brotli's default quality is 11, which is very slow on Node (about 7 s for 9 MB, see the [benchmarks](./docs/benchmarks.md)). Set `quality` to 6 (a good general choice) unless the data is compressed once and read many times.
+
 ## Benchmarks
 
 > Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).

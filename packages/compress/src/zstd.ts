@@ -1,12 +1,18 @@
 import { Base64 } from "@httpx/encode";
 
+import {
+  hasStreamSupport,
+  loadNodeZlib,
+  runStream,
+  runZlib,
+  type Runner,
+  type ZlibCallback,
+} from "./codec-utils";
 import { globalCache } from "./global-cache";
 import {
   type EncodeStringOptions,
   supportedStringEncodings,
 } from "./string-encodings";
-
-type ZlibCallback = (err: Error | null, result: Uint8Array) => void;
 
 type ZlibZstd = {
   zstdCompress: (
@@ -18,46 +24,19 @@ type ZlibZstd = {
   constants: { ZSTD_c_compressionLevel: number };
 };
 
-const hasStreamSupport = (
+/** node:zlib, only if it exposes zstd */
+const loadZstdZlib = async (): Promise<ZlibZstd | null> => {
+  const mod = (await loadNodeZlib()) as Partial<ZlibZstd> | null;
+  return typeof mod?.zstdCompress === "function" &&
+    typeof mod.zstdDecompress === "function" &&
+    typeof mod.constants?.ZSTD_c_compressionLevel === "number"
+    ? (mod as ZlibZstd)
+    : null;
+};
+
+const hasZstdStream = (
   ctor: typeof CompressionStream | typeof DecompressionStream | undefined
-): boolean => {
-  if (ctor === undefined) {
-    return false;
-  }
-  try {
-    const instance = new ctor("zstd" as CompressionFormat);
-    return instance !== undefined;
-  } catch {
-    return false;
-  }
-};
-
-let zlibPromise: Promise<ZlibZstd | null> | undefined;
-
-/**
- * Lazily load node:zlib (node, bun, deno), only if it exposes zstd.
- * The specifier is hidden from bundlers so browser builds never try to resolve it.
- */
-const loadNodeZlib = (): Promise<ZlibZstd | null> => {
-  zlibPromise ??= (async () => {
-    try {
-      const specifier = "node:zlib";
-      const mod = (await import(
-        /* webpackIgnore: true */ /* @vite-ignore */ specifier
-      )) as Partial<ZlibZstd>;
-      return typeof mod.zstdCompress === "function" &&
-        typeof mod.zstdDecompress === "function" &&
-        typeof mod.constants?.ZSTD_c_compressionLevel === "number"
-        ? (mod as ZlibZstd)
-        : null;
-    } catch {
-      return null;
-    }
-  })();
-  return zlibPromise;
-};
-
-type Runner = (data: Uint8Array) => Promise<Uint8Array>;
+) => hasStreamSupport(ctor, "zstd");
 
 const resolveRunner = async (
   kind: "compress" | "decompress",
@@ -67,19 +46,16 @@ const resolveRunner = async (
   if (
     level === undefined &&
     kind === "compress" &&
-    hasStreamSupport(globalThis.CompressionStream)
+    hasZstdStream(globalThis.CompressionStream)
   ) {
     return (data) =>
       runStream(new CompressionStream("zstd" as CompressionFormat), data);
   }
-  if (
-    kind === "decompress" &&
-    hasStreamSupport(globalThis.DecompressionStream)
-  ) {
+  if (kind === "decompress" && hasZstdStream(globalThis.DecompressionStream)) {
     return (data) =>
       runStream(new DecompressionStream("zstd" as CompressionFormat), data);
   }
-  const zlib = await loadNodeZlib();
+  const zlib = await loadZstdZlib();
   if (zlib === null) {
     throw new Error(
       level === undefined
@@ -115,44 +91,13 @@ const resolveRunner = async (
  */
 export const isZstdSupported = async (): Promise<boolean> => {
   if (
-    hasStreamSupport(globalThis.CompressionStream) &&
-    hasStreamSupport(globalThis.DecompressionStream)
+    hasZstdStream(globalThis.CompressionStream) &&
+    hasZstdStream(globalThis.DecompressionStream)
   ) {
     return true;
   }
-  return (await loadNodeZlib()) !== null;
+  return (await loadZstdZlib()) !== null;
 };
-
-const runStream = async (
-  stream: CompressionStream | DecompressionStream,
-  data: Uint8Array
-): Promise<Uint8Array> => {
-  const readable = new ReadableStream({
-    start(controller) {
-      controller.enqueue(data);
-      controller.close();
-    },
-  });
-  return new Uint8Array(
-    await new Response(readable.pipeThrough(stream)).arrayBuffer()
-  );
-};
-
-const runZlib = (
-  fn: (buf: Uint8Array, cb: ZlibCallback) => void,
-  data: Uint8Array
-): Promise<Uint8Array> =>
-  // oxlint-disable-next-line promise/avoid-new
-  new Promise((resolve, reject) => {
-    // oxlint-disable-next-line promise/prefer-await-to-callbacks
-    fn(data, (err, result) => {
-      if (err) {
-        reject(err);
-        return;
-      }
-      resolve(new Uint8Array(result));
-    });
-  });
 
 const ZSTD_MIN_LEVEL = -131_072;
 const ZSTD_MAX_LEVEL = 22;
