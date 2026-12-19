@@ -1,5 +1,13 @@
 # @httpx/stable-hash
 
+## 0.6.2
+
+### Patch Changes
+
+- [#3005](https://github.com/belgattitude/httpx/pull/3005) [`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142) Thanks [@belgattitude](https://github.com/belgattitude)! - Build updated with typescript 7.1 dts
+- Updated dependencies [[`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142)]:
+  - @httpx/plain-object@2.4.2
+
 ## 0.6.1
 
 ### Patch Changes

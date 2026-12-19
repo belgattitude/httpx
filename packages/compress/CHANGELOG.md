@@ -1,5 +1,19 @@
 # @httpx/compress
 
+## 0.6.0
+
+### Minor Changes
+
+- [#3007](https://github.com/belgattitude/httpx/pull/3007) [`98a671c`](https://github.com/belgattitude/httpx/commit/98a671ca2410a5886afd8479a9aab0abbf8555c5) Thanks [@belgattitude](https://github.com/belgattitude)! - Add opt-in `@httpx/compress/brotli` subpath (`BrotliCompressor`, `BrotliDecompressor`, `isBrotliSupported`). Uses `CompressionStream('brotli')` when available, otherwise `node:zlib`, and exports only for the `node`, `bun` and `deno` conditions. `BrotliCompressor` accepts an optional `quality`. The main entry is unchanged and remains browser-safe.
+
+- [#3002](https://github.com/belgattitude/httpx/pull/3002) [`7aec830`](https://github.com/belgattitude/httpx/commit/7aec830fec85fc4fbb14d092f42bca427b816364) Thanks [@belgattitude](https://github.com/belgattitude)! - Add opt-in `@httpx/compress/zstd` subpath (`ZstdCompressor`, `ZstdDecompressor`, `isZstdSupported`). Uses `CompressionStream('zstd')` when available (bun), otherwise `node:zlib`. The main entry is unchanged and remains browser-safe. `ZstdCompressor` accepts an optional `level`.
+
+### Patch Changes
+
+- [#3005](https://github.com/belgattitude/httpx/pull/3005) [`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142) Thanks [@belgattitude](https://github.com/belgattitude)! - Build updated with typescript 7.1 dts
+- Updated dependencies [[`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142)]:
+  - @httpx/encode@0.4.2
+
 ## 0.5.1
 
 ### Patch Changes

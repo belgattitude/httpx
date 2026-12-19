@@ -1,5 +1,11 @@
 # @httpx/md5
 
+## 1.1.3
+
+### Patch Changes
+
+- [#3005](https://github.com/belgattitude/httpx/pull/3005) [`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142) Thanks [@belgattitude](https://github.com/belgattitude)! - Build updated with typescript 7.1 dts
+
 ## 1.1.2
 
 ### Patch Changes

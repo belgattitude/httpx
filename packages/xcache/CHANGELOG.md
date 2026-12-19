@@ -1,5 +1,16 @@
 # @httpx/xcache
 
+## 0.19.2
+
+### Patch Changes
+
+- [#3005](https://github.com/belgattitude/httpx/pull/3005) [`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142) Thanks [@belgattitude](https://github.com/belgattitude)! - Build updated with typescript 7.1 dts
+- Updated dependencies [[`98a671c`](https://github.com/belgattitude/httpx/commit/98a671ca2410a5886afd8479a9aab0abbf8555c5), [`7aec830`](https://github.com/belgattitude/httpx/commit/7aec830fec85fc4fbb14d092f42bca427b816364), [`cc49267`](https://github.com/belgattitude/httpx/commit/cc49267c234264d00aafe3112d1cbd276b7f7142)]:
+  - @httpx/compress@0.6.0
+  - @httpx/encode@0.4.2
+  - @httpx/lru@0.18.2
+  - @httpx/stable-hash@0.6.2
+
 ## 0.19.1
 
 ### Patch Changes
