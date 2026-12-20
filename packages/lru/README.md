@@ -54,41 +54,6 @@ lru.set("key1", "value1", 600_000); // 👈 expires after 50ms in development
 lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 ```
 
-### TimeLruCache clock
-
-By default the expiry is checked against `Date.now()` on every access (about 20 ns). The optional `clock` param lets you provide your own time source (epoch milliseconds): a cheaper clock makes `get()` about twice as fast, or a controlled clock simplifies tests.
-
-```typescript
-import { TimeLruCache } from "@httpx/lru";
-
-// 👉 Cached clock: refreshed at most once per millisecond (like lru-cache's ttlResolution)
-let cachedNow = Date.now();
-const refresh = () => {
-  cachedNow = Date.now();
-};
-const timer = setInterval(refresh, 1);
-timer.unref?.(); // don't keep node alive
-
-const lru = new TimeLruCache({
-  maxSize: 1000,
-  defaultTTL: 60_000,
-  clock: () => cachedNow,
-});
-
-// 👉 Controlled clock in tests
-let now = 0;
-const testLru = new TimeLruCache({
-  maxSize: 10,
-  defaultTTL: 100,
-  clock: () => now,
-});
-testLru.set("key", "value");
-now = 101;
-testLru.get("key"); // undefined
-```
-
-> The clock must return epoch milliseconds and never go backward. With a cached clock, an entry can be served after its ttl until the refresh callback actually runs (including during synchronous work that blocks the event loop), so the refresh period is not an upper bound. See [how it compares](#how-does-it-compare).
-
 ### TimeLruCache.getOrSet()
 
 Get an item from the cache, if the item doesn't exist or has expired it will create a new entry with the provided value or function and returns it.

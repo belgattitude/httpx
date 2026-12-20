@@ -25,11 +25,7 @@ The gain is mostly on Node. On Bun, speed is level (0.94x to 1.05x) except at 1M
 
 Numbers come from one machine (Apple Silicon), a synthetic workload and the median of 3 processes, so treat them as indicative.
 
-**New option**
-
-Optional `clock` param on `TimeLruCache` (default `Date.now`) to provide a cheaper time source, for example a cached clock which makes `get()` about twice as fast (28 ns to 13 ns on Node), or a controlled clock in tests.
-
 **Breaking-ish changes**
 
 - `maxSize` must now fit in a signed 32-bit integer (below 2^31 - 1), otherwise the constructor throws `Invalid maxSize`.
-- Bundle size grew: `TimeLruCache` 787 B to about 1 kB and `getOrCreateTimeLruCache` 870 B to about 1.1 kB (minified and brotlied).
+- Bundle size grew: `TimeLruCache` 787 B to about 1.1 kB and `getOrCreateTimeLruCache` 870 B to about 1.17 kB (minified and brotlied).

@@ -474,29 +474,6 @@ describe("slot reuse and re-entrant eviction", () => {
     expect(c.size).toBe(2);
     expect(c.has("a")).toBe(false);
   });
-
-  it("a throwing clock does not leak slots", () => {
-    let fail = false;
-    const c = new TimeLruCache<number>({
-      maxSize: 2,
-      defaultTTL: 1000,
-      clock: () => {
-        if (fail) {
-          throw new Error("clock");
-        }
-        return 1;
-      },
-    });
-    fail = true;
-    for (let i = 0; i < 100; i++) {
-      expect(() => c.set(`k${i}`, i)).toThrow("clock");
-    }
-    fail = false;
-    c.set("a", 1);
-    c.set("b", 2);
-    c.set("c", 3);
-    expect([...c].map(([k]) => k)).toStrictEqual(["b", "c"]);
-  });
 });
 
 describe("known limitation", () => {
@@ -686,23 +663,6 @@ describe("boundaries", () => {
       );
     }
   );
-
-  it("survives a clock that goes backwards, jumps and returns NaN", () => {
-    let now = 1000;
-    const c = new TimeLruCache<number>({
-      maxSize: 3,
-      defaultTTL: 100,
-      clock: () => now,
-    });
-    c.set("a", 1);
-    now = 500; // backwards
-    expect(c.get("a")).toBe(1);
-    now = Number.NaN; // NaN comparisons are false: never expired, never throws
-    expect(c.get("a")).toBe(1);
-    now = 1e15;
-    expect(c.get("a")).toBeUndefined();
-    expect(c.size).toBe(0);
-  });
 
   it("handles many clear/refill cycles", () => {
     const c = new TimeLruCache<number>({ maxSize: 5, defaultTTL: 100_000 });

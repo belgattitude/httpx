@@ -33,14 +33,6 @@ export type TimeLruCacheParams<
    * short lived cache in development.
    */
   maxTTL?: Milliseconds | undefined;
-  /**
-   * Optional function returning the current time (epoch milliseconds), called on
-   * every access to check the expiry. Defaults to `Date.now`. Provide a cheaper
-   * clock (ie: a time cached for a few ms, one timestamp per request) to speed up
-   * `get()`, at the price of a less precise expiry, or a controlled clock in tests.
-   * @default Date.now
-   */
-  clock?: (() => EpochTimeInMilliseconds) | undefined;
 };
 
 const resize = <T extends Float64Array | Int32Array>(
@@ -78,7 +70,6 @@ export class TimeLruCache<
 > implements ITimeLruCache<TValue, TKey> {
   readonly #maxSize: number;
   readonly #touchOnHas: boolean;
-  readonly #clock: () => EpochTimeInMilliseconds;
 
   readonly #ttl: Milliseconds;
   readonly #maxTTL: Milliseconds | undefined;
@@ -135,7 +126,6 @@ export class TimeLruCache<
       onEviction,
       defaultTTL,
       maxTTL,
-      clock = Date.now,
     } = params;
     assertMaxSize(maxSize);
     assertPositiveInteger(defaultTTL, "ttl");
@@ -143,7 +133,6 @@ export class TimeLruCache<
       assertPositiveInteger(maxTTL, "maxTTL");
     }
 
-    this.#clock = clock;
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
     this.#maxSize = maxSize;
@@ -193,7 +182,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return false;
     }
-    if (this.#expiries[slot]! < this.#clock()) {
+    if (this.#expiries[slot]! < Date.now()) {
       this.#expire(slot, key);
       return false;
     }
@@ -212,7 +201,6 @@ export class TimeLruCache<
       return false;
     }
 
-    // Before allocating: a throwing clock must not leak a slot
     const expiry = this.#getExpiry(ttl);
     const slot = this.#allocate();
     this.#keys[slot] = key;
@@ -233,7 +221,7 @@ export class TimeLruCache<
    * capped by maxTTL.
    */
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    return this.#clock() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    return Date.now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
   }
 
   get(key: TKey): TValue | undefined {
@@ -241,7 +229,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    if (this.#expiries[slot]! < this.#clock()) {
+    if (this.#expiries[slot]! < Date.now()) {
       this.#expire(slot, key);
       return undefined;
     }
@@ -281,9 +269,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    return this.#expiries[slot]! < this.#clock()
-      ? undefined
-      : this.#values[slot];
+    return this.#expiries[slot]! < Date.now() ? undefined : this.#values[slot];
   }
 
   /**
@@ -299,7 +285,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    const remaining = this.#expiries[slot]! - this.#clock();
+    const remaining = this.#expiries[slot]! - Date.now();
     return remaining < 0 ? undefined : remaining;
   }
 
