@@ -22,7 +22,7 @@ $ pnpm add @httpx/xcache
 - 🛑&nbsp; [Abort signal](#abort-signal) support (AbortController, timeouts, client disconnects).
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
-- 📐&nbsp; Lightweight (starts at [~4kB](#bundle-size), lru included).
+- 📐&nbsp; Lightweight (starts at [~4.6kB](#bundle-size), lru included).
 - 🛡️&nbsp; Tested on [node 22-26, bun, browser and cloudflare workers](#compatibility).
 - 🗝️&nbsp; Available in ESM.
 
@@ -1007,8 +1007,8 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                         | Size (compressed) |
 | ------------------------------------------------------ | ----------------: |
-| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.05kB |
-| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 7.43kB |
+| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.57kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 7.96kB |
 
 ## Compatibility
 

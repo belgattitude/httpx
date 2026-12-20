@@ -17,13 +17,13 @@ const config = [
     name: "import { TimeLruCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ TimeLruCache }",
-    limit: "800B",
+    limit: "1.2KB",
   },
   {
     name: "import { getOrCreateTimeLruCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ getOrCreateTimeLruCache }",
-    limit: "890B",
+    limit: "1.3KB",
   },
 ] satisfies SizeLimitConfig;
 

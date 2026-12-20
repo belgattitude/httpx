@@ -1,5 +1,11 @@
 ## Upgrade
 
+### Breaking changes in v0.19
+
+#### TimeLruCache.expiresIn() removed
+
+The `expiresIn()` method, deprecated since v0.17, has been removed from `TimeLruCache`, `NullTimeLruCache` and the `ITimeLruCache` interface. Use `expiresAt()` (see the migration example below).
+
 ### Breaking changes in v0.18
 
 #### ESM only and Node >= 22.12
@@ -10,7 +16,7 @@ The CJS build has been removed and the minimum Node version is now 22.12. Node 2
 
 #### TimeLruCache.expiresIn()
 
-`expiresIn()` is deprecated and will be removed in a future version. Use `expiresAt()`, which returns the expiry time (epoch milliseconds) of an entry, including expired entries not evicted yet.
+`expiresIn()` is deprecated (removed in v0.19). Use `expiresAt()`, which returns the expiry time (epoch milliseconds) of an entry, including expired entries not evicted yet.
 
 ```typescript
 // before
