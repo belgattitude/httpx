@@ -358,7 +358,7 @@ export class TimeLruCache<
       // entry is still cached, else the link saved before yielding
       slot = this.#cache.get(key) === slot ? this.#prev[slot]! : saved;
       // Skip the slots released meanwhile (delete, clear): a released slot keeps its last link
-      while (slot !== NIL && this.#keys[slot] === undefined) {
+      while (slot !== NIL && this.#cache.get(this.#keys[slot]!) !== slot) {
         slot = this.#prev[slot]!;
       }
     }
@@ -367,9 +367,12 @@ export class TimeLruCache<
   /** Evict an expired entry: callback first, then removal (same order as before) */
   #expire(slot: number, key: TKey): void {
     this.#onEviction?.(key, this.#values[slot]!);
-    this.#unlink(slot);
-    this.#cache.delete(key);
-    this.#release(slot);
+    // The callback may have removed the entry (delete, clear): never release a slot twice
+    if (this.#cache.get(key) === slot) {
+      this.#unlink(slot);
+      this.#cache.delete(key);
+      this.#release(slot);
+    }
   }
 
   /** Take a free slot, growing the typed arrays when needed */
@@ -386,7 +389,13 @@ export class TimeLruCache<
   }
 
   #grow(): void {
-    const capacity = Math.min(this.#prev.length * 2, this.#maxSize + 1);
+    const { length } = this.#prev;
+    // Normally capped at maxSize + 1, but a re-entrant onEviction (a set() called
+    // from the callback, while the evicted slot is still in use) needs more slots
+    const capacity =
+      length > this.#maxSize
+        ? length * 2
+        : Math.min(length * 2, this.#maxSize + 1);
     this.#expiries = resize(this.#expiries, capacity);
     this.#prev = resize(this.#prev, capacity);
     this.#next = resize(this.#next, capacity);
@@ -443,7 +452,9 @@ export class TimeLruCache<
     const value = this.#values[slot]!;
     this.#unlink(slot);
     this.#onEviction?.(key, value);
-    this.#cache.delete(key);
-    this.#release(slot);
+    if (this.#cache.get(key) === slot) {
+      this.#cache.delete(key);
+      this.#release(slot);
+    }
   }
 }

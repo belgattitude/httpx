@@ -1,0 +1,97 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl -1 1`] = `
+{
+  "expiresAt": undefined,
+  "first": undefined,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl 0 1`] = `
+{
+  "expiresAt": undefined,
+  "first": 1,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl 0.5 1`] = `
+{
+  "expiresAt": undefined,
+  "first": 1,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl 1e+308 1`] = `
+{
+  "expiresAt": 1e+308,
+  "first": 1,
+  "later": 1,
+}
+`;
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl Infinity 1`] = `
+{
+  "expiresAt": Infinity,
+  "first": 1,
+  "later": 1,
+}
+`;
+
+exports[`odd inputs > Reference ttl edge cases (same behavior as each other) > set with ttl NaN 1`] = `
+{
+  "expiresAt": NaN,
+  "first": 1,
+  "later": 1,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl -1 1`] = `
+{
+  "expiresAt": undefined,
+  "first": undefined,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl 0 1`] = `
+{
+  "expiresAt": undefined,
+  "first": 1,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl 0.5 1`] = `
+{
+  "expiresAt": undefined,
+  "first": 1,
+  "later": undefined,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl 1e+308 1`] = `
+{
+  "expiresAt": 1e+308,
+  "first": 1,
+  "later": 1,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl Infinity 1`] = `
+{
+  "expiresAt": Infinity,
+  "first": 1,
+  "later": 1,
+}
+`;
+
+exports[`odd inputs > TimeLruCache ttl edge cases (same behavior as each other) > set with ttl NaN 1`] = `
+{
+  "expiresAt": NaN,
+  "first": 1,
+  "later": 1,
+}
+`;
