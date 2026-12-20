@@ -1,4 +1,4 @@
-import { DoublyLinkedNode } from "./doubly-linked-node";
+/* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the cache map or the linked lists */
 import type { LruCacheParams } from "./lru-cache";
 import type { ITimeLruCache } from "./time-lru-cache.interface";
 import type {
@@ -9,11 +9,13 @@ import type {
   SupportedCacheValues,
 } from "./types";
 
-type TimeLruCacheEntry<TValue, TKey extends BaseCacheKeyTypes = string> = {
-  value: TValue;
-  expiry: EpochTimeInMilliseconds;
-  node: DoublyLinkedNode<TValue, TKey>;
-};
+/**
+ * Entries live in parallel arrays addressed by a slot index, linked in a
+ * recency list through `Int32Array` prev/next. -1 means "no slot".
+ */
+const NIL = -1;
+const MAX_INT32 = 2_147_483_647;
+const INITIAL_CAPACITY = 16;
 
 export type TimeLruCacheParams<
   TValue extends SupportedCacheValues = SupportedCacheValues,
@@ -37,8 +39,19 @@ const assertPositiveInteger = (value: number, name: string): void => {
   }
 };
 
+const assertMaxSize = (value: number): void => {
+  assertPositiveInteger(value, "maxSize");
+  // One extra slot is needed while a new entry is inserted before the tail is evicted
+  if (value >= MAX_INT32) {
+    throw new TypeError("Invalid maxSize");
+  }
+};
+
 /**
- * Double linked list based lru cache that supports get in O(1) and time to live for each entry
+ * Lru cache that supports get in O(1) and time to live for each entry.
+ *
+ * Entries are stored in parallel arrays (typed arrays for the recency links and expiry)
+ * addressed by a slot index, instead of one linked node object per entry.
  */
 export class TimeLruCache<
   TValue extends SupportedCacheValues = SupportedCacheValues,
@@ -52,9 +65,21 @@ export class TimeLruCache<
 
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
-  readonly #cache: Map<TKey, TimeLruCacheEntry<TValue, TKey>>;
-  #head: DoublyLinkedNode<TValue, TKey> | null = null;
-  #tail: DoublyLinkedNode<TValue, TKey> | null = null;
+  /** key -> slot index */
+  readonly #cache: Map<TKey, number>;
+  readonly #keys: TKey[] = [];
+  readonly #values: TValue[] = [];
+  #expiries: Float64Array;
+  #prev: Int32Array;
+  #next: Int32Array;
+  /** Most recently used slot */
+  #head = NIL;
+  /** Least recently used slot */
+  #tail = NIL;
+  /** Top of the free slots stack (chained through #next) */
+  #free = NIL;
+  /** Slots in [0, #used) were handed out at least once */
+  #used = 0;
 
   /**
    * Create a new LruCache instance
@@ -88,7 +113,7 @@ export class TimeLruCache<
       defaultTTL,
       maxTTL,
     } = params;
-    assertPositiveInteger(maxSize, "maxSize");
+    assertMaxSize(maxSize);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
@@ -100,6 +125,11 @@ export class TimeLruCache<
     this.#ttl = defaultTTL;
     this.#maxTTL = maxTTL;
     this.#cache = new Map();
+    // Lazy allocation: the typed arrays grow (doubling, capped at maxSize + 1)
+    const capacity = Math.min(INITIAL_CAPACITY, maxSize + 1);
+    this.#expiries = new Float64Array(capacity);
+    this.#prev = new Int32Array(capacity);
+    this.#next = new Int32Array(capacity);
   }
 
   /**
@@ -123,49 +153,45 @@ export class TimeLruCache<
   clear(): number {
     const { size } = this.#cache;
     this.#cache.clear();
-    this.#head = null;
-    this.#tail = null;
+    this.#keys.length = 0;
+    this.#values.length = 0;
+    this.#head = NIL;
+    this.#tail = NIL;
+    this.#free = NIL;
+    this.#used = 0;
     return size;
   }
 
   has(key: TKey, options?: LruCacheHasOptions): boolean {
-    const value = this.#cache.get(key);
-    const hasEntry = value !== undefined;
-    const hasExpired = hasEntry && value.expiry < Date.now();
-
-    if (hasExpired) {
-      if (this.#onEviction) {
-        this.#onEviction(key, value.value);
-      }
-      this.#removeNode(value.node);
-      this.#cache.delete(key);
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return false;
     }
-
-    if (hasEntry && (options?.touch ?? this.#touchOnHas)) {
-      this.#moveToHead(value.node);
+    if (this.#expiries[slot]! < Date.now()) {
+      this.#expire(slot, key);
+      return false;
     }
-    return hasEntry;
+    if (options?.touch ?? this.#touchOnHas) {
+      this.#moveToHead(slot);
+    }
+    return true;
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
     const existing = this.#cache.get(key);
     if (existing !== undefined) {
-      existing.value = value;
-      existing.expiry = this.#getExpiry(ttl);
-      this.#moveToHead(existing.node);
+      this.#values[existing] = value;
+      this.#expiries[existing] = this.#getExpiry(ttl);
+      this.#moveToHead(existing);
       return false;
     }
 
-    const newNode = new DoublyLinkedNode(key);
-    const data: TimeLruCacheEntry<TValue, TKey> = {
-      value,
-      expiry: this.#getExpiry(ttl),
-      node: newNode,
-    };
-
-    this.#cache.set(key, data);
-    this.#moveToHead(newNode);
+    const slot = this.#allocate();
+    this.#keys[slot] = key;
+    this.#values[slot] = value;
+    this.#expiries[slot] = this.#getExpiry(ttl);
+    this.#cache.set(key, slot);
+    this.#pushHead(slot);
 
     if (this.#cache.size > this.#maxSize) {
       this.#removeTail();
@@ -182,22 +208,18 @@ export class TimeLruCache<
   }
 
   get(key: TKey): TValue | undefined {
-    const data = this.#cache.get(key);
-    if (data === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    if (data.expiry < Date.now()) {
-      if (this.#onEviction) {
-        this.#onEviction(key, data.value);
-      }
-      this.#removeNode(data.node);
-      this.#cache.delete(key);
+    if (this.#expiries[slot]! < Date.now()) {
+      this.#expire(slot, key);
       return undefined;
     }
 
-    this.#moveToHead(data.node);
+    this.#moveToHead(slot);
 
-    return data.value;
+    return this.#values[slot];
   }
 
   getOrSet<T extends TValue>(
@@ -226,11 +248,11 @@ export class TimeLruCache<
   }
 
   peek(key: TKey): TValue | undefined {
-    const val = this.#cache.get(key);
-    if (val === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    return val.expiry < Date.now() ? undefined : val.value;
+    return this.#expiries[slot]! < Date.now() ? undefined : this.#values[slot];
   }
 
   /**
@@ -242,11 +264,11 @@ export class TimeLruCache<
    * items not evicted yet.
    */
   expiresIn(key: TKey): Milliseconds | undefined {
-    const val = this.#cache.get(key);
-    if (val === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    const remaining = val.expiry - Date.now();
+    const remaining = this.#expiries[slot]! - Date.now();
     return remaining < 0 ? undefined : remaining;
   }
 
@@ -256,16 +278,19 @@ export class TimeLruCache<
    * Doesn't mark the item as recently used nor evict expired items.
    */
   expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
-    return this.#cache.get(key)?.expiry;
+    const slot = this.#cache.get(key);
+    return slot === undefined ? undefined : this.#expiries[slot];
   }
 
   delete(key: TKey): boolean {
-    const node = this.#cache.get(key)?.node;
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return false;
     }
-    this.#removeNode(node);
-    return this.#cache.delete(key);
+    this.#unlink(slot);
+    this.#cache.delete(key);
+    this.#release(slot);
+    return true;
   }
 
   /**
@@ -301,56 +326,110 @@ export class TimeLruCache<
    * ```
    */
   *[Symbol.iterator](): IterableIterator<[TKey, TValue]> {
-    let current = this.#tail;
+    let slot = this.#tail;
 
-    while (current) {
-      const data = this.#cache.get(current.key);
-      if (data !== undefined) {
-        yield [current.key, data.value];
-      }
-      current = current.prev;
+    while (slot !== NIL) {
+      // Read the next slot first: the consumer may delete the yielded entry
+      const previous = this.#prev[slot]!;
+      yield [this.#keys[slot]!, this.#values[slot]!];
+      slot = previous;
     }
   }
 
-  #moveToHead(node: DoublyLinkedNode<TValue, TKey>): void {
-    if (node === this.#head) {
+  /** Evict an expired entry: callback first, then removal (same order as before) */
+  #expire(slot: number, key: TKey): void {
+    if (this.#onEviction) {
+      this.#onEviction(key, this.#values[slot]!);
+    }
+    this.#unlink(slot);
+    this.#cache.delete(key);
+    this.#release(slot);
+  }
+
+  /** Take a free slot, growing the typed arrays when needed */
+  #allocate(): number {
+    if (this.#free !== NIL) {
+      const slot = this.#free;
+      this.#free = this.#next[slot]!;
+      return slot;
+    }
+    if (this.#used === this.#prev.length) {
+      this.#grow();
+    }
+    return this.#used++;
+  }
+
+  #grow(): void {
+    const capacity = Math.min(this.#prev.length * 2, this.#maxSize + 1);
+    const expiries = new Float64Array(capacity);
+    const prev = new Int32Array(capacity);
+    const next = new Int32Array(capacity);
+    expiries.set(this.#expiries);
+    prev.set(this.#prev);
+    next.set(this.#next);
+    this.#expiries = expiries;
+    this.#prev = prev;
+    this.#next = next;
+  }
+
+  /** Return a slot to the free stack and drop the references held on it */
+  #release(slot: number): void {
+    this.#keys[slot] = undefined as unknown as TKey;
+    this.#values[slot] = undefined as unknown as TValue;
+    this.#next[slot] = this.#free;
+    this.#free = slot;
+  }
+
+  /** Link a detached slot at the head */
+  #pushHead(slot: number): void {
+    this.#prev[slot] = NIL;
+    this.#next[slot] = this.#head;
+    if (this.#head !== NIL) {
+      this.#prev[this.#head] = slot;
+    }
+    this.#head = slot;
+    if (this.#tail === NIL) {
+      this.#tail = slot;
+    }
+  }
+
+  #moveToHead(slot: number): void {
+    if (slot === this.#head) {
       return;
     }
-    this.#removeNode(node);
-    node.next = this.#head;
-    node.prev = null;
-    if (this.#head) {
-      this.#head.prev = node;
-    }
-    this.#head = node;
-    this.#tail ??= node;
+    this.#unlink(slot);
+    this.#pushHead(slot);
   }
 
-  #removeNode(node: DoublyLinkedNode<TValue, TKey>): void {
-    if (node.prev) {
-      node.prev.next = node.next;
+  #unlink(slot: number): void {
+    const prev = this.#prev[slot]!;
+    const next = this.#next[slot]!;
+    if (prev !== NIL) {
+      this.#next[prev] = next;
     }
-    if (node.next) {
-      node.next.prev = node.prev;
+    if (next !== NIL) {
+      this.#prev[next] = prev;
     }
-    if (node === this.#head) {
-      this.#head = node.next;
+    if (slot === this.#head) {
+      this.#head = next;
     }
-    if (node === this.#tail) {
-      this.#tail = node.prev;
+    if (slot === this.#tail) {
+      this.#tail = prev;
     }
   }
 
   #removeTail(): void {
-    if (this.#tail === null) {
+    const slot = this.#tail;
+    if (slot === NIL) {
       return;
     }
-    const tailKey = this.#tail.key;
-    const tailData = this.#cache.get(tailKey);
-    this.#removeNode(this.#tail);
-    if (this.#onEviction && tailData !== undefined) {
-      this.#onEviction(tailKey, tailData.value);
+    const key = this.#keys[slot]!;
+    const value = this.#values[slot]!;
+    this.#unlink(slot);
+    if (this.#onEviction) {
+      this.#onEviction(key, value);
     }
-    this.#cache.delete(tailKey);
+    this.#cache.delete(key);
+    this.#release(slot);
   }
 }
