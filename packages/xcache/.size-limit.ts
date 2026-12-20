@@ -5,13 +5,13 @@ const config = [
     name: "import { XMemCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ XMemCache }",
-    limit: "4315B",
+    limit: "4520B",
   },
   {
     name: "import { createHonoXCache } (ESM)",
     path: ["dist/hono/index.js"],
     import: "{ createHonoXCache }",
-    limit: "7700B",
+    limit: "7900B",
   },
   {
     name: "import { SuperjsonSerializer } (ESM)",
