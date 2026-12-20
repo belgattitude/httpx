@@ -474,6 +474,32 @@ describe("slot reuse and re-entrant eviction", () => {
     expect(c.size).toBe(2);
     expect(c.has("a")).toBe(false);
   });
+
+  it("an iterator suspended on the evicted entry keeps terminating", () => {
+    const seen: string[] = [];
+    const c: TimeLruCache<number> = new TimeLruCache<number>({
+      maxSize: 2,
+      defaultTTL: 100_000,
+      onEviction: (k) => {
+        if (k === "a" && it !== undefined) {
+          // resume the suspended iterator while "a" is being evicted
+          for (const [key] of { [Symbol.iterator]: () => it }) {
+            seen.push(key);
+            if (seen.length > 10) {
+              break;
+            }
+          }
+        }
+      },
+    });
+    c.set("a", 1);
+    c.set("b", 2);
+    const it: Iterator<[string, number]> | undefined = c[Symbol.iterator]();
+    expect(it.next().value?.[0]).toBe("a");
+    c.set("c", 3);
+    expect(seen.length).toBeLessThanOrEqual(10);
+    expect([...c].map(([k]) => k)).toStrictEqual(["b", "c"]);
+  });
 });
 
 describe("known limitation", () => {

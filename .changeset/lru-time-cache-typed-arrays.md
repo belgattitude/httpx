@@ -28,5 +28,6 @@ Numbers come from one machine (Apple Silicon), a synthetic workload and the medi
 **Breaking-ish changes**
 
 - `TimeLruCache.expiresIn()`, deprecated since v0.17, is removed (also on `NullTimeLruCache` and `ITimeLruCache`). Use `expiresAt()`, see UPGRADE.md.
+- Iterating while mutating: when the entry following the current one is deleted and its slot is reused by a new entry (`delete` of the next entries, then `set`), the iterator can skip the remaining entries instead of following them. Deleting or re-setting the current entry is handled. Iterating while mutating the cache is not supported by most LRU implementations.
 - `maxSize` must now fit in a signed 32-bit integer (below 2^31 - 1), otherwise the constructor throws `Invalid maxSize`.
 - Bundle size grew: `TimeLruCache` 787 B to about 1.07 kB and `getOrCreateTimeLruCache` 870 B to about 1.15 kB (minified and brotlied).

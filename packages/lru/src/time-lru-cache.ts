@@ -14,8 +14,6 @@ import type {
  * recency list through `Int32Array` prev/next. -1 means "no slot".
  */
 const NIL = -1;
-/** Link marker of a slot detached while its eviction callback runs */
-const DETACHED = -2;
 const MAX_INT32 = 2_147_483_647;
 const INITIAL_CAPACITY = 16;
 
@@ -431,22 +429,21 @@ export class TimeLruCache<
     }
   }
 
+  /** Whether a slot is currently part of the recency list */
+  #isLinked(slot: number): boolean {
+    const next = this.#next[slot]!;
+    return next === NIL ? this.#tail === slot : this.#prev[next] === slot;
+  }
+
   #removeTail(): void {
     const slot = this.#tail;
     const key = this.#keys[slot]!;
     const value = this.#values[slot]!;
     const born = this.#born[slot];
-    const prev = this.#prev[slot]!;
     this.#unlink(slot);
-    this.#prev[slot] = DETACHED;
     this.#onEviction?.(key, value);
-    // Still detached: give back the link a running iterator may follow
-    const relinked = this.#prev[slot] !== DETACHED;
-    if (!relinked) {
-      this.#prev[slot] = prev;
-    }
     if (this.#cache.get(key) === slot && this.#born[slot] === born) {
-      if (relinked) {
+      if (this.#isLinked(slot)) {
         // The callback relinked the victim (get, has with touch, set): detach it again
         this.#unlink(slot);
       }
