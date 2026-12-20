@@ -1,5 +1,16 @@
 # @httpx/memo-intl
 
+## 2.2.0
+
+### Minor Changes
+
+- [#3010](https://github.com/belgattitude/httpx/pull/3010) [`062e642`](https://github.com/belgattitude/httpx/commit/062e6426d00615687412f30b0c1c534dae1626f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Depends on the next `@httpx/lru` minor, the typed arrays based `TimeLruCache` (about 45% less memory per cached entry on Node, and faster `get` and `set`). No API change. The `@httpx/lru` range moves to the new minor, which is not satisfied by the previous 0.x one.
+
+### Patch Changes
+
+- Updated dependencies [[`062e642`](https://github.com/belgattitude/httpx/commit/062e6426d00615687412f30b0c1c534dae1626f7)]:
+  - @httpx/lru@0.19.0
+
 ## 2.1.2
 
 ### Patch Changes

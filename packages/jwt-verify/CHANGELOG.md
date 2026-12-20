@@ -1,5 +1,12 @@
 # @httpx/jwt-verify
 
+## 0.4.8
+
+### Patch Changes
+
+- Updated dependencies [[`062e642`](https://github.com/belgattitude/httpx/commit/062e6426d00615687412f30b0c1c534dae1626f7)]:
+  - @httpx/lru@0.19.0
+
 ## 0.4.7
 
 ### Patch Changes
