@@ -28,5 +28,4 @@ Numbers come from one machine (Apple Silicon), a synthetic workload and the medi
 **Breaking-ish changes**
 
 - `maxSize` must now fit in a signed 32-bit integer (below 2^31 - 1), otherwise the constructor throws `Invalid maxSize`.
-- Mutating the cache while iterating it may behave differently. Deleting the entry just yielded is safe.
 - Bundle size grew: `TimeLruCache` 787 B to 986 B and `getOrCreateTimeLruCache` 870 B to 1.06 kB (minified and brotlied).

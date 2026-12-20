@@ -33,6 +33,15 @@ export type TimeLruCacheParams<
   maxTTL?: Milliseconds | undefined;
 };
 
+const resize = <T extends Float64Array | Int32Array>(
+  array: T,
+  length: number
+): T => {
+  const resized = new (array.constructor as new (length: number) => T)(length);
+  resized.set(array);
+  return resized;
+};
+
 const assertPositiveInteger = (value: number, name: string): void => {
   if (!Number.isSafeInteger(value) || value < 1) {
     throw new TypeError(`Invalid ${name}`);
@@ -329,18 +338,22 @@ export class TimeLruCache<
     let slot = this.#tail;
 
     while (slot !== NIL) {
-      // Read the next slot first: the consumer may delete the yielded entry
-      const previous = this.#prev[slot]!;
-      yield [this.#keys[slot]!, this.#values[slot]!];
-      slot = previous;
+      const key = this.#keys[slot]!;
+      const saved = this.#prev[slot]!;
+      yield [key, this.#values[slot]!];
+      // The consumer may have mutated the cache: follow the live link when the
+      // entry is still cached, else the link saved before yielding
+      slot = this.#cache.get(key) === slot ? this.#prev[slot]! : saved;
+      // Skip the slots released meanwhile (delete, clear): a released slot keeps its last link
+      while (slot !== NIL && this.#keys[slot] === undefined) {
+        slot = this.#prev[slot]!;
+      }
     }
   }
 
   /** Evict an expired entry: callback first, then removal (same order as before) */
   #expire(slot: number, key: TKey): void {
-    if (this.#onEviction) {
-      this.#onEviction(key, this.#values[slot]!);
-    }
+    this.#onEviction?.(key, this.#values[slot]!);
     this.#unlink(slot);
     this.#cache.delete(key);
     this.#release(slot);
@@ -361,18 +374,11 @@ export class TimeLruCache<
 
   #grow(): void {
     const capacity = Math.min(this.#prev.length * 2, this.#maxSize + 1);
-    const expiries = new Float64Array(capacity);
-    const prev = new Int32Array(capacity);
-    const next = new Int32Array(capacity);
-    expiries.set(this.#expiries);
-    prev.set(this.#prev);
-    next.set(this.#next);
-    this.#expiries = expiries;
-    this.#prev = prev;
-    this.#next = next;
+    this.#expiries = resize(this.#expiries, capacity);
+    this.#prev = resize(this.#prev, capacity);
+    this.#next = resize(this.#next, capacity);
   }
 
-  /** Return a slot to the free stack and drop the references held on it */
   #release(slot: number): void {
     this.#keys[slot] = undefined as unknown as TKey;
     this.#values[slot] = undefined as unknown as TValue;
@@ -420,15 +426,10 @@ export class TimeLruCache<
 
   #removeTail(): void {
     const slot = this.#tail;
-    if (slot === NIL) {
-      return;
-    }
     const key = this.#keys[slot]!;
     const value = this.#values[slot]!;
     this.#unlink(slot);
-    if (this.#onEviction) {
-      this.#onEviction(key, value);
-    }
+    this.#onEviction?.(key, value);
     this.#cache.delete(key);
     this.#release(slot);
   }

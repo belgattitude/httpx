@@ -147,4 +147,77 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
     // the run must actually exercise evictions and expiries
     expect(refEvents.length).toBeGreaterThan(100);
   });
+
+  describe("mutating the cache while iterating", () => {
+    const keys = ["a", "b", "c", "d"];
+    const scenarios: Record<
+      string,
+      (cache: TimeLruCache<number> | ReferenceTimeLruCache<number>) => string[]
+    > = {
+      "deleting a later entry": (cache) => {
+        const seen: string[] = [];
+        for (const [key] of cache) {
+          seen.push(key);
+          if (key === "a") {
+            cache.delete("b");
+          }
+        }
+        return seen;
+      },
+      "deleting the yielded entry": (cache) => {
+        const seen: string[] = [];
+        for (const [key] of cache) {
+          seen.push(key);
+          cache.delete(key);
+        }
+        return seen;
+      },
+      "clearing the cache": (cache) => {
+        const seen: string[] = [];
+        for (const [key] of cache) {
+          seen.push(key);
+          if (key === "a") {
+            cache.clear();
+          }
+        }
+        return seen;
+      },
+      "deleting a later entry then setting a new key (slot reuse)": (cache) => {
+        const seen: string[] = [];
+        for (const [key] of cache) {
+          seen.push(key);
+          if (key === "a") {
+            cache.delete("b");
+            cache.set("z", 1);
+          }
+        }
+        return seen;
+      },
+      "deleting several later entries": (cache) => {
+        const seen: string[] = [];
+        for (const [key] of cache) {
+          seen.push(key);
+          if (key === "a") {
+            cache.delete("b");
+            cache.delete("c");
+          }
+        }
+        return seen;
+      },
+    };
+
+    it.each(Object.entries(scenarios))(
+      "behaves like the reference when %s",
+      (_, run) => {
+        const params = { maxSize: 10, defaultTTL: 1000 };
+        const cache = new TimeLruCache<number>(params);
+        const reference = new ReferenceTimeLruCache<number>(params);
+        for (const key of keys) {
+          cache.set(key, 1);
+          reference.set(key, 1);
+        }
+        expect(run(cache)).toStrictEqual(run(reference));
+      }
+    );
+  });
 });
