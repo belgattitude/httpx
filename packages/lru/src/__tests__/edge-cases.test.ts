@@ -423,6 +423,8 @@ describe("iterating while mutating, compared with the reference", () => {
       const expected = run(
         new ReferenceTimeLruCache<number>(params) as unknown as AnyCache
       );
+      expect(actual, `seed ${seed} runaway`).not.toContain("RUNAWAY");
+      expect(expected, `seed ${seed} runaway`).not.toContain("RUNAWAY");
       // the index based version may also yield entries added while iterating, never fewer
       expect(
         expected.filter((k) => !actual.includes(k)),
@@ -434,6 +436,67 @@ describe("iterating while mutating, compared with the reference", () => {
       ).toStrictEqual(expected);
     }
   }, 30_000);
+});
+
+describe("slot reuse and re-entrant eviction", () => {
+  it("iterating: deleting the yielded entry then setting it again keeps the successors", () => {
+    const c = new TimeLruCache<number>({ maxSize: 10, defaultTTL: 1000 });
+    for (const k of "abc") {
+      c.set(k, 1);
+    }
+    const seen: string[] = [];
+    for (const [k] of c) {
+      seen.push(k);
+      if (k === "a" && seen.length === 1) {
+        c.delete("a");
+        c.set("a", 2);
+      }
+    }
+    expect(seen).toStrictEqual(["a", "b", "c", "a"]);
+  });
+
+  it("onEviction touching the victim does not corrupt the recency list", () => {
+    const evicted: string[] = [];
+    const c: TimeLruCache<number> = new TimeLruCache<number>({
+      maxSize: 2,
+      defaultTTL: 100_000,
+      onEviction: (k) => {
+        evicted.push(k);
+        if (k === "a") {
+          c.get("a");
+        }
+      },
+    });
+    for (const k of "abcd") {
+      c.set(k, 1);
+    }
+    expect([...c].map(([k]) => k)).toStrictEqual(["c", "d"]);
+    expect(c.size).toBe(2);
+    expect(c.has("a")).toBe(false);
+  });
+
+  it("a throwing clock does not leak slots", () => {
+    let fail = false;
+    const c = new TimeLruCache<number>({
+      maxSize: 2,
+      defaultTTL: 1000,
+      clock: () => {
+        if (fail) {
+          throw new Error("clock");
+        }
+        return 1;
+      },
+    });
+    fail = true;
+    for (let i = 0; i < 100; i++) {
+      expect(() => c.set(`k${i}`, i)).toThrow("clock");
+    }
+    fail = false;
+    c.set("a", 1);
+    c.set("b", 2);
+    c.set("c", 3);
+    expect([...c].map(([k]) => k)).toStrictEqual(["b", "c"]);
+  });
 });
 
 describe("known limitation", () => {

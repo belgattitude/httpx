@@ -14,6 +14,8 @@ import type {
  * recency list through `Int32Array` prev/next. -1 means "no slot".
  */
 const NIL = -1;
+/** Link marker of a slot detached while its eviction callback runs */
+const DETACHED = -2;
 const MAX_INT32 = 2_147_483_647;
 const INITIAL_CAPACITY = 16;
 
@@ -88,6 +90,9 @@ export class TimeLruCache<
   readonly #keys: TKey[] = [];
   readonly #values: TValue[] = [];
   #expiries: Float64Array;
+  /** Unique id of the entry living in a slot (a reused slot gets a new one) */
+  #born: Float64Array;
+  #bornCounter = 0;
   #prev: Int32Array;
   #next: Int32Array;
   /** Most recently used slot */
@@ -148,6 +153,7 @@ export class TimeLruCache<
     // Lazy allocation: the typed arrays grow (doubling, capped at maxSize + 1)
     const capacity = Math.min(INITIAL_CAPACITY, maxSize + 1);
     this.#expiries = new Float64Array(capacity);
+    this.#born = new Float64Array(capacity);
     this.#prev = new Int32Array(capacity);
     this.#next = new Int32Array(capacity);
   }
@@ -206,10 +212,13 @@ export class TimeLruCache<
       return false;
     }
 
+    // Before allocating: a throwing clock must not leak a slot
+    const expiry = this.#getExpiry(ttl);
     const slot = this.#allocate();
     this.#keys[slot] = key;
     this.#values[slot] = value;
-    this.#expiries[slot] = this.#getExpiry(ttl);
+    this.#expiries[slot] = expiry;
+    this.#born[slot] = ++this.#bornCounter;
     this.#cache.set(key, slot);
     this.#pushHead(slot);
 
@@ -353,10 +362,15 @@ export class TimeLruCache<
     while (slot !== NIL) {
       const key = this.#keys[slot]!;
       const saved = this.#prev[slot]!;
+      const born = this.#born[slot];
       yield [key, this.#values[slot]!];
       // The consumer may have mutated the cache: follow the live link when the
-      // entry is still cached, else the link saved before yielding
-      slot = this.#cache.get(key) === slot ? this.#prev[slot]! : saved;
+      // very same entry is still cached (not deleted, nor replaced in a reused slot),
+      // else the link saved before yielding
+      slot =
+        this.#cache.get(key) === slot && this.#born[slot] === born
+          ? this.#prev[slot]!
+          : saved;
       // Skip the slots released meanwhile (delete, clear): a released slot keeps its last link
       while (slot !== NIL && this.#cache.get(this.#keys[slot]!) !== slot) {
         slot = this.#prev[slot]!;
@@ -366,9 +380,10 @@ export class TimeLruCache<
 
   /** Evict an expired entry: callback first, then removal (same order as before) */
   #expire(slot: number, key: TKey): void {
+    const born = this.#born[slot];
     this.#onEviction?.(key, this.#values[slot]!);
-    // The callback may have removed the entry (delete, clear): never release a slot twice
-    if (this.#cache.get(key) === slot) {
+    // The callback may have removed (or replaced) the entry: never release a slot twice
+    if (this.#cache.get(key) === slot && this.#born[slot] === born) {
       this.#unlink(slot);
       this.#cache.delete(key);
       this.#release(slot);
@@ -397,6 +412,7 @@ export class TimeLruCache<
         ? length * 2
         : Math.min(length * 2, this.#maxSize + 1);
     this.#expiries = resize(this.#expiries, capacity);
+    this.#born = resize(this.#born, capacity);
     this.#prev = resize(this.#prev, capacity);
     this.#next = resize(this.#next, capacity);
   }
@@ -450,11 +466,23 @@ export class TimeLruCache<
     const slot = this.#tail;
     const key = this.#keys[slot]!;
     const value = this.#values[slot]!;
+    const born = this.#born[slot];
+    const prev = this.#prev[slot]!;
     this.#unlink(slot);
+    this.#prev[slot] = DETACHED;
     this.#onEviction?.(key, value);
-    if (this.#cache.get(key) === slot) {
+    if (this.#cache.get(key) === slot && this.#born[slot] === born) {
+      if (this.#prev[slot] === DETACHED) {
+        this.#prev[slot] = prev;
+      } else {
+        // The callback relinked the victim (get, has with touch, set): detach it again
+        this.#unlink(slot);
+      }
       this.#cache.delete(key);
       this.#release(slot);
+    } else if (this.#prev[slot] === DETACHED && this.#born[slot] === born) {
+      // Removed by the callback: keep the link a running iterator may follow
+      this.#prev[slot] = prev;
     }
   }
 }

@@ -87,7 +87,7 @@ now = 101;
 testLru.get("key"); // undefined
 ```
 
-> The clock must return epoch milliseconds and never go backward. With a cached clock, an entry can be served slightly after its ttl (up to the refresh period), see [how it compares](#how-does-it-compare).
+> The clock must return epoch milliseconds and never go backward. With a cached clock, an entry can be served after its ttl until the refresh callback actually runs (including during synchronous work that blocks the event loop), so the refresh period is not an upper bound. See [how it compares](#how-does-it-compare).
 
 ### TimeLruCache.getOrSet()
 
