@@ -1,0 +1,214 @@
+import type { SieveCacheParams } from "./sieve-cache";
+import { SieveNodeWithExpiry } from "./sieve-node";
+import { SieveQueue } from "./sieve-queue";
+import type { ITimeSieveCache } from "./time-sieve-cache.interface";
+import type {
+  BaseCacheKeyTypes,
+  EpochTimeInMilliseconds,
+  Milliseconds,
+  SieveCacheHasOptions,
+  SupportedCacheValues,
+} from "./types";
+
+export type TimeSieveCacheParams<
+  TValue extends SupportedCacheValues = SupportedCacheValues,
+  TKey extends BaseCacheKeyTypes = string,
+> = SieveCacheParams<TValue, TKey> & {
+  /**
+   * Default time to live of an item, in milliseconds.
+   */
+  defaultTTL: Milliseconds;
+  /**
+   * Upper bound of the ttl, including the ones given to `set` / `getOrSet`.
+   */
+  maxTTL?: Milliseconds | undefined;
+};
+
+const assertPositiveInteger = (value: number, name: string): void => {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new TypeError(`Invalid ${name}`);
+  }
+};
+
+/**
+ * SIEVE cache with a time to live per item. Expired items are removed lazily
+ * (on `get`, `has`) or evicted like any other item.
+ *
+ * @example
+ * ```typescript
+ * import { TimeSieveCache } from '@httpx/sieve';
+ *
+ * const cache = new TimeSieveCache({ maxSize: 1000, defaultTTL: 60_000 });
+ * cache.set('🦄', 'cool');
+ * cache.set('short', 'lived', 1000);
+ * cache.expiresIn('short'); // ~1000
+ * ```
+ */
+export class TimeSieveCache<
+  TValue extends SupportedCacheValues = SupportedCacheValues,
+  TKey extends BaseCacheKeyTypes = string,
+> implements ITimeSieveCache<TValue, TKey> {
+  readonly #maxSize: number;
+  readonly #touchOnHas: boolean;
+  readonly #ttl: Milliseconds;
+  readonly #maxTTL: Milliseconds | undefined;
+  readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
+
+  readonly #cache = new Map<TKey, SieveNodeWithExpiry<TValue, TKey>>();
+  readonly #queue = new SieveQueue<SieveNodeWithExpiry<TValue, TKey>, TKey>();
+
+  constructor(params: TimeSieveCacheParams<TValue, TKey>) {
+    const {
+      maxSize,
+      touchOnHas = false,
+      onEviction,
+      defaultTTL,
+      maxTTL,
+    } = params;
+    assertPositiveInteger(maxSize, "maxSize");
+    assertPositiveInteger(defaultTTL, "ttl");
+    if (maxTTL !== undefined) {
+      assertPositiveInteger(maxTTL, "maxTTL");
+    }
+    this.#touchOnHas = touchOnHas;
+    this.#onEviction = onEviction;
+    this.#maxSize = maxSize;
+    this.#ttl = defaultTTL;
+    this.#maxTTL = maxTTL;
+  }
+
+  get params(): ITimeSieveCache["params"] {
+    return {
+      maxSize: this.#maxSize,
+      defaultTTL: this.#ttl,
+      ...(this.#maxTTL === undefined ? {} : { maxTTL: this.#maxTTL }),
+    };
+  }
+
+  get size(): number {
+    return this.#cache.size;
+  }
+
+  clear(): number {
+    const { size } = this.#cache;
+    this.#cache.clear();
+    this.#queue.clear();
+    return size;
+  }
+
+  has(key: TKey, options?: SieveCacheHasOptions): boolean {
+    const node = this.#cache.get(key);
+    if (node === undefined) {
+      return false;
+    }
+    if (node.expiry < Date.now()) {
+      this.#expire(node);
+      return false;
+    }
+    if (options?.touch ?? this.#touchOnHas) {
+      node.visited = true;
+    }
+    return true;
+  }
+
+  set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
+    const existing = this.#cache.get(key);
+    if (existing !== undefined) {
+      existing.value = value;
+      existing.expiry = this.#getExpiry(ttl);
+      existing.visited = true;
+      return false;
+    }
+    if (this.#cache.size >= this.#maxSize) {
+      this.#evict();
+    }
+    const node = new SieveNodeWithExpiry(key, value, this.#getExpiry(ttl));
+    this.#cache.set(key, node);
+    this.#queue.push(node);
+    return true;
+  }
+
+  get(key: TKey): TValue | undefined {
+    const node = this.#cache.get(key);
+    if (node === undefined) {
+      return undefined;
+    }
+    if (node.expiry < Date.now()) {
+      this.#expire(node);
+      return undefined;
+    }
+    node.visited = true;
+    return node.value;
+  }
+
+  getOrSet<T extends TValue>(
+    key: TKey,
+    valueOrFn: T | (() => T),
+    options?: {
+      ttl?: Milliseconds;
+      forceRevalidate?: boolean;
+    }
+  ): T {
+    const val = this.get(key);
+    if (val === undefined || options?.forceRevalidate === true) {
+      const value = typeof valueOrFn === "function" ? valueOrFn() : valueOrFn;
+      this.set(key, value as unknown as TValue, options?.ttl);
+      return value;
+    }
+    return val as unknown as T;
+  }
+
+  peek(key: TKey): TValue | undefined {
+    const node = this.#cache.get(key);
+    if (node === undefined) {
+      return undefined;
+    }
+    return node.expiry < Date.now() ? undefined : node.value;
+  }
+
+  expiresIn(key: TKey): Milliseconds | undefined {
+    const node = this.#cache.get(key);
+    if (node === undefined) {
+      return undefined;
+    }
+    const remaining = node.expiry - Date.now();
+    return remaining < 0 ? undefined : remaining;
+  }
+
+  expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
+    return this.#cache.get(key)?.expiry;
+  }
+
+  delete(key: TKey): boolean {
+    const node = this.#cache.get(key);
+    if (node === undefined) {
+      return false;
+    }
+    this.#queue.remove(node);
+    return this.#cache.delete(key);
+  }
+
+  *[Symbol.iterator](): IterableIterator<[TKey, TValue]> {
+    for (const node of this.#queue.fromOldest()) {
+      yield [node.key, node.value];
+    }
+  }
+
+  #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
+    return Date.now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+  }
+
+  #expire(node: SieveNodeWithExpiry<TValue, TKey>): void {
+    this.#queue.remove(node);
+    this.#cache.delete(node.key);
+    this.#onEviction?.(node.key, node.value);
+  }
+
+  #evict(): void {
+    const victim = this.#queue.selectVictim();
+    if (victim === null) {
+      return;
+    }
+    this.#expire(victim);
+  }
+}
