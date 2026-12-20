@@ -118,12 +118,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
           return [actual.peek(key), reference.peek(key)];
         }
         if (op < 0.8) {
-          return [
-            // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
-            [actual.expiresAt(key), actual.expiresIn(key)],
-            // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
-            [reference.expiresAt(key), reference.expiresIn(key)],
-          ];
+          return [actual.expiresAt(key), reference.expiresAt(key)];
         }
         if (op < 0.9) {
           return [actual.delete(key), reference.delete(key)];

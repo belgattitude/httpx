@@ -27,5 +27,6 @@ Numbers come from one machine (Apple Silicon), a synthetic workload and the medi
 
 **Breaking-ish changes**
 
+- `TimeLruCache.expiresIn()`, deprecated since v0.17, is removed (also on `NullTimeLruCache` and `ITimeLruCache`). Use `expiresAt()`, see UPGRADE.md.
 - `maxSize` must now fit in a signed 32-bit integer (below 2^31 - 1), otherwise the constructor throws `Invalid maxSize`.
-- Bundle size grew: `TimeLruCache` 787 B to about 1.1 kB and `getOrCreateTimeLruCache` 870 B to about 1.17 kB (minified and brotlied).
+- Bundle size grew: `TimeLruCache` 787 B to about 1.07 kB and `getOrCreateTimeLruCache` 870 B to about 1.15 kB (minified and brotlied).

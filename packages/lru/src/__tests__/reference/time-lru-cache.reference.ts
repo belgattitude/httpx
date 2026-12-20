@@ -235,23 +235,6 @@ export class ReferenceTimeLruCache<
   }
 
   /**
-   * Return the remaining time to live of an item in milliseconds, or
-   * undefined if the item doesn't exist or has expired. Doesn't mark the
-   * item as recently used nor evict expired items.
-   *
-   * @deprecated Use expiresAt, which also returns the expiry time of expired
-   * items not evicted yet.
-   */
-  expiresIn(key: TKey): Milliseconds | undefined {
-    const val = this.#cache.get(key);
-    if (val === undefined) {
-      return undefined;
-    }
-    const remaining = val.expiry - Date.now();
-    return remaining < 0 ? undefined : remaining;
-  }
-
-  /**
    * Return the expiry time of an item (epoch milliseconds), or undefined if
    * the item doesn't exist. Returned for expired items not evicted yet.
    * Doesn't mark the item as recently used nor evict expired items.

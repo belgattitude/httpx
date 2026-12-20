@@ -188,30 +188,8 @@ export interface ITimeLruCache<
   peek: (key: TKey) => TValue | undefined;
 
   /**
-   * Return the remaining time to live of an item in milliseconds, or
-   * undefined if the item doesn't exist or has expired.
-   *
-   * Like peek, it doesn't mark the item as recently used nor evict
-   * expired items.
-   *
-   * @example
-   * ```typescript
-   * import { TimeLruCache } from '@httpx/lru';
-   *
-   * const lru = new TimeLruCache({ maxSize: 10, defaultTTL: 1000 });
-   * lru.set('key1', 'value1', 500);
-   * lru.expiresIn('key1'); // 👈 ~500
-   * lru.expiresIn('unknown'); // 👈 undefined
-   * ```
-   *
-   * @deprecated Use expiresAt, which also returns the expiry time of expired
-   * items not evicted yet: `(lru.expiresAt(key) ?? 0) - Date.now()`.
-   */
-  expiresIn: (key: TKey) => Milliseconds | undefined;
-
-  /**
    * Return the expiry time of an item (epoch milliseconds), or undefined if
-   * the item doesn't exist. Unlike expiresIn, it's also returned for expired
+   * the item doesn't exist. It's also returned for expired
    * items that are still present (not evicted yet).
    *
    * Like peek, it doesn't mark the item as recently used nor evict

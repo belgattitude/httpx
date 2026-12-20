@@ -44,17 +44,14 @@ const resize = <T extends Float64Array | Int32Array>(
   return resized;
 };
 
-const assertPositiveInteger = (value: number, name: string): void => {
-  if (!Number.isSafeInteger(value) || value < 1) {
+/** The upper bound is exclusive (one extra slot is needed while a new entry is inserted before the tail is evicted) */
+const assertPositiveInteger = (
+  value: number,
+  name: string,
+  max = Infinity
+): void => {
+  if (!Number.isSafeInteger(value) || value < 1 || value >= max) {
     throw new TypeError(`Invalid ${name}`);
-  }
-};
-
-const assertMaxSize = (value: number): void => {
-  assertPositiveInteger(value, "maxSize");
-  // One extra slot is needed while a new entry is inserted before the tail is evicted
-  if (value >= MAX_INT32) {
-    throw new TypeError("Invalid maxSize");
   }
 };
 
@@ -127,7 +124,7 @@ export class TimeLruCache<
       defaultTTL,
       maxTTL,
     } = params;
-    assertMaxSize(maxSize);
+    assertPositiveInteger(maxSize, "maxSize", MAX_INT32);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
@@ -273,23 +270,6 @@ export class TimeLruCache<
   }
 
   /**
-   * Return the remaining time to live of an item in milliseconds, or
-   * undefined if the item doesn't exist or has expired. Doesn't mark the
-   * item as recently used nor evict expired items.
-   *
-   * @deprecated Use expiresAt, which also returns the expiry time of expired
-   * items not evicted yet.
-   */
-  expiresIn(key: TKey): Milliseconds | undefined {
-    const slot = this.#cache.get(key);
-    if (slot === undefined) {
-      return undefined;
-    }
-    const remaining = this.#expiries[slot]! - Date.now();
-    return remaining < 0 ? undefined : remaining;
-  }
-
-  /**
    * Return the expiry time of an item (epoch milliseconds), or undefined if
    * the item doesn't exist. Returned for expired items not evicted yet.
    * Doesn't mark the item as recently used nor evict expired items.
@@ -304,9 +284,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return false;
     }
-    this.#unlink(slot);
-    this.#cache.delete(key);
-    this.#release(slot);
+    this.#drop(slot, key);
     return true;
   }
 
@@ -370,10 +348,15 @@ export class TimeLruCache<
     this.#onEviction?.(key, this.#values[slot]!);
     // The callback may have removed (or replaced) the entry: never release a slot twice
     if (this.#cache.get(key) === slot && this.#born[slot] === born) {
-      this.#unlink(slot);
-      this.#cache.delete(key);
-      this.#release(slot);
+      this.#drop(slot, key);
     }
+  }
+
+  /** Unlink an entry, remove it from the map and free its slot */
+  #drop(slot: number, key: TKey): void {
+    this.#unlink(slot);
+    this.#cache.delete(key);
+    this.#release(slot);
   }
 
   /** Take a free slot, growing the typed arrays when needed */
@@ -457,18 +440,18 @@ export class TimeLruCache<
     this.#unlink(slot);
     this.#prev[slot] = DETACHED;
     this.#onEviction?.(key, value);
+    // Still detached: give back the link a running iterator may follow
+    const relinked = this.#prev[slot] !== DETACHED;
+    if (!relinked) {
+      this.#prev[slot] = prev;
+    }
     if (this.#cache.get(key) === slot && this.#born[slot] === born) {
-      if (this.#prev[slot] === DETACHED) {
-        this.#prev[slot] = prev;
-      } else {
+      if (relinked) {
         // The callback relinked the victim (get, has with touch, set): detach it again
         this.#unlink(slot);
       }
       this.#cache.delete(key);
       this.#release(slot);
-    } else if (this.#prev[slot] === DETACHED && this.#born[slot] === born) {
-      // Removed by the callback: keep the link a running iterator may follow
-      this.#prev[slot] = prev;
     }
   }
 }
