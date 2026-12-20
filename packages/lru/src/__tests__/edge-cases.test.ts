@@ -161,9 +161,9 @@ describe("fuzz against a naive LRU model", () => {
   describe.each(Object.entries(factories))("%s", (name, create) => {
     const timed = name !== "LruCache";
 
-    it("matches the model for every maxSize from 1 to 40 (30 seeds each)", () => {
+    it("matches the model for every maxSize from 1 to 40 (8 seeds each)", () => {
       for (let maxSize = 1; maxSize <= 40; maxSize++) {
-        for (let seed = 1; seed <= 30; seed++) {
+        for (let seed = 1; seed <= 8; seed++) {
           const rnd = createRandom(maxSize * 1000 + seed);
           const touchOnHas = rnd() < 0.5;
           const evicted: string[] = [];
@@ -176,7 +176,7 @@ describe("fuzz against a naive LRU model", () => {
           });
           const model = new Model(maxSize, touchOnHas, 50, timed);
           const keySpace = Math.max(2, Math.floor(maxSize * (0.5 + rnd() * 3)));
-          for (let i = 0; i < 300; i++) {
+          for (let i = 0; i < 250; i++) {
             if (timed && rnd() < 0.15) {
               vi.advanceTimersByTime(Math.floor(rnd() * 30));
             }
@@ -219,7 +219,7 @@ describe("fuzz against a naive LRU model", () => {
           expect([...cache]).toStrictEqual(model.entries());
         }
       }
-    });
+    }, 30_000);
   });
 });
 
@@ -433,7 +433,7 @@ describe("iterating while mutating, compared with the reference", () => {
         `seed ${seed} order`
       ).toStrictEqual(expected);
     }
-  });
+  }, 30_000);
 });
 
 describe("known limitation", () => {

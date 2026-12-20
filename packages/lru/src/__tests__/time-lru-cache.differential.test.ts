@@ -38,115 +38,120 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
     vi.useRealTimers();
   });
 
-  it.each(configs)("behaves identically for %o", (config) => {
-    const random = createRandom(1234 + config.maxSize);
-    const refEvents: string[] = [];
-    const newEvents: string[] = [];
-    // eslint-disable-next-line prefer-const -- assigned right after, used by callbacks
-    let reference: ReferenceTimeLruCache;
-    // eslint-disable-next-line prefer-const -- idem
-    let actual: TimeLruCache;
-    const params = {
-      maxSize: config.maxSize,
-      touchOnHas: config.touchOnHas,
-      defaultTTL: config.defaultTTL,
-      ...(config.maxTTL === undefined ? {} : { maxTTL: config.maxTTL }),
-    };
-    reference = new ReferenceTimeLruCache({
-      ...params,
-      onEviction: (k, v) => {
-        refEvents.push(
-          `${k}:${JSON.stringify(v)}@${reference.size}/${[...reference].length}`
-        );
-      },
-    });
-    actual = new TimeLruCache({
-      ...params,
-      onEviction: (k, v) => {
-        newEvents.push(
-          `${k}:${JSON.stringify(v)}@${actual.size}/${[...actual].length}`
-        );
-      },
-    });
+  it.each(configs)(
+    "behaves identically for %o",
+    (config) => {
+      const random = createRandom(1234 + config.maxSize);
+      const refEvents: string[] = [];
+      const newEvents: string[] = [];
+      // eslint-disable-next-line prefer-const -- assigned right after, used by callbacks
+      let reference: ReferenceTimeLruCache;
+      // eslint-disable-next-line prefer-const -- idem
+      let actual: TimeLruCache;
+      const params = {
+        maxSize: config.maxSize,
+        touchOnHas: config.touchOnHas,
+        defaultTTL: config.defaultTTL,
+        ...(config.maxTTL === undefined ? {} : { maxTTL: config.maxTTL }),
+      };
+      reference = new ReferenceTimeLruCache({
+        ...params,
+        onEviction: (k, v) => {
+          refEvents.push(
+            `${k}:${JSON.stringify(v)}@${reference.size}/${[...reference].length}`
+          );
+        },
+      });
+      actual = new TimeLruCache({
+        ...params,
+        onEviction: (k, v) => {
+          newEvents.push(
+            `${k}:${JSON.stringify(v)}@${actual.size}/${[...actual].length}`
+          );
+        },
+      });
 
-    const randomKey = () => `key${Math.floor(random() ** 2 * config.keySpace)}`;
-    const randomTtl = () => {
-      const r = random();
-      if (r < 0.5) {
-        return undefined;
-      }
-      return r < 0.8
-        ? 1 + Math.floor(random() * 20)
-        : 1 + Math.floor(random() * 300);
-    };
+      const randomKey = () =>
+        `key${Math.floor(random() ** 2 * config.keySpace)}`;
+      const randomTtl = () => {
+        const r = random();
+        if (r < 0.5) {
+          return undefined;
+        }
+        return r < 0.8
+          ? 1 + Math.floor(random() * 20)
+          : 1 + Math.floor(random() * 300);
+      };
 
-    // Each step returns [new implementation result, reference result]
-    const step = (i: number): [unknown, unknown] => {
-      const key = randomKey();
-      const op = random();
-      if (op < 0.22) {
-        const ttl = randomTtl();
-        return [
-          actual.set(key, `v${i}`, ttl),
-          reference.set(key, `v${i}`, ttl),
-        ];
-      }
-      if (op < 0.45) {
-        return [actual.get(key), reference.get(key)];
-      }
-      if (op < 0.57) {
-        const touch = random() < 0.5 ? undefined : random() < 0.5;
-        const options = touch === undefined ? undefined : { touch };
-        return [actual.has(key, options), reference.has(key, options)];
-      }
-      if (op < 0.67) {
-        const ttl = randomTtl();
-        const opts = {
-          forceRevalidate: random() < 0.2,
-          ...(ttl === undefined ? {} : { ttl }),
-        };
-        const compute = () => `computed${i}`;
-        return [
-          actual.getOrSet(key, compute, opts),
-          reference.getOrSet(key, compute, opts),
-        ];
-      }
-      if (op < 0.75) {
-        return [actual.peek(key), reference.peek(key)];
-      }
-      if (op < 0.8) {
-        return [
-          // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
-          [actual.expiresAt(key), actual.expiresIn(key)],
-          // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
-          [reference.expiresAt(key), reference.expiresIn(key)],
-        ];
-      }
-      if (op < 0.9) {
-        return [actual.delete(key), reference.delete(key)];
-      }
-      if (op < 0.905) {
-        return [actual.clear(), reference.clear()];
-      }
-      return [[...actual], [...reference]];
-    };
+      // Each step returns [new implementation result, reference result]
+      const step = (i: number): [unknown, unknown] => {
+        const key = randomKey();
+        const op = random();
+        if (op < 0.22) {
+          const ttl = randomTtl();
+          return [
+            actual.set(key, `v${i}`, ttl),
+            reference.set(key, `v${i}`, ttl),
+          ];
+        }
+        if (op < 0.45) {
+          return [actual.get(key), reference.get(key)];
+        }
+        if (op < 0.57) {
+          const touch = random() < 0.5 ? undefined : random() < 0.5;
+          const options = touch === undefined ? undefined : { touch };
+          return [actual.has(key, options), reference.has(key, options)];
+        }
+        if (op < 0.67) {
+          const ttl = randomTtl();
+          const opts = {
+            forceRevalidate: random() < 0.2,
+            ...(ttl === undefined ? {} : { ttl }),
+          };
+          const compute = () => `computed${i}`;
+          return [
+            actual.getOrSet(key, compute, opts),
+            reference.getOrSet(key, compute, opts),
+          ];
+        }
+        if (op < 0.75) {
+          return [actual.peek(key), reference.peek(key)];
+        }
+        if (op < 0.8) {
+          return [
+            // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
+            [actual.expiresAt(key), actual.expiresIn(key)],
+            // oxlint-disable-next-line typescript/no-deprecated -- still part of the public API
+            [reference.expiresAt(key), reference.expiresIn(key)],
+          ];
+        }
+        if (op < 0.9) {
+          return [actual.delete(key), reference.delete(key)];
+        }
+        if (op < 0.905) {
+          return [actual.clear(), reference.clear()];
+        }
+        return [[...actual], [...reference]];
+      };
 
-    for (let i = 0; i < 20_000; i++) {
-      if (random() < 0.3) {
-        vi.setSystemTime(Date.now() + Math.floor(random() * 15));
+      for (let i = 0; i < 20_000; i++) {
+        if (random() < 0.3) {
+          vi.setSystemTime(Date.now() + Math.floor(random() * 15));
+        }
+        const [actualResult, referenceResult] = step(i);
+        expect(actualResult).toStrictEqual(referenceResult);
+        expect(actual.size).toBe(reference.size);
+        expect(actual.size).toBeLessThanOrEqual(config.maxSize);
       }
-      const [actualResult, referenceResult] = step(i);
-      expect(actualResult).toStrictEqual(referenceResult);
-      expect(actual.size).toBe(reference.size);
-      expect(actual.size).toBeLessThanOrEqual(config.maxSize);
-    }
 
-    expect([...actual]).toStrictEqual([...reference]);
-    expect(newEvents).toStrictEqual(refEvents);
-    expect(actual.params).toStrictEqual(reference.params);
-    // the run must actually exercise evictions and expiries
-    expect(refEvents.length).toBeGreaterThan(100);
-  });
+      expect([...actual]).toStrictEqual([...reference]);
+      expect(newEvents).toStrictEqual(refEvents);
+      expect(actual.params).toStrictEqual(reference.params);
+      // the run must actually exercise evictions and expiries
+      expect(refEvents.length).toBeGreaterThan(100);
+    },
+    30_000
+  );
 
   describe("mutating the cache while iterating", () => {
     const keys = ["a", "b", "c", "d"];
