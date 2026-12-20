@@ -2,7 +2,7 @@
 "@httpx/lru": minor
 ---
 
-`TimeLruCache` is about 45% smaller in memory per entry on Node (35% on Bun), and on Node about 10 to 15% faster on `get` and 17% faster on `set` with eviction (on Bun `get` is level and `set` with eviction about 20% faster). It now stores its entries in typed arrays (`Int32Array` links, `Float64Array` expiry) instead of a linked node object and an entry object per item. The typed arrays start small and grow on demand, so a large `maxSize` does not allocate up front. LRU semantics, the public API and the `onEviction` timing are unchanged. `LruCache` is untouched.
+    `TimeLruCache` is about 45% smaller in memory per entry on Node (35% on Bun), and on Node about 10 to 15% faster on `get` and 17% faster on `set` with eviction (on Bun `get` is level and `set` with eviction about 20% faster). It now stores its entries in typed arrays (`Int32Array` links, `Float64Array` expiry) instead of a linked node object and an entry object per item. The typed arrays start small and grow on demand, so a large `maxSize` does not allocate up front. LRU semantics and the `onEviction` timing are unchanged, and the public API too, except for the removal of the deprecated `expiresIn()` (see below). `LruCache` is untouched.
 
 **Memory** (per entry, 1M entries, heap plus typed-array buffers after GC)
 
