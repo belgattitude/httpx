@@ -2,4 +2,31 @@
 "@httpx/lru": minor
 ---
 
-`TimeLruCache` now stores its entries in typed arrays instead of linked node objects: about 45% less memory per entry on Node (35% on Bun) and up to 2x faster there. The public API is unchanged, except that `maxSize` must now fit in a signed 32-bit integer. Size grew by about 200 B (986 B brotlied).
+`TimeLruCache` now stores its entries in typed arrays (`Int32Array` links, `Float64Array` expiry) instead of a linked node object and an entry object per item. The typed arrays start small and grow on demand, so a large `maxSize` does not allocate up front. LRU semantics, the public API and the `onEviction` timing are unchanged. `LruCache` is untouched.
+
+**Memory** (per entry, 1M entries, heap plus typed-array buffers after GC)
+
+| Runtime | Before | After                  |
+| ------- | ------ | ---------------------- |
+| Node 26 | 166 B  | 90 B (about 45% less)  |
+| Bun 1.5 | 162 B  | 105 B (about 35% less) |
+
+**Speed** (Mops/s, 2M operations on a Zipf workload, get then set on miss; hit ratios are identical)
+
+| Workload | Node before | Node after | Bun before | Bun after |
+| --- | --- | --- | --- | --- |
+| Zipf 1.0, 1k entries | 15.3 | 18.9 (1.24x) | 21.3 | 22.4 (1.05x) |
+| Zipf 1.0, 10k entries | 13.7 | 18.3 (1.34x) | 22.0 | 20.7 (0.94x) |
+| Zipf 0.8, 10k entries | 8.3 | 14.1 (1.70x) | 16.1 | 15.4 (0.96x) |
+| Zipf 1.0 + 30% scan, 10k | 10.5 | 15.0 (1.43x) | 19.4 | 18.2 (0.94x) |
+| Zipf 1.0, 1M entries | 9.0 | 20.2 (2.24x) | 16.9 | 20.5 (1.21x) |
+
+The gain is mostly on Node. On Bun, speed is level (0.94x to 1.05x) except at 1M entries.
+
+Numbers come from one machine (Apple Silicon), a synthetic workload and the median of 3 processes, so treat them as indicative.
+
+**Breaking-ish changes**
+
+- `maxSize` must now fit in a signed 32-bit integer (below 2^31 - 1), otherwise the constructor throws `Invalid maxSize`.
+- Mutating the cache while iterating it may behave differently. Deleting the entry just yielded is safe.
+- Bundle size grew: `TimeLruCache` 787 B to 986 B and `getOrCreateTimeLruCache` 870 B to 1.06 kB (minified and brotlied).
