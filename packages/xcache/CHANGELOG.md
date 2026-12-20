@@ -1,5 +1,11 @@
 # @httpx/xcache
 
+## 0.21.0
+
+### Minor Changes
+
+- [#3012](https://github.com/belgattitude/httpx/pull/3012) [`a5569ca`](https://github.com/belgattitude/httpx/commit/a5569ca955ada6e583494e8a1092b9d1079f6e0e) Thanks [@belgattitude](https://github.com/belgattitude)! - Extend the optional `hono` peer dependency range to support v5 (`^4.0.0 || ^5.0.0`).
+
 ## 0.20.0
 
 ### Minor Changes
