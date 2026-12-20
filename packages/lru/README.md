@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@httpx/lru?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/lru) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-lru-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Flru) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=22%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browsers&message=%3E96%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/lru?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/lru) [![license](https://img.shields.io/npm/l/@httpx/lru?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
 
-LRU cache optimized for performance and low memory usage. 2x-4x times faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) without [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 6 times smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). TimeLru is less than 700b. Lru less than 600b.
+LRU cache optimized for performance and low memory usage. 2x-4x times faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) without [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 6 times smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). TimeLru is about 1 KB. Lru less than 600b.
 
 ## Install
 
@@ -53,6 +53,41 @@ const lru = new TimeLruCache({
 lru.set("key1", "value1", 600_000); // 👈 expires after 50ms in development
 lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 ```
+
+### TimeLruCache clock
+
+By default the expiry is checked against `Date.now()` on every access (about 20 ns). The optional `clock` param lets you provide your own time source (epoch milliseconds): a cheaper clock makes `get()` about twice as fast, or a controlled clock simplifies tests.
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+// 👉 Cached clock: refreshed at most once per millisecond (like lru-cache's ttlResolution)
+let cachedNow = Date.now();
+const refresh = () => {
+  cachedNow = Date.now();
+};
+const timer = setInterval(refresh, 1);
+timer.unref?.(); // don't keep node alive
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  clock: () => cachedNow,
+});
+
+// 👉 Controlled clock in tests
+let now = 0;
+const testLru = new TimeLruCache({
+  maxSize: 10,
+  defaultTTL: 100,
+  clock: () => now,
+});
+testLru.set("key", "value");
+now = 101;
+testLru.get("key"); // undefined
+```
+
+> The clock must return epoch milliseconds and never go backward. With a cached clock, an entry can be served slightly after its ttl (up to the refresh period), see [how it compares](#how-does-it-compare).
 
 ### TimeLruCache.getOrSet()
 
@@ -433,9 +468,9 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                        | Size (brotli) |
 | ----------------------------------------------------- | ------------: |
 | `import { LruCache } from '@httpx/lru`                |        ~ 570B |
-| `import { TimeLruCache } from '@httpx/lru`            |        ~ 705B |
+| `import { TimeLruCache } from '@httpx/lru`            |       ~ 1.0KB |
 | `import { getOrCreateLruCache } from '@httpx/lru`     |        ~ 695B |
-| `import { getOrCreateTimeLruCache } from '@httpx/lru` |        ~ 785B |
+| `import { getOrCreateTimeLruCache } from '@httpx/lru` |       ~ 1.1KB |
 
 ## Upgrade
 

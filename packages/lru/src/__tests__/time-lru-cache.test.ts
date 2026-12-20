@@ -272,4 +272,51 @@ describe("TimeLruCache", () => {
       expect(val).toBe("newValue");
     });
   });
+
+  describe("clock", () => {
+    it("should use the provided clock instead of Date.now", () => {
+      let now = 5000;
+      const fn = vi.fn<(key: string, value: unknown) => void>();
+      const lru = new TimeLruCache({
+        maxSize: 3,
+        defaultTTL: HUNDRED_MILLIS,
+        clock: () => now,
+        onEviction: fn,
+      });
+      lru.set("default", "v");
+      lru.set("custom", "v", 4 * HUNDRED_MILLIS);
+      expect(lru.expiresAt("default")).toBe(5000 + HUNDRED_MILLIS);
+      // Date.now moving (fake timers) has no effect
+      vi.setSystemTime(10 * HUNDRED_MILLIS);
+      expect(lru.get("default")).toBe("v");
+      now = 5000 + HUNDRED_MILLIS;
+      expect(lru.has("default")).toBe(true);
+      now += 1;
+      expect(lru.peek("default")).toBeUndefined();
+      expect(lru.has("default")).toBe(false);
+      expect(fn).toHaveBeenCalledExactlyOnceWith("default", "v");
+      expect(lru.get("custom")).toBe("v");
+      expect(lru.getOrSet("default", "again")).toBe("again");
+      expect(lru.expiresAt("default")).toBe(now + HUNDRED_MILLIS);
+    });
+
+    it("should not be part of params", () => {
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: 1000,
+        clock: () => 0,
+      });
+      expect(lru.params).toStrictEqual({ maxSize: 2, defaultTTL: 1000 });
+    });
+
+    it("should fall back to Date.now when clock is undefined", () => {
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: HUNDRED_MILLIS,
+        clock: undefined,
+      });
+      lru.set("key", "v");
+      expect(lru.expiresAt("key")).toBe(HUNDRED_MILLIS);
+    });
+  });
 });
