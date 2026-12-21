@@ -1,5 +1,12 @@
 # @httpx/compress
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`d1dd718`](https://github.com/belgattitude/httpx/commit/d1dd718abd92cf01acf44677c68e1258adef8d12)]:
+  - @httpx/encode@0.5.0
+
 ## 0.6.0
 
 ### Minor Changes
