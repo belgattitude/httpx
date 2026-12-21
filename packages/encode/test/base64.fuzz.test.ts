@@ -38,9 +38,12 @@ const random = createRandom(42);
 // Valid base64 of random bytes, then 0 to 2 random mutations
 const inputs = Array.from({ length: 1500 }, () => {
   const bytes = Uint8Array.from({ length: random(20) }, () => random(256));
-  let input = Buffer.from(bytes).toString(
-    random(2) === 0 ? "base64" : "base64url"
-  );
+  // btoa() rather than Buffer, also available in browsers
+  const base64 = btoa(String.fromCodePoint(...bytes));
+  let input =
+    random(2) === 0
+      ? base64
+      : base64.replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
   for (let mutations = random(3); mutations > 0; mutations--) {
     const position = random(input.length + 1);
     const char =
@@ -75,7 +78,7 @@ const optionsList: Base64DecodeOptions[] = [
 
 const outcome = (fn: () => Uint8Array): string => {
   try {
-    return Buffer.from(fn()).toString("hex");
+    return fn().join(",");
   } catch {
     return "error";
   }
