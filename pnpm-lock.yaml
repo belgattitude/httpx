@@ -200,7 +200,7 @@ overrides:
   undici@>=7.0.0 <7.30.1: 8.14.1
   zod@<4.6.7: 4.6.7
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
-  minimatch@>=11.0.6 <=11.0.9: 11.0.13
+  minimatch@>=11.0.6 <=11.0.9: 11.0.17
   terser@>=5.0.0 <5.51.3: 5.51.4
 
 importers:
@@ -6726,12 +6726,12 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.13:
-    resolution: {integrity: sha512-qmuVbfOV3D3X9d8Ia1FHADJxE0oHHo8R1N39pZsHMt9cgAuiC2QuMeDRz7mUCQtnMq22HNmZ2J+GTcd2BLAi3A==}
-    engines: {node: 20 || >=22}
-
   minimatch@11.0.16:
     resolution: {integrity: sha512-+V9YhGJi435QZv1WWajVmqxhr9vRxPvsC0W4T7lV9LUNZsq+dfaVlQfIw7s8g9CPK4AVxEc312B92kspccZ2kg==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.17:
+    resolution: {integrity: sha512-ICN9QipDYZ/KUGbsdNS+0zVW66UiSPRXaYUAAaU3BrWAYJzEBrTgSiJRRpMGFu9is/GweEfIsrhT6+fSPZ0Wpw==}
     engines: {node: 20 || >=22}
 
   minimizer-webpack-plugin@5.16.2:
@@ -9028,7 +9028,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.13
+      minimatch: 11.0.17
     transitivePeerDependencies:
       - supports-color
 
@@ -10570,7 +10570,7 @@ snapshots:
       '@typescript-eslint/types': 8.76.0
       '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.13
+      minimatch: 11.0.17
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@7.1.2)
@@ -11542,7 +11542,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.13
+      minimatch: 11.0.17
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -11900,7 +11900,7 @@ snapshots:
 
   glob@15.0.5:
     dependencies:
-      minimatch: 11.0.16
+      minimatch: 11.0.17
       path-scurry: 4.1.2
 
   globby@11.1.0:
@@ -12959,12 +12959,12 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.13:
+  minimatch@11.0.16:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.5
 
-  minimatch@11.0.16:
+  minimatch@11.0.17:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.5
