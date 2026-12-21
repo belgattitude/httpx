@@ -1,4 +1,3 @@
-import { Base64Atob } from "../src/base64/base64.atob";
 import { Base64Node20 } from "../src/base64/base64.node20";
 import { Base64Purejs } from "../src/base64/base64.purejs";
 import { Base64Uint8Array } from "../src/base64/base64.uint8array";
@@ -18,13 +17,7 @@ const getExpectedImplementation = () => {
   if (hasBuffer) {
     return { name: "node20", ...Base64Node20 };
   }
-  return {
-    name: "purejs encode + atob decode",
-    encode: Base64Purejs.encode,
-    fromUint8Array: Base64Purejs.fromUint8Array,
-    decode: Base64Atob.decode,
-    toUint8Array: Base64Atob.toUint8Array,
-  };
+  return { name: "purejs", ...Base64Purejs };
 };
 
 describe("Base64 (index, fastest implementation)", () => {
@@ -57,13 +50,7 @@ describe.each([
 ])("Base64 (%s, fastest implementation without Buffer)", (_, base64) => {
   const expected = hasNativeBase64
     ? { name: "uint8array", ...Base64Uint8Array }
-    : {
-        name: "purejs encode + atob decode",
-        encode: Base64Purejs.encode,
-        fromUint8Array: Base64Purejs.fromUint8Array,
-        decode: Base64Atob.decode,
-        toUint8Array: Base64Atob.toUint8Array,
-      };
+    : { name: "purejs", ...Base64Purejs };
 
   it(`should pick the fastest implementation (${expected.name})`, () => {
     expect(base64.encode).toBe(expected.encode);

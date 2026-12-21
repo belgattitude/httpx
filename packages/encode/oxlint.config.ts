@@ -6,8 +6,8 @@ export default defineConfig({
   ignorePatterns: ["**/docs"],
   overrides: [
     {
-      // Base64 data and atob() binary strings only contain chars <= 0xff,
-      // charCodeAt is exact and always returns a number
+      // Base64 data and atob() binary strings: charCodeAt is exact for chars
+      // <= 0xff, larger ones are rejected by the decoder lookup
       files: ["src/base64/base64.purejs.ts", "src/base64/base64.atob.ts"],
       rules: {
         "unicorn/prefer-code-point": "off",

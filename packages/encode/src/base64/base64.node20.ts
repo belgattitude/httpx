@@ -2,9 +2,10 @@
 
 import { __httpx_encode_base64_cache } from "../cache/__httpx_encode_base64_cache.ts";
 import {
+  countPadding,
   decodeUtf8,
-  formatBase64Output,
   fromBase64Native,
+  getDecodeLength,
   prepareBase64Input,
 } from "./base64-helpers";
 import type {
@@ -21,13 +22,69 @@ import type {
 // need to check the input upfront.
 const isUint8ArrayBase64Supported = typeof Uint8Array.fromBase64 === "function";
 
-const base64ToBuffer = isUint8ArrayBase64Supported
+const base64ToBufferStrict = isUint8ArrayBase64Supported
   ? (input: string, options?: Base64DecodeOptions): Buffer => {
       const bytes = fromBase64Native(input, options);
       return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.length);
     }
   : (input: string, options?: Base64DecodeOptions): Buffer =>
       Buffer.from(prepareBase64Input(input, options), "base64");
+
+/**
+ * Fast path when no alphabet is specified (both are accepted, like Buffer).
+ *
+ * Each character Buffer skips (invalid, whitespace, '=' in the data) makes
+ * the output shorter than the input length implies: a matching length proves
+ * every character was decoded, without scanning the input with a regexp
+ * (~2-4x faster). With k skipped characters out of n, floor(3n / 4) and
+ * floor(3(n - k) / 4) only meet when k = 1 and n % 4 = 1, a length that is
+ * never valid: it takes the strict path. Only for ascii input: node <= 24
+ * truncates char codes above 255 (ie: 'Ł' is read as 'A').
+ */
+const base64ToBuffer = (
+  input: string,
+  options?: Base64DecodeOptions
+): Buffer => {
+  const padding = countPadding(input);
+  const dataLength = input.length - padding;
+  if (options?.alphabet !== undefined || dataLength % 4 === 1) {
+    return base64ToBufferStrict(input, options);
+  }
+  const buffer = Buffer.from(input, "base64");
+  if (
+    buffer.length !== Math.floor((dataLength * 3) / 4) ||
+    Buffer.byteLength(input, "utf8") !== input.length
+  ) {
+    // validates (throws) and handles whitespace
+    return base64ToBufferStrict(input, options);
+  }
+  const length = getDecodeLength(
+    dataLength,
+    padding,
+    input.charAt(dataLength - 1),
+    options?.lastChunkHandling
+  );
+  // A partial last chunk was dropped ("stop-before-partial")
+  return length === dataLength
+    ? buffer
+    : buffer.subarray(0, Math.floor((length * 3) / 4));
+};
+
+// Buffer encodes base64url natively, without padding
+const bufferToBase64 = (
+  buffer: Buffer,
+  options?: Base64EncodeOptions
+): string => {
+  const omitPadding = options?.omitPadding === true;
+  if (options?.alphabet === "base64url") {
+    const base64 = buffer.toString("base64url");
+    return omitPadding ? base64 : base64 + "==".slice((buffer.length + 2) % 3);
+  }
+  const base64 = buffer.toString("base64");
+  return omitPadding
+    ? base64.slice(0, base64.length - countPadding(base64))
+    : base64;
+};
 
 // On node 25+, TextEncoder + toBase64() is ~30% faster than Buffer and
 // supports the options natively
@@ -37,19 +94,14 @@ const stringToBase64 = isUint8ArrayBase64Supported
         .encode(input)
         .toBase64(options)
   : (input: string, options?: Base64EncodeOptions): string =>
-      formatBase64Output(
-        Buffer.from(input, "utf8").toString("base64"),
-        options
-      );
+      bufferToBase64(Buffer.from(input, "utf8"), options);
 
 const bytesToBase64 = isUint8ArrayBase64Supported
   ? (bytes: Uint8Array, options?: Base64EncodeOptions): string =>
       bytes.toBase64(options)
   : (bytes: Uint8Array, options?: Base64EncodeOptions): string =>
-      formatBase64Output(
-        Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString(
-          "base64"
-        ),
+      bufferToBase64(
+        Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
         options
       );
 
@@ -138,8 +190,9 @@ export const Base64Node20 = {
    * @throws Error when the input is not valid base64 according to the options
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/fromBase64#options
    */
-  toUint8Array: isUint8ArrayBase64Supported
-    ? fromBase64Native
-    : (input: string, options?: Base64DecodeOptions): Uint8Array<ArrayBuffer> =>
-        bufferToUint8Array(base64ToBuffer(input, options)),
+  toUint8Array: (
+    input: string,
+    options?: Base64DecodeOptions
+  ): Uint8Array<ArrayBuffer> =>
+    bufferToUint8Array(base64ToBuffer(input, options)),
 } as const satisfies Base64Encoder;
