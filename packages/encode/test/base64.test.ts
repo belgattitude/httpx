@@ -535,6 +535,108 @@ describe("Base64", () => {
     }
   );
 
+  // Fixes from js-base64 3.7.0 to 3.9.11 (CHANGELOG.md and test/), kept as
+  // regressions. Mixed alphabets are accepted on purpose (see `alphabet`).
+  describe.each(testRealms)("js-base64 regressions (%s)", (realm, encoder) => {
+    // GHSA-x596-vp4f-f58g: invalid characters are rejected, not stripped
+    it.each([
+      "!!!aGVsbG8=!!!",
+      "aGVsbG8$%^",
+      "aGVs\u000BbG8=",
+      "aGVsbG8===",
+      "aGV=sbG8",
+      "5bCP6aO85by+-",
+    ])("should reject %j (GHSA-x596-vp4f-f58g)", (input) => {
+      expect(() => encoder.decode(input)).toThrow(/Invalid Base64 input/);
+      expect(() => encoder.toUint8Array(input)).toThrow(/Invalid Base64 input/);
+    });
+
+    // Only ascii whitespace is skipped (3.9.9)
+    it.each(["ZG\u000BE=", "ZG\u00A0E=", "ZG\u3000E=", "Zm9v\u2028Yg=="])(
+      "should reject non ascii whitespace (%j)",
+      (input) => {
+        expect(() => encoder.toUint8Array(input)).toThrow(
+          /Invalid Base64 input/
+        );
+      }
+    );
+
+    it("should skip every ascii whitespace", () => {
+      expect(encoder.decode("\tZ\nG\fE\r= ")).toBe("da");
+    });
+
+    it.each(["Z", "Z=", "Z==", "ZA=", "ZGE==", "ZGFu=", "=", "Z=A=", "ZGFuA"])(
+      "should reject misplaced or missing padding (%j)",
+      (input) => {
+        expect(() => encoder.toUint8Array(input)).toThrow(
+          /Invalid Base64 input/
+        );
+      }
+    );
+
+    // "/=+$/ took a minute on this"
+    it("should reject a long run of '=' quickly", () => {
+      const input = `${"=".repeat(1_000_000)}A`;
+      expect(() => encoder.decode(input)).toThrow(/Invalid Base64 input/);
+      expect(() => encoder.toUint8Array(input)).toThrow(/Invalid Base64 input/);
+    });
+
+    // A validating regexp overflowed the stack from ~5M characters (3.9.8)
+    it("should decode 8M characters and reject an invalid tail", () => {
+      const input = "AAAA".repeat(2_000_000);
+      expect(encoder.toUint8Array(input)).toHaveLength(6_000_000);
+      expect(() => encoder.toUint8Array(`${input}A`)).toThrow(
+        /Invalid Base64 input/
+      );
+      expect(() => encoder.toUint8Array(`${input}*A==`)).toThrow(
+        /Invalid Base64 input/
+      );
+    });
+
+    // Around node's Buffer pool (8 KiB, used below 4 KiB): the result must
+    // own its ArrayBuffer (3.9.4 BufferSource, 3.9.7 long inputs)
+    it.each([511, 512, 513, 3071, 3072, 3073, 4095, 4096, 4097, 8192])(
+      "should round trip %i bytes in their own ArrayBuffer",
+      (length) => {
+        const bytes = Uint8Array.from(
+          { length },
+          (_, i) => (i * 131 + Math.floor(i / 256) * 17) % 256
+        );
+        const decoded = encoder.toUint8Array(encoder.fromUint8Array(bytes));
+        expect(decoded).toStrictEqual(bytes);
+        expect(decoded.byteOffset).toBe(0);
+        expect(decoded.buffer.byteLength).toBe(length);
+      }
+    );
+
+    // Lone surrogates are encoded as U+FFFD, like TextEncoder (3.9.3, 3.9.10)
+    it.each([
+      ["\uD800", "77+9"],
+      ["\uDBFF", "77+9"],
+      ["\uDC00", "77+9"],
+      ["\uDFFF", "77+9"],
+      ["a\uDFFFb", "Ye+/vWI="],
+      ["\uDC00\uD800", "77+977+9"],
+      ["\uD800\uD83D\uDE00", "77+98J+YgA=="],
+      ["\uD800F", "77+9Rg=="],
+      ["\uD7FF", "7Z+/"],
+      ["\uE000", "7oCA"],
+      ["\uD800\uDC00", "8JCAgA=="],
+      ["\uDBFF\uDFFF", "9I+/vw=="],
+    ])("should encode %j like TextEncoder", (text, base64) => {
+      expect(encoder.encode(text)).toBe(base64);
+    });
+
+    it.each([
+      ["8KCut+mHjuWutg==", "𠮷野家"],
+      ["8KCut-mHjuWutg", "𠮷野家"],
+      ["5bCP6aO85by+", "小飼弾"],
+      ["5bCP6aO85by-", "小飼弾"],
+    ])("should decode %j (standard and url safe)", (base64, text) => {
+      expect(encoder.decode(base64)).toBe(text);
+    });
+  });
+
   describe.each(testRealms)("Compatibility", (realm, encoder) => {
     describe(`With js-base64 (${realm})`, () => {
       const encoded = jsBase64.encode(string);
