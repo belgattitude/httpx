@@ -6,7 +6,7 @@ const config = [
     path: ["dist/index.js"],
     module: true,
     import: "{ Base64 }",
-    limit: "1800B",
+    limit: "1850B",
   },
   {
     name: "Only { Base64 } (index.uint8)",
@@ -33,19 +33,19 @@ const config = [
     name: "Only { Base64 } (purejs)",
     path: ["dist/base64/base64.purejs.js"],
     import: "{ Base64Purejs }",
-    limit: "1100B",
+    limit: "1300B",
   },
   {
     name: "Only { Base64 } (node20)",
     path: ["dist/base64/base64.node20.js"],
     import: "{ Base64Node20 }",
-    limit: "1000B",
+    limit: "1200B",
   },
   {
     name: "Only { Base64 } (atob)",
     path: ["dist/base64/base64.atob.js"],
     import: "{ Base64Atob }",
-    limit: "900B",
+    limit: "950B",
   },
   {
     name: "Only { Base64 } (uint8array)",

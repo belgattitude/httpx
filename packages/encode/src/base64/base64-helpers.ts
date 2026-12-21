@@ -1,5 +1,5 @@
 import { __httpx_encode_base64_cache } from "../cache/__httpx_encode_base64_cache.ts";
-import { base64Alphabet } from "./base64-alphabet";
+import { base64Alphabet, base64UrlAlphabet } from "./base64-alphabet";
 import type {
   Base64DecodeOptions,
   Base64DecodeTextOptions,
@@ -7,7 +7,7 @@ import type {
 } from "./base64.types";
 
 // ASCII whitespace, the ones skipped by Uint8Array.fromBase64
-const whitespaceRegexp = /[\t\n\f\r ]/g;
+export const whitespaceRegexp = /[\t\n\f\r ]/g;
 const charsRegexps = {
   any: /^[\w+/-]*={0,2}$/,
   base64: /^[\d+/A-Za-z]*={0,2}$/,
@@ -21,6 +21,17 @@ export const invalidBase64Error = (reason: string, cause?: unknown): Error =>
   );
 
 /**
+ * Number of trailing `=` padding characters, at most 2.
+ */
+export const countPadding = (input: string): number => {
+  const { length } = input;
+  if (input.codePointAt(length - 1) !== 61) {
+    return 0;
+  }
+  return input.codePointAt(length - 2) === 61 ? 2 : 1;
+};
+
+/**
  * Applies the encode options to a padded, standard alphabet, base64 string.
  */
 export const formatBase64Output = (
@@ -28,11 +39,68 @@ export const formatBase64Output = (
   options?: Base64EncodeOptions
 ): string => {
   let output =
-    options?.omitPadding === true ? base64.replace(/[=]{1,2}$/, "") : base64;
+    options?.omitPadding === true
+      ? base64.slice(0, base64.length - countPadding(base64))
+      : base64;
   if (options?.alphabet === "base64url") {
     output = output.replaceAll("+", "-").replaceAll("/", "_");
   }
   return output;
+};
+
+/**
+ * Applies the padding and `lastChunkHandling` rules of Uint8Array.fromBase64
+ * to base64 data that only contains alphabet characters.
+ *
+ * @param dataLength - number of characters, padding excluded
+ * @param padding - number of trailing `=` (0 to 2)
+ * @param lastChar - last data character, checked in strict mode
+ * @returns the number of characters to decode
+ * @throws Error when the padding or the last chunk are not valid
+ */
+export const getDecodeLength = (
+  dataLength: number,
+  padding: number,
+  lastChar: string,
+  lastChunkHandling: Base64DecodeOptions["lastChunkHandling"] = "loose"
+): number => {
+  const remainder = dataLength % 4;
+
+  if (padding === 0) {
+    if (remainder === 0) {
+      return dataLength;
+    }
+    if (lastChunkHandling === "stop-before-partial") {
+      return dataLength - remainder;
+    }
+    if (remainder === 1 || lastChunkHandling === "strict") {
+      throw invalidBase64Error("incomplete last chunk, padding is missing");
+    }
+    return dataLength;
+  }
+
+  if (remainder < 2 || (remainder === 3 && padding === 2)) {
+    throw invalidBase64Error("unexpected padding");
+  }
+  if (remainder === 2 && padding === 1) {
+    // ie: "Zm9vYg=", the second padding character is missing
+    if (lastChunkHandling === "stop-before-partial") {
+      return dataLength - remainder;
+    }
+    throw invalidBase64Error("incomplete padding");
+  }
+  // The 4 (or 2) low bits of the last character are not part of the output.
+  // Index in both alphabets: '-' and '_' are at 126 and 127, same low bits
+  // as '+' (62) and '/' (63).
+  if (
+    lastChunkHandling === "strict" &&
+    (base64Alphabet + base64UrlAlphabet).indexOf(lastChar) %
+      (remainder === 2 ? 16 : 4) !==
+      0
+  ) {
+    throw invalidBase64Error("non-zero padding bits");
+  }
+  return dataLength;
 };
 
 /**
@@ -47,11 +115,10 @@ export const prepareBase64Input = (
   options?: Base64DecodeOptions
 ): string => {
   const alphabet = options?.alphabet;
-  const lastChunkHandling = options?.lastChunkHandling ?? "loose";
   const charsRegexp = charsRegexps[alphabet ?? "any"];
   let compact = input;
   if (!charsRegexp.test(input)) {
-    // slow path, the input may contain whitespace (ie: MIME line breaks)
+    // the input may contain whitespace (ie: MIME line breaks)
     compact = input.replaceAll(whitespaceRegexp, "");
     if (compact === input || !charsRegexp.test(compact)) {
       throw invalidBase64Error("invalid character found");
@@ -61,42 +128,17 @@ export const prepareBase64Input = (
     compact = compact.replaceAll("-", "+").replaceAll("_", "/");
   }
   // the regexp guarantees at most 2 trailing '='
-  const data = compact.replace(/[=]{1,2}$/, "");
-  const padding = compact.length - data.length;
-  const remainder = data.length % 4;
-  const withoutLastChunk = (): string => data.slice(0, -remainder);
-
-  if (padding === 0) {
-    if (remainder === 0) {
-      return data;
-    }
-    if (lastChunkHandling === "stop-before-partial") {
-      return withoutLastChunk();
-    }
-    if (remainder === 1 || lastChunkHandling === "strict") {
-      throw invalidBase64Error("incomplete last chunk, padding is missing");
-    }
-    return data;
-  }
-
-  if (remainder < 2 || (remainder === 3 && padding === 2)) {
-    throw invalidBase64Error("unexpected padding");
-  }
-  if (remainder === 2 && padding === 1) {
-    // ie: "Zm9vYg=", the second padding character is missing
-    if (lastChunkHandling === "stop-before-partial") {
-      return withoutLastChunk();
-    }
-    throw invalidBase64Error("incomplete padding");
-  }
-  if (lastChunkHandling === "strict") {
-    const last = base64Alphabet.indexOf(data.at(-1) ?? "");
-    // the 4 (or 2) low bits of the last character are not part of the output
-    if (last % (remainder === 2 ? 16 : 4) !== 0) {
-      throw invalidBase64Error("non-zero padding bits");
-    }
-  }
-  return data;
+  const padding = countPadding(compact);
+  const dataLength = compact.length - padding;
+  return compact.slice(
+    0,
+    getDecodeLength(
+      dataLength,
+      padding,
+      compact.charAt(dataLength - 1),
+      options?.lastChunkHandling
+    )
+  );
 };
 
 /**
@@ -109,18 +151,17 @@ export const fromBase64Native = (
   input: string,
   options?: Base64DecodeOptions
 ): Uint8Array<ArrayBuffer> => {
+  // fromBase64() only accepts one alphabet at a time, both are accepted when
+  // none is specified: without '+' or '/' the url alphabet decodes the input
+  // as is, otherwise '-' and '_' are normalized. Scanning is cheaper than
+  // replacing.
+  const alphabet =
+    options?.alphabet ??
+    (input.includes("+") || input.includes("/") ? undefined : "base64url");
   try {
-    const alphabet = options?.alphabet;
     return Uint8Array.fromBase64(
-      // fromBase64() only accepts one alphabet at a time, accept both
-      // when no alphabet is specified
-      alphabet === undefined
-        ? input.replaceAll("-", "+").replaceAll("_", "/")
-        : input,
-      {
-        alphabet: alphabet ?? "base64",
-        lastChunkHandling: options?.lastChunkHandling ?? "loose",
-      }
+      alphabet ? input : input.replaceAll("-", "+").replaceAll("_", "/"),
+      { alphabet, lastChunkHandling: options?.lastChunkHandling }
     );
   } catch (error) {
     throw invalidBase64Error(

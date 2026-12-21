@@ -46,6 +46,14 @@ function bytesToBase64(bytes: Uint8Array) {
   return globalThis.btoa(chunks.join(""));
 }
 
+/**
+ * Base64 based on `atob()` / `btoa()`.
+ *
+ * @deprecated No longer used by `Base64`, the pure js implementation is
+ * faster on every runtime. Use `Base64` from `@httpx/encode`, or
+ * `Base64Purejs` from `@httpx/encode/base64/base64.purejs`. Will be removed
+ * in the next major version.
+ */
 export const Base64Atob = {
   /**
    * Encode a string (utf-8) to base64.

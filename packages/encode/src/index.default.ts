@@ -1,4 +1,5 @@
-import { getJsBase64, hasNativeBase64 } from "./base64/base64.select";
+import { Base64Purejs } from "./base64/base64.purejs";
+import { hasNativeBase64 } from "./base64/base64.select";
 import type { Base64Encoder } from "./base64/base64.types";
 import { Base64Uint8Array } from "./base64/base64.uint8array";
 
@@ -7,11 +8,12 @@ import { Base64Uint8Array } from "./base64/base64.uint8array";
  * (see bench/, 11 kB utf-8 string), Buffer is not considered:
  *
  * 1. Uint8Array.fromBase64 / toBase64: native, 2-3x faster in browsers.
- * 2. Otherwise pure js encode and atob() decode.
+ * 2. Otherwise pure js, faster than btoa() / atob() (they need extra
+ *    work for utf-8 and validation).
  */
 export const Base64: Base64Encoder = hasNativeBase64()
   ? Base64Uint8Array
-  : getJsBase64();
+  : Base64Purejs;
 
 export type {
   Base64Alphabet,
