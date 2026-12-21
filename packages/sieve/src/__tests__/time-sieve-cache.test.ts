@@ -16,10 +16,30 @@ describe("TimeSieveCache", () => {
 
   describe("ttlResolution", () => {
     it("should reject invalid values", () => {
-      for (const ttlResolution of [-1, 1.5, Number.NaN]) {
+      for (const ttlResolution of [0, -1, 1.5, Number.NaN, true]) {
         expect(
-          () => new TimeSieveCache({ maxSize: 1, defaultTTL: 1, ttlResolution })
+          () =>
+            new TimeSieveCache({
+              maxSize: 1,
+              defaultTTL: 1,
+              ttlResolution: ttlResolution as number,
+            })
         ).toThrow("Invalid ttlResolution");
+      }
+    });
+
+    it("should use an exact clock with false (the default)", () => {
+      for (const ttlResolution of [false, undefined] as const) {
+        vi.setSystemTime(1000);
+        const cache = new TimeSieveCache({
+          maxSize: 2,
+          defaultTTL: 5,
+          ttlResolution,
+        });
+        expect(cache.params).toStrictEqual({ maxSize: 2, defaultTTL: 5 });
+        cache.set("a", "v");
+        vi.setSystemTime(1006);
+        expect(cache.get("a")).toBeUndefined();
       }
     });
 

@@ -1,6 +1,12 @@
-/* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the cache map */
+/* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the map or the queue links */
 import type { SieveCacheParams } from "./sieve-cache";
-import { MAX_SLOTS, SieveSlots } from "./sieve-slots";
+import {
+  assertPositiveInteger,
+  INITIAL_CAPACITY,
+  MAX_SLOTS,
+  NIL,
+  resize,
+} from "./sieve-utils";
 import type { ITimeSieveCache } from "./time-sieve-cache.interface";
 import type {
   BaseCacheKeyTypes,
@@ -23,26 +29,23 @@ export type TimeSieveCacheParams<
    */
   maxTTL?: Milliseconds | undefined;
   /**
-   * Resolution in ms of the clock used to check the expiry. Reading the
-   * clock (`Date.now()`) costs about as much as the rest of a `get`: when
-   * greater than 0 it is read at most once per resolution (the cached value
-   * is dropped by an unref'd timer). Faster, but the expiry is only accurate
-   * to the resolution, and a synchronous block holds the clock until the
-   * timer can fire.
-   * @default 0 (exact, `Date.now()` on every call)
+   * Resolution in ms of the clock used to check the expiry, or `false` for
+   * an exact clock (`Date.now()` on every call). Reading the clock costs
+   * about as much as the rest of a `get`: with a resolution it is read at
+   * most once per resolution (the cached value is dropped by an unref'd
+   * timer). Faster, but the expiry is only accurate to the resolution, and a
+   * synchronous block holds the clock until the timer can fire.
+   * @default false
    */
-  ttlResolution?: Milliseconds | undefined;
-};
-
-const assertPositiveInteger = (value: number, name: string): void => {
-  if (!Number.isSafeInteger(value) || value < 1) {
-    throw new TypeError(`Invalid ${name}`);
-  }
+  ttlResolution?: Milliseconds | false | undefined;
 };
 
 /**
  * SIEVE cache with a time to live per item. Expired items are removed lazily
  * (on `get`, `has`) or evicted like any other item.
+ *
+ * Same storage as `SieveCache` (parallel arrays addressed by a slot index)
+ * with the expiry in a `Float64Array`.
  *
  * @example
  * ```typescript
@@ -61,14 +64,33 @@ export class TimeSieveCache<
   readonly #maxSize: number;
   readonly #touchOnHas: boolean;
   readonly #ttl: Milliseconds;
-  readonly #maxTTL: Milliseconds | undefined;
+  /** Infinity when not set */
+  readonly #maxTTL: Milliseconds;
+  /** 0 when exact */
   readonly #resolution: Milliseconds;
   #cachedNow = 0;
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
-  /** key -> slot */
-  readonly #cache = new Map<TKey, number>();
-  readonly #slots: SieveSlots<TKey, TValue>;
+  /** key -> slot. Its insertion order is the queue order (SIEVE never reorders). */
+  readonly #map = new Map<TKey, number>();
+  readonly #keys: TKey[] = [];
+  readonly #values: TValue[] = [];
+  #expiries: Float64Array;
+  #visited: Uint8Array;
+  /** Slot of the next newer entry */
+  #prev: Int32Array;
+  /** Slot of the next older entry, or the next free slot */
+  #next: Int32Array;
+  /** Newest entry */
+  #head = NIL;
+  /** Oldest entry */
+  #tail = NIL;
+  /** SIEVE hand, moves from the oldest towards the newest entries */
+  #hand = NIL;
+  /** Top of the stack of free slots (chained through #next) */
+  #free = NIL;
+  /** Slots in [0, #used) were handed out at least once */
+  #used = 0;
 
   constructor(params: TimeSieveCacheParams<TValue, TKey>) {
     const {
@@ -77,107 +99,115 @@ export class TimeSieveCache<
       onEviction,
       defaultTTL,
       maxTTL,
-      ttlResolution = 0,
+      ttlResolution = false,
     } = params;
-    assertPositiveInteger(maxSize, "maxSize");
-    if (maxSize >= MAX_SLOTS) {
-      throw new TypeError("Invalid maxSize");
-    }
+    assertPositiveInteger(maxSize, "maxSize", MAX_SLOTS);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
-    if (!Number.isSafeInteger(ttlResolution) || ttlResolution < 0) {
-      throw new TypeError("Invalid ttlResolution");
+    if (ttlResolution !== false) {
+      assertPositiveInteger(ttlResolution, "ttlResolution");
     }
-    this.#resolution = ttlResolution;
+    this.#resolution = ttlResolution === false ? 0 : ttlResolution;
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
     this.#maxSize = maxSize;
     this.#ttl = defaultTTL;
-    this.#maxTTL = maxTTL;
-    this.#slots = new SieveSlots(maxSize, true);
+    this.#maxTTL = maxTTL ?? Infinity;
+    // Lazy allocation: the arrays grow (doubling, capped at maxSize)
+    const capacity = Math.min(INITIAL_CAPACITY, maxSize);
+    this.#expiries = new Float64Array(capacity);
+    this.#visited = new Uint8Array(capacity);
+    this.#prev = new Int32Array(capacity);
+    this.#next = new Int32Array(capacity);
   }
 
   get params(): ITimeSieveCache["params"] {
-    return {
+    const params: ITimeSieveCache["params"] = {
       maxSize: this.#maxSize,
       defaultTTL: this.#ttl,
-      ...(this.#maxTTL === undefined ? {} : { maxTTL: this.#maxTTL }),
-      ...(this.#resolution === 0 ? {} : { ttlResolution: this.#resolution }),
     };
+    if (this.#maxTTL !== Infinity) {
+      params.maxTTL = this.#maxTTL;
+    }
+    if (this.#resolution > 0) {
+      params.ttlResolution = this.#resolution;
+    }
+    return params;
   }
 
   get size(): number {
-    return this.#cache.size;
+    return this.#map.size;
   }
 
   clear(): number {
-    const { size } = this.#cache;
-    this.#cache.clear();
-    this.#slots.clear();
+    const { size } = this.#map;
+    this.#map.clear();
+    // release the references, the typed arrays are kept
+    this.#keys.length = 0;
+    this.#values.length = 0;
+    this.#head = NIL;
+    this.#tail = NIL;
+    this.#hand = NIL;
+    this.#free = NIL;
+    this.#used = 0;
     return size;
   }
 
   has(key: TKey, options?: SieveCacheHasOptions): boolean {
-    const slot = this.#cache.get(key);
+    const slot = this.#map.get(key);
     if (slot === undefined) {
       return false;
     }
-    if (this.#slots.expiries[slot]! < this.#now()) {
+    if (this.#expiries[slot]! < this.#now()) {
       this.#expire(slot);
       return false;
     }
     if (options?.touch ?? this.#touchOnHas) {
-      this.#slots.visited[slot] = 1;
+      this.#touch(slot);
     }
     return true;
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
-    const slots = this.#slots;
-    const existing = this.#cache.get(key);
+    const map = this.#map;
+    const existing = map.get(key);
     if (existing !== undefined) {
-      slots.values[existing] = value;
-      slots.expiries[existing] = this.#getExpiry(ttl);
-      slots.visited[existing] = 1;
+      // touch first: reading the visited bit after the stores is slower
+      this.#touch(existing);
+      this.#expiries[existing] = this.#getExpiry(ttl);
+      this.#values[existing] = value;
       return false;
     }
-    // The victim is detached first, the new entry committed, and only then
-    // `onEviction` is called: a callback re-entering the cache sees a
-    // consistent state.
-    let evictedKey!: TKey;
-    let evictedValue!: TValue;
-    let evicted = false;
-    if (this.#cache.size >= this.#maxSize) {
-      const victim = slots.selectVictim();
-      evictedKey = slots.keys[victim]!;
-      evictedValue = slots.values[victim]!;
-      evicted = true;
-      this.#cache.delete(evictedKey);
-      slots.remove(victim);
+    if (map.size < this.#maxSize) {
+      map.set(key, this.#link(this.#alloc(), key, value, ttl));
+      return true;
     }
-    const slot = slots.add(key, value);
-    slots.expiries[slot] = this.#getExpiry(ttl);
-    this.#cache.set(key, slot);
-    if (evicted) {
-      this.#onEviction?.(evictedKey, evictedValue);
-    }
+    // Full: the new entry takes the slot of the victim. The victim is
+    // detached and the new entry committed before `onEviction` is called, so
+    // a callback re-entering the cache sees a consistent state.
+    const slot = this.#selectVictim();
+    const evictedKey = this.#keys[slot]!;
+    const evictedValue = this.#values[slot]!;
+    map.delete(evictedKey);
+    this.#unlink(slot);
+    map.set(key, this.#link(slot, key, value, ttl));
+    this.#onEviction?.(evictedKey, evictedValue);
     return true;
   }
 
   get(key: TKey): TValue | undefined {
-    const slot = this.#cache.get(key);
+    const slot = this.#map.get(key);
     if (slot === undefined) {
       return undefined;
     }
-    const slots = this.#slots;
-    if (slots.expiries[slot]! < this.#now()) {
+    if (this.#expiries[slot]! < this.#now()) {
       this.#expire(slot);
       return undefined;
     }
-    slots.visited[slot] = 1;
-    return slots.values[slot];
+    this.#touch(slot);
+    return this.#values[slot];
   }
 
   getOrSet<T extends TValue>(
@@ -198,44 +228,40 @@ export class TimeSieveCache<
   }
 
   peek(key: TKey): TValue | undefined {
-    const slot = this.#cache.get(key);
-    if (slot === undefined) {
-      return undefined;
-    }
-    return this.#slots.expiries[slot]! < this.#now()
+    const slot = this.#map.get(key);
+    return slot === undefined || this.#expiries[slot]! < this.#now()
       ? undefined
-      : this.#slots.values[slot];
+      : this.#values[slot];
   }
 
   expiresIn(key: TKey): Milliseconds | undefined {
-    const slot = this.#cache.get(key);
+    const slot = this.#map.get(key);
     if (slot === undefined) {
       return undefined;
     }
-    const remaining = this.#slots.expiries[slot]! - this.#now();
+    const remaining = this.#expiries[slot]! - this.#now();
     return remaining < 0 ? undefined : remaining;
   }
 
   expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
-    const slot = this.#cache.get(key);
-    return slot === undefined ? undefined : this.#slots.expiries[slot];
+    const slot = this.#map.get(key);
+    return slot === undefined ? undefined : this.#expiries[slot];
   }
 
   delete(key: TKey): boolean {
-    const slot = this.#cache.get(key);
+    const slot = this.#map.get(key);
     if (slot === undefined) {
       return false;
     }
-    this.#slots.remove(slot);
-    return this.#cache.delete(key);
+    this.#remove(slot);
+    return true;
   }
 
   *[Symbol.iterator](): IterableIterator<[TKey, TValue]> {
-    // The map keeps the insertion order, which is the queue order (SIEVE
-    // never reorders). It stays valid when entries are deleted, expired or
-    // the cache is cleared while iterating.
-    for (const [key, slot] of this.#cache) {
-      yield [key, this.#slots.values[slot]!];
+    // Iterating the map (oldest first) stays valid when entries are deleted,
+    // expired or the cache is cleared while iterating.
+    for (const [key, slot] of this.#map) {
+      yield [key, this.#values[slot]!];
     }
   }
 
@@ -256,14 +282,129 @@ export class TimeSieveCache<
   }
 
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    return this.#now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    return this.#now() + Math.min(ttl ?? this.#ttl, this.#maxTTL);
   }
 
   #expire(slot: number): void {
-    const key = this.#slots.keys[slot]!;
-    const value = this.#slots.values[slot]!;
-    this.#cache.delete(key);
-    this.#slots.remove(slot);
+    const key = this.#keys[slot]!;
+    const value = this.#values[slot]!;
+    this.#remove(slot);
     this.#onEviction?.(key, value);
+  }
+
+  /**
+   * Remove the entry, release its references and its slot.
+   */
+  #remove(slot: number): void {
+    this.#map.delete(this.#keys[slot]!);
+    this.#unlink(slot);
+    this.#keys[slot] = undefined as unknown as TKey;
+    this.#values[slot] = undefined as unknown as TValue;
+    this.#next[slot] = this.#free;
+    this.#free = slot;
+  }
+
+  /**
+   * Mark the entry as visited. Writing the bit costs as much as the map
+   * lookup, while it is usually already set on a hit (the hand clears it once
+   * per pass): reading it first makes most hits store free.
+   */
+  #touch(slot: number): void {
+    if (this.#visited[slot] === 0) {
+      this.#visited[slot] = 1;
+    }
+  }
+
+  /**
+   * A free slot, the cache must not be full.
+   */
+  #alloc(): number {
+    const free = this.#free;
+    if (free !== NIL) {
+      this.#free = this.#next[free]!;
+      return free;
+    }
+    if (this.#used === this.#prev.length) {
+      this.#grow();
+    }
+    return this.#used++;
+  }
+
+  /**
+   * Double the capacity of the slot arrays (capped at maxSize). Cold path,
+   * kept out of #alloc so that `set` stays small enough to be inlined.
+   */
+  #grow(): void {
+    const capacity = Math.min(this.#used * 2, this.#maxSize);
+    this.#expiries = resize(this.#expiries, capacity);
+    this.#visited = resize(this.#visited, capacity);
+    this.#prev = resize(this.#prev, capacity);
+    this.#next = resize(this.#next, capacity);
+  }
+
+  /**
+   * Store the entry in the slot, as the newest one.
+   */
+  #link(
+    slot: number,
+    key: TKey,
+    value: TValue,
+    ttl: Milliseconds | undefined
+  ): number {
+    const head = this.#head;
+    this.#keys[slot] = key;
+    this.#values[slot] = value;
+    this.#expiries[slot] = this.#getExpiry(ttl);
+    this.#visited[slot] = 0;
+    this.#prev[slot] = NIL;
+    this.#next[slot] = head;
+    if (head === NIL) {
+      this.#tail = slot;
+    } else {
+      this.#prev[head] = slot;
+    }
+    this.#head = slot;
+    return slot;
+  }
+
+  /**
+   * Remove the slot from the queue, the hand moves to the next newer entry.
+   */
+  #unlink(slot: number): void {
+    const newer = this.#prev[slot]!;
+    const older = this.#next[slot]!;
+    if (this.#hand === slot) {
+      this.#hand = newer;
+    }
+    if (newer === NIL) {
+      this.#head = older;
+    } else {
+      this.#next[newer] = older;
+    }
+    if (older === NIL) {
+      this.#tail = newer;
+    } else {
+      this.#prev[older] = newer;
+    }
+  }
+
+  /**
+   * From the hand (or the oldest entry), visited entries get a second chance
+   * (their bit is cleared) until an unvisited one is found: the victim. The
+   * hand moves past it. The cache must not be empty.
+   */
+  #selectVictim(): number {
+    const visited = this.#visited;
+    const prev = this.#prev;
+    let slot = this.#hand === NIL ? this.#tail : this.#hand;
+    while (visited[slot] === 1) {
+      visited[slot] = 0;
+      slot = prev[slot]!;
+      if (slot === NIL) {
+        slot = this.#tail;
+      }
+    }
+    this.#hand = prev[slot]!;
+    return slot;
   }
 }
