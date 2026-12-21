@@ -23,5 +23,17 @@ export default defineConfig({
         "typescript/non-nullable-type-assertion-style": "off",
       },
     },
+    {
+      // Base64Atob is deprecated but still tested, benchmarked and used as
+      // the decode reference on runtimes without Uint8Array.fromBase64
+      files: [
+        "test/test-realms.ts",
+        "test/base64.atob-pitfalls.test.ts",
+        "bench/base64.bench.ts",
+      ],
+      rules: {
+        "typescript/no-deprecated": "off",
+      },
+    },
   ],
 });

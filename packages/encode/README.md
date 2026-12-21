@@ -144,8 +144,10 @@ Base64.decode("SGVsb"); // 👈 throws (dangling character)
 
 Each implementation can also be imported directly. They all share the same api and behaviour.
 
+> `Base64Atob` is deprecated and will be removed in the next major version: `Base64Purejs` is faster on every runtime, use it (or `Base64`) instead.
+
 ```typescript
-import { Base64Atob } from "@httpx/encode/base64/base64.atob"; // 👈 atob() / btoa()
+import { Base64Atob } from "@httpx/encode/base64/base64.atob"; // 👈 atob() / btoa(), deprecated
 import { Base64Node20 } from "@httpx/encode/base64/base64.node20"; // 👈 Buffer, native on node 25+
 import { Base64Purejs } from "@httpx/encode/base64/base64.purejs"; // 👈 no runtime dependency
 import { Base64Uint8Array } from "@httpx/encode/base64/base64.uint8array"; // 👈 native, requires Uint8Array.fromBase64
@@ -449,7 +451,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | `import { Base64 } from '@httpx/encode'` (node) | ~ 1.1kB |
 | `import { Base64 } from '@httpx/encode'` (browser) | ~ 1.4kB |
 | `import { Base64Uint8Array } from '@httpx/encode/base64/base64.uint8array'` | ~ 400B |
-| `import { Base64Atob } from '@httpx/encode/base64/base64.atob'` | ~ 930B |
+| `import { Base64Atob } from '@httpx/encode/base64/base64.atob'` (deprecated) | ~ 930B |
 | `import { Base64Purejs } from '@httpx/encode/base64/base64.purejs'` | ~ 1.25kB |
 
 ## Compatibility

@@ -1,5 +1,5 @@
 ---
-"@httpx/encode": patch
+"@httpx/encode": minor
 ---
 
 Faster base64 decoding and encoding, same api, options and validation rules.
@@ -8,3 +8,4 @@ Faster base64 decoding and encoding, same api, options and validation rules.
 - Native `Uint8Array.fromBase64` (node 25+, bun, deno, browsers): base64url input is no longer rewritten to the standard alphabet before decoding (up to 1.5x faster).
 - Pure js (browsers without the native api): single pass decoder with inline validation (1.5x-3x faster) and an encoder writing 2 characters at a time (1.2x-1.4x faster).
 - Browsers without the native api now use the pure js decoder, faster than the previous `atob()` based one.
+- `Base64Atob` (`@httpx/encode/base64/base64.atob`) is deprecated, use `Base64` or `Base64Purejs` (faster on every runtime). It will be removed in the next major version.
