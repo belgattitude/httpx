@@ -21,18 +21,6 @@ export class SieveQueue<
     this.#hand = null;
   }
 
-  /**
-   * Iterate over entries, oldest first.
-   * @yields the queue nodes
-   */
-  *fromOldest(): IterableIterator<TNode> {
-    let current = this.#tail;
-    while (current !== null) {
-      yield current;
-      current = current.prev as TNode | null;
-    }
-  }
-
   push(node: TNode): void {
     node.prev = null;
     node.next = this.#head;

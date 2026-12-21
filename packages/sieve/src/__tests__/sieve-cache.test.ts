@@ -146,6 +146,89 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     });
   });
 
+  describe(`${cacheType} onEviction re-entering the cache`, () => {
+    it("should keep one entry per key when the callback sets the key being inserted", () => {
+      const cache = createCache({
+        maxSize: 1,
+        onEviction: (key) => {
+          if (key === "a") {
+            cache.set("b", "from-callback");
+          }
+        },
+      });
+      cache.set("a", "1");
+      cache.set("b", "3");
+      expect(cache.size).toBe(1);
+      // the callback runs last: its write overwrites the committed entry
+      expect([...cache]).toStrictEqual([["b", "from-callback"]]);
+      expect(cache.get("b")).toBe("from-callback");
+    });
+
+    it("should never exceed maxSize when the callback sets another key", () => {
+      const cache = createCache({
+        maxSize: 1,
+        onEviction: (key) => {
+          if (key === "a") {
+            cache.set("x", "from-callback");
+          }
+        },
+      });
+      cache.set("a", "1");
+      cache.set("b", "2");
+      expect(cache.size).toBeLessThanOrEqual(1);
+      expect([...cache]).toHaveLength(cache.size);
+    });
+
+    it("should call the callback after the new entry is committed", () => {
+      const seen: boolean[] = [];
+      const cache = createCache({
+        maxSize: 1,
+        onEviction: () => {
+          seen.push(cache.has("b"));
+        },
+      });
+      cache.set("a", "1");
+      cache.set("b", "2");
+      expect(seen).toStrictEqual([true]);
+    });
+  });
+
+  describe(`${cacheType} iteration while mutating`, () => {
+    it("should not yield the entries removed by clear()", () => {
+      const cache = createCache({ maxSize: 5 });
+      cache.set("a", 1);
+      cache.set("b", 2);
+      const iterator = cache[Symbol.iterator]();
+      expect(iterator.next().value).toStrictEqual(["a", 1]);
+      cache.clear();
+      expect(iterator.next().done).toBe(true);
+    });
+
+    it("should visit every entry when deleting the yielded one", () => {
+      const cache = createCache({ maxSize: 5 });
+      cache.set("a", 1);
+      cache.set("b", 2);
+      cache.set("c", 3);
+      const visited: string[] = [];
+      for (const [key] of cache) {
+        visited.push(key);
+        cache.delete(key);
+      }
+      expect(visited).toStrictEqual(["a", "b", "c"]);
+      expect(cache.size).toBe(0);
+    });
+
+    it("should iterate oldest first", () => {
+      const cache = createCache({ maxSize: 5 });
+      cache.set("a", 1);
+      cache.set("b", 2);
+      cache.set("c", 3);
+      cache.delete("a");
+      cache.set("a", 4);
+      expect([...cache].map(([key]) => key)).toStrictEqual(["b", "c", "a"]);
+    });
+  });
+
   describe(`${cacheType} SIEVE eviction`, () => {
     it("should evict the oldest unvisited item", () => {
       const onEviction = vi.fn<(key: string, value: unknown) => void>();

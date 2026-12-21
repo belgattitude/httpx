@@ -137,12 +137,16 @@ export class TimeSieveCache<
       existing.visited = true;
       return false;
     }
-    if (this.#cache.size >= this.#maxSize) {
-      this.#evict();
-    }
+    // The victim is detached first, the new entry committed, and only then
+    // `onEviction` is called: a callback re-entering the cache sees a
+    // consistent state.
+    const victim = this.#cache.size >= this.#maxSize ? this.#evict() : null;
     const node = new SieveNodeWithExpiry(key, value, this.#getExpiry(ttl));
     this.#cache.set(key, node);
     this.#queue.push(node);
+    if (victim !== null) {
+      this.#onEviction?.(victim.key, victim.value);
+    }
     return true;
   }
 
@@ -207,8 +211,11 @@ export class TimeSieveCache<
   }
 
   *[Symbol.iterator](): IterableIterator<[TKey, TValue]> {
-    for (const node of this.#queue.fromOldest()) {
-      yield [node.key, node.value];
+    // The map keeps the insertion order, which is the queue order (SIEVE
+    // never reorders). Unlike walking the node links, it stays valid when
+    // entries are deleted, expired or the cache is cleared while iterating.
+    for (const [key, node] of this.#cache) {
+      yield [key, node.value];
     }
   }
 
@@ -233,16 +240,23 @@ export class TimeSieveCache<
   }
 
   #expire(node: SieveNodeWithExpiry<TValue, TKey>): void {
-    this.#queue.remove(node);
-    this.#cache.delete(node.key);
+    this.#detach(node);
     this.#onEviction?.(node.key, node.value);
   }
 
-  #evict(): void {
+  #detach(node: SieveNodeWithExpiry<TValue, TKey>): void {
+    this.#queue.remove(node);
+    this.#cache.delete(node.key);
+  }
+
+  /**
+   * Detach the victim from the cache, `onEviction` is up to the caller.
+   */
+  #evict(): SieveNodeWithExpiry<TValue, TKey> | null {
     const victim = this.#queue.selectVictim();
-    if (victim === null) {
-      return;
+    if (victim !== null) {
+      this.#detach(victim);
     }
-    this.#expire(victim);
+    return victim;
   }
 }

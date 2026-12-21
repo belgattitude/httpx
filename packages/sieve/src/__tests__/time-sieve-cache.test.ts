@@ -214,6 +214,25 @@ describe("TimeSieveCache", () => {
       expect(lru.get("key2")).toBe("value2");
     });
 
+    it("should keep iterating when has() expires the yielded entry", () => {
+      const lru = new TimeSieveCache({
+        maxSize: 5,
+        defaultTTL: HUNDRED_MILLIS,
+      });
+      lru.set("a", 1);
+      lru.set("b", 2);
+      lru.set("c", 3);
+      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + 1);
+      const visited: string[] = [];
+      for (const [key] of lru) {
+        visited.push(key);
+        // expires and removes the entry being iterated
+        lru.has(key);
+      }
+      expect(visited).toStrictEqual(["a", "b", "c"]);
+      expect(lru.size).toBe(0);
+    });
+
     it("should call onEviction when trying to get an expired item", () => {
       const fn = vi.fn<(key: string, value: unknown) => void>();
 
