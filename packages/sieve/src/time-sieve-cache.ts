@@ -1,6 +1,6 @@
+/* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the cache map */
 import type { SieveCacheParams } from "./sieve-cache";
-import { SieveNodeWithExpiry } from "./sieve-node";
-import { SieveQueue } from "./sieve-queue";
+import { MAX_SLOTS, SieveSlots } from "./sieve-slots";
 import type { ITimeSieveCache } from "./time-sieve-cache.interface";
 import type {
   BaseCacheKeyTypes,
@@ -66,8 +66,9 @@ export class TimeSieveCache<
   #cachedNow = 0;
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
-  readonly #cache = new Map<TKey, SieveNodeWithExpiry<TValue, TKey>>();
-  readonly #queue = new SieveQueue<SieveNodeWithExpiry<TValue, TKey>, TKey>();
+  /** key -> slot */
+  readonly #cache = new Map<TKey, number>();
+  readonly #slots: SieveSlots<TKey, TValue>;
 
   constructor(params: TimeSieveCacheParams<TValue, TKey>) {
     const {
@@ -79,6 +80,9 @@ export class TimeSieveCache<
       ttlResolution = 0,
     } = params;
     assertPositiveInteger(maxSize, "maxSize");
+    if (maxSize >= MAX_SLOTS) {
+      throw new TypeError("Invalid maxSize");
+    }
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
@@ -92,6 +96,7 @@ export class TimeSieveCache<
     this.#maxSize = maxSize;
     this.#ttl = defaultTTL;
     this.#maxTTL = maxTTL;
+    this.#slots = new SieveSlots(maxSize, true);
   }
 
   get params(): ITimeSieveCache["params"] {
@@ -110,57 +115,69 @@ export class TimeSieveCache<
   clear(): number {
     const { size } = this.#cache;
     this.#cache.clear();
-    this.#queue.clear();
+    this.#slots.clear();
     return size;
   }
 
   has(key: TKey, options?: SieveCacheHasOptions): boolean {
-    const node = this.#cache.get(key);
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return false;
     }
-    if (node.expiry < this.#now()) {
-      this.#expire(node);
+    if (this.#slots.expiries[slot]! < this.#now()) {
+      this.#expire(slot);
       return false;
     }
     if (options?.touch ?? this.#touchOnHas) {
-      node.visited = true;
+      this.#slots.visited[slot] = 1;
     }
     return true;
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
+    const slots = this.#slots;
     const existing = this.#cache.get(key);
     if (existing !== undefined) {
-      existing.value = value;
-      existing.expiry = this.#getExpiry(ttl);
-      existing.visited = true;
+      slots.values[existing] = value;
+      slots.expiries[existing] = this.#getExpiry(ttl);
+      slots.visited[existing] = 1;
       return false;
     }
     // The victim is detached first, the new entry committed, and only then
     // `onEviction` is called: a callback re-entering the cache sees a
     // consistent state.
-    const victim = this.#cache.size >= this.#maxSize ? this.#evict() : null;
-    const node = new SieveNodeWithExpiry(key, value, this.#getExpiry(ttl));
-    this.#cache.set(key, node);
-    this.#queue.push(node);
-    if (victim !== null) {
-      this.#onEviction?.(victim.key, victim.value);
+    let evictedKey!: TKey;
+    let evictedValue!: TValue;
+    let evicted = false;
+    if (this.#cache.size >= this.#maxSize) {
+      const victim = slots.selectVictim();
+      evictedKey = slots.keys[victim]!;
+      evictedValue = slots.values[victim]!;
+      evicted = true;
+      this.#cache.delete(evictedKey);
+      slots.remove(victim);
+    }
+    const slot = slots.add(key, value);
+    slots.expiries[slot] = this.#getExpiry(ttl);
+    this.#cache.set(key, slot);
+    if (evicted) {
+      this.#onEviction?.(evictedKey, evictedValue);
     }
     return true;
   }
 
   get(key: TKey): TValue | undefined {
-    const node = this.#cache.get(key);
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    if (node.expiry < this.#now()) {
-      this.#expire(node);
+    const slots = this.#slots;
+    if (slots.expiries[slot]! < this.#now()) {
+      this.#expire(slot);
       return undefined;
     }
-    node.visited = true;
-    return node.value;
+    slots.visited[slot] = 1;
+    return slots.values[slot];
   }
 
   getOrSet<T extends TValue>(
@@ -181,41 +198,44 @@ export class TimeSieveCache<
   }
 
   peek(key: TKey): TValue | undefined {
-    const node = this.#cache.get(key);
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    return node.expiry < this.#now() ? undefined : node.value;
+    return this.#slots.expiries[slot]! < this.#now()
+      ? undefined
+      : this.#slots.values[slot];
   }
 
   expiresIn(key: TKey): Milliseconds | undefined {
-    const node = this.#cache.get(key);
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return undefined;
     }
-    const remaining = node.expiry - this.#now();
+    const remaining = this.#slots.expiries[slot]! - this.#now();
     return remaining < 0 ? undefined : remaining;
   }
 
   expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
-    return this.#cache.get(key)?.expiry;
+    const slot = this.#cache.get(key);
+    return slot === undefined ? undefined : this.#slots.expiries[slot];
   }
 
   delete(key: TKey): boolean {
-    const node = this.#cache.get(key);
-    if (node === undefined) {
+    const slot = this.#cache.get(key);
+    if (slot === undefined) {
       return false;
     }
-    this.#queue.remove(node);
+    this.#slots.remove(slot);
     return this.#cache.delete(key);
   }
 
   *[Symbol.iterator](): IterableIterator<[TKey, TValue]> {
     // The map keeps the insertion order, which is the queue order (SIEVE
-    // never reorders). Unlike walking the node links, it stays valid when
-    // entries are deleted, expired or the cache is cleared while iterating.
-    for (const [key, node] of this.#cache) {
-      yield [key, node.value];
+    // never reorders). It stays valid when entries are deleted, expired or
+    // the cache is cleared while iterating.
+    for (const [key, slot] of this.#cache) {
+      yield [key, this.#slots.values[slot]!];
     }
   }
 
@@ -239,24 +259,11 @@ export class TimeSieveCache<
     return this.#now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
   }
 
-  #expire(node: SieveNodeWithExpiry<TValue, TKey>): void {
-    this.#detach(node);
-    this.#onEviction?.(node.key, node.value);
-  }
-
-  #detach(node: SieveNodeWithExpiry<TValue, TKey>): void {
-    this.#queue.remove(node);
-    this.#cache.delete(node.key);
-  }
-
-  /**
-   * Detach the victim from the cache, `onEviction` is up to the caller.
-   */
-  #evict(): SieveNodeWithExpiry<TValue, TKey> | null {
-    const victim = this.#queue.selectVictim();
-    if (victim !== null) {
-      this.#detach(victim);
-    }
-    return victim;
+  #expire(slot: number): void {
+    const key = this.#slots.keys[slot]!;
+    const value = this.#slots.values[slot]!;
+    this.#cache.delete(key);
+    this.#slots.remove(slot);
+    this.#onEviction?.(key, value);
   }
 }
