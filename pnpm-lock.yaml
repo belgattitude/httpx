@@ -1541,6 +1541,9 @@ importers:
       '@httpx/dx':
         specifier: workspace:^
         version: link:../../tools/dx
+      '@httpx/lru':
+        specifier: workspace:^
+        version: link:../lru
       '@size-limit/esbuild':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)

@@ -14,6 +14,7 @@ export interface ITimeSieveCache<
     maxSize: number;
     defaultTTL: Milliseconds;
     maxTTL?: Milliseconds;
+    /** Only when a resolution is used */
     ttlResolution?: Milliseconds;
   };
 

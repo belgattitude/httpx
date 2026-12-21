@@ -2,15 +2,15 @@
 
 [SIEVE](https://yazhuozhang.com/assets/pdf/nsdi24-sieve.pdf) cache implementations (NSDI'24) with O(1) operations and an optional TTL.
 
-> **Experimental.** The API mirrors [@httpx/lru](https://github.com/belgattitude/httpx/tree/main/packages/lru#readme) so both can be swapped, but it may still evolve.
+The API mirrors [@httpx/lru](https://github.com/belgattitude/httpx/tree/main/packages/lru#readme) so both can be swapped.
 
 ## Why SIEVE
 
 SIEVE is a FIFO queue where a hit only sets a "visited" bit: nothing is reordered on `get()`. When the cache is full, a moving "hand" scans from the oldest item, clears the bit of visited items (second chance) and evicts the first unvisited one.
 
 - **Higher hit ratio than LRU** on skewed workloads: one-hit items are demoted quickly, popular items stay.
-- **Cheaper hits**: `get()` is a map lookup and a bit write.
-- **One object per entry**, no separate map entry wrapper.
+- **Cheaper hits**: `get()` is a map lookup and a bit check, nothing is relinked.
+- **Compact storage**: entries live in typed arrays addressed by a slot index, no object per entry.
 
 Unlike LRU, eviction is not "least recently used": a recently read item is not guaranteed to outlive an unread, more recent one. If you need strict LRU semantics, use `@httpx/lru`.
 
@@ -69,7 +69,7 @@ Expired items are removed lazily on `get` / `has`, or when evicted.
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms (default `0`: exact). When > 0 the clock is read once per resolution, much faster but the expiry is only accurate to it |
+| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
@@ -82,6 +82,15 @@ Synthetic Zipf workload (2M operations, 200k keys, get then set on miss), Node 2
 | Zipf 1.0 (1k) | 47.0% | 56.6% | 19.1 | 31.7 |
 | Zipf 1.0 (10k) | 68.2% | 73.7% | 17.9 | 32.5 |
 | Zipf 1.0 + 30% one-hit (10k) | 43.4% | 50.4% | 10.3 | 20.0 |
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/sieve/.size-limit.ts)
+
+| Scenario (esm)                                  | Size (brotli) |
+| ----------------------------------------------- | ------------: |
+| `import { SieveCache } from '@httpx/sieve'`     |        ~ 841B |
+| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.14KB |
 
 ## Support
 
