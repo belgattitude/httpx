@@ -22,6 +22,16 @@ export type TimeSieveCacheParams<
    * Upper bound of the ttl, including the ones given to `set` / `getOrSet`.
    */
   maxTTL?: Milliseconds | undefined;
+  /**
+   * Resolution in ms of the clock used to check the expiry. Reading the
+   * clock (`Date.now()`) costs about as much as the rest of a `get`: when
+   * greater than 0 it is read at most once per resolution (the cached value
+   * is dropped by an unref'd timer). Faster, but the expiry is only accurate
+   * to the resolution, and a synchronous block holds the clock until the
+   * timer can fire.
+   * @default 0 (exact, `Date.now()` on every call)
+   */
+  ttlResolution?: Milliseconds | undefined;
 };
 
 const assertPositiveInteger = (value: number, name: string): void => {
@@ -52,6 +62,8 @@ export class TimeSieveCache<
   readonly #touchOnHas: boolean;
   readonly #ttl: Milliseconds;
   readonly #maxTTL: Milliseconds | undefined;
+  readonly #resolution: Milliseconds;
+  #cachedNow = 0;
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
   readonly #cache = new Map<TKey, SieveNodeWithExpiry<TValue, TKey>>();
@@ -64,12 +76,17 @@ export class TimeSieveCache<
       onEviction,
       defaultTTL,
       maxTTL,
+      ttlResolution = 0,
     } = params;
     assertPositiveInteger(maxSize, "maxSize");
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
+    if (!Number.isSafeInteger(ttlResolution) || ttlResolution < 0) {
+      throw new TypeError("Invalid ttlResolution");
+    }
+    this.#resolution = ttlResolution;
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
     this.#maxSize = maxSize;
@@ -82,6 +99,7 @@ export class TimeSieveCache<
       maxSize: this.#maxSize,
       defaultTTL: this.#ttl,
       ...(this.#maxTTL === undefined ? {} : { maxTTL: this.#maxTTL }),
+      ...(this.#resolution === 0 ? {} : { ttlResolution: this.#resolution }),
     };
   }
 
@@ -101,7 +119,7 @@ export class TimeSieveCache<
     if (node === undefined) {
       return false;
     }
-    if (node.expiry < Date.now()) {
+    if (node.expiry < this.#now()) {
       this.#expire(node);
       return false;
     }
@@ -133,7 +151,7 @@ export class TimeSieveCache<
     if (node === undefined) {
       return undefined;
     }
-    if (node.expiry < Date.now()) {
+    if (node.expiry < this.#now()) {
       this.#expire(node);
       return undefined;
     }
@@ -163,7 +181,7 @@ export class TimeSieveCache<
     if (node === undefined) {
       return undefined;
     }
-    return node.expiry < Date.now() ? undefined : node.value;
+    return node.expiry < this.#now() ? undefined : node.value;
   }
 
   expiresIn(key: TKey): Milliseconds | undefined {
@@ -171,7 +189,7 @@ export class TimeSieveCache<
     if (node === undefined) {
       return undefined;
     }
-    const remaining = node.expiry - Date.now();
+    const remaining = node.expiry - this.#now();
     return remaining < 0 ? undefined : remaining;
   }
 
@@ -194,8 +212,24 @@ export class TimeSieveCache<
     }
   }
 
+  #now(): number {
+    if (this.#cachedNow !== 0) {
+      return this.#cachedNow;
+    }
+    const now = Date.now();
+    if (this.#resolution > 0) {
+      this.#cachedNow = now;
+      const timer = setTimeout(() => {
+        this.#cachedNow = 0;
+      }, this.#resolution);
+      // not available in browsers, where it is not needed either
+      (timer as { unref?: () => void }).unref?.();
+    }
+    return now;
+  }
+
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    return Date.now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    return this.#now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
   }
 
   #expire(node: SieveNodeWithExpiry<TValue, TKey>): void {

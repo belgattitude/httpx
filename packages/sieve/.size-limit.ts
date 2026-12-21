@@ -11,7 +11,7 @@ const config = [
     name: "import { TimeSieveCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ TimeSieveCache }",
-    limit: "950B",
+    limit: "1050B",
   },
 ] satisfies SizeLimitConfig;
 

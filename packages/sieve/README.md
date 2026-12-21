@@ -69,6 +69,7 @@ Expired items are removed lazily on `get` / `has`, or when evicted.
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
+| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms (default `0`: exact). When > 0 the clock is read once per resolution, much faster but the expiry is only accurate to it |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 

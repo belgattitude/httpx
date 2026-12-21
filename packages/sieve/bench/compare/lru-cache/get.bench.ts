@@ -27,6 +27,11 @@ describe(`SieveCache.get() - ${seeds.length} items / maxSize: ${maxSize}`, () =>
           caches["@httpx/time-sieve"].cache.get(key);
         }
       }),
+      bench(`@httpx/time-sieve(ttlResolution: 1).get()`, () => {
+        for (const { key } of seeds) {
+          caches["@httpx/time-sieve-resolution"].cache.get(key);
+        }
+      }),
       bench(`quick-lru@${caches["quick-lru"].version}.get()`, () => {
         for (const { key } of seeds) {
           caches["quick-lru"].cache.get(key);

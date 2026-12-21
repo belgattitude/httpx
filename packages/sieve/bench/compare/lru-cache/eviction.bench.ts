@@ -26,6 +26,15 @@ describe(`SieveCache.set() ${seeds.length} items / maxSize: ${maxSizeHalf}`, () 
           caches["@httpx/time-sieve"].cache.set(key, value, benchTtl);
         }
       }),
+      bench(`@httpx/time-sieve(ttlResolution: 1).set()`, () => {
+        for (const { key, value } of seeds) {
+          caches["@httpx/time-sieve-resolution"].cache.set(
+            key,
+            value,
+            benchTtl
+          );
+        }
+      }),
       bench(`quick-lru@${caches["quick-lru"].version}.set()`, () => {
         for (const { key, value } of seeds) {
           caches["quick-lru"].cache.set(key, value, { maxAge: benchTtl });

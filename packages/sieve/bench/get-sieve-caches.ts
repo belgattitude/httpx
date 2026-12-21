@@ -45,6 +45,14 @@ export const getSieveCaches = (params: {
       cache: new TimeSieveCache({ maxSize, defaultTTL: EIGHT_SECONDS }),
       version,
     },
+    "@httpx/time-sieve-resolution": {
+      cache: new TimeSieveCache({
+        maxSize,
+        defaultTTL: EIGHT_SECONDS,
+        ttlResolution: 1,
+      }),
+      version,
+    },
     "quick-lru": {
       cache: new QuickLRU({ maxSize }),
       version: versions["quick-lru"],
@@ -58,6 +66,11 @@ export const getSieveCaches = (params: {
     for (const { key, value } of prepopulate) {
       caches["@httpx/sieve"].cache.set(key, value);
       caches["@httpx/time-sieve"].cache.set(key, value, EIGHT_SECONDS);
+      caches["@httpx/time-sieve-resolution"].cache.set(
+        key,
+        value,
+        EIGHT_SECONDS
+      );
       caches["quick-lru"].cache.set(key, value, {
         maxAge: EIGHT_SECONDS,
       });

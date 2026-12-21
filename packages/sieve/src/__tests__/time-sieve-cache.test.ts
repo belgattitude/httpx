@@ -14,6 +14,51 @@ describe("TimeSieveCache", () => {
     vi.useRealTimers();
   });
 
+  describe("ttlResolution", () => {
+    it("should reject invalid values", () => {
+      for (const ttlResolution of [-1, 1.5, Number.NaN]) {
+        expect(
+          () => new TimeSieveCache({ maxSize: 1, defaultTTL: 1, ttlResolution })
+        ).toThrow("Invalid ttlResolution");
+      }
+    });
+
+    it("should be exposed in params only when set", () => {
+      const exact = new TimeSieveCache({ maxSize: 1, defaultTTL: 1 });
+      expect(exact.params).toStrictEqual({ maxSize: 1, defaultTTL: 1 });
+      const cached = new TimeSieveCache({
+        maxSize: 1,
+        defaultTTL: 1,
+        ttlResolution: 5,
+      });
+      expect(cached.params.ttlResolution).toBe(5);
+    });
+
+    it("should check the expiry on every call by default", () => {
+      vi.setSystemTime(1000);
+      const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 5 });
+      cache.set("a", "v");
+      vi.setSystemTime(1006);
+      expect(cache.get("a")).toBeUndefined();
+    });
+
+    it("should reuse the clock until the resolution elapsed", () => {
+      vi.setSystemTime(1000);
+      const cache = new TimeSieveCache({
+        maxSize: 2,
+        defaultTTL: 5,
+        ttlResolution: 10,
+      });
+      cache.set("a", "v");
+      // the clock moved but the cached value is still used
+      vi.setSystemTime(1006);
+      expect(cache.get("a")).toBe("v");
+      // the timer fires, the clock is read again
+      vi.advanceTimersByTime(10);
+      expect(cache.get("a")).toBeUndefined();
+    });
+  });
+
   describe("maxTTL", () => {
     it("should cap the defaultTTL and the ttl given to set / getOrSet", () => {
       const lru = new TimeSieveCache({
