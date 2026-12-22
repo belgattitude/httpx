@@ -1,5 +1,15 @@
 # @httpx/xcache
 
+## 0.22.0
+
+### Minor Changes
+
+- [#3029](https://github.com/belgattitude/httpx/pull/3029) [`a4121fd`](https://github.com/belgattitude/httpx/commit/a4121fd10397136c685d55affedebb5d5f02acf5) Thanks [@belgattitude](https://github.com/belgattitude)! - Typed cache tags: `defineCacheTags()` defines the tags in one place (`tags.users`, `tags.user(1)`), and `XMemCache<InferCacheTag<typeof tags>>` only accepts those tags in `runAsync()`, `runAsyncEntry()` and `invalidateTags()`. The tags returned by `getTags()`, `getStats()`, `getEntryInfo()`, `entries()` and `meta.tags` are typed as well. Also supported by `createCacheFn()` and `createHonoXCache()` (inferred from an existing `cache`). Types only for existing code: any string is accepted by default.
+
+### Patch Changes
+
+- [#3029](https://github.com/belgattitude/httpx/pull/3029) [`a4121fd`](https://github.com/belgattitude/httpx/commit/a4121fd10397136c685d55affedebb5d5f02acf5) Thanks [@belgattitude](https://github.com/belgattitude)! - Export the `SupportedCacheValues` type, to fix the TS2883 error ("The inferred type of ... cannot be named") in projects generating declarations and exporting the result of `createCacheFn()`, or a destructured `runAsync`.
+
 ## 0.21.1
 
 ### Patch Changes
