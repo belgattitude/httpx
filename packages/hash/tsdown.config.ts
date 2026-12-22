@@ -10,6 +10,16 @@ export default defineConfig((_options) => {
       "src/index.ts",
       "src/xxhash-purejs/index.ts",
       "src/xxhash-wasm/index.ts",
+      "src/xxhash-wasm-inline/index.ts",
+      "src/xxhash-wasm-inline/index.workerd.ts",
+    ],
+    // imported as a file in Cloudflare Workers (index.workerd.ts)
+    external: [/\.wasm$/],
+    copy: [
+      {
+        from: "src/xxhash-wasm-inline/xxh64.wasm",
+        to: "dist/xxhash-wasm-inline",
+      },
     ],
     minify: "dce-only",
     platform: "neutral",

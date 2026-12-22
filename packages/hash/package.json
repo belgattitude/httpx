@@ -39,6 +39,12 @@
       "types": "./dist/xxhash-wasm/index.d.ts",
       "default": "./dist/xxhash-wasm/index.js"
     },
+    "./xxhash-wasm-inline": {
+      "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.ts",
+      "types": "./dist/xxhash-wasm-inline/index.d.ts",
+      "workerd": "./dist/xxhash-wasm-inline/index.workerd.js",
+      "default": "./dist/xxhash-wasm-inline/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -48,9 +54,11 @@
     "bench-watch": "dx-bench --watch",
     "build": "pnpm run clean && dx-build",
     "build-release": "pnpm run build",
+    "build-wasm": "node ./scripts/build-wasm.ts",
     "check-dist": "es-check es2022 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
+    "check-wasm": "node ./scripts/build-wasm.ts --check",
     "ci-coverage-upload": "../../.github/scripts/download/codecov -F httpx-hash-unit --dir ./coverage",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
     "dev": "dx-build --watch",
@@ -78,6 +86,7 @@
     "@size-limit/file": "14.3.0",
     "@size-limit/webpack": "14.3.0",
     "@types/lodash-es": "4.17.12",
+    "binaryen": "132.0.0",
     "browserslist": "4.29.6",
     "es-check": "9.9.2",
     "esbuild": "0.28.2",
