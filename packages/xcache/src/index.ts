@@ -1,4 +1,10 @@
 export type { CacheKeyTuple, CacheStringKey } from "./cache-key";
+export type {
+  CacheTagDefinitions,
+  CacheTags,
+  InferCacheTag,
+} from "./cache-tags";
+export { defineCacheTags } from "./cache-tags";
 export { CacheCompress } from "./compress/cache-compress";
 export type {
   CacheCompressAlgorithm,

@@ -18,7 +18,7 @@ $ pnpm add @httpx/xcache
 - 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson, devalue or cbor-x serializers.
 - 📊&nbsp; [Statistics](#statistics), [enable / disable](#enable--disable) globally or per call.
 - 🐘&nbsp; [Deduplication](#deduplication) of concurrent calls (cache stampede protection).
-- 🏷️&nbsp; [Tags](#tags) to invalidate related entries at once.
+- 🏷️&nbsp; [Tags](#tags) to invalidate related entries at once, optionally [typed](#typed-tags).
 - 🛑&nbsp; [Abort signal](#abort-signal) support (AbortController, timeouts, client disconnects).
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
@@ -332,6 +332,41 @@ xMemCache.getTags();
 
 - Tags are not namespaced: `invalidateTags("users")` removes the entries of all namespaces. Prefix them if needed (ie: `admin:users`).
 - Like the cache, tags are local to the `XMemCache` instance (and process): use a pub/sub to invalidate across processes.
+
+### Typed tags
+
+By default any string is accepted. Use `defineCacheTags()` to define the tags in one place, and type the cache with them to catch typos:
+
+```typescript
+import { defineCacheTags, XMemCache, type InferCacheTag } from "@httpx/xcache";
+
+export const tags = defineCacheTags({
+  users: true, // tags.users: "users"
+  user: (id: number) => id, // tags.user(1): "user:1"
+  member: (orgId: number, id: number) => `${orgId}/${id}`, // tags.member(1, 2): "member:1/2"
+});
+
+// "users" | `user:${number}` | `member:${string}`
+type AppTag = InferCacheTag<typeof tags>;
+
+const xMemCache = new XMemCache<AppTag>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+await xMemCache.runAsync({
+  key: ["/api/users", { page }],
+  fn: () => fetchUsers(page),
+  tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
+});
+
+xMemCache.invalidateTags(tags.user(1));
+xMemCache.invalidateTags("usr:1"); // ❌ type error
+```
+
+- Tags are still plain strings (no runtime check): matching literals like `"user:1"` are accepted too.
+- `createCacheFn<AppTag>()` and `createHonoXCache<AppTag>()` are typed the same way. With `createHonoXCache({ cache })`, the type is inferred from the instance.
+- A typed cache isn't assignable to `XMemCache` (accepting any tag): use `XMemCache<AppTag>`, or a generic, in functions receiving it.
+- When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
 
 ## Delete entries
 

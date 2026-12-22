@@ -249,6 +249,45 @@ Disabling the cache for a call doesn't remove an existing entry, use `forceReval
 
 </Callout>
 
+## Tags
+
+Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. A function executing while one of its tags is invalidated returns its result, but doesn't store it.
+
+### Typed tags
+
+By default any string is accepted. Use `defineCacheTags()` to define the tags in one place, and type the cache with them to catch typos:
+
+```typescript
+import { defineCacheTags, XMemCache, type InferCacheTag } from "@httpx/xcache";
+
+export const tags = defineCacheTags({
+  users: true, // tags.users: "users"
+  user: (id: number) => id, // tags.user(1): "user:1"
+  member: (orgId: number, id: number) => `${orgId}/${id}`, // tags.member(1, 2): "member:1/2"
+});
+
+// "users" | `user:${number}` | `member:${string}`
+type AppTag = InferCacheTag<typeof tags>;
+
+const xMemCache = new XMemCache<AppTag>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+await xMemCache.runAsync({
+  key: ["/api/users", { page }],
+  fn: () => fetchUsers(page),
+  tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
+});
+
+xMemCache.invalidateTags(tags.user(1));
+xMemCache.invalidateTags("usr:1"); // ❌ type error
+```
+
+- Tags are still plain strings (no runtime check): matching literals like `"user:1"` are accepted too.
+- `createCacheFn<AppTag>()` and `createHonoXCache<AppTag>()` are typed the same way. With `createHonoXCache({ cache })`, the type is inferred from the instance.
+- A typed cache isn't assignable to `XMemCache` (accepting any tag): use `XMemCache<AppTag>`, or a generic, in functions receiving it.
+- When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+
 ## Statistics
 
 `getStats()` returns statistics about the cached entries, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.

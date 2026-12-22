@@ -49,7 +49,7 @@ const xMemCacheEntryBrand: unique symbol = Symbol.for(
  * - "compressed": serialized + compressed data with its compression meta.
  * - "native": the data as-is (no compressor, or compression skipped).
  */
-export type XMemCacheEntry<T = unknown> = {
+export type XMemCacheEntry<T = unknown, TTag extends string = string> = {
   [xMemCacheEntryBrand]: true;
   /** Creation time (epoch milliseconds) */
   createdAt: number;
@@ -60,7 +60,7 @@ export type XMemCacheEntry<T = unknown> = {
   /** Namespace of the cache key, undefined for an empty namespace */
   namespace?: string;
   /** Tags of the entry (see runAsync `tags` and invalidateTags) */
-  tags?: readonly string[];
+  tags?: readonly TTag[];
 } & (
   | {
       format: "compressed";
@@ -88,11 +88,14 @@ export type XMemCacheEntry<T = unknown> = {
  * @param meta - compression meta returned by the compressor
  * @param timings - time spent creating the entry
  */
-export const createCompressedEntry = <T = unknown>(
+export const createCompressedEntry = <
+  T = unknown,
+  TTag extends string = string,
+>(
   data: string | Uint8Array,
   meta: CacheCompressSuccessMeta,
   timings: XMemCacheTimings
-): XMemCacheEntry<T> => {
+): XMemCacheEntry<T, TTag> => {
   return {
     [xMemCacheEntryBrand]: true,
     createdAt: Date.now(),
@@ -112,13 +115,13 @@ export const createCompressedEntry = <T = unknown>(
  * @param skippedReason - why compression was skipped, if a compressor is set
  * @param originalSize - size of the data (ie: serialized length), if known
  */
-export const createNativeEntry = <T>(
+export const createNativeEntry = <T, TTag extends string = string>(
   data: T,
   timings: XMemCacheTimings,
   skippedReason?: string,
   originalSize?: number
-): XMemCacheEntry<T> => {
-  const entry: XMemCacheEntry<T> = {
+): XMemCacheEntry<T, TTag> => {
+  const entry: XMemCacheEntry<T, TTag> = {
     [xMemCacheEntryBrand]: true,
     createdAt: Date.now(),
     timings,
@@ -151,9 +154,9 @@ export const createNativeEntry = <T>(
  * }
  * ```
  */
-export const isXMemCacheEntry = <T = unknown>(
+export const isXMemCacheEntry = <T = unknown, TTag extends string = string>(
   value: unknown
-): value is XMemCacheEntry<T> => {
+): value is XMemCacheEntry<T, TTag> => {
   if (typeof value !== "object" || value === null) {
     return false;
   }

@@ -122,6 +122,7 @@ export type XMemCacheOptions = {
 export type XMemCacheRunAsyncParams<
   TResult extends SupportedCacheValues,
   TKey extends CacheKeyTuple,
+  TTag extends string = string,
 > = {
   /** Cache key, first element must be a non-empty string */
   key: TKey;
@@ -143,7 +144,7 @@ export type XMemCacheRunAsyncParams<
    * "user:1"]). A function receives the result of fn, ie:
    * `(user) => [\`org:${user.orgId}\`]`. Empty strings are ignored.
    */
-  tags?: readonly string[] | ((data: TResult) => readonly string[]);
+  tags?: readonly TTag[] | ((data: TResult) => readonly TTag[]);
   /** force a revalidation even if a cache entry exists */
   forceRevalidate?: boolean;
   /**
@@ -184,9 +185,12 @@ export type XMemCacheRunAsyncParams<
 /**
  * Result of XMemCache.runAsyncEntry.
  */
-export type XMemCacheRunAsyncEntryResult<TResult> = {
+export type XMemCacheRunAsyncEntryResult<
+  TResult,
+  TTag extends string = string,
+> = {
   /** The stored entry (compressed or native) */
-  entry: XMemCacheEntry<TResult>;
+  entry: XMemCacheEntry<TResult, TTag>;
   /** Whether the entry was served from the cache */
   cached: boolean;
   /**
@@ -213,7 +217,7 @@ export type XMemCacheRunAsyncEntryResult<TResult> = {
 /**
  * Result of XMemCache.runAsync.
  */
-type Result<TResult> = {
+type Result<TResult, TTag extends string = string> = {
   /** The (cached) data returned by the function */
   data: TResult;
   /** Info about how the data was served */
@@ -234,7 +238,7 @@ type Result<TResult> = {
     /** Identifier of the compressor, when set */
     compressorId?: string;
     /** Tags of the entry, when set */
-    tags?: readonly string[];
+    tags?: readonly TTag[];
     /** Set when the returned data was stored compressed */
     compression?: CacheCompressSuccessMeta;
     /**
@@ -255,22 +259,26 @@ type Result<TResult> = {
  * Result of a function execution (entry stored in the lru and the function
  * result).
  */
-type FetchResult<TResult> = {
-  entry: XMemCacheEntry<TResult>;
+type FetchResult<TResult, TTag extends string = string> = {
+  entry: XMemCacheEntry<TResult, TTag>;
   data: TResult;
 };
 
 /**
  * In-flight execution shared by concurrent calls (dedupe).
  */
-type Inflight<TResult> = {
-  promise: Promise<FetchResult<TResult>>;
+type Inflight<TResult, TTag extends string = string> = {
+  promise: Promise<FetchResult<TResult, TTag>>;
   /** Aborts the execution, created when the first caller has a signal */
   controller: AbortController | undefined;
   /** Number of calls waiting for the execution */
   waiters: number;
   /** Tags of the execution (a function when known after the execution) */
-  tags: XMemCacheRunAsyncParams<SupportedCacheValues, CacheKeyTuple>["tags"];
+  tags: XMemCacheRunAsyncParams<
+    SupportedCacheValues,
+    CacheKeyTuple,
+    TTag
+  >["tags"];
 };
 
 /**
@@ -288,9 +296,9 @@ type PendingStore = {
 /**
  * Remove duplicates and empty strings from the tags, undefined when none.
  */
-const normalizeTags = (
-  tags: readonly string[] | undefined
-): readonly string[] | undefined => {
+const normalizeTags = <TTag extends string>(
+  tags: readonly TTag[] | undefined
+): readonly TTag[] | undefined => {
   if (tags === undefined || tags.length === 0) {
     return undefined;
   }
@@ -333,7 +341,7 @@ const raceAbort = async <T>(
 /**
  * Info about a cache entry, returned by getEntryInfo and getStats.
  */
-export type XMemCacheEntryInfo = {
+export type XMemCacheEntryInfo<TTag extends string = string> = {
   /** Generated cache key, as returned by runAsync in meta.generatedKey */
   key: CacheStringKey;
   /** Namespace of the cache key, undefined for an empty namespace */
@@ -356,7 +364,7 @@ export type XMemCacheEntryInfo = {
   /** Compression meta, for compressed entries */
   compression?: CacheCompressSuccessMeta;
   /** Tags of the entry, when set */
-  tags?: readonly string[];
+  tags?: readonly TTag[];
   /** Why compression was skipped (when a compressor is set) */
   skippedReason?: string;
   /** Creation time of the entry (epoch milliseconds) */
@@ -387,9 +395,9 @@ export type XMemCacheEntryInfo = {
 /**
  * Info about a tag, returned by getTags.
  */
-export type XMemCacheTagInfo = {
+export type XMemCacheTagInfo<TTag extends string = string> = {
   /** The tag, as provided to runAsync */
-  tag: string;
+  tag: TTag;
   /** Number of (non-expired) entries having the tag */
   items: number;
 };
@@ -428,7 +436,7 @@ export type XMemCacheTotals = {
 /**
  * Cache statistics, returned by getStats.
  */
-export type XMemCacheStats = {
+export type XMemCacheStats<TTag extends string = string> = {
   /** Number of (non-expired) cache entries */
   items: number;
   /** Number of entries stored as-is (no compressor or compression skipped) */
@@ -455,7 +463,7 @@ export type XMemCacheStats = {
    */
   compressionSavings: number;
   /** Entries info, least recently used first */
-  entries: XMemCacheEntryInfo[];
+  entries: XMemCacheEntryInfo<TTag>[];
   /** Totals since the creation of the instance (or resetStats) */
   totals: XMemCacheTotals;
 };
@@ -547,11 +555,11 @@ const omitUndefined = <T extends object>(obj: T): T =>
 /**
  * Convert a stored entry into its public info.
  */
-const toEntryInfo = (
+const toEntryInfo = <TTag extends string>(
   key: CacheStringKey,
-  value: XMemCacheEntry,
+  value: XMemCacheEntry<unknown, TTag>,
   expiresAt: number
-): XMemCacheEntryInfo => {
+): XMemCacheEntryInfo<TTag> => {
   const ttl = {
     ...(typeof value.namespace === "string"
       ? { namespace: value.namespace }
@@ -595,15 +603,18 @@ const toEntryInfo = (
  *   lru: { maxSize: 50, defaultTTL: 5000 },
  * });
  * ```
+ *
+ * @typeParam TTag - type of the tags, any string by default (see
+ * defineCacheTags and InferCacheTag to restrict them)
  */
-export class XMemCache {
+export class XMemCache<TTag extends string = string> {
   readonly #lru: ITimeLruCache;
   /**
    * Keys of the tagged entries by tag, and tags by key (kept in sync with
    * the lru: evictions, replacements, deletions).
    */
-  readonly #keysByTag = new Map<string, Set<CacheStringKey>>();
-  readonly #tagsByKey = new Map<CacheStringKey, readonly string[]>();
+  readonly #keysByTag = new Map<TTag, Set<CacheStringKey>>();
+  readonly #tagsByKey = new Map<CacheStringKey, readonly TTag[]>();
   /**
    * Executions storing their result, to skip the ones having a tag
    * invalidated in the meantime.
@@ -629,7 +640,7 @@ export class XMemCache {
   /**
    * In-flight executions by generated key (dedupe).
    */
-  readonly #inflight = new Map<CacheStringKey, Inflight<unknown>>();
+  readonly #inflight = new Map<CacheStringKey, Inflight<unknown, TTag>>();
 
   /**
    * @param options - lru, namespace, compressor and enabled options
@@ -712,8 +723,8 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>
-  ): Promise<Result<TResult>> => {
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>
+  ): Promise<Result<TResult, TTag>> => {
     // Hot path: the cache hit is resolved synchronously, without awaiting
     // another async function (each await adds a promise and a microtask)
     params.signal?.throwIfAborted();
@@ -784,7 +795,7 @@ export class XMemCache {
    * by the compressor of this instance.
    */
   readEntry = async <TResult>(
-    entry: XMemCacheEntry<TResult>,
+    entry: XMemCacheEntry<TResult, TTag>,
     timings?: CacheDecompressTimings
   ): Promise<TResult> => {
     if (entry.format === "native") {
@@ -837,13 +848,13 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>
-  ): Promise<XMemCacheRunAsyncEntryResult<TResult>> => {
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>
+  ): Promise<XMemCacheRunAsyncEntryResult<TResult, TTag>> => {
     params.signal?.throwIfAborted();
     const namespace = params.namespace ?? this.#defaultNs;
     const generatedKey = this.#genKey(params, namespace);
     const enabled = params.enabled ?? this.#enabled;
-    let entry: XMemCacheEntry<TResult> | undefined;
+    let entry: XMemCacheEntry<TResult, TTag> | undefined;
     let cached = false;
     let deduped = false;
     if (enabled && params.forceRevalidate !== true) {
@@ -861,7 +872,7 @@ export class XMemCache {
       // the entry is returned as-is: nothing to read
       this.#trackHit(entry, 0);
     }
-    const result: XMemCacheRunAsyncEntryResult<TResult> = {
+    const result: XMemCacheRunAsyncEntryResult<TResult, TTag> = {
       entry,
       cached,
       bypassed: !enabled,
@@ -918,7 +929,7 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>,
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>,
     namespace: string
   ): CacheStringKey =>
     genCacheKeyString({
@@ -934,9 +945,9 @@ export class XMemCache {
    */
   readonly #getReadable = <TResult>(
     generatedKey: CacheStringKey
-  ): XMemCacheEntry<TResult> | undefined => {
+  ): XMemCacheEntry<TResult, TTag> | undefined => {
     const existing = this.#lru.get(generatedKey);
-    return isXMemCacheEntry<TResult>(existing) ? existing : undefined;
+    return isXMemCacheEntry<TResult, TTag>(existing) ? existing : undefined;
   };
 
   /**
@@ -947,10 +958,10 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>,
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>,
     generatedKey: CacheStringKey,
     enabled: boolean
-  ): Promise<FetchResult<TResult> & { deduped: boolean }> => {
+  ): Promise<FetchResult<TResult, TTag> & { deduped: boolean }> => {
     const { signal } = params;
     // bypassed calls behave as if there was no cache
     if (!enabled || !(params.dedupe ?? this.#dedupe)) {
@@ -963,7 +974,7 @@ export class XMemCache {
     // a forced revalidation must not reuse an execution started before it
     if (params.forceRevalidate !== true) {
       const inflight = this.#inflight.get(generatedKey) as
-        | Inflight<TResult>
+        | Inflight<TResult, TTag>
         | undefined;
       if (inflight !== undefined) {
         const result = await this.#wait(inflight, generatedKey, signal);
@@ -972,7 +983,7 @@ export class XMemCache {
     }
     // the execution is shared: it's aborted when all the callers are
     const controller = signal === undefined ? undefined : new AbortController();
-    const fetchAndRemove = async (inflight: Inflight<TResult>) => {
+    const fetchAndRemove = async (inflight: Inflight<TResult, TTag>) => {
       try {
         return await this.#fetchAndStore(
           params,
@@ -993,7 +1004,7 @@ export class XMemCache {
       controller,
       waiters: 0,
       tags: params.tags,
-    } as Inflight<TResult>;
+    } as Inflight<TResult, TTag>;
     inflight.promise = fetchAndRemove(inflight);
     this.#inflight.set(generatedKey, inflight);
     const result = await this.#wait(inflight, generatedKey, signal);
@@ -1005,10 +1016,10 @@ export class XMemCache {
    * the execution is aborted and can't be joined anymore.
    */
   readonly #wait = <TResult>(
-    inflight: Inflight<TResult>,
+    inflight: Inflight<TResult, TTag>,
     generatedKey: CacheStringKey,
     signal: AbortSignal | undefined
-  ): Promise<FetchResult<TResult>> => {
+  ): Promise<FetchResult<TResult, TTag>> => {
     inflight.waiters++;
     return raceAbort(inflight.promise, signal, () => {
       if (--inflight.waiters === 0) {
@@ -1029,11 +1040,11 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>,
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>,
     generatedKey: CacheStringKey,
     enabled: boolean,
     signal: AbortSignal | undefined
-  ): Promise<FetchResult<TResult>> => {
+  ): Promise<FetchResult<TResult, TTag>> => {
     if (!enabled) {
       return await this.#fetch(params, generatedKey, enabled, signal);
     }
@@ -1055,12 +1066,12 @@ export class XMemCache {
     TResult extends SupportedCacheValues,
     TKey extends CacheKeyTuple,
   >(
-    params: XMemCacheRunAsyncParams<TResult, TKey>,
+    params: XMemCacheRunAsyncParams<TResult, TKey, TTag>,
     generatedKey: CacheStringKey,
     enabled: boolean,
     signal: AbortSignal | undefined,
     pending?: PendingStore
-  ): Promise<FetchResult<TResult>> => {
+  ): Promise<FetchResult<TResult, TTag>> => {
     const { fn, key, ttl } = params;
     const compressionEnabled =
       params.compressionEnabled ?? this.#compressionEnabled;
@@ -1073,7 +1084,7 @@ export class XMemCache {
     const tags = normalizeTags(
       typeof params.tags === "function" ? params.tags(data) : params.tags
     );
-    let entry: XMemCacheEntry<TResult>;
+    let entry: XMemCacheEntry<TResult, TTag>;
     if (!enabled) {
       entry = createNativeEntry(data, timings);
     } else if (this.#compressor !== undefined && !compressionEnabled) {
@@ -1171,7 +1182,7 @@ export class XMemCache {
    */
   readonly #setKeyTags = (
     key: CacheStringKey,
-    tags: readonly string[] | undefined
+    tags: readonly TTag[] | undefined
   ): void => {
     const previous = this.#tagsByKey.get(key);
     if (previous === undefined && tags === undefined) {
@@ -1216,8 +1227,8 @@ export class XMemCache {
    * xMemCache.invalidateTags(['users', 'orgs']);
    * ```
    */
-  invalidateTags = (tags: string | readonly string[]): number => {
-    const list = normalizeTags(typeof tags === "string" ? [tags] : tags);
+  invalidateTags = (tags: TTag | readonly TTag[]): number => {
+    const list = normalizeTags<TTag>(typeof tags === "string" ? [tags] : tags);
     if (list === undefined) {
       return 0;
     }
@@ -1297,10 +1308,10 @@ export class XMemCache {
     bypassed: boolean,
     deduped: boolean,
     generatedKey: CacheStringKey,
-    entry: XMemCacheEntry,
+    entry: XMemCacheEntry<unknown, TTag>,
     namespace: string
-  ): Result<unknown>["meta"] => {
-    const meta: Result<unknown>["meta"] = {
+  ): Result<unknown, TTag>["meta"] => {
+    const meta: Result<unknown, TTag>["meta"] = {
       cached,
       generatedKey,
       timings: entry.timings,
@@ -1345,7 +1356,7 @@ export class XMemCache {
     namespace?: string;
     /** Origin used when the entry was created (ie: "hono") */
     origin?: string;
-  }): XMemCacheEntryInfo | undefined => {
+  }): XMemCacheEntryInfo<TTag> | undefined => {
     const cacheKey = genCacheKeyString({
       key: params.key,
       namespace: params.namespace ?? this.#defaultNs,
@@ -1353,7 +1364,7 @@ export class XMemCache {
       origin: params.origin,
     });
     const value = this.#lru.peek(cacheKey);
-    return isXMemCacheEntry(value)
+    return isXMemCacheEntry<unknown, TTag>(value)
       ? toEntryInfo(cacheKey, value, this.#lru.expiresAt(cacheKey) ?? 0)
       : undefined;
   };
@@ -1371,8 +1382,8 @@ export class XMemCache {
    * const { items, compressedSize, originalSize, entries } = xMemCache.getStats();
    * ```
    */
-  getStats = (): XMemCacheStats => {
-    const stats: XMemCacheStats = {
+  getStats = (): XMemCacheStats<TTag> => {
+    const stats: XMemCacheStats<TTag> = {
       items: 0,
       nativeItems: 0,
       compressedItems: 0,
@@ -1495,8 +1506,9 @@ export class XMemCache {
    * }
    * ```
    */
-  entries = (): IterableIterator<[CacheStringKey, XMemCacheEntry]> =>
-    this.#iterate();
+  entries = (): IterableIterator<
+    [CacheStringKey, XMemCacheEntry<unknown, TTag>]
+  > => this.#iterate();
 
   /**
    * Iterate over the expired entries not removed yet, least recently used
@@ -1512,8 +1524,9 @@ export class XMemCache {
    * xMemCache.clearExpired();
    * ```
    */
-  expiredEntries = (): IterableIterator<[CacheStringKey, XMemCacheEntry]> =>
-    this.#iterate(true);
+  expiredEntries = (): IterableIterator<
+    [CacheStringKey, XMemCacheEntry<unknown, TTag>]
+  > => this.#iterate(true);
 
   /**
    * Return the expiry time (epoch milliseconds) of an entry by generated
@@ -1548,10 +1561,10 @@ export class XMemCache {
    */
   *#iterate(
     expired = false
-  ): IterableIterator<[CacheStringKey, XMemCacheEntry]> {
+  ): IterableIterator<[CacheStringKey, XMemCacheEntry<unknown, TTag>]> {
     for (const [key, value] of this.#lru) {
       if (
-        isXMemCacheEntry(value) &&
+        isXMemCacheEntry<unknown, TTag>(value) &&
         (this.#expiresIn(key) === undefined) === expired
       ) {
         yield [key as CacheStringKey, value];
@@ -1569,8 +1582,8 @@ export class XMemCache {
    * // [{ tag: 'user:1', items: 1 }, { tag: 'users', items: 3 }]
    * ```
    */
-  getTags = (): XMemCacheTagInfo[] => {
-    const tags: XMemCacheTagInfo[] = [];
+  getTags = (): XMemCacheTagInfo<TTag>[] => {
+    const tags: XMemCacheTagInfo<TTag>[] = [];
     for (const [tag, keys] of this.#keysByTag) {
       let items = 0;
       for (const key of keys) {
