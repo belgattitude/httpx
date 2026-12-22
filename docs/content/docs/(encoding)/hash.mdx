@@ -29,6 +29,29 @@ xxHash64.toBigint("some input string"); // unsigned 64-bit integer
 xxHash64.toSigned64("some input string"); // signed 64-bit integer
 ```
 
+## Inlined WebAssembly
+
+`@httpx/hash/xxhash-wasm-inline` has the same methods and gives the same hashes. It's synchronous, and `xxhash-wasm` doesn't have to be installed:
+
+```typescript
+import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
+
+const xxHash64 = createXXHash64(); // no await
+
+xxHash64.toBigint("some input string");
+```
+
+The import is the same everywhere. Each platform gets its fastest implementation, through export conditions:
+
+| Platform | Condition | Implementation | Size (brotli) |
+| --- | --- | --- | --: |
+| Node.js, Deno, browsers | `default` | WebAssembly, inlined in the JavaScript | ~ 1.8kB |
+| Bun 1.3.0 and later | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
+| Bun before 1.3.0 | `bun` | WebAssembly, inlined in the JavaScript | ~ 1.9kB |
+| Cloudflare Workers | `workerd` | WebAssembly, from a `.wasm` file | ~ 0.7kB |
+
+Where WebAssembly is blocked, the pure JavaScript version is used instead. It happens in browsers when the Content-Security-Policy of the page has no `'wasm-unsafe-eval'` in `script-src`.
+
 ## Without WebAssembly
 
 `@httpx/hash/xxhash-purejs` has the same methods and gives the same hashes. It's synchronous, and `xxhash-wasm` doesn't have to be installed:
@@ -41,14 +64,18 @@ const xxHash64 = createXXHash64(); // no await
 xxHash64.toBigint("some input string");
 ```
 
-Use it for short strings such as cache keys, or where WebAssembly isn't available. For long strings, prefer the WebAssembly version. Time per hash on Node.js 26:
+It's the smallest version, and suits short strings such as cache keys. For long strings, prefer WebAssembly.
 
-| String length      | Pure JavaScript | WebAssembly |
-| ------------------ | --------------: | ----------: |
-| 16 characters      |           36 ns |       43 ns |
-| 128 characters     |           90 ns |       48 ns |
-| 1,000 characters   |          337 ns |       92 ns |
-| 100,000 characters |           46 µs |      5.9 µs |
+## Speed
+
+Time per hash on Node.js 26 (Apple silicon), lower is better:
+
+| String length      | Pure JavaScript | Inlined WebAssembly | `xxhash-wasm` |
+| ------------------ | --------------: | ------------------: | ------------: |
+| 16 characters      |           34 ns |               25 ns |         43 ns |
+| 128 characters     |           86 ns |               35 ns |         52 ns |
+| 1,000 characters   |          337 ns |               87 ns |        101 ns |
+| 100,000 characters |           39 µs |              5.4 µs |        5.9 µs |
 
 ## Signed or unsigned
 
@@ -56,7 +83,7 @@ Use it for short strings such as cache keys, or where WebAssembly isn't availabl
 
 ## Seed
 
-Use the same seed everywhere you compare hashes. It's `0n` by default, and Spark uses `42`. Both versions take the same options:
+Use the same seed everywhere you compare hashes. It's `0n` by default, and Spark uses `42`. All versions take the same options:
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
@@ -73,6 +100,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
+| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline'` | ~ 1.8kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (\*) |
 
 (\*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.
