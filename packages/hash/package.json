@@ -40,9 +40,13 @@
       "default": "./dist/xxhash-wasm/index.js"
     },
     "./xxhash-wasm-inline": {
+      "workerd": {
+        "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.workerd.ts",
+        "types": "./dist/xxhash-wasm-inline/index.workerd.d.ts",
+        "default": "./dist/xxhash-wasm-inline/index.workerd.js"
+      },
       "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.ts",
       "types": "./dist/xxhash-wasm-inline/index.d.ts",
-      "workerd": "./dist/xxhash-wasm-inline/index.workerd.js",
       "default": "./dist/xxhash-wasm-inline/index.js"
     },
     "./package.json": "./package.json"
@@ -71,8 +75,9 @@
     "test-unit": "vitest run",
     "test-unit-browser": "vitest run --browser",
     "test-unit-bun": "bun --bun run vitest run",
-    "test-unit-cloudflare-disabled": "vitest run --config ./vitest.cloudflare.config.ts",
+    "test-unit-cloudflare": "vitest run --config ./vitest.cloudflare.config.ts",
     "test-unit-coverage": "vitest run --coverage",
+    "test-unit-deno": "deno run test-unit",
     "test-unit-edge": "vitest run --environment edge-runtime",
     "test-unit-watch": "vitest --ui --api 4515",
     "typecheck": "dx-typecheck --project tsconfig.json --noEmit",

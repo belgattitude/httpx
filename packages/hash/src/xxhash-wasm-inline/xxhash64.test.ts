@@ -1,3 +1,5 @@
+// By package name: selects the build of the runtime (workerd in Cloudflare)
+import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
 /* oxlint-disable no-bitwise -- pseudo-random generator */
 import { expectTypeOf } from "vitest";
 
@@ -6,7 +8,6 @@ import {
   createXXHash64 as createXXHash64Wasm,
   type XXHash64 as XXHash64Wasm,
 } from "../xxhash-wasm";
-import { createXXHash64 } from "./index";
 
 describe("XXHash64 (wasm inline)", () => {
   const hasher = createXXHash64();
