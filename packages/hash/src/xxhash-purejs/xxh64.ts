@@ -22,14 +22,29 @@ const P5H = 0x27_d4_eb_2f | 0;
 /** Low 32 bits of a product */
 const mul = Math.imul;
 
+/** High 32 bits of the 64-bit product (al, ah) * (bl, bh), low latency */
+const mulHigh = (al: number, ah: number, bl: number, bh: number): number => {
+  const a0 = al & 0xff_ff;
+  const a1 = al >>> 16;
+  const b0 = bl & 0xff_ff;
+  const b1 = bl >>> 16;
+  // Both sums fit in an uint32
+  const t = (mul(a1, b0) + (mul(a0, b0) >>> 16)) | 0;
+  const u = (mul(a0, b1) + (t & 0xff_ff)) | 0;
+  return (
+    (mul(a1, b1) + (t >>> 16) + (u >>> 16) + mul(al, bh) + mul(ah, bl)) | 0
+  );
+};
+
 /**
- * High 32 bits of the 64-bit product (al, ah) * (bl, bh).
+ * Same as `mulHigh` with less instructions but a higher latency: faster when
+ * the products are independent, ie: the 4 lanes of the stripes.
  *
  * `al * bl` might exceed 2^53, but once the exact low word is subtracted the
  * rounding error is below 2^-20 of the high word: adding 0.5 before truncating
  * always gives the exact result.
  */
-const mulHigh = (al: number, ah: number, bl: number, bh: number): number =>
+const mulHighWide = (al: number, ah: number, bl: number, bh: number): number =>
   (((((al >>> 0) * (bl >>> 0) - (mul(al, bl) >>> 0)) / 4_294_967_296 + 0.5) |
     0) +
     mul(al, bh) +
@@ -50,117 +65,25 @@ const encoder = new TextEncoder();
 const shared = new Uint8Array(MAX_SHARED * 3);
 const sharedView = new DataView(shared.buffer);
 const accumulators = new Int32Array(8);
-const result = new DataView(new ArrayBuffer(8));
-
-/** Encode the input in the shared buffer and return its length in bytes */
-const writeShared = (input: string): number => {
-  const { length } = input;
-  if (length <= MAX_ASCII_LOOP) {
-    let i = 0;
-    for (; i < length; i++) {
-      const code = input.charCodeAt(i);
-      if (code > 127) {
-        break;
-      }
-      shared[i] = code;
-    }
-    if (i === length) {
-      return length;
-    }
-  }
-  return encoder.encodeInto(input, shared).written;
-};
+/** Holds the seed, then the hash: never used at the same time as the lanes */
+const result = new DataView(accumulators.buffer);
 
 /**
- * Hash the utf-8 bytes of a string.
+ * Consume the bytes remaining after the stripes and write the result.
  *
- * @returns a view on the 64-bit hash in little-endian. It's shared: read it
- *   before the next call.
+ * Not inlined in `xxh64`: together they exceed the inlining budget of V8.
  */
-export const xxh64 = (
-  input: string,
-  seedLow: number,
-  seedHigh: number
+const finish = (
+  view: DataView,
+  length: number,
+  start: number,
+  low: number,
+  high: number
 ): DataView => {
-  let view = sharedView;
-  let length: number;
-  if (input.length > MAX_SHARED) {
-    const bytes = encoder.encode(input);
-    ({ length } = bytes);
-    view = new DataView(bytes.buffer, bytes.byteOffset, length);
-  } else {
-    length = writeShared(input);
-  }
+  let l = (low + length) | 0;
+  let h = (high + carry(l, length)) | 0;
+  let pos = start;
 
-  const acc = accumulators;
-  let pos = 0;
-  let l: number;
-  let h: number;
-
-  if (length >= 32) {
-    // seed + P1 + P2, seed + P2, seed, seed - P1
-    l = (seedLow + P2L) | 0;
-    h = (seedHigh + P2H + carry(l, P2L)) | 0;
-    acc[2] = l;
-    acc[3] = h;
-    acc[0] = l + P1L;
-    acc[1] = h + P1H + carry(l + P1L, P1L);
-    acc[4] = seedLow;
-    acc[5] = seedHigh;
-    acc[6] = seedLow - P1L;
-    acc[7] = seedHigh - P1H - carry(seedLow, P1L);
-
-    // Stripes of 32 bytes
-    while (pos + 32 <= length) {
-      for (let i = 0; i < 8; i += 2) {
-        const a = view.getInt32(pos, true);
-        const b = view.getInt32(pos + 4, true);
-        const x = mul(a, P2L);
-        l = (acc[i]! + x) | 0;
-        h = (acc[i + 1]! + mulHigh(a, b, P2L, P2H) + carry(l, x)) | 0;
-        const rl = (l << 31) | (h >>> 1);
-        const rh = (h << 31) | (l >>> 1);
-        acc[i] = mul(rl, P1L);
-        acc[i + 1] = mulHigh(rl, rh, P1L, P1H);
-        pos += 8;
-      }
-    }
-
-    // Converge: rotate by 1, 7, 12, 18 and sum
-    l = 0;
-    h = 0;
-    for (let i = 0; i < 8; i += 2) {
-      const a = acc[i]!;
-      const b = acc[i + 1]!;
-      const r = i * 3 + (i < 3 ? 1 : 0);
-      const x = (a << r) | (b >>> (32 - r));
-      l = (l + x) | 0;
-      h = (h + ((b << r) | (a >>> (32 - r))) + carry(l, x)) | 0;
-    }
-
-    // Merge the accumulators
-    for (let i = 0; i < 8; i += 2) {
-      const a = acc[i]!;
-      const x = mul(a, P2L);
-      const y = mulHigh(a, acc[i + 1]!, P2L, P2H);
-      const rl = (x << 31) | (y >>> 1);
-      const rh = (y << 31) | (x >>> 1);
-      l ^= mul(rl, P1L);
-      h ^= mulHigh(rl, rh, P1L, P1H);
-      const m = mul(l, P1L);
-      h = mulHigh(l, h, P1L, P1H);
-      l = (m + P4L) | 0;
-      h = (h + P4H + carry(l, m)) | 0;
-    }
-  } else {
-    l = (seedLow + P5L) | 0;
-    h = (seedHigh + P5H + carry(l, P5L)) | 0;
-  }
-
-  l = (l + length) | 0;
-  h = (h + carry(l, length)) | 0;
-
-  // Remaining bytes, by 8, 4 then 1
   for (; pos + 8 <= length; pos += 8) {
     const a = view.getInt32(pos, true);
     const x = mul(a, P2L);
@@ -175,6 +98,7 @@ export const xxh64 = (
     l = (m + P4L) | 0;
     h = (mulHigh(rl, rh, P1L, P1H) + P4H + carry(l, m)) | 0;
   }
+
   if (pos + 4 <= length) {
     const a = view.getInt32(pos, true);
     l ^= mul(a, P1L);
@@ -205,7 +129,106 @@ export const xxh64 = (
   h = mulHigh(l, h, P3L, P3H);
   l = mul(l, P3L);
 
-  result.setInt32(0, l ^ h, true);
-  result.setInt32(4, h, true);
+  result.setInt32(0, h);
+  result.setInt32(4, l ^ h);
   return result;
+};
+
+/**
+ * Hash the utf-8 bytes of a string.
+ *
+ * @returns a view starting with the 64-bit hash (big-endian). It's shared: read it before
+ *   the next call.
+ */
+export const xxh64 = (input: string, seed = 0n): DataView => {
+  // Wraps the seed to 64 bits
+  result.setBigInt64(0, seed);
+  const seedHigh = result.getInt32(0);
+  const seedLow = result.getInt32(4);
+
+  let view = sharedView;
+  let { length } = input;
+  let pos = 0;
+
+  // Encode in utf-8, `pos` reaches the length when the js loop is enough
+  if (length <= MAX_ASCII_LOOP) {
+    for (; pos < length; pos++) {
+      const code = input.charCodeAt(pos);
+      if (code > 127) {
+        break;
+      }
+      shared[pos] = code;
+    }
+  }
+  if (length > MAX_SHARED) {
+    const bytes = encoder.encode(input);
+    ({ length } = bytes);
+    view = new DataView(bytes.buffer, bytes.byteOffset);
+  } else if (pos < length) {
+    length = encoder.encodeInto(input, shared).written;
+  }
+  pos = 0;
+
+  let l = (seedLow + P5L) | 0;
+  let h = (seedHigh + P5H + carry(l, P5L)) | 0;
+
+  if (length >= 32) {
+    const acc = accumulators;
+    // seed + P1 + P2, seed + P2, seed, seed - P1
+    l = (seedLow + P2L) | 0;
+    h = (seedHigh + P2H + carry(l, P2L)) | 0;
+    acc[2] = l;
+    acc[3] = h;
+    acc[0] = l + P1L;
+    acc[1] = h + P1H + carry(l + P1L, P1L);
+    acc[4] = seedLow;
+    acc[5] = seedHigh;
+    acc[6] = seedLow - P1L;
+    acc[7] = seedHigh - P1H - carry(seedLow, P1L);
+
+    // Stripes of 32 bytes
+    while (pos + 32 <= length) {
+      for (let i = 0; i < 8; i += 2) {
+        const a = view.getInt32(pos, true);
+        const x = mul(a, P2L);
+        const y = mulHighWide(a, view.getInt32(pos + 4, true), P2L, P2H);
+        l = (acc[i]! + x) | 0;
+        h = (acc[i + 1]! + y + carry(l, x)) | 0;
+        const rl = (l << 31) | (h >>> 1);
+        const rh = (h << 31) | (l >>> 1);
+        acc[i] = mul(rl, P1L);
+        acc[i + 1] = mulHighWide(rl, rh, P1L, P1H);
+        pos += 8;
+      }
+    }
+
+    // Converge: rotate by 1, 7, 12, 18 and sum
+    l = 0;
+    h = 0;
+    for (let i = 0; i < 8; i += 2) {
+      const a = acc[i]!;
+      const b = acc[i + 1]!;
+      const r = i * 3 + (i < 3 ? 1 : 0);
+      const x = (a << r) | (b >>> (32 - r));
+      l = (l + x) | 0;
+      h = (h + ((b << r) | (a >>> (32 - r))) + carry(l, x)) | 0;
+    }
+
+    // Merge the accumulators
+    for (let i = 0; i < 8; i += 2) {
+      const a = acc[i]!;
+      const x = mul(a, P2L);
+      const y = mulHigh(a, acc[i + 1]!, P2L, P2H);
+      const rl = (x << 31) | (y >>> 1);
+      const rh = (y << 31) | (x >>> 1);
+      l ^= mul(rl, P1L);
+      h ^= mulHigh(rl, rh, P1L, P1H);
+      const m = mul(l, P1L);
+      h = mulHigh(l, h, P1L, P1H);
+      l = (m + P4L) | 0;
+      h = (h + P4H + carry(l, m)) | 0;
+    }
+  }
+
+  return finish(view, length, pos, l, h);
 };

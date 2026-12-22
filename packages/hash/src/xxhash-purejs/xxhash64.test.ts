@@ -122,6 +122,14 @@ describe("XXHash64 (purejs)", () => {
       expect(withDefault.toBigint("abc")).toBe(wasm.toBigint("abc", { seed }));
     });
 
+    it("should read the current defaultSeed on each call, like wasm", () => {
+      const withDefault = createXXHash64();
+      withDefault.options.defaultSeed = 42n;
+      expect(withDefault.toBigint("abc")).toBe(
+        wasm.toBigint("abc", { seed: 42n })
+      );
+    });
+
     it("explicit seed should override the defaultSeed", () => {
       const withDefault = createXXHash64({ defaultSeed: 42n });
       expect(withDefault.toBigint("abc", { seed: 0n })).toBe(

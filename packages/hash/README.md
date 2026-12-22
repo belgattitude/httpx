@@ -76,7 +76,7 @@ const hashedBigint = xxHash64.toBigint("some input string");
 const hashedSigned64 = xxHash64.toSigned64("some input string");
 ```
 
-> Prefer the wasm version for long strings: it's about 3x faster at 1k characters and 5x or more from 10k.
+> Prefer the wasm version for long strings: it's about 4x faster at 1k characters and 5x or more from 10k.
 
 ## Benchmarks
 
