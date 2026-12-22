@@ -142,16 +142,16 @@ Time per hash with `toBigint()` on ascii strings, lower is better:
 | 16 characters | 21 ns | 25 / 26 ns | 43 / 34 ns | 34 / 36 ns |
 | 128 characters | 29 ns | 35 / 35 ns | 52 / 48 ns | 86 / 94 ns |
 | 1,000 characters | 66 ns | 87 / 80 ns | 101 / 92 ns | 337 / 381 ns |
-| 100,000 characters | 4.4 µs | 5.4 / 5.6 µs | 5.9 / 5.4 µs | 39 / 49 µs |
+| 100,000 characters | 4,400 ns | 5,400 / 5,600 ns | 5,900 / 5,400 ns | 38,800 / 49,000 ns |
 
 In a local Cloudflare Worker:
 
-| String length      | xxhash (wasm) |  purejs |
-| ------------------ | ------------: | ------: |
-| 16 characters      |         20 ns |   42 ns |
-| 128 characters     |         76 ns |  140 ns |
-| 1,000 characters   |        122 ns |  374 ns |
-| 100,000 characters |        6.3 µs | 36.5 µs |
+| String length      | xxhash (wasm) |    purejs |
+| ------------------ | ------------: | --------: |
+| 16 characters      |         20 ns |     42 ns |
+| 128 characters     |         76 ns |    140 ns |
+| 1,000 characters   |        122 ns |    374 ns |
+| 100,000 characters |      6,300 ns | 36,500 ns |
 
 > Measured on Apple silicon with Node 26 and Bun 1.5. See the [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) to run them.
 
