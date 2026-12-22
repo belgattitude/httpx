@@ -65,10 +65,21 @@ Time per hash on Node.js 26 (Apple silicon), lower is better:
 
 | String length | Pure JavaScript | `xxhash` (WebAssembly) | `xxhash-wasm` package |
 | --- | --: | --: | --: |
-| 16 characters | 34 ns | 25 ns | 43 ns |
-| 128 characters | 86 ns | 35 ns | 52 ns |
-| 1,000 characters | 337 ns | 87 ns | 101 ns |
-| 100,000 characters | 38,800 ns | 5,400 ns | 5,900 ns |
+| 16 characters | 38 ns | 23 ns | 44 ns |
+| 128 characters | 94 ns | 35 ns | 53 ns |
+| 1,000 characters | 346 ns | 79 ns | 99 ns |
+| 100,000 characters | 29,300 ns | 5,500 ns | 5,900 ns |
+
+These are ASCII strings. The hash is computed on the UTF-8 bytes, so other characters are slower to encode and take more bytes:
+
+| String | Pure JavaScript | `xxhash` (WebAssembly) | `xxhash-wasm` package |
+| --- | --: | --: | --: |
+| 16 characters, accented | 63 ns | 38 ns | 53 ns |
+| 1,000 characters, accented | 483 ns | 174 ns | 195 ns |
+| 16 characters, Chinese | 97 ns | 51 ns | 70 ns |
+| 1,000 characters, Chinese | 1,100 ns | 395 ns | 414 ns |
+
+In the accented strings, 1 letter in 8 has an accent. See the [README](https://github.com/belgattitude/httpx/blob/main/packages/hash/README.md#benchmarks) for Bun and Cloudflare Workers.
 
 ## Signed or unsigned
 

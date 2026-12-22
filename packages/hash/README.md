@@ -130,25 +130,47 @@ Same as `@httpx/hash/xxhash`, but `createXXHash64()` is async. It's kept for com
 
 ## Benchmarks
 
-Time per hash with `toBigint()` on ascii strings, lower is better:
+Time per hash with `toBigint()`, lower is better.
+
+#### Ascii strings
 
 | String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm package (Node / Bun) | purejs (Node / Bun) |
 | --- | --: | --: | --: | --: |
-| 16 characters | 21 ns | 25 / 26 ns | 43 / 34 ns | 34 / 36 ns |
-| 128 characters | 29 ns | 35 / 35 ns | 52 / 48 ns | 86 / 94 ns |
-| 1,000 characters | 66 ns | 87 / 80 ns | 101 / 92 ns | 337 / 381 ns |
-| 100,000 characters | 4,400 ns | 5,400 / 5,600 ns | 5,900 / 5,400 ns | 38,800 / 49,000 ns |
+| 16 characters | 20 ns | 23 / 31 ns | 44 / 36 ns | 38 / 35 ns |
+| 128 characters | 27 ns | 35 / 39 ns | 53 / 44 ns | 94 / 85 ns |
+| 1,000 characters | 64 ns | 79 / 84 ns | 99 / 89 ns | 346 / 344 ns |
+| 100,000 characters | 4,300 ns | 5,500 / 5,700 ns | 5,900 / 5,800 ns | 29,300 / 30,500 ns |
 
-In a local Cloudflare Worker:
+#### Non-ascii strings
 
-| String length      | xxhash (wasm) |    purejs |
-| ------------------ | ------------: | --------: |
-| 16 characters      |         20 ns |     42 ns |
-| 128 characters     |         76 ns |    140 ns |
-| 1,000 characters   |        122 ns |    374 ns |
-| 100,000 characters |      6,300 ns | 36,500 ns |
+The hash is computed on the utf-8 bytes of the string, whatever the way the js engine stores it. Strings with other characters are slower to encode, and take more bytes:
 
-> Measured on Apple silicon with Node 26 and Bun 1.5. See the [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) to run them.
+- **accented**: latin letters, 1 in 8 is accented (`é`, `ü`...). Accented letters take 2 bytes in utf-8.
+- **chinese**: only chinese characters, stored in utf-16 by the js engine. They take 3 bytes in utf-8.
+
+| String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm package (Node / Bun) | purejs (Node / Bun) |
+| --- | --: | --: | --: | --: |
+| 16 characters, accented | 34 ns | 38 / 42 ns | 53 / 43 ns | 63 / 54 ns |
+| 128 characters, accented | 49 ns | 56 / 60 ns | 83 / 66 ns | 137 / 119 ns |
+| 1,000 characters, accented | 171 ns | 174 / 181 ns | 195 / 185 ns | 483 / 482 ns |
+| 100,000 characters, accented | 13,000 ns | 12,900 / 13,500 ns | 13,100 / 13,500 ns | 41,000 / 42,800 ns |
+| 16 characters, chinese | 43 ns | 51 / 51 ns | 70 / 56 ns | 97 / 84 ns |
+| 128 characters, chinese | 78 ns | 87 / 88 ns | 106 / 92 ns | 206 / 196 ns |
+| 1,000 characters, chinese | 345 ns | 395 / 354 ns | 414 / 362 ns | 1,100 / 1,100 ns |
+| 100,000 characters, chinese | 29,600 ns | 34,200 / 30,000 ns | 34,600 / 30,100 ns | 109,600 / 110,000 ns |
+
+#### Cloudflare Workers
+
+In a local worker:
+
+| String length | ascii: xxhash (wasm) / purejs | accented: xxhash (wasm) / purejs | chinese: xxhash (wasm) / purejs |
+| --- | --: | --: | --: |
+| 16 characters | 19 / 27 ns | 83 / 107 ns | 82 / 124 ns |
+| 128 characters | 68 / 128 ns | 101 / 186 ns | 120 / 228 ns |
+| 1,000 characters | 112 / 360 ns | 224 / 520 ns | 374 / 1,000 ns |
+| 100,000 characters | 5,700 / 30,700 ns | 13,600 / 42,200 ns | 29,700 / 107,300 ns |
+
+> Medians on random strings, measured on Apple silicon (M5 Pro) with Node 26 and Bun 1.5. See the [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) to run them.
 
 Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).
 
