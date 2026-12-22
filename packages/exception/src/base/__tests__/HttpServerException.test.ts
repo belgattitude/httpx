@@ -6,16 +6,19 @@ import { HttpServerException } from "../HttpServerException";
 describe("HttpServerException", () => {
   it("should be instance of HttpException", () => {
     const exception = new HttpServerException(599);
+
     expect(exception).toBeInstanceOf(HttpException);
   });
 
   it('should default message to "Http client exception"', () => {
     const exception = new HttpServerException(599);
+
     expect(exception.message).toBe("Http server exception");
   });
 
   it("should have native error properties", () => {
     const exception = new HttpServerException(599, { message: "test" });
+
     expect(exception.name).toBe("HttpServerException");
     expect(exception.message).toBe("test");
     expect(exception.stack).toStrictEqual(expect.any(String));
@@ -27,6 +30,7 @@ describe("HttpServerException", () => {
       message: "test",
       url: "https://localhost",
     });
+
     expect(exception.url).toBe("https://localhost");
     expect(exception.statusCode).toBe(599);
   });
@@ -41,6 +45,7 @@ describe("HttpServerException", () => {
         cause: error as Error,
       });
     }
+
     expect(exception.cause).toStrictEqual(errorCause);
     expect((exception.cause as unknown as Error).message).toBe("Origin error");
   });

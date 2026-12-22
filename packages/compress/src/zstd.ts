@@ -125,7 +125,7 @@ export class ZstdCompressor {
   readonly #level: number | undefined;
 
   /**
-   * @param options.level zstd compression level (integer, higher compresses
+   * @param options.level - zstd compression level (integer, higher compresses
    * more but is slower, zstd default is 3). Setting it forces the node:zlib
    * backend since CompressionStream has no options. Out-of-range values are
    * clamped to the zstd range (-131072 to 22).

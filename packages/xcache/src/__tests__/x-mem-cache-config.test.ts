@@ -12,6 +12,7 @@ describe("XMemCache config", () => {
     const cache = new XMemCache({
       lru: { maxSize: 50, defaultTTL: 10_000 },
     });
+
     expect(cache.getConfig()).toStrictEqual({
       namespace: "default",
       ttl: 10_000,
@@ -34,6 +35,7 @@ describe("XMemCache config", () => {
         encoding: "base64",
       }),
     });
+
     expect(cache.getConfig()).toStrictEqual({
       namespace: "shop",
       ttl: 5000,
@@ -64,6 +66,7 @@ describe("XMemCache config", () => {
         serializer: new CborxSerializer(),
       }),
     });
+
     expect(cache.getConfig()).toMatchObject({
       compressionEnabled: false,
       compressor: {
@@ -87,6 +90,7 @@ describe("XMemCache config", () => {
       lru: { maxSize: 10, defaultTTL: 5000 },
       compressor,
     });
+
     expect(cache.getConfig().compressor).toStrictEqual({ id: "custom" });
   });
 });
@@ -110,6 +114,7 @@ describe("XMemCache clearExpired", () => {
     await cache.runAsync({ key: ["/expired", 2], fn, ttl: 1 });
     await cache.runAsync({ key: ["/alive"], fn });
     vi.setSystemTime(5);
+
     expect(cache.size).toBe(3);
 
     expect(cache.clearExpired()).toBe(2);
@@ -125,6 +130,7 @@ describe("XMemCache clearExpired", () => {
     const cache = new XMemCache({
       lru: { maxSize: 10, defaultTTL: 5000 },
     });
+
     expect(cache.clearExpired()).toBe(0);
   });
 });

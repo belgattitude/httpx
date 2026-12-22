@@ -36,6 +36,7 @@ describe("Typeguards string tests", () => {
       );
     });
   });
+
   describe("isParsableSafeInt", () => {
     it.each([
       [true, "123"],
@@ -49,6 +50,7 @@ describe("Typeguards string tests", () => {
       expect(isParsableSafeInt(v)).toBe(expected);
     });
   });
+
   describe("isStringNonEmpty", () => {
     it.each([
       [true, "cool"],

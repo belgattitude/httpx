@@ -36,6 +36,7 @@ describe("Base64 (index, fastest implementation)", () => {
       alphabet: "base64url",
       omitPadding: true,
     });
+
     expect(encoded).toBe("8J-MuA");
     expect(Base64.decode(encoded, { alphabet: "base64url" })).toBe("🌸");
     expect(() =>

@@ -37,6 +37,7 @@ describe("Ecosystem:tupleson", () => {
   it("should serialize/deserialize", () => {
     const serialized = tson.serialize(obj);
     const deserialized = tson.deserialize(serialized);
+
     expect(deserialized).toStrictEqual(obj);
   });
 });

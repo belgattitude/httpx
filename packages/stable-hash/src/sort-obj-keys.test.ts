@@ -11,6 +11,7 @@ describe("sortObjKeys", () => {
   it("should return a sorted object", () => {
     const obj = createObject();
     const sorted = sortObjKeys(obj);
+
     expect(sorted).toStrictEqual({
       a: "a",
       z: "z",
@@ -21,6 +22,7 @@ describe("sortObjKeys", () => {
     const obj = createObject();
     const backup = JSON.stringify(obj);
     const _sorted = sortObjKeys(obj);
+
     expect(JSON.stringify(obj)).toStrictEqual(backup);
   });
 });

@@ -33,20 +33,25 @@ describe("XMemCache enable / disable", () => {
   describe("cache", () => {
     it("should be enabled by default", () => {
       const { cache } = createCache();
+
       expect(cache.enabled).toBe(true);
       expect(cache.compressionEnabled).toBe(true);
     });
 
     it("should bypass the cache when disabled globally", async () => {
       const { cache, fn } = createCache({ enabled: false });
+
       expect(cache.enabled).toBe(false);
+
       for (let i = 0; i < 2; i++) {
         const { data, meta } = await cache.runAsync({ key: ["/data"], fn });
+
         expect(data).toStrictEqual(payload);
         expect(meta.cached).toBe(false);
         expect(meta.bypassed).toBe(true);
         expect(meta.compression).toBeUndefined();
       }
+
       expect(fn).toHaveBeenCalledTimes(2);
       expect(cache.size).toBe(0);
     });
@@ -59,11 +64,14 @@ describe("XMemCache enable / disable", () => {
         fn,
         enabled: false,
       });
+
       expect(meta.bypassed).toBe(true);
       expect(fn).toHaveBeenCalledTimes(2);
       // the existing entry is left untouched
       expect(cache.size).toBe(1);
+
       const { meta: hitMeta } = await cache.runAsync({ key: ["/data"], fn });
+
       expect(hitMeta.cached).toBe(true);
       expect(hitMeta.bypassed).toBeUndefined();
       expect(fn).toHaveBeenCalledTimes(2);
@@ -77,6 +85,7 @@ describe("XMemCache enable / disable", () => {
         fn,
         enabled: true,
       });
+
       expect(meta.cached).toBe(true);
       expect(fn).toHaveBeenCalledOnce();
       expect(cache.size).toBe(1);
@@ -92,9 +101,12 @@ describe("XMemCache enable / disable", () => {
           fn,
           ttl: 5000,
         });
+
         expect(miss.expiresIn).toBe(5000);
+
         vi.setSystemTime(1000);
         const hit = await cache.runAsyncEntry({ key: ["/data"], fn });
+
         expect(hit.cached).toBe(true);
         expect(hit.expiresIn).toBe(4000);
       } finally {
@@ -105,6 +117,7 @@ describe("XMemCache enable / disable", () => {
     it("should return bypassed in runAsyncEntry", async () => {
       const { cache, fn } = createCache({ enabled: false });
       const result = await cache.runAsyncEntry({ key: ["/data"], fn });
+
       expect(result.expiresIn).toBeUndefined();
       expect(result.bypassed).toBe(true);
       expect(result.cached).toBe(false);
@@ -116,8 +129,11 @@ describe("XMemCache enable / disable", () => {
   describe("compression", () => {
     it("should store entries as-is when compression is disabled globally", async () => {
       const { cache, fn } = createCache({ compressionEnabled: false });
+
       expect(cache.compressionEnabled).toBe(false);
+
       const first = await cache.runAsync({ key: ["/data"], fn });
+
       expect(first.meta.compression).toBeUndefined();
       // same cache keys as with compression
       expect(first.meta.generatedKey).toBe(
@@ -127,7 +143,9 @@ describe("XMemCache enable / disable", () => {
         format: "native",
         skippedReason: "compression_disabled",
       });
+
       const second = await cache.runAsync({ key: ["/data"], fn });
+
       expect(second.meta.cached).toBe(true);
       expect(second.data).toStrictEqual(payload);
     });
@@ -135,6 +153,7 @@ describe("XMemCache enable / disable", () => {
     it("should override compression per call", async () => {
       const { cache, fn } = createCache();
       await cache.runAsync({ key: ["/native"], fn, compressionEnabled: false });
+
       expect(cache.getEntryInfo({ key: ["/native"] })?.format).toBe("native");
 
       const { cache: noCompression } = createCache({
@@ -145,6 +164,7 @@ describe("XMemCache enable / disable", () => {
         fn,
         compressionEnabled: true,
       });
+
       expect(noCompression.getEntryInfo({ key: ["/compressed"] })?.format).toBe(
         "compressed"
       );
@@ -158,6 +178,7 @@ describe("XMemCache enable / disable", () => {
         fn,
         compressionEnabled: false,
       });
+
       expect(meta.cached).toBe(true);
       expect(meta.compression).toBeDefined();
       expect(data).toStrictEqual(payload);
@@ -168,6 +189,7 @@ describe("XMemCache enable / disable", () => {
       const cache = new XMemCache({
         lru: { maxSize: 50, defaultTTL: 10_000 },
       });
+
       expect(cache.compressionEnabled).toBe(false);
     });
   });
@@ -178,6 +200,7 @@ describe("XMemCache enable / disable", () => {
       const failing = vi.fn<() => Promise<typeof payload>>(() =>
         Promise.reject(new Error("Upstream error"))
       );
+
       await expect(
         cache.runAsync({ key: ["/data"], fn: failing })
       ).rejects.toThrow("Upstream error");
@@ -192,6 +215,7 @@ describe("XMemCache enable / disable", () => {
     it("should keep the existing entry when a revalidation fails", async () => {
       const { cache, fn } = createCache();
       await cache.runAsync({ key: ["/data"], fn });
+
       await expect(
         cache.runAsync({
           key: ["/data"],
@@ -199,7 +223,9 @@ describe("XMemCache enable / disable", () => {
           forceRevalidate: true,
         })
       ).rejects.toThrow("Upstream error");
+
       const { data, meta } = await cache.runAsync({ key: ["/data"], fn });
+
       expect(meta.cached).toBe(true);
       expect(data).toStrictEqual(payload);
     });
@@ -209,15 +235,18 @@ describe("XMemCache enable / disable", () => {
     it("should read native and compressed entries", async () => {
       const { cache, fn } = createCache();
       const compressed = await cache.runAsyncEntry({ key: ["/c"], fn });
+
       expect(compressed.entry.format).toBe("compressed");
       await expect(cache.readEntry(compressed.entry)).resolves.toStrictEqual(
         payload
       );
+
       const native = await cache.runAsyncEntry({
         key: ["/n"],
         fn,
         compressionEnabled: false,
       });
+
       expect(native.entry.format).toBe("native");
       await expect(cache.readEntry(native.entry)).resolves.toStrictEqual(
         payload
@@ -230,6 +259,7 @@ describe("XMemCache enable / disable", () => {
       const noCompressor = new XMemCache({
         lru: { maxSize: 50, defaultTTL: 10_000 },
       });
+
       await expect(noCompressor.readEntry(entry)).rejects.toThrow(TypeError);
     });
   });
@@ -239,6 +269,7 @@ describe("XMemCache enable / disable", () => {
       const { cache, fn } = createCache();
       const a = await cache.runAsync({ key: ["/data"], fn });
       const b = await cache.runAsync({ key: ["/data"], fn, origin: "other" });
+
       expect(b.meta.cached).toBe(false);
       expect(b.meta.generatedKey).toBe(
         '{"compressorId":"cache-compress:json","key":["/data"],"ns":"default","origin":"other"}'
@@ -268,15 +299,18 @@ describe("XMemCache enable / disable", () => {
           fn,
           forceRevalidate: true,
         });
+
         expect(first.entry.createdAt).toBe(1000);
         expect(second.entry.createdAt).toBe(1001);
         expect(third.entry.createdAt).toBe(1002);
+
         vi.setSystemTime(5000);
         const later = await cache.runAsyncEntry({
           key: ["/data"],
           fn,
           forceRevalidate: true,
         });
+
         expect(later.entry.createdAt).toBe(5000);
       } finally {
         vi.useRealTimers();

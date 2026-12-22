@@ -11,6 +11,7 @@ describe("Types tests", () => {
 
     it("should type the results of get and set operations", () => {
       lru.set("typecheck-accepted-key", { props: true });
+
       expectTypeOf(
         lru.get("typecheck-accepted-key")!
       ).toEqualTypeOf<EnforcedValue>();
@@ -22,6 +23,7 @@ describe("Types tests", () => {
       lru.set("typecheck-error", true);
     });
   });
+
   describe("TimeLruCache: when typing values", () => {
     type EnforcedValue = { props: boolean };
     const lru = new TimeLruCache<EnforcedValue>({
@@ -31,6 +33,7 @@ describe("Types tests", () => {
 
     it("should type the results of get and set operations", () => {
       lru.set("typecheck-accepted-key", { props: true });
+
       expectTypeOf(
         lru.get("typecheck-accepted-key")!
       ).toEqualTypeOf<EnforcedValue>();
@@ -47,6 +50,7 @@ describe("Types tests", () => {
     it("should allow supported types", () => {
       const _string: SupportedCacheValues = "string";
       const _number: SupportedCacheValues = 1;
+
       expectTypeOf(_string).toEqualTypeOf<string>();
       expectTypeOf(_number).toEqualTypeOf<number>();
     });

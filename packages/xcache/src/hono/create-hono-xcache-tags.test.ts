@@ -21,7 +21,9 @@ describe("createHonoXCache with typed tags", () => {
       cache === undefined
         ? createHonoXCache<AppTag>({ lru, debugHeaders: true })
         : createHonoXCache({ cache, debugHeaders: true });
+
     expectTypeOf(xcache).toEqualTypeOf<HonoXCache<AppTag>>();
+
     const app = new Hono();
     app.get("/product", (c) =>
       xcache.json(c, {
@@ -57,6 +59,7 @@ describe("createHonoXCache with typed tags", () => {
       })
     );
     const res = await app.request("/");
+
     expect(res.status).toBe(200);
   });
 

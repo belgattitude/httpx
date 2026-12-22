@@ -35,6 +35,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
 
     it("should decode the segments of a token (CRLF in the json preserved)", () => {
       const [header = "", payload = ""] = token.split(".");
+
       expect(encoder.decode(header)).toBe(rfc7515.header);
       expect(encoder.decode(payload, { alphabet: "base64url" })).toBe(
         rfc7515.payload
@@ -62,6 +63,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
           `${rfc7515.encodedHeader}.${rfc7515.encodedPayload}`
         )
       );
+
       expect(isValid).toBe(true);
     });
   });
@@ -75,6 +77,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
     it("should decode utf-8 claims without mojibake", () => {
       // JSON.parse(atob(payload)) returns {"name":"JosÃ© ð\u009f\u008c¸"}
       const payload = "eyJuYW1lIjoiSm9zw6kg8J-MuCIsInEiOiJhPz5iIn0";
+
       expect(JSON.parse(encoder.decode(payload))).toStrictEqual({
         name: "José 🌸",
         q: "a?>b",
@@ -84,6 +87,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
     it("should convert every '-' and '_', not only the first one", () => {
       // a common bug: payload.replace("-", "+").replace("_", "/")
       const payload = "eyJxIjoiPz8_Pj4-Pz8_IiwiYSI6In5-fj8_Pz4-PiJ9";
+
       expect(JSON.parse(encoder.decode(payload))).toStrictEqual({
         q: "???>>>???",
         a: "~~~???>>>",
@@ -117,6 +121,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
 
     it("should only decode the signature as bytes, decode() is lossy", () => {
       const bytes = encoder.toUint8Array(rfc7515.signature);
+
       expect(bytes).toHaveLength(32);
       expect(encoder.fromUint8Array(bytes, jwtOptions)).toBe(rfc7515.signature);
       // the signature bytes are not valid utf-8
@@ -132,6 +137,7 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
       // 43 chars: the 2 low bits of the last char are not part of the
       // output, 'k' (0b100100) and 'l' (0b100101) decode to the same bytes
       const altered = `${rfc7515.signature.slice(0, -1)}l`;
+
       expect(encoder.toUint8Array(altered)).toStrictEqual(
         encoder.toUint8Array(rfc7515.signature)
       );
@@ -144,12 +150,14 @@ describe.each(testRealms)("JWT (%s)", (realm, encoder) => {
       const [header = "", , signature = ""] = "eyJhbGciOiJub25lIn0.e30.".split(
         "."
       );
+
       expect(encoder.decode(header)).toBe('{"alg":"none"}');
       expect(encoder.toUint8Array(signature)).toStrictEqual(new Uint8Array());
     });
 
     it("should reject standard base64 when the url safe alphabet is required", () => {
       const standard = "eyJuYW1lIjoiSm9zw6kg8J+MuCIsInEiOiJhPz5iIn0=";
+
       expect(run(() => encoder.decode(standard))).toStrictEqual({
         value: '{"name":"José 🌸","q":"a?>b"}',
       });

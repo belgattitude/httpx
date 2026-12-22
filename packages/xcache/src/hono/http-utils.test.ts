@@ -45,6 +45,7 @@ describe("matchesIfNoneMatch", () => {
 describe("createWeakEtag", () => {
   it("should create a weak etag from the key and creation time", () => {
     const etag = createWeakEtag("key", 1000);
+
     expect(etag).toMatch(/^W\/"[0-9a-z]+-rs"$/);
     expect(createWeakEtag("key", 1000)).toBe(etag);
     expect(createWeakEtag("key", 1001)).not.toBe(etag);
@@ -103,6 +104,7 @@ describe("appendVary", () => {
     (headers, expected) => {
       const result = { ...headers };
       appendVary(result, "Accept-Encoding");
+
       expect(result).toStrictEqual(expected);
     }
   );

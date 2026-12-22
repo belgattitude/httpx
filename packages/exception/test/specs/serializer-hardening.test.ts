@@ -42,6 +42,7 @@ describe("Serializer hardening", () => {
       ],
     ])("should return a SerializerError when json is %s", (_label, json) => {
       const e = fromJson(json);
+
       expect(e).toBeInstanceOf(SerializerError);
       expect(e.message).toMatch(/^Can't unserialize/);
     });
@@ -66,6 +67,7 @@ describe("Serializer hardening", () => {
           message: "m",
           name,
         });
+
         expect(e).toBeInstanceOf(Error);
         expect(e.constructor).toBe(Error);
         expect(e.message).toBe("m");
@@ -78,6 +80,7 @@ describe("Serializer hardening", () => {
         message: "m",
         name: "TypeError",
       });
+
       expect(e).toBeInstanceOf(TypeError);
     });
   });
@@ -103,11 +106,13 @@ describe("Serializer hardening", () => {
 
     it("should keep up to 10 nested causes", () => {
       const e = createFromSerializable(createDeepPayload(10));
+
       expect(countCauses(e)).toBe(10);
     });
 
     it("should drop causes deeper than 10 levels", () => {
       const e = createFromSerializable(createDeepPayload(15));
+
       expect(countCauses(e)).toBe(10);
     });
 
@@ -133,7 +138,9 @@ describe("Serializer hardening", () => {
 
     it("should not overflow the stack on deeply nested json", () => {
       expect(createDeepJson(3)).toBe(JSON.stringify(createDeepPayload(3)));
+
       const e = fromJson(createDeepJson(20_001));
+
       expect(e).toBeInstanceOf(HttpNotFound);
       expect(countCauses(e)).toBe(10);
     });
@@ -143,6 +150,7 @@ describe("Serializer hardening", () => {
       const b = new Error("b", { cause: a });
       Object.defineProperty(a, "cause", { value: b });
       const serializable = convertToSerializable(a);
+
       expect(countCauses(createFromSerializable(serializable))).toBe(10);
       expect(() => toJson(a)).not.toThrow();
     });
@@ -153,6 +161,7 @@ describe("Serializer hardening", () => {
       const e = fromJson(
         '{"__type":"HttpException","name":"HttpNotFound","message":"m","statusCode":"404"}'
       );
+
       expect(e).toBeInstanceOf(HttpException);
       expect(isHttpException(e)).toBe(false);
       expect(isHttpException(e, false)).toBe(false);

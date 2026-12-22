@@ -37,6 +37,7 @@ describe("clone", () => {
         url: "http://localhost",
       });
       const cloned = cloneWithErrors(error);
+
       expect(cloned).not.toBe(error);
       expect(cloned).toBeInstanceOf(HttpUnprocessableEntity);
       expect(cloned).toBeInstanceOf(HttpException);
@@ -50,6 +51,7 @@ describe("clone", () => {
       const cloned = cloneWithErrors(
         new TypeError("bad", { cause: new HttpNotFound() })
       );
+
       expect(cloned).toBeInstanceOf(TypeError);
       expect(cloned.cause).toBeInstanceOf(HttpNotFound);
     });
@@ -57,6 +59,7 @@ describe("clone", () => {
     it("should behave like structuredClone for other values", () => {
       const value = { date: new Date(0), list: [1, 2], map: new Map([[1, 2]]) };
       const cloned = cloneWithErrors(value);
+
       expect(cloned).not.toBe(value);
       expect(cloned).toStrictEqual(structuredClone(value));
       expect(cloneWithErrors("str")).toBe("str");
@@ -65,6 +68,7 @@ describe("clone", () => {
 
     it("should not touch errors nested in other values (native behavior)", () => {
       const cloned = cloneWithErrors({ error: new HttpNotFound() });
+
       expect(cloned.error).not.toBeInstanceOf(HttpNotFound);
     });
 
@@ -89,6 +93,7 @@ describe("clone", () => {
       const cloned = cloneWithErrors(
         new Error("failed", { cause: { code: "ECONNRESET" } })
       );
+
       expect(cloned.cause).toStrictEqual({ code: "ECONNRESET" });
     });
 
@@ -98,6 +103,7 @@ describe("clone", () => {
           cause: new TypeError("bad", { cause: "a string cause" }),
         })
       );
+
       expect(cloned).toBeInstanceOf(HttpNotFound);
       expect(cloned.cause).toBeInstanceOf(TypeError);
       expect(cloned.cause?.cause).toBe("a string cause");
@@ -107,6 +113,7 @@ describe("clone", () => {
       const cloned = cloneWithErrors(
         new AggregateError([new HttpNotFound(), new TypeError("bad")], "many")
       );
+
       expect(cloned).toBeInstanceOf(AggregateError);
       expect(cloned.message).toBe("many");
       expect(cloned.errors).toHaveLength(2);
@@ -116,6 +123,7 @@ describe("clone", () => {
 
     it("should not revive a user object looking like a serialized error", () => {
       const lookalike = { __type: "HttpException", name: "HttpException" };
+
       expect(cloneWithErrors(lookalike)).toStrictEqual(lookalike);
     });
   });
@@ -123,6 +131,7 @@ describe("clone", () => {
   describe("toCloneable / reviveFromCloneable", () => {
     it("should leave non errors untouched", () => {
       const obj = { a: 1 };
+
       expect(toCloneable(obj)).toBe(obj);
       expect(reviveFromCloneable(obj)).toBe(obj);
       expect(reviveFromCloneable(undefined)).toBeUndefined();
@@ -141,6 +150,7 @@ describe("clone", () => {
         postMessageWithErrors(port, new HttpNotFound({ message: "nf" }));
       });
       const revived = reviveMessageData<HttpNotFound>(event);
+
       expect(revived).toBeInstanceOf(HttpNotFound);
       expect(revived.statusCode).toBe(404);
       expect(revived.message).toBe("nf");
@@ -151,6 +161,7 @@ describe("clone", () => {
       const event = await receive((port) => {
         postMessageWithErrors(port, value);
       });
+
       expect(reviveMessageData(event)).toStrictEqual(value);
     });
 
@@ -161,6 +172,7 @@ describe("clone", () => {
           new Error("failed", { cause: { code: "ECONNRESET" } })
         );
       });
+
       expect(reviveMessageData<Error>(event).cause).toStrictEqual({
         code: "ECONNRESET",
       });
@@ -170,6 +182,7 @@ describe("clone", () => {
       const event = await receive((port) => {
         postMessageWithErrors(port, { a: new Date(0), b: [1] });
       });
+
       expect(reviveMessageData(event)).toStrictEqual({
         a: new Date(0),
         b: [1],

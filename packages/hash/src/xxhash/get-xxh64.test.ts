@@ -42,6 +42,7 @@ describe("compileXxh64", () => {
       },
     });
     const hashes = hashAll(compileXxh64());
+
     expect(instantiate).toHaveBeenCalledTimes(isWasmAllowed() ? 1 : 0);
     expect(hashes).toStrictEqual(expected);
   });
@@ -53,12 +54,14 @@ describe("compileXxh64", () => {
     });
     vi.stubGlobal("WebAssembly", { Module: refuse });
     const hashes = hashAll(compileXxh64());
+
     expect(refuse).toHaveBeenCalledOnce();
     expect(hashes).toStrictEqual(expected);
   });
 
   it("should fallback to pure js without WebAssembly", () => {
     vi.stubGlobal("WebAssembly", undefined);
+
     expect(hashAll(compileXxh64())).toStrictEqual(expected);
   });
 });

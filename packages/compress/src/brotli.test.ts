@@ -21,6 +21,7 @@ describe("brotli", () => {
           longString,
           { encoding }
         );
+
         expect(compressed.length).toBeLessThan(longString.length / 15);
         await expect(
           new BrotliDecompressor().fromEncodedString(compressed, { encoding })
@@ -31,6 +32,7 @@ describe("brotli", () => {
     it("roundtrips Uint8Array", async () => {
       const input = new TextEncoder().encode(longString);
       const bin = await new BrotliCompressor().toUint8Array(input);
+
       await expect(
         new BrotliDecompressor().fromUint8Array(bin)
       ).resolves.toStrictEqual(input);
@@ -88,6 +90,7 @@ describe("brotli", () => {
       // so the text is kept small and the references are computed only once.
       let maxQualityOutput: Uint8Array;
       let minQualityOutput: Uint8Array;
+
       beforeAll(async () => {
         maxQualityOutput = await new BrotliCompressor({
           quality: 11,
@@ -101,6 +104,7 @@ describe("brotli", () => {
         const low = await new BrotliCompressor({ quality: 1 }).toUint8Array(
           text
         );
+
         expect(maxQualityOutput.length).toBeLessThan(low.length);
         await expect(
           new BrotliDecompressor().fromUint8Array(maxQualityOutput)
@@ -111,6 +115,7 @@ describe("brotli", () => {
         const compressed = await new BrotliCompressor({
           quality: 5,
         }).toEncodedString(text);
+
         await expect(
           new BrotliDecompressor().fromEncodedString(compressed)
         ).resolves.toBe(text);
@@ -131,6 +136,7 @@ describe("brotli", () => {
           const compressed = await new BrotliCompressor({
             quality,
           }).toUint8Array(text);
+
           expect(compressed).toStrictEqual(maxQualityOutput);
         }
       );
@@ -141,6 +147,7 @@ describe("brotli", () => {
           const compressed = await new BrotliCompressor({
             quality,
           }).toUint8Array(text);
+
           expect(compressed).toStrictEqual(minQualityOutput);
         }
       );

@@ -24,6 +24,7 @@ describe("array assertions tests", () => {
 
     it("should throw custom error when value is invalid", () => {
       const e = new Error("cool");
+
       expect(() => assertArrayNonEmpty([], () => e)).toThrow(e);
     });
   });

@@ -9,7 +9,9 @@ describe("uuid types tests", () => {
     it("should return a type Uuid compatible with string", () => {
       const { v4 } = uuidsTestData;
       assertUuidV4(v4);
+
       expectTypeOf(v4).toBeString();
+
       assertType<UuidV4>(v4);
     });
   });

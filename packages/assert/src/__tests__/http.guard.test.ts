@@ -32,6 +32,7 @@ describe("Http typeguards tests", () => {
       expect(isHttpValidMethod(v)).toBe(expected);
     });
   });
+
   describe("isHttpMethod", () => {
     it.each([
       [false, "GET", "POST"],

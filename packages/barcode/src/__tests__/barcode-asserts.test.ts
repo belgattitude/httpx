@@ -71,6 +71,7 @@ describe.each(cases)("$fn.name", ({ fn, valid, label }) => {
       assertGtin: "2123456789010",
     };
     const rcn = rcnByFn[fn.name];
+
     expect(isInStoreGtin(rcn)).toBe(true);
     expect(() => fn(rcn)).not.toThrow();
   });
@@ -86,22 +87,27 @@ describe("assert type narrowing", () => {
   it("should narrow unknown values to branded types", () => {
     const ean13: unknown = "4006381333931";
     assertEan13(ean13);
+
     expectTypeOf(ean13).toEqualTypeOf<Ean13>();
 
     const ean8: unknown = "96385074";
     assertEan8(ean8);
+
     expectTypeOf(ean8).toEqualTypeOf<Ean8>();
 
     const upcA: unknown = "036000291452";
     assertUpcA(upcA);
+
     expectTypeOf(upcA).toEqualTypeOf<UpcA>();
 
     const gtin14: unknown = "10012345678902";
     assertGtin14(gtin14);
+
     expectTypeOf(gtin14).toEqualTypeOf<Gtin14>();
 
     const gtin: unknown = "96385074";
     assertGtin(gtin);
+
     expectTypeOf(gtin).toEqualTypeOf<Gtin>();
   });
 

@@ -116,6 +116,7 @@ describe("parseGtin", () => {
       4_006_381_333_931,
     ]) {
       const result = parseGtinOrThrow(value);
+
       expect(result.value).toBe(formatGtin(result.gtin, lengths[result.type]));
     }
   });
@@ -176,6 +177,7 @@ describe("parseGtin", () => {
     ];
     for (const value of values) {
       const result = parseGtin(value);
+
       expect(result.success ? result.gtin : null).toBe(normalizeGtin(value));
     }
   });
@@ -183,12 +185,14 @@ describe("parseGtin", () => {
   it("should give the format detectBarcodeType gives", () => {
     for (const code of ["96385074", "036000291452", "4006381333931"]) {
       const result = parseGtin(code);
+
       expect(result.success && result.format).toBe(detectBarcodeType(code));
     }
   });
 
   it("should return frozen shared failures", () => {
     const result = parseGtin("4006381333932");
+
     expect(result).toBe(parseGtin(4_006_380_000_000));
     expect(Object.isFrozen(result)).toBe(true);
   });
@@ -223,6 +227,7 @@ describe("parseGtin", () => {
         "9781861972712",
       ]) {
         const result = parseGtin(value);
+
         expect(result.success && result.category === "in_store").toBe(
           isInStoreGtin(value)
         );
@@ -250,6 +255,7 @@ describe("parseGtin", () => {
 
     it("should ignore acceptRestricted (not an option anymore)", () => {
       const options = { acceptRestricted: false } as object;
+
       expect(parseGtin("2123456789010", options)).toMatchObject({
         success: true,
         category: "in_store",
@@ -300,6 +306,7 @@ describe("parseGtin", () => {
 
     it("should refuse categories not listed", () => {
       const categories = ["trade_item"] as const;
+
       expect(parseGtin("4006381333931", { categories }).success).toBe(true);
       expect(parseGtin("9781861972712", { categories })).toStrictEqual({
         success: false,
@@ -383,6 +390,7 @@ describe("parseGtin", () => {
   describe("inputTypes option", () => {
     it("should refuse values of other types", () => {
       const inputTypes = ["string"] as const;
+
       expect(parseGtin("036000291452", { inputTypes }).success).toBe(true);
       expect(parseGtin(36_000_291_452, { inputTypes })).toStrictEqual({
         success: false,
@@ -393,6 +401,7 @@ describe("parseGtin", () => {
 
     it("should accept numbers and bigints when listed", () => {
       const inputTypes = ["number", "bigint"] as const;
+
       expect(parseGtin(36_000_291_452, { inputTypes }).success).toBe(true);
       expect(parseGtin(36_000_291_452n, { inputTypes }).success).toBe(true);
       expect(parseGtin("036000291452", { inputTypes }).success).toBe(false);
@@ -417,7 +426,9 @@ describe("parseGtin", () => {
 
   it("should narrow on success", () => {
     const result = parseGtin("4006381333931");
+
     expectTypeOf(result).toEqualTypeOf<ParseGtinResult>();
+
     if (result.success) {
       expectTypeOf(result).toEqualTypeOf<ParsedGtin>();
     } else {
@@ -433,8 +444,10 @@ class HttpBadRequestError extends Error {
 describe("parseGtinOrThrow", () => {
   it("should return the parsed GTIN", () => {
     const { gtin, type } = parseGtinOrThrow(36_000_291_452);
+
     expect(gtin).toBe("00036000291452");
     expect(type).toBe("upca");
+
     expectTypeOf(parseGtinOrThrow).returns.toEqualTypeOf<ParsedGtin>();
   });
 
@@ -528,6 +541,7 @@ describe("parseGtin formats", () => {
       upce: "prefer-upce",
       formats: ["upca", "ean13"],
     } as const;
+
     expect(parseGtin("04252614", options)).toStrictEqual({
       success: false,
       reason: "format_not_accepted",

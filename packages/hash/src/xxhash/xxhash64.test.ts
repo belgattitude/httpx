@@ -29,7 +29,9 @@ describe("XXHash64 (automatic)", () => {
 
     it("should hash a long string as a signed integer", () => {
       const hash = hasher.toSigned64("long string".repeat(20));
+
       expect(hash).toBe(-8_545_599_274_714_813_119n);
+
       expectTypeOf(hash).toEqualTypeOf<SignedInt64>();
     });
   });
@@ -110,6 +112,7 @@ describe("XXHash64 (automatic)", () => {
             }
           }
         }
+
         expect(mismatches).toStrictEqual([]);
       }
     );
@@ -127,6 +130,7 @@ describe("XXHash64 (automatic)", () => {
         }
       }
     }
+
     expect(mismatches).toStrictEqual([]);
   });
 
@@ -134,12 +138,14 @@ describe("XXHash64 (automatic)", () => {
     it("should use the provided defaultSeed when none is passed", () => {
       const seed = 2n ** 40n + 42n;
       const withDefault = createXXHash64({ defaultSeed: seed });
+
       expect(withDefault.toBigint("abc")).toBe(wasm.toBigint("abc", { seed }));
     });
 
     it("should read the current defaultSeed on each call, like wasm", () => {
       const withDefault = createXXHash64();
       withDefault.options.defaultSeed = 42n;
+
       expect(withDefault.toBigint("abc")).toBe(
         wasm.toBigint("abc", { seed: 42n })
       );
@@ -147,6 +153,7 @@ describe("XXHash64 (automatic)", () => {
 
     it("explicit seed should override the defaultSeed", () => {
       const withDefault = createXXHash64({ defaultSeed: 42n });
+
       expect(withDefault.toBigint("abc", { seed: 0n })).toBe(
         hasher.toBigint("abc")
       );

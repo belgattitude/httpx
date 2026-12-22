@@ -154,12 +154,14 @@ describe("isPlainObject", () => {
         name: "plain",
         nested: { list: [1, 2, 3], date: new Date() },
       });
+
       expect(isPlainObject(cloned)).toBe(true);
       expect(isPlainObject(cloned.nested)).toBe(true);
     });
 
     it("should return true for a null-prototype object passed to structuredClone", () => {
       const cloned = structuredClone(Object.create(null) as object);
+
       expect(isPlainObject(cloned)).toBe(true);
     });
 
@@ -169,6 +171,7 @@ describe("isPlainObject", () => {
       }
       // structuredClone drops the prototype: the clone is a plain object
       const cloned = structuredClone(new Foo());
+
       expect(isPlainObject(cloned)).toBe(true);
     });
 
@@ -205,6 +208,7 @@ describe("isPlainObject", () => {
         name: "plain",
         nested: { list: [1, 2, 3] },
       })) as { nested: unknown };
+
       expect(isPlainObject(data)).toBe(true);
       expect(isPlainObject(data.nested)).toBe(true);
     });
@@ -213,6 +217,7 @@ describe("isPlainObject", () => {
       class Foo {
         x = 1;
       }
+
       expect(isPlainObject(await receive(new Foo()))).toBe(true);
     });
 
@@ -285,6 +290,7 @@ describe("isPlainObject", () => {
           'compat when "%s" is given, should return %s',
           (v, _expected, compatFlags) => {
             const { zodExpects } = compatFlags ?? {};
+
             expect(zodIsPlainObject(v)).toBe(zodExpects ?? isPlainObject(v));
           }
         );
@@ -334,6 +340,7 @@ describe("isPlainObject", () => {
             runInNewContext("objectNull = Object.create(null)", sandbox);
             runInNewContext("objectRecord = Object.create({})", sandbox);
             runInNewContext("date = new Date()", sandbox);
+
             expect(isPlainObject(sandbox.basicRecord)).toBe(true);
             expect(isPlainObject(sandbox.objectNull)).toBe(true);
             expect(isPlainObject(sandbox.objectRecord)).toBe(false);
@@ -356,9 +363,12 @@ describe("isPlainObject", () => {
             const runInNewContext = await import("node:vm").then(
               (mod) => mod.runInNewContext
             );
+
             expect(immerIsPlainObject(runInNewContext("({})"))).toBe(true);
+
             const sandbox = { fromAnotherRealm: false };
             runInNewContext("fromAnotherRealm = {}", sandbox);
+
             expect(isPlainObject(sandbox.fromAnotherRealm)).toBe(true);
           }
         );
@@ -387,6 +397,7 @@ describe.skipIf(!isNodeLike || isCloudflareWorker)(
       const runInNewContext = await import("node:vm").then(
         (mod) => mod.runInNewContext
       );
+
       expect(isPlainObject(runInNewContext("({})"))).toBe(true);
       expect(isPlainObject(runInNewContext("(false)"))).toBe(false);
       expect(isPlainObject(runInNewContext("(new Date())"))).toBe(false);

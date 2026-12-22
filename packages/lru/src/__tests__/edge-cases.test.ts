@@ -154,6 +154,7 @@ describe("fuzz against a naive LRU model", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
   });
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -209,12 +210,14 @@ describe("fuzz against a naive LRU model", () => {
             } else {
               [actual, expected] = [[...cache], model.entries()];
             }
+
             expect(
               actual,
               `${name} maxSize=${maxSize} seed=${seed} op#${i} r=${r}`
             ).toStrictEqual(expected);
             expect(cache.size).toBe(model.size);
           }
+
           expect(evicted).toStrictEqual(model.evicted);
           expect([...cache]).toStrictEqual(model.entries());
         }
@@ -228,6 +231,7 @@ describe("re-entrant callbacks and factories", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
   });
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -235,11 +239,14 @@ describe("re-entrant callbacks and factories", () => {
   const consistent = (c: AnyCache, maxSize: number) => {
     const entries = [...c];
     const keys = entries.map(([k]) => k);
+
     expect(new Set(keys).size).toBe(keys.length); // no duplicates
     expect(entries).toHaveLength(c.size);
+
     for (const [k, v] of entries) {
       expect(c.peek(k)).toBe(v);
     }
+
     expect(c.size).toBeLessThanOrEqual(maxSize);
   };
 
@@ -325,12 +332,14 @@ describe("re-entrant callbacks and factories", () => {
     "getOrSet factory throws": (make) => {
       const c = make(() => {}, 3);
       c.set("a", 1);
+
       expect(() =>
         c.getOrSet("b", () => {
           throw new Error("boom");
         })
       ).toThrow("boom");
       expect(c.has("b")).toBe(false);
+
       consistent(c, 3);
     },
   };
@@ -370,6 +379,7 @@ describe("re-entrant callbacks and factories", () => {
   describe.each(Object.entries(timeFactories))("%s", (_, factory) => {
     it.each(Object.entries(scenarios))("%s", (_name, scenario) => {
       expect.hasAssertions();
+
       scenario((cb, max) => factory((k, c) => cb(k, c), max));
     });
   });
@@ -423,6 +433,7 @@ describe("iterating while mutating, compared with the reference", () => {
       const expected = run(
         new ReferenceTimeLruCache<number>(params) as unknown as AnyCache
       );
+
       expect(actual, `seed ${seed} runaway`).not.toContain("RUNAWAY");
       expect(expected, `seed ${seed} runaway`).not.toContain("RUNAWAY");
       // the index based version may also yield entries added while iterating, never fewer
@@ -452,6 +463,7 @@ describe("slot reuse and re-entrant eviction", () => {
         c.set("a", 2);
       }
     }
+
     expect(seen).toStrictEqual(["a", "b", "c", "a"]);
   });
 
@@ -470,6 +482,7 @@ describe("slot reuse and re-entrant eviction", () => {
     for (const k of "abcd") {
       c.set(k, 1);
     }
+
     expect([...c].map(([k]) => k)).toStrictEqual(["c", "d"]);
     expect(c.size).toBe(2);
     expect(c.has("a")).toBe(false);
@@ -495,8 +508,11 @@ describe("slot reuse and re-entrant eviction", () => {
     c.set("a", 1);
     c.set("b", 2);
     const it: Iterator<[string, number]> | undefined = c[Symbol.iterator]();
+
     expect(it.next().value?.[0]).toBe("a");
+
     c.set("c", 3);
+
     expect(seen.length).toBeLessThanOrEqual(10);
     expect([...c].map(([k]) => k)).toStrictEqual(["b", "c"]);
   });
@@ -519,6 +535,7 @@ describe("known limitation", () => {
         c.set("z", 1);
       }
     }
+
     expect(seen).toStrictEqual(["a", "c", "d", "z"]);
   });
 });
@@ -528,6 +545,7 @@ describe("odd inputs", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
   });
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -578,10 +596,13 @@ describe("odd inputs", () => {
         };
         c.set(key, 1);
         c.set("other", 2);
+
         expect(c.has(key)).toBe(true);
         expect(c.get(key)).toBe(1);
         expect([...c].map(([k]) => k)).toStrictEqual(["other", key]);
+
         c.set("third", 3); // evicts the least recently used
+
         expect(c.size).toBe(2);
         expect(c.delete("third")).toBe(true);
       }
@@ -597,6 +618,7 @@ describe("odd inputs", () => {
       };
       c.set("a", undefined);
       c.set("b", 1);
+
       expect(c.has("a")).toBe(true);
       expect(c.get("a")).toBeUndefined();
       expect([...c]).toStrictEqual([
@@ -627,6 +649,7 @@ describe("odd inputs", () => {
       return { first, later: c.get("k"), expiresAt: c.expiresAt("k") };
     };
     const params = { maxSize: 3, defaultTTL: 100 };
+
     expect(observe(new TimeLruCache<number>(params))).toStrictEqual(
       observe(new ReferenceTimeLruCache<number>(params))
     );
@@ -640,20 +663,26 @@ describe("boundaries", () => {
       const c = new TimeLruCache<number>({ maxSize, defaultTTL: 100_000 });
       for (let i = 0; i < maxSize * 3 + 5; i++) {
         c.set(`k${i}`, i);
+
         expect(c.size).toBe(Math.min(i + 1, maxSize));
       }
       const keys = [...c].map(([k]) => k);
+
       expect(keys).toStrictEqual(
         Array.from({ length: maxSize }, (_, j) => `k${maxSize * 2 + 5 + j}`)
       );
+
       // delete everything then refill (free list)
       for (const k of keys) {
         expect(c.delete(k)).toBe(true);
       }
+
       expect(c.size).toBe(0);
+
       for (let i = 0; i < maxSize; i++) {
         c.set(`n${i}`, i);
       }
+
       expect([...c].map(([k]) => k)).toStrictEqual(
         Array.from({ length: maxSize }, (_, j) => `n${j}`)
       );
@@ -666,6 +695,7 @@ describe("boundaries", () => {
       defaultTTL: 1000,
     });
     c.set("a", 1);
+
     expect(c.get("a")).toBe(1);
   });
 
@@ -699,8 +729,10 @@ describe("boundaries", () => {
       if (round % 3 === 0) {
         c.clear();
       }
+
       expect(c.size).toBeLessThanOrEqual(5);
     }
+
     expect([...c]).toHaveLength(c.size);
   });
 });

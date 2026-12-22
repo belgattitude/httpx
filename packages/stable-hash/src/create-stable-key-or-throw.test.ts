@@ -44,6 +44,7 @@ describe("createStableKeyOrThrow", () => {
         boolean: true,
         nested: { params: baseParams },
       } as const;
+
       expect(createStableKeyOrThrow(nested)).toBe(
         '{"boolean":true,"nested":{"params":{"bigint":"[1n]","boolean":true,"date":"2025-02-11T08:58:32.075Z","null":null,"number":1,"string":"string","undefined":"[undefined]"}}}'
       );
@@ -61,6 +62,7 @@ describe("createStableKeyOrThrow", () => {
         },
       };
       const strHash = createStableKeyOrThrow(params);
+
       expect(strHash).toMatchSnapshot();
     });
   });

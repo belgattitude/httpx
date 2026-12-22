@@ -20,8 +20,8 @@ import type { HttpErrorStatusCodeOrNumber } from "../types/HttpErrorStatusCodeOr
  * At last resort, if the provided status does not meet error range requirements
  * (400-599), it will create an HttpException with the out-of-scope code (ie: 100, 300, 1099...)
  *
- * @param statusCode http status code between 400-599
- * @param msgOrParams either a message or an object containing HttpExceptionParams
+ * @param statusCode - http status code between 400-599
+ * @param msgOrParams - either a message or an object containing HttpExceptionParams
  */
 
 export const createHttpException = <T extends HttpErrorStatusCodeOrNumber>(

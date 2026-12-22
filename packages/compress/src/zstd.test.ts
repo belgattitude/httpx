@@ -17,6 +17,7 @@ describe("zstd", () => {
           longString,
           { encoding }
         );
+
         expect(compressed.length).toBeLessThan(longString.length / 15);
         await expect(
           new ZstdDecompressor().fromEncodedString(compressed, { encoding })
@@ -27,6 +28,7 @@ describe("zstd", () => {
     it("roundtrips Uint8Array and emits the zstd magic number", async () => {
       const input = new TextEncoder().encode(longString);
       const bin = await new ZstdCompressor().toUint8Array(input);
+
       expect(bin.slice(0, 4)).toStrictEqual(
         new Uint8Array([0x28, 0xb5, 0x2f, 0xfd])
       );
@@ -45,6 +47,7 @@ describe("zstd", () => {
       // Compressed once, the max level is slow
       let max: Uint8Array;
       let min: Uint8Array;
+
       beforeAll(async () => {
         max = await new ZstdCompressor({ level: 22 }).toUint8Array(text);
         min = await new ZstdCompressor({ level: -131_072 }).toUint8Array(text);
@@ -53,6 +56,7 @@ describe("zstd", () => {
       it("roundtrips with a level and compresses more at a higher level", async () => {
         const low = await new ZstdCompressor({ level: 1 }).toUint8Array(text);
         const high = await new ZstdCompressor({ level: 19 }).toUint8Array(text);
+
         expect(high.length).toBeLessThan(low.length);
         await expect(
           new ZstdDecompressor().fromUint8Array(high)
@@ -63,6 +67,7 @@ describe("zstd", () => {
         const compressed = await new ZstdCompressor({
           level: 5,
         }).toEncodedString(text);
+
         await expect(
           new ZstdDecompressor().fromEncodedString(compressed)
         ).resolves.toBe(text);
@@ -87,6 +92,7 @@ describe("zstd", () => {
         const compressed = await new ZstdCompressor({ level: 22 }).toUint8Array(
           ""
         );
+
         await expect(
           new ZstdDecompressor().fromUint8Array(compressed)
         ).resolves.toHaveLength(0);
@@ -96,9 +102,11 @@ describe("zstd", () => {
         "clamps level %s to the max level (no 32-bit wrapping)",
         async (level) => {
           expect(max.length).toBeLessThan(min.length);
+
           const compressed = await new ZstdCompressor({
             level,
           }).toUint8Array(text);
+
           expect(compressed).toStrictEqual(max);
         }
       );
@@ -109,6 +117,7 @@ describe("zstd", () => {
           const compressed = await new ZstdCompressor({
             level,
           }).toUint8Array(text);
+
           expect(compressed).toStrictEqual(min);
         }
       );
@@ -116,6 +125,7 @@ describe("zstd", () => {
       it("treats level 0 as the zstd default level (3)", async () => {
         const def = await new ZstdCompressor({ level: 3 }).toUint8Array(text);
         const zero = await new ZstdCompressor({ level: 0 }).toUint8Array(text);
+
         expect(zero).toStrictEqual(def);
       });
     });

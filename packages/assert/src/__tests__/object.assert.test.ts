@@ -13,6 +13,7 @@ describe("object assertions tests", () => {
 
   it("should throw custom error when value is invalid", () => {
     const e = new Error("cool");
+
     expect(() => assertPlainObject("123", () => e)).toThrow(e);
   });
 });

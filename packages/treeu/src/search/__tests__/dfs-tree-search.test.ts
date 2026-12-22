@@ -88,12 +88,14 @@ describe("TreeSearch", () => {
       children: [],
     },
   ];
+
   describe("findOne", () => {
     const search = new DfsTreeSearch<CustomValue | undefined>(treeNodes);
 
     describe("when giving a, id", () => {
       it("should return the matching node by id", () => {
         const result = search.findOne("folder2/subfolder1/file1.ts");
+
         expect(result).toStrictEqual({
           id: "folder2/subfolder1/file1.ts",
           parentId: "folder2/subfolder1",
@@ -104,11 +106,13 @@ describe("TreeSearch", () => {
         });
       });
     });
+
     describe("when giving a search function", () => {
       it("should return the matching node by id", () => {
         const result = search.findOne(
           (treeNode) => treeNode.id === "folder2/subfolder1/file1.ts"
         );
+
         expect(result).toStrictEqual({
           id: "folder2/subfolder1/file1.ts",
           parentId: "folder2/subfolder1",
@@ -123,6 +127,7 @@ describe("TreeSearch", () => {
         const result = search.findOne(
           (treeNode) => treeNode.value?.size === 50
         );
+
         expect(result).toStrictEqual({
           id: "folder2/subfolder1/file1.ts",
           parentId: "folder2/subfolder1",
@@ -144,6 +149,7 @@ describe("TreeSearch", () => {
               reverse: true,
             }
           );
+
           expect(result).toStrictEqual({
             id: "folder2/subfolder1/file1.ts",
             parentId: "folder2/subfolder1",
@@ -166,6 +172,7 @@ describe("TreeSearch", () => {
               reverse: false,
             }
           );
+
           expect(result).toStrictEqual({
             id: "folder2/file1.ts",
             parentId: "folder2",
@@ -187,6 +194,7 @@ describe("TreeSearch", () => {
             const result = search.findOne("folder2/subfolder1/file1.ts", {
               includeChildren,
             });
+
             expect(result).toStrictEqual({
               id: "folder2/subfolder1/file1.ts",
               parentId: "folder2/subfolder1",
@@ -198,11 +206,13 @@ describe("TreeSearch", () => {
           }
         );
       });
+
       describe("when `includeChildren` is true", () => {
         it("should return the node with children", () => {
           const result = search.findOne("folder2/subfolder1", {
             includeChildren: true,
           });
+
           expect(result).toStrictEqual({
             id: "folder2/subfolder1",
             parentId: "folder2",

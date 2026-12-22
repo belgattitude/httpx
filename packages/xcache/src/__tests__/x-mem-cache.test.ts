@@ -33,7 +33,9 @@ describe("XMemCache", () => {
       const { data: firstRunData, meta: firstRunMeta } = await runCached({
         name: "test",
       });
+
       expect(firstRunData).toStrictEqual({ message: "Hello test" });
+
       expectTypeOf(firstRunData).toEqualTypeOf<{
         message: string;
       }>();
@@ -45,14 +47,18 @@ describe("XMemCache", () => {
       expect(xMemCache.size).toBe(1);
 
       const { data: secondRunData } = await runCached({ name: "test" });
+
       expect(secondRunData).toStrictEqual({ message: "Hello test" });
       expect(xMemCache.size).toBe(1);
 
       expect(fn).toHaveBeenCalledExactlyOnceWith();
+
       const removed = xMemCache.clear();
+
       expect(removed).toBe(1); // One item should be removed from the cache
     });
   });
+
   describe("XMemCache.runAsync(forceRevalidate)", () => {
     const lru = {
       maxSize: 50,
@@ -77,7 +83,9 @@ describe("XMemCache", () => {
         await runCachedWithForceRevalidate({
           name: "test",
         });
+
       expect(firstRunData).toStrictEqual({ message: "Hello test" });
+
       expectTypeOf(firstRunData).toEqualTypeOf<{
         message: string;
       }>();
@@ -91,11 +99,14 @@ describe("XMemCache", () => {
       const { data: secondRunData } = await runCachedWithForceRevalidate({
         name: "test",
       });
+
       expect(secondRunData).toStrictEqual({ message: "Hello test" });
       expect(xMemCache.size).toBe(1);
 
       expect(fn).toHaveBeenCalledTimes(2);
+
       const removed = xMemCache.clear();
+
       expect(removed).toBe(1); // One item should be removed from the cache
     });
   });

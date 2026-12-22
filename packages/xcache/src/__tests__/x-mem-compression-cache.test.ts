@@ -36,7 +36,9 @@ describe.each([["gzip", "deflate"]])("XMemCache compression", () => {
         });
 
       const { data: firstRunData, meta: firstRunMeta } = await runCached();
+
       expect(firstRunData).toStrictEqual(payload);
+
       expectTypeOf(firstRunData).toEqualTypeOf<typeof payload>();
 
       expect(firstRunMeta.cached).toBe(false);
@@ -46,10 +48,12 @@ describe.each([["gzip", "deflate"]])("XMemCache compression", () => {
       expect(xMemCache.size).toBe(1);
 
       const { data: secondRunData } = await runCached();
+
       expect(secondRunData).toStrictEqual(payload);
       expect(xMemCache.size).toBe(1);
 
       const removed = xMemCache.clear();
+
       expect(removed).toBe(1); // One item should be removed from the cache
     });
 
@@ -77,6 +81,7 @@ describe.each([["gzip", "deflate"]])("XMemCache compression", () => {
         ratio: expect.any(Number),
       };
       const { meta: firstRunMeta } = await runCached();
+
       expect(firstRunMeta.cached).toBe(false);
       expect(firstRunMeta.compression).toStrictEqual(expectedMeta);
       expect(firstRunMeta.compression?.compressedSize).toBeLessThan(
@@ -84,8 +89,10 @@ describe.each([["gzip", "deflate"]])("XMemCache compression", () => {
       );
 
       const { meta: secondRunMeta } = await runCached();
+
       expect(secondRunMeta.cached).toBe(true);
       expect(secondRunMeta.compression).toStrictEqual(firstRunMeta.compression);
+
       cache.clear();
     });
   });
@@ -108,11 +115,14 @@ describe.each([["gzip", "deflate"]])("XMemCache compression", () => {
       const run = () =>
         cache.runAsync({ key: ["/api/html"], fn: () => Promise.resolve(html) });
       const miss = await run();
+
       expect(miss.meta.compression).toMatchObject({
         serializer: "devalue",
         content: "string",
       });
+
       const hit = await run();
+
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toBe(html);
       expect(serializeSpy).not.toHaveBeenCalled();

@@ -39,6 +39,7 @@ describe("XMemCache lru maxTTL", () => {
     await cache.runAsync({ key: ["/longer"], fn, ttl: 10_000 });
     // shorter ttls are kept
     await cache.runAsync({ key: ["/shorter"], fn, ttl: 20 });
+
     expect(
       cache.getStats().entries.map(({ expiresIn, expiresAt }) => {
         return { expiresIn, expiresAt };
@@ -56,14 +57,19 @@ describe("XMemCache lru maxTTL", () => {
       Promise.resolve(bigPayload)
     );
     const miss = await cache.runAsync({ key: ["/a"], fn, ttl: 10_000 });
+
     expect(miss.meta.cached).toBe(false);
     expect(miss.meta.compression?.algorithm).toBe("gzip");
+
     vi.setSystemTime(40);
     const hit = await cache.runAsync({ key: ["/a"], fn, ttl: 10_000 });
+
     expect(hit.meta.cached).toBe(true);
     expect(hit.data).toStrictEqual(bigPayload);
+
     vi.setSystemTime(51);
     const expired = await cache.runAsync({ key: ["/a"], fn, ttl: 10_000 });
+
     expect(expired.meta.cached).toBe(false);
     expect(fn).toHaveBeenCalledTimes(2);
   });
@@ -75,6 +81,7 @@ describe("XMemCache lru maxTTL", () => {
       fn: () => Promise.resolve(1),
       ttl: 10_000,
     });
+
     expect(cache.getEntryInfo({ key: ["/a"] })?.expiresIn).toBe(10_000);
     expect(cache.getConfig()).not.toHaveProperty("maxTTL");
   });
@@ -85,6 +92,7 @@ describe("XMemCache lru maxTTL", () => {
 
   it("should return maxTTL in the config", () => {
     const { ttl, maxTTL } = createCache().getConfig();
+
     expect({ ttl, maxTTL }).toStrictEqual({ ttl: 60_000, maxTTL: 50 });
   });
 
@@ -102,6 +110,7 @@ describe("XMemCache lru maxTTL", () => {
       })
     );
     const res = await app.request("/data");
+
     expect(res.headers.get("Cache-Control")).toBe("private, max-age=2");
   });
 });

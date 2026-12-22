@@ -37,6 +37,7 @@ describe("string assertions tests", () => {
       expect(() => assertParsableStrictIsoDateZ(v)).toThrow(new TypeError(msg));
     });
   });
+
   describe("assertParsableSafeInt", () => {
     it("should not throw when value is valid", () => {
       expect(() => assertParsableSafeInt("10")).not.toThrow();
@@ -52,9 +53,11 @@ describe("string assertions tests", () => {
 
     it("should throw custom error when value is invalid", () => {
       const e = new Error("cool");
+
       expect(() => assertParsableSafeInt("", () => e)).toThrow(e);
     });
   });
+
   describe("assertStrNotEmpty", () => {
     it("should not throw when value is valid", () => {
       expect(() => assertStringNonEmpty("sdf")).not.toThrow();
@@ -68,6 +71,7 @@ describe("string assertions tests", () => {
 
     it("should throw custom error when value is invalid", () => {
       const e = new Error("cool");
+
       expect(() => assertStringNonEmpty("", () => e)).toThrow(e);
     });
   });

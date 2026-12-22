@@ -26,6 +26,7 @@ describe("createHttpException tests", () => {
         const params = "msg";
         const error = createHttpException(status, params);
         const expected = new cls(params);
+
         expect(error).toStrictEqual(expected);
         expect(error.statusCode).toStrictEqual(status);
       }
@@ -36,6 +37,7 @@ describe("createHttpException tests", () => {
       (className, status, cls) => {
         const params = "msg";
         const error = createHttpException(status, params);
+
         expect(error).toBeInstanceOf(cls);
       }
     );
@@ -46,6 +48,7 @@ describe("createHttpException tests", () => {
         const params = "msg";
         const error = createHttpException(status, params);
         const expected = new cls(params);
+
         expect(error.name).toStrictEqual(expected.name);
         expect(error.statusCode).toStrictEqual(status);
       }
@@ -63,6 +66,7 @@ describe("createHttpException tests", () => {
       "should return HttpServerException",
       (msg, status) => {
         const error = createHttpException(status, msg);
+
         expect(error).toStrictEqual(new HttpServerException(status, msg));
         expect(error.name).toBe("HttpServerException");
         expect(error.statusCode).toStrictEqual(status);
@@ -80,6 +84,7 @@ describe("createHttpException tests", () => {
       "should return HttpClientException",
       (msg, status) => {
         const error = createHttpException(status, msg);
+
         expect(error).toStrictEqual(
           new HttpClientException(status, {
             message: msg,
@@ -101,6 +106,7 @@ describe("createHttpException tests", () => {
       "should return HttpException with the provided status code",
       (msg, status) => {
         const error = createHttpException(status, msg);
+
         expect(error).toStrictEqual(
           new HttpException(status, {
             message: msg,

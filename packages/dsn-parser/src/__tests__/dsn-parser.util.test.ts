@@ -22,6 +22,7 @@ describe("mergeDsnOverrides", () => {
         k: 1,
       },
     };
+
     expect(
       mergeDsnOverrides(testDsn, {
         host: "test.local",

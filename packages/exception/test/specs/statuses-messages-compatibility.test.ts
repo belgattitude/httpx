@@ -38,6 +38,7 @@ describe.skipIf(isCloudflareWorker)(
           (className, status, npmStatusMsg) => {
             const title = npmStatusMsg.replaceAll(/[\W_]+/g, "").toLowerCase();
             const expected = title.startsWith("http") ? title : `http${title}`;
+
             expect(className.toLowerCase()).toStrictEqual(expected);
           }
         );
@@ -50,6 +51,7 @@ describe.skipIf(isCloudflareWorker)(
             const expected = npmStatusMsg
               .replaceAll(/[\W_]+/g, "")
               .toLowerCase();
+
             expect(
               exception?.message.toLowerCase().replaceAll(/[\W_]+/g, "")
             ).toStrictEqual(expected);

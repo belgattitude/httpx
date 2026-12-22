@@ -15,6 +15,7 @@ describe("parseDsn", () => {
       }
     );
   });
+
   describe("when provided dsn contains all options", () => {
     it("should return the correct parsed params", () => {
       expect(
@@ -34,11 +35,13 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when provided dsn contains query params", () => {
     it("should return the parsed params and cast bool and numbers", () => {
       const parsed = parseDsn(
         "redis://localhost/0?paramInt=2&paramBool=false&paramStr=hello"
       );
+
       expect(parsed).toMatchObject({
         success: true,
         value: {
@@ -54,6 +57,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when provided password contains special characters", () => {
     it("should return the correct parsed params", () => {
       expect(
@@ -76,6 +80,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with missing user", () => {
     it("should return the correct parsed params", () => {
       expect(
@@ -92,6 +97,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with no password", () => {
     it("should return the correct parsed params", () => {
       expect(parseDsn("redis://user@www.example.com:6379/0")).toStrictEqual({
@@ -106,6 +112,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with empty password", () => {
     it("should return the correct parsed params", () => {
       expect(parseDsn("redis://user:@www.example.com:6379/0")).toStrictEqual({
@@ -123,6 +130,7 @@ describe("parseDsn", () => {
 
     it("should work with prisma", () => {
       const dsn = "postgresql://postgres:@localhost:5432/prisma-db";
+
       expect(parseDsn(dsn)).toStrictEqual({
         success: true,
         value: {
@@ -136,9 +144,11 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with no user/pass", () => {
     it("should return the correct parsed params", () => {
       const dsn = "redis://www.example.com:6379/0";
+
       expect(parseDsn(dsn)).toStrictEqual({
         success: true,
         value: {
@@ -150,9 +160,11 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with host only", () => {
     it("should return the correct parsed params", () => {
       const dsn = "redis://localhost";
+
       expect(parseDsn(dsn)).toStrictEqual({
         success: true,
         value: {
@@ -162,9 +174,11 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with host and port only", () => {
     it("should return the correct parsed params", () => {
       const dsn = "redis://localhost:6379";
+
       expect(parseDsn(dsn)).toStrictEqual({
         success: true,
         value: {
@@ -175,9 +189,11 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is provided with host, port and db only", () => {
     it("should return the correct parsed params", () => {
       const dsn = "redis://localhost:6379/0";
+
       expect(parseDsn(dsn)).toStrictEqual({
         success: true,
         value: {
@@ -189,9 +205,11 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when lowerCaseDriver option is provided", () => {
     it("should lowercase the driver if lowercaseDriver is true", () => {
       const dsn = "PGSQL://localhost";
+
       expect(parseDsn(dsn, { lowercaseDriver: true })).toStrictEqual({
         success: true,
         value: {
@@ -203,6 +221,7 @@ describe("parseDsn", () => {
 
     it("should not lowercase the driver if lowercaseDriver is false", () => {
       const dsn = "PGSQL://localhost";
+
       expect(parseDsn(dsn, { lowercaseDriver: false })).toStrictEqual({
         success: true,
         value: {
@@ -214,6 +233,7 @@ describe("parseDsn", () => {
 
     it("should not lowercase the driver if option not provided", () => {
       const dsn = "PGSQL://localhost";
+
       expect(parseDsn(dsn, {})).toStrictEqual({
         success: true,
         value: {
@@ -235,6 +255,7 @@ describe("parseDsn", () => {
         port: 3306,
         user: "user",
       };
+
       expect(parseDsn(dsn, { overrides })).toStrictEqual({
         success: true,
         value: overrides,
@@ -247,6 +268,7 @@ describe("parseDsn", () => {
         pass: undefined,
         user: "replaced",
       };
+
       // @ts-expect-error it shouldn't accept undefined as a password
       expect(parseDsn(dsn, { overrides })).toStrictEqual({
         success: true,
@@ -260,6 +282,7 @@ describe("parseDsn", () => {
 
     it("should set overrides as {} if undefined", () => {
       const dsn = "redis://localhost";
+
       // @ts-expect-error shouldn't accept overrides as undefined
       expect(parseDsn(dsn, { overrides: undefined })).toStrictEqual({
         success: true,
@@ -283,6 +306,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is not parsable", () => {
     it("should return a PARSE_ERROR", () => {
       expect(parseDsn("redis:///0")).toStrictEqual({
@@ -292,6 +316,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is empty", () => {
     it("should return an EMPTY_DSN reason", () => {
       expect(parseDsn("  ")).toStrictEqual({
@@ -301,6 +326,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when a dsn is not the right type", () => {
     it("should return an EMPTY_DSN reason", () => {
       expect(parseDsn([] as unknown)).toStrictEqual({
@@ -310,6 +336,7 @@ describe("parseDsn", () => {
       });
     });
   });
+
   describe("when port is not a valid one", () => {
     it("should return an INVALID_PORT reason", () => {
       expect(parseDsn("pgsql://localhost:12345678")).toStrictEqual({

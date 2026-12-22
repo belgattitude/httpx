@@ -35,6 +35,7 @@ describe("tryOrFail", () => {
   describe("when the promise throws a known HttpException", () => {
     it("should reject with the same exception", async () => {
       const e = new HttpNotFound("User not found");
+
       await expect(
         tryOrFail(async () => {
           const response = await getFromAsyncPromise({ mode: "returnCool" });

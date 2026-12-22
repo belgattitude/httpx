@@ -41,6 +41,7 @@ describe("defineCacheTags", () => {
     expect(tags.user("1")).toBe("user:1");
     // @ts-expect-error unknown locale
     expect(tags.locale("de")).toBe("locale:de");
+
     // @ts-expect-error booleans can't be tag values
     defineCacheTags({ user: (id: number) => id > 0 });
   });
@@ -49,8 +50,10 @@ describe("defineCacheTags", () => {
 describe("defineCacheTags names and conditions", () => {
   it("should support numeric names", () => {
     const numeric = defineCacheTags({ 404: true, 500: (id: number) => id });
+
     expect(numeric[404]).toBe("404");
     expect(numeric[500](1)).toBe("500:1");
+
     expectTypeOf(numeric[404]).toEqualTypeOf<"404">();
     expectTypeOf<InferCacheTag<typeof numeric>>().toEqualTypeOf<
       "404" | `500:${number}`
@@ -63,6 +66,7 @@ describe("defineCacheTags names and conditions", () => {
         // @ts-expect-error the type of the tag can't be known
         user: isStatic ? true : (id: number) => id,
       });
+
     expect(createTags(true).user).toBe("user");
     expect(createTags(false).user).toBeTypeOf("function");
   });
@@ -76,6 +80,7 @@ describe("XMemCache with typed tags", () => {
       fn: () => Promise.resolve([{ id: 1 }, { id: 2 }]),
       tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
     });
+
     expect(meta.tags).toStrictEqual(["users", "user:1", "user:2"]);
     expect(cache.getTags()).toStrictEqual([
       { tag: "user:1", items: 1 },
@@ -114,6 +119,7 @@ describe("XMemCache with typed tags", () => {
     await cacheFn({ ...params, tags: [tags.users] });
     // @ts-expect-error unknown tag
     await cacheFn({ ...params, tags: ["unknown"] });
+
     expect(cache.size).toBe(1);
   });
 
@@ -125,18 +131,23 @@ describe("XMemCache with typed tags", () => {
       tags: [tags.users],
     });
     type Tags = readonly AppTag[] | undefined;
+
     expectTypeOf(meta.tags).toEqualTypeOf<Tags>();
     expectTypeOf(cache.getTags()[0]!.tag).toEqualTypeOf<AppTag>();
     expectTypeOf(cache.getStats().entries[0]!.tags).toEqualTypeOf<Tags>();
+
     for (const [, entry] of cache.entries()) {
       expectTypeOf(entry.tags).toEqualTypeOf<Tags>();
     }
+
     expect(meta.tags).toStrictEqual(["users"]);
   });
 
   it("should accept any string by default", () => {
     const cache = new XMemCache({ lru });
+
     expectTypeOf(cache).toEqualTypeOf<XMemCache>();
+
     expect(cache.invalidateTags("anything")).toBe(0);
   });
 });

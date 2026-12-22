@@ -21,6 +21,7 @@ const extendedData = {
 describe("CborxSerializer", () => {
   it("should be a binary serializer", () => {
     const serializer = new CborxSerializer();
+
     expect(serializer.binary).toBe(true);
     expect(serializer.getIdentifier()).toBe("cbor-x");
     expect(String(serializer)).toBe("cbor-x");
@@ -29,6 +30,7 @@ describe("CborxSerializer", () => {
 
   it("should round-trip extended types", () => {
     const serializer = new CborxSerializer();
+
     expect(
       serializer.deserialize(serializer.serialize(extendedData))
     ).toStrictEqual(extendedData);
@@ -42,6 +44,7 @@ describe("CborxSerializer", () => {
     const withoutRecords = new CborxSerializer({ useRecords: false }).serialize(
       rows
     );
+
     expect(withRecords.length).toBeLessThan(withoutRecords.length);
     // records are readable by any cbor-x decoder
     expect(new Encoder().decode(withRecords)).toStrictEqual(rows);
@@ -55,6 +58,7 @@ describe("CborxSerializer", () => {
     const result = serializer.deserialize<typeof data>(
       serializer.serialize(data)
     );
+
     expect(result.a).toStrictEqual(shared);
     expect(result.a).toBe(result.b);
     expect(result.self).toBe(result);
@@ -67,6 +71,7 @@ describe("CborxSerializer", () => {
     const result = serializer.deserialize<typeof data>(
       serializer.serialize(data)
     );
+
     expect(result).toStrictEqual(data);
     expect(result.a).not.toBe(result.b);
   });
@@ -93,10 +98,13 @@ describe("CborxSerializer", () => {
         }),
       };
       const result = await compressor.compress(data);
+
       expect(result.status).toBe("success");
       expect(result.meta).toMatchObject({ serializer: "cbor-x" });
       expect(result.meta).not.toHaveProperty("content");
+
       const timings = {};
+
       await expect(
         compressor.decompress(result, timings)
       ).resolves.toStrictEqual(data);
@@ -110,6 +118,7 @@ describe("CborxSerializer", () => {
       const compressor = createCompressor();
       const str = "<li>Hello 🦆</li>".repeat(1000);
       const result = await compressor.compress(str);
+
       expect(result.meta).toMatchObject({
         serializer: "cbor-x",
         content: "string",
@@ -137,6 +146,7 @@ describe("CborxSerializer", () => {
     const fn = vi.fn<() => Promise<typeof data>>(() => Promise.resolve(data));
     await cache.runAsync({ key: ["/cbor"], fn });
     const hit = await cache.runAsync({ key: ["/cbor"], fn });
+
     expect(fn).toHaveBeenCalledOnce();
     expect(hit.meta.cached).toBe(true);
     expect(hit.meta.compression).toMatchObject({

@@ -44,6 +44,7 @@ describe("uuid assertions tests", () => {
 
   it("should throw custom error when uuid is invalid", () => {
     const e = new Error("cool");
+
     expect(() =>
       assertUuid("123", () => e, {
         version: 1,

@@ -30,6 +30,7 @@ describe.each(compressionAlgorithms)(
             const compressed = await comp.toEncodedString(longString, {
               encoding,
             });
+
             expect(compressed.length).toBeGreaterThan(50);
             expect(compressed.length).toBeLessThan(longStringSize / 15);
           });
@@ -43,6 +44,7 @@ describe.each(compressionAlgorithms)(
             });
             const decomp = new Decompressor(algorithm);
             const decompressed = await decomp.fromEncodedString(compressed);
+
             expect(decompressed).toStrictEqual(longString);
           });
         });

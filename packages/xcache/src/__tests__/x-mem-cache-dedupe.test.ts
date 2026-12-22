@@ -38,11 +38,15 @@ describe("XMemCache dedupe", () => {
     );
     resolve();
     const results = await Promise.all(calls);
+
     expect(fn).toHaveBeenCalledOnce();
     expect(cache.size).toBe(1);
+
     const [first, ...others] = results;
+
     expect(first?.meta.cached).toBe(false);
     expect(first?.meta.deduped).toBeUndefined();
+
     for (const { data, meta } of others) {
       expect(data).toBe(payload);
       expect(meta).toStrictEqual({
@@ -56,6 +60,7 @@ describe("XMemCache dedupe", () => {
     }
     // subsequent calls are cache hits
     const { meta } = await cache.runAsync({ key: ["/data"], fn });
+
     expect(meta.cached).toBe(true);
     expect(meta.deduped).toBeUndefined();
   });
@@ -70,6 +75,7 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data", { id: 2 }], fn }),
       cache.runAsync({ key: ["/data", { id: 1 }], fn, namespace: "other" }),
     ]);
+
     expect(fn).toHaveBeenCalledTimes(3);
   });
 
@@ -89,6 +95,7 @@ describe("XMemCache dedupe", () => {
     ];
     resolve();
     const [a, b] = await Promise.all(calls);
+
     expect(fn).toHaveBeenCalledOnce();
     expect(a?.data).toStrictEqual(payload);
     expect(b?.data).toStrictEqual(payload);
@@ -106,16 +113,19 @@ describe("XMemCache dedupe", () => {
     const error = new Error("fetch failed");
     reject(error);
     const results = await Promise.allSettled(calls);
+
     expect(results).toStrictEqual([
       { status: "rejected", reason: error },
       { status: "rejected", reason: error },
     ]);
     expect(fn).toHaveBeenCalledOnce();
     expect(cache.size).toBe(0);
+
     const { meta } = await cache.runAsync({
       key: ["/data"],
       fn: () => Promise.resolve(payload),
     });
+
     expect(meta.cached).toBe(false);
     expect(meta.deduped).toBeUndefined();
   });
@@ -129,6 +139,7 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data"], fn }),
       cache.runAsync({ key: ["/data"], fn }),
     ]);
+
     expect(fn).toHaveBeenCalledTimes(2);
     expect(results.map(({ meta }) => meta.deduped)).toStrictEqual([
       undefined,
@@ -145,6 +156,7 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data"], fn }),
       cache.runAsync({ key: ["/data"], fn, dedupe: false }),
     ]);
+
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
@@ -157,6 +169,7 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data"], fn, dedupe: true }),
       cache.runAsync({ key: ["/data"], fn, dedupe: true }),
     ]);
+
     expect(fn).toHaveBeenCalledOnce();
     expect(b?.meta.deduped).toBe(true);
   });
@@ -170,8 +183,10 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data"], fn }),
       cache.runAsync({ key: ["/data"], fn }),
     ]);
+
     expect(fn).toHaveBeenCalledTimes(2);
     expect(cache.size).toBe(0);
+
     for (const { meta } of results) {
       expect(meta.bypassed).toBe(true);
       expect(meta.deduped).toBeUndefined();
@@ -194,6 +209,7 @@ describe("XMemCache dedupe", () => {
     fresh.resolve(freshPayload);
     stale.resolve();
     const [a, b, c] = await Promise.all([first, forced, next]);
+
     expect(stale.fn).toHaveBeenCalledOnce();
     expect(fresh.fn).toHaveBeenCalledOnce();
     expect(a.data).toBe(payload);
@@ -221,10 +237,13 @@ describe("XMemCache dedupe", () => {
       await forced;
       stale.resolve();
       const { data, meta } = await first;
+
       // the caller still gets the result of its execution
       expect(data).toBe(payload);
       expect(meta.cached).toBe(false);
+
       const hit = await cache.runAsync({ key: ["/data"], fn: stale.fn });
+
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toBe(freshPayload);
     }
@@ -242,11 +261,14 @@ describe("XMemCache dedupe", () => {
     });
     stale.resolve();
     await first;
+
     expect(cache.getEntryInfo({ key: ["/data"] })).toBeDefined();
+
     const freshPayload = { rows: [] };
     fresh.resolve(freshPayload);
     await forced;
     const hit = await cache.runAsync({ key: ["/data"], fn: stale.fn });
+
     expect(hit.data).toBe(freshPayload);
   });
 
@@ -262,7 +284,9 @@ describe("XMemCache dedupe", () => {
     });
     // nothing stored, the next call must wait for the forced revalidation
     stale.reject(new Error("stale failed"));
+
     await expect(first).rejects.toThrow("stale failed");
+
     const fn = vi.fn<() => Promise<typeof payload>>(() =>
       Promise.resolve(payload)
     );
@@ -270,6 +294,7 @@ describe("XMemCache dedupe", () => {
     const freshPayload = { rows: [] };
     fresh.resolve(freshPayload);
     const [, { data, meta }] = await Promise.all([forced, waiting]);
+
     expect(fn).not.toHaveBeenCalled();
     expect(data).toBe(freshPayload);
     expect(meta.deduped).toBe(true);
@@ -285,6 +310,7 @@ describe("XMemCache dedupe", () => {
     ] as const;
     resolve();
     const [a, b, c] = await Promise.all(calls);
+
     expect(fn).toHaveBeenCalledOnce();
     expect(a.deduped).toBe(false);
     expect(a.cached).toBe(false);
@@ -303,6 +329,7 @@ describe("XMemCache dedupe", () => {
       cache.runAsync({ key: ["/data"], fn }),
       cache.runAsync({ key: ["/data"], fn, origin: "hono" }),
     ]);
+
     expect(fn).toHaveBeenCalledTimes(2);
   });
 });

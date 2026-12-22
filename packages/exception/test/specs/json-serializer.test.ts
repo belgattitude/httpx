@@ -27,6 +27,7 @@ describe("Json serialization", () => {
     it("should return the same object", () => {
       const json = toJson(e422);
       const js = fromJson(json);
+
       expect((js as HttpUnprocessableEntity).issues).toStrictEqual(e422.issues);
       expect(js).toStrictEqual(e422);
     });

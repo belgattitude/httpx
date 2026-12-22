@@ -16,6 +16,7 @@ describe("number assertions tests", () => {
 
   it("should throw custom error when value is invalid", () => {
     const e = new Error("cool");
+
     expect(() => assertNumberSafeInt([], () => e)).toThrow(e);
   });
 });

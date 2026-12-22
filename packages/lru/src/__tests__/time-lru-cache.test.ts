@@ -26,14 +26,19 @@ describe("TimeLruCache", () => {
       // shorter ttls are kept
       lru.set("shorter", "v", SIXTY_MILLIS);
       lru.getOrSet("getOrSet", "v", { ttl: 10 * HUNDRED_MILLIS });
+
       expect(lru.expiresAt("default")).toBe(HUNDRED_MILLIS);
       expect(lru.expiresAt("longer")).toBe(HUNDRED_MILLIS);
       expect(lru.expiresAt("shorter")).toBe(SIXTY_MILLIS);
       expect(lru.expiresAt("getOrSet")).toBe(HUNDRED_MILLIS);
+
       // capped when updated too
       lru.set("shorter", "v2", 10 * HUNDRED_MILLIS);
+
       expect(lru.expiresAt("shorter")).toBe(HUNDRED_MILLIS);
+
       vi.setSystemTime(HUNDRED_MILLIS + 1);
+
       expect(lru.has("longer")).toBe(false);
       expect(lru.get("getOrSet")).toBeUndefined();
     });
@@ -69,19 +74,26 @@ describe("TimeLruCache", () => {
       vi.setSystemTime(1000);
       lru.set("key1", "value1");
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
+
       expect(lru.expiresAt("key1")).toBe(1000 + HUNDRED_MILLIS);
       expect(lru.expiresAt("key2")).toBe(1000 + 4 * HUNDRED_MILLIS);
       expect(lru.expiresAt("unknown")).toBeUndefined();
+
       // expired: still returned, not evicted
       vi.setSystemTime(1000 + HUNDRED_MILLIS + 1);
+
       expect(lru.peek("key1")).toBeUndefined();
       expect(lru.expiresAt("key1")).toBe(1000 + HUNDRED_MILLIS);
       expect(lru.size).toBe(2);
       expect(fn).not.toHaveBeenCalled();
+
       // updated when set again
       lru.set("key1", "value1", SIXTY_MILLIS);
+
       expect(lru.expiresAt("key1")).toBe(Date.now() + SIXTY_MILLIS);
+
       lru.delete("key1");
+
       expect(lru.expiresAt("key1")).toBeUndefined();
     });
 
@@ -94,6 +106,7 @@ describe("TimeLruCache", () => {
       lru.set("key2", "value2");
       lru.expiresAt("key1");
       lru.set("key3", "value3");
+
       expect(lru.has("key1")).toBe(false);
     });
   });
@@ -106,10 +119,13 @@ describe("TimeLruCache", () => {
       });
       lru.set("key1", "value1", HUNDRED_MILLIS);
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
+
       expect(lru.get("key1")).toBe("value1");
       expect(lru.get("key2")).toBe("value2");
+
       // Advance fake time beyond key1's ttl
       vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+
       expect(lru.get("key1")).toBeUndefined();
       expect(lru.get("key2")).toBe("value2");
     });
@@ -130,6 +146,7 @@ describe("TimeLruCache", () => {
       vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.get("key1");
       lru.get("key2");
+
       expect(fn).toHaveBeenCalledExactlyOnceWith("key1", "value1");
     });
 
@@ -146,6 +163,7 @@ describe("TimeLruCache", () => {
       lru.set("key1", "value1", HUNDRED_MILLIS);
       vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.has("key1");
+
       expect(fn).toHaveBeenCalledExactlyOnceWith("key1", "value1");
     });
 
@@ -164,19 +182,25 @@ describe("TimeLruCache", () => {
         lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
         vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
         lru[method]("key1");
+
         expect(lru.size).toBe(1);
         expect([...lru]).toStrictEqual([["key2", "value2"]]);
         expect(lru.delete("key1")).toBe(false);
+
         // evicted once
         lru[method]("key1");
+
         expect(fn).toHaveBeenCalledExactlyOnceWith("key1", "value1");
+
         // the key can be set again
         lru.set("key1", "value1bis");
+
         expect(lru.get("key1")).toBe("value1bis");
         expect(lru.size).toBe(2);
       }
     );
   });
+
   describe("getOrSet", () => {
     it("should get existing item if not expired", () => {
       const lru = new TimeLruCache({
@@ -187,6 +211,7 @@ describe("TimeLruCache", () => {
       const val = lru.getOrSet("key1", () => "newValue", {
         ttl: HUNDRED_MILLIS,
       });
+
       expect(val).toBe("value1");
     });
 
@@ -200,6 +225,7 @@ describe("TimeLruCache", () => {
         ttl: HUNDRED_MILLIS,
         forceRevalidate: true,
       });
+
       expect(val).toBe("newValue");
     });
 
@@ -214,6 +240,7 @@ describe("TimeLruCache", () => {
       const val = lru.getOrSet("key1", () => "newValue", {
         ttl: HUNDRED_MILLIS,
       });
+
       expect(val).toBe("newValue");
     });
   });

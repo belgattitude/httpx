@@ -9,6 +9,7 @@ import { brandKey, isBrandedAs } from "../brand";
 describe("brandKey", () => {
   it("should follow the package major version", () => {
     const [major] = pkg.version.split(".");
+
     expect(Symbol.keyFor(brandKey)).toBe(`@httpx/exception-v${major}`);
   });
 });
@@ -16,6 +17,7 @@ describe("brandKey", () => {
 describe("isBrandedAs", () => {
   it("should match the class hierarchy of a constructed instance", () => {
     const e = new HttpUnprocessableEntity();
+
     expect(isBrandedAs(e, "HttpUnprocessableEntity")).toBe(true);
     expect(isBrandedAs(e, "HttpClientException")).toBe(true);
     expect(isBrandedAs(e, "HttpNotFound")).toBe(false);
@@ -23,6 +25,7 @@ describe("isBrandedAs", () => {
 
   it("should match instances of user subclasses", () => {
     class ValidationException extends HttpUnprocessableEntity {}
+
     expect(
       isBrandedAs(new ValidationException(), "HttpUnprocessableEntity")
     ).toBe(true);
@@ -31,6 +34,7 @@ describe("isBrandedAs", () => {
   it("should match instances created without their constructor", () => {
     class ValidationException extends HttpUnprocessableEntity {}
     const revived = Object.create(ValidationException.prototype) as object;
+
     expect(isBrandedAs(revived, "HttpUnprocessableEntity")).toBe(true);
     expect(isBrandedAs(revived, "HttpNotFound")).toBe(false);
   });

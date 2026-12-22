@@ -26,12 +26,15 @@ describe("plain-object types tests", () => {
         // Now the type is Record<string, unknown>, javascript allows to retrieve it
         // even if it doesn't exist. The value should be undefined|unknown
         const invalidKeyIsUnknown = unknownPo.invalidKey;
+
         expect(invalidKeyIsUnknown).toBeUndefined();
+
         // when removing the nullable (undefined) from the union
         expectTypeOf(invalidKeyIsUnknown).toBeUnknown();
 
         assertType<PlainObject>(unknownPo);
         assertType<Record<string, unknown>>(unknownPo);
+
         expectTypeOf(unknownPo.key).not.toBeString();
         expectTypeOf(unknownPo.key).not.toBeString();
       });
@@ -48,6 +51,7 @@ describe("plain-object types tests", () => {
         throw new Error("Test code is incorrect");
       }
       assertType<PlainObject>(unknownPo);
+
       expectTypeOf(unknownPo.key).not.toBeString();
     });
 
@@ -60,6 +64,7 @@ describe("plain-object types tests", () => {
         throw new Error("Test code is incorrect");
       }
       assertType<PlainObject>(knownPo);
+
       expectTypeOf(knownPo.key).toBeString();
     });
 
@@ -84,6 +89,7 @@ describe("plain-object types tests", () => {
       assertType<Record<string, unknown>>(unknownPo);
       assertType<object | undefined>(unknownPo?.deep);
       assertType<unknown>(unknownPo?.deep?.yes);
+
       expectTypeOf(unknownPo.name).not.toBeString();
     });
 
@@ -124,6 +130,7 @@ describe("plain-object types tests", () => {
       assertType<Record<number, unknown>>(po);
       assertType<Record<string | number, unknown>>(po);
       assertType<PlainObjectDeepPartialUnknown<DeepCustomType>>(po);
+
       expectTypeOf(po?.data).not.toBeUnknown();
       expectTypeOf(po?.data?.attributes).not.toBeUnknown();
       expectTypeOf(po?.data?.attributes?.url).toBeUnknown();
@@ -149,6 +156,7 @@ describe("plain-object types tests", () => {
       isPlainObject(WebAssembly);
       // @ts-expect-error Math is not a plain object
       isPlainObject<{ a: string }, Math>(Math);
+
       expect(() => {
         // @ts-expect-error Math is not a plain object
         assertPlainObject(Math);
@@ -162,6 +170,7 @@ describe("plain-object types tests", () => {
       // oxlint-disable-next-line typescript/no-explicit-any
       const anyValue = Math as any;
       const objectValue = Math as object;
+
       expect(isPlainObject(unknownValue)).toBe(true);
       expect(isPlainObject(anyValue)).toBe(true);
       expect(isPlainObject(objectValue)).toBe(true);
@@ -173,7 +182,9 @@ describe("plain-object types tests", () => {
     it("should keep working as a callback", () => {
       const values: unknown[] = [{ a: 1 }, null, "str"];
       const filtered = values.filter(isPlainObject);
+
       expectTypeOf(filtered).toEqualTypeOf<Record<PropertyKey, unknown>[]>();
+
       expect(filtered).toStrictEqual([{ a: 1 }]);
     });
 

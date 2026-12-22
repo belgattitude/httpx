@@ -86,15 +86,19 @@ describe("isInStoreGtin", () => {
       restricted += isRcn ? 1 : 0;
       // the in_store category of parseGtin, only for valid codes
       const parsed = parseGtin(code);
+
       expect([
         code,
         parsed.success && parsed.category === "in_store",
       ]).toStrictEqual([code, isRcn]);
       expect(!isRcn || normalizeGtin(code) !== null).toBe(true);
+
       const guards = [isEan8, isUpcA, isEan13, isGtin14];
+
       expect(guards.some((guard) => guard(code))).toBe(isGtin(code));
       expect(detectBarcodeType(code) !== null).toBe(isGtin(code));
     }
+
     expect(restricted).toBeGreaterThan(100);
   });
 

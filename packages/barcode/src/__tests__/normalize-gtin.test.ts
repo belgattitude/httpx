@@ -69,6 +69,7 @@ describe("normalizeGtin", () => {
 
     it("should ignore acceptRestricted (not an option anymore)", () => {
       const options = { acceptRestricted: false } as object;
+
       expect(normalizeGtin("21234569", options)).toBe("00000021234569");
     });
   });
@@ -144,6 +145,7 @@ class HttpBadRequestError extends Error {
 describe("assertNormalizedGtin", () => {
   it("should return the normalized GTIN", () => {
     expect(assertNormalizedGtin(36_000_291_452)).toBe("00036000291452");
+
     expectTypeOf(assertNormalizedGtin).returns.toEqualTypeOf<Gtin14>();
   });
 

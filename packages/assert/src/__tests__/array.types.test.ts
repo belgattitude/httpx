@@ -8,7 +8,9 @@ describe("array types tests", () => {
     it("should return a type ArrayNonEmpty compatible with array", () => {
       const arr = [0];
       assertArrayNonEmpty(arr);
+
       expectTypeOf(arr).toBeArray();
+
       assertType<ArrayNonEmpty>(arr);
     });
   });

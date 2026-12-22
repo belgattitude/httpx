@@ -45,6 +45,7 @@ describe("XMemCache tags", () => {
       tags: ["users", "user:2"],
     });
     await cache.runAsync({ key: ["/other"], fn: () => getUser(3) });
+
     expect(user1.meta.tags).toStrictEqual(["users", "user:1"]);
     expect(cache.getEntryInfo({ key: ["/user", 1] })?.tags).toStrictEqual([
       "users",
@@ -62,12 +63,14 @@ describe("XMemCache tags", () => {
       fn: () => getUser(1),
       tags: ["users", "user:1"],
     });
+
     expect(cache.invalidateTags(["users", "user:1", "unknown"])).toBe(2);
     expect(cache.size).toBe(1);
     expect(cache.getStats().totals.invalidated).toBe(3);
 
     const fn = vi.fn<() => Promise<User>>(() => getUser(1));
     const rerun = await cache.runAsync({ key: ["/user", 1], fn, tags: [] });
+
     expect(rerun.meta.cached).toBe(false);
     expect(rerun.meta).not.toHaveProperty("tags");
     expect(fn).toHaveBeenCalledOnce();
@@ -87,11 +90,14 @@ describe("XMemCache tags", () => {
       tags: ["users", "a"],
     });
     const hit = await cache.runAsync({ key: ["/a"], fn, tags: ["ignored"] });
+
     // the tags of the stored entry (set on the miss)
     expect(miss.meta.tags).toStrictEqual(["users", "a"]);
     expect(hit.meta.cached).toBe(true);
     expect(hit.meta.tags).toStrictEqual(["users", "a"]);
+
     const entryHit = await cache.runAsyncEntry({ key: ["/a"], fn });
+
     expect(entryHit.entry.tags).toStrictEqual(["users", "a"]);
 
     await cache.runAsync({ key: ["/b"], fn, tags: ["users"] });
@@ -118,9 +124,13 @@ describe("XMemCache tags", () => {
       { tag: "a", items: 1 },
       { tag: "users", items: 2 },
     ]);
+
     cache.invalidateTags("a");
+
     expect(cache.getTags()).toStrictEqual([{ tag: "users", items: 1 }]);
+
     cache.clear();
+
     expect(cache.getTags()).toStrictEqual([]);
   });
 
@@ -131,6 +141,7 @@ describe("XMemCache tags", () => {
       fn: () => getUser(1),
       tags: ["a", "", "a", "b"],
     });
+
     expect(meta.tags).toStrictEqual(["a", "b"]);
     expect(cache.invalidateTags([])).toBe(0);
     expect(cache.invalidateTags("")).toBe(0);
@@ -145,6 +156,7 @@ describe("XMemCache tags", () => {
       fn: () => getUser(1),
       tags: (user) => [`org:${user.orgId}`],
     });
+
     expect(meta.tags).toStrictEqual(["org:10"]);
     expect(cache.invalidateTags("org:10")).toBe(1);
   });
@@ -164,6 +176,7 @@ describe("XMemCache tags", () => {
       fn: () => Promise.resolve("x".repeat(1000)),
       tags: ["big"],
     });
+
     expect(entry.format).toBe("compressed");
     expect(entry.tags).toStrictEqual(["big"]);
     expect(cache.invalidateTags("big")).toBe(1);
@@ -177,6 +190,7 @@ describe("XMemCache tags", () => {
       fn: () => getUser(1),
       tags: ["a"],
     });
+
     expect(meta.bypassed).toBe(true);
     expect(meta.tags).toStrictEqual(["a"]);
     expect(cache.invalidateTags("a")).toBe(0);
@@ -195,6 +209,7 @@ describe("XMemCache tags", () => {
         tags: ["a"],
       });
       await cache.runAsync({ key: ["/b"], fn: () => getUser(2) });
+
       expect(onEviction).toHaveBeenCalledExactlyOnceWith(
         first.meta.generatedKey,
         expect.objectContaining({ tags: ["a"] })
@@ -220,6 +235,7 @@ describe("XMemCache tags", () => {
       vi.setSystemTime(5);
       // expired entry found by the lru (onEviction)
       const rerun = await cache.runAsync({ key: ["/a"], fn });
+
       expect(rerun.meta.cached).toBe(false);
       expect(onEviction).toHaveBeenCalledOnce();
       // removed by clearExpired (no onEviction)
@@ -238,6 +254,7 @@ describe("XMemCache tags", () => {
         tags: ["v2"],
         forceRevalidate: true,
       });
+
       expect(cache.invalidateTags("v1")).toBe(0);
       expect(cache.invalidateTags("v2")).toBe(1);
 
@@ -247,6 +264,7 @@ describe("XMemCache tags", () => {
         fn: () => getUser(1),
         forceRevalidate: true,
       });
+
       expect(cache.invalidateTags("v3")).toBe(0);
       expect(cache.size).toBe(1);
     });
@@ -254,6 +272,7 @@ describe("XMemCache tags", () => {
     it("should be cleared with the cache", async () => {
       const cache = createCache();
       await cache.runAsync({ key: ["/a"], fn: () => getUser(1), tags: ["a"] });
+
       expect(cache.clear()).toBe(1);
       expect(cache.invalidateTags("a")).toBe(0);
     });
@@ -264,10 +283,13 @@ describe("XMemCache tags", () => {
       const cache = createCache();
       const { fn, release } = createDeferredFn({ id: 1 });
       const call = cache.runAsync({ key: ["/a"], fn, tags: ["a"] });
+
       // nothing stored yet
       expect(cache.invalidateTags("a")).toBe(0);
+
       release();
       const { data, meta } = await call;
+
       expect(data).toStrictEqual({ id: 1 });
       expect(meta.cached).toBe(false);
       expect(cache.size).toBe(0);
@@ -284,6 +306,7 @@ describe("XMemCache tags", () => {
       cache.invalidateTags("org:10");
       release();
       await call;
+
       expect(cache.size).toBe(0);
     });
 
@@ -297,6 +320,7 @@ describe("XMemCache tags", () => {
       release();
       untagged.release();
       await Promise.all([call, untaggedCall]);
+
       expect(cache.size).toBe(2);
     });
 
@@ -312,14 +336,17 @@ describe("XMemCache tags", () => {
       first.release();
       second.release();
       const [r1, r2, r3] = await Promise.all([call1, call2, call3]);
+
       expect(first.fn).toHaveBeenCalledOnce();
       expect(second.fn).toHaveBeenCalledOnce();
       expect(r1.data).toStrictEqual({ id: 1 });
       expect(r2.meta.deduped).toBe(true);
       expect(r3.data).toStrictEqual({ id: 2 });
       expect(r3.meta.deduped).toBeUndefined();
+
       // only the execution started after the invalidation is stored
       const hit = await cache.runAsync({ key: ["/a"], fn: first.fn });
+
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toStrictEqual({ id: 2 });
     });
@@ -337,10 +364,13 @@ describe("XMemCache tags", () => {
       await call2;
       first.release();
       const r1 = await call1;
+
       expect(r1.data).toStrictEqual({ id: 1 });
       expect(second.fn).toHaveBeenCalledOnce();
+
       // the detached (older) execution doesn't overwrite the newer result
       const hit = await cache.runAsync({ key: ["/a"], fn: first.fn, tags });
+
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toStrictEqual({ id: 2 });
     });
@@ -353,6 +383,7 @@ describe("XMemCache tags", () => {
       const call2 = cache.runAsync({ key: ["/a"], fn: first.fn, tags: ["a"] });
       first.release();
       const [, r2] = await Promise.all([call1, call2]);
+
       expect(r2.meta.deduped).toBe(true);
       expect(first.fn).toHaveBeenCalledOnce();
     });

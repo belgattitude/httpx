@@ -41,6 +41,7 @@ describe("Base64", () => {
   describe.each(testRealms)("Base64.encode (%s)", (realm, encoder) => {
     it(`should encode a complex string and give expected base64`, () => {
       const encoded = encoder.encode("H🌸😊🚀🔥/ÄÖé?=:@&$+!#'()~*%/;:<>\\");
+
       expect(encoded).toBe(
         "SPCfjLjwn5iK8J+agPCflKUvw4TDlsOpPz06QCYkKyEjJygpfiolLzs6PD5c"
       );
@@ -50,6 +51,7 @@ describe("Base64", () => {
   describe.each(testRealms)("Base64.encode (%s)", (realm, encoder) => {
     it(`should decode and encoded a string of ${size}`, () => {
       const decoded = encoder.decode(encoder.encode(string));
+
       expect(decoded).toStrictEqual(string);
     });
   });
@@ -102,12 +104,14 @@ describe("Base64", () => {
 
     it("should preserve a leading BOM (U+FEFF)", () => {
       const text = "\uFEFFhello";
+
       expect(encoder.encode(text)).toBe("77u/aGVsbG8=");
       expect(encoder.decode("77u/aGVsbG8=")).toBe(text);
     });
 
     it("should preserve NUL and control characters", () => {
       const text = "a\u0000b\u0001\u001F\u007F";
+
       expect(encoder.encode(text)).toBe("YQBiAR9/");
       expect(encoder.decode("YQBiAR9/")).toBe(text);
     });
@@ -356,6 +360,7 @@ describe("Base64", () => {
 
     it("should encode bytes with options", () => {
       const bytes = new Uint8Array([0xfb, 0xff]);
+
       expect(encoder.fromUint8Array(bytes)).toBe("+/8=");
       expect(encoder.fromUint8Array(bytes, { alphabet: "base64url" })).toBe(
         "-_8="
@@ -382,6 +387,7 @@ describe("Base64", () => {
 
     it("should not expose a shared (pooled) ArrayBuffer", () => {
       const bytes = encoder.toUint8Array("+/8=");
+
       expect(bytes.byteOffset).toBe(0);
       expect(bytes.buffer.byteLength).toBe(bytes.byteLength);
     });
@@ -399,6 +405,7 @@ describe("Base64", () => {
 
     it("should round trip all byte values (0x00-0xff)", () => {
       const encoded = encoder.fromUint8Array(allBytes);
+
       expect(encoded).toBe(jsBase64.fromUint8Array(allBytes));
       expect(encoder.toUint8Array(encoded)).toStrictEqual(allBytes);
     });
@@ -408,6 +415,7 @@ describe("Base64", () => {
         alphabet: "base64url",
         omitPadding: true,
       });
+
       expect(encoded).toBe(jsBase64.fromUint8Array(largeBytes, true));
       expect(
         encoder.toUint8Array(encoded, { alphabet: "base64url" })
@@ -496,6 +504,7 @@ describe("Base64", () => {
           alphabet: "base64url",
           omitPadding: true,
         });
+
         expect(encodedStandard).toBe("SGVsbG8g8J+MuCA/Pj8=");
         expect(encodedUrlSafe).toBe("SGVsbG8g8J-MuCA_Pj8");
         // default: both alphabets are accepted
@@ -525,6 +534,7 @@ describe("Base64", () => {
             )
           );
         const expected = samples.map(String);
+
         expect(decodeAll({})).toStrictEqual(expected);
         expect(decodeAll({ omitPadding: true })).toStrictEqual(expected);
         expect(decodeAll({ alphabet: "base64url" })).toStrictEqual(expected);
@@ -577,6 +587,7 @@ describe("Base64", () => {
     // "/=+$/ took a minute on this"
     it("should reject a long run of '=' quickly", () => {
       const input = `${"=".repeat(1_000_000)}A`;
+
       expect(() => encoder.decode(input)).toThrow(/Invalid Base64 input/);
       expect(() => encoder.toUint8Array(input)).toThrow(/Invalid Base64 input/);
     });
@@ -584,6 +595,7 @@ describe("Base64", () => {
     // A validating regexp overflowed the stack from ~5M characters (3.9.8)
     it("should decode 8M characters and reject an invalid tail", () => {
       const input = "AAAA".repeat(2_000_000);
+
       expect(encoder.toUint8Array(input)).toHaveLength(6_000_000);
       expect(() => encoder.toUint8Array(`${input}A`)).toThrow(
         /Invalid Base64 input/
@@ -603,6 +615,7 @@ describe("Base64", () => {
           (_, i) => (i * 131 + Math.floor(i / 256) * 17) % 256
         );
         const decoded = encoder.toUint8Array(encoder.fromUint8Array(bytes));
+
         expect(decoded).toStrictEqual(bytes);
         expect(decoded.byteOffset).toBe(0);
         expect(decoded.buffer.byteLength).toBe(length);

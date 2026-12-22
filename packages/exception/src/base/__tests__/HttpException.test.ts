@@ -6,21 +6,25 @@ import { HttpException } from "../HttpException";
 describe("HttpException", () => {
   it("should be instance of Error", () => {
     const exception = new HttpException(500);
+
     expect(exception).toBeInstanceOf(Error);
   });
 
   it("should be instance of HttpException", () => {
     const exception = new HttpException(500);
+
     expect(exception).toBeInstanceOf(HttpException);
   });
 
   it('should default message to "Http exception"', () => {
     const exception = new HttpException(500);
+
     expect(exception.message).toBe("Http exception");
   });
 
   it("should have native error properties", () => {
     const exception = new HttpException(500, { message: "test" });
+
     expect(exception.name).toBe("HttpException");
     expect(exception.message).toBe("test");
     expect(exception.stack).toStrictEqual(expect.any(String));
@@ -36,6 +40,7 @@ describe("HttpException", () => {
       url: "http://localhost",
     };
     const exception = new HttpException(500, params);
+
     expect(exception.url).toStrictEqual(params.url);
     expect(exception.errorId).toStrictEqual(params.errorId);
     expect(exception.message).toStrictEqual(params.message);
@@ -54,6 +59,7 @@ describe("HttpException", () => {
         cause: error as Error,
       });
     }
+
     expect(exception.cause).toStrictEqual(errorCause);
     expect((exception.cause as unknown as Error).message).toBe("Origin error");
   });
@@ -62,6 +68,7 @@ describe("HttpException", () => {
     it("should keep instanceof working on the original exception", () => {
       const exception = new HttpException(500, { message: "boom" });
       structuredClone(exception);
+
       expect(exception).toBeInstanceOf(HttpException);
       expect(exception.statusCode).toBe(500);
     });
@@ -71,6 +78,7 @@ describe("HttpException", () => {
       // prototype, statusCode and the (non-enumerable) brand are dropped
       const exception = new HttpException(500, { message: "boom" });
       const cloned = structuredClone(exception);
+
       expect(cloned).toBeInstanceOf(Error);
       expect(cloned).not.toBeInstanceOf(HttpException);
       expect(cloned.message).toBe("boom");
@@ -86,6 +94,7 @@ describe("HttpException", () => {
         url: "http://localhost",
       });
       const cloned = structuredClone(exception);
+
       expect(exception.name).toBe("HttpException");
       expect(cloned.name).toBe("Error");
       expect(cloned.message).toBe("boom");

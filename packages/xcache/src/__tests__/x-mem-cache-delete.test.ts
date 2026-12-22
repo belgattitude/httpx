@@ -47,6 +47,7 @@ describe("XMemCache delete", () => {
 
     const fn = vi.fn<() => Promise<number>>(() => Promise.resolve(1));
     const rerun = await cache.runAsync({ key: ["/user", 1], fn });
+
     expect(rerun.meta.cached).toBe(false);
     expect(fn).toHaveBeenCalledOnce();
   });
@@ -62,6 +63,7 @@ describe("XMemCache delete", () => {
       fn,
     });
     await cache.runAsync({ key: ["/other"], fn });
+
     expect(
       cache.delete([
         r1.meta.generatedKey,
@@ -87,6 +89,7 @@ describe("XMemCache delete", () => {
     const [aKey] = [...cache.entries()].find(([, e]) => e.tags !== undefined)!;
     const bKey = cache.getEntryInfo({ key: ["/b"], origin: "custom" })!.key;
     const cKey = cache.getStats().entries.at(-1)!.key;
+
     expect(cache.delete([aKey, bKey, cKey])).toBe(3);
     expect(cache.size).toBe(0);
   });
@@ -103,6 +106,7 @@ describe("XMemCache delete", () => {
       fn: () => Promise.resolve(2),
       tags: ["shared"],
     });
+
     expect(cache.delete(meta.generatedKey)).toBe(1);
     expect(cache.getTags()).toStrictEqual([{ tag: "shared", items: 1 }]);
     expect(cache.invalidateTags("a")).toBe(0);
@@ -120,6 +124,7 @@ describe("XMemCache delete", () => {
       ttl: 10,
     });
     vi.setSystemTime(Date.now() + 20);
+
     expect(cache.delete(meta.generatedKey)).toBe(0);
     expect(cache.size).toBe(0);
   });
@@ -131,18 +136,23 @@ describe("XMemCache delete", () => {
       const call1 = cache.runAsync({ key: ["/a"], fn: first.fn });
       // joins the in-flight execution
       const call2 = cache.runAsync({ key: ["/a"], fn: first.fn });
+
       expect(cache.delete(genKey(["/a"]))).toBe(0);
+
       // doesn't join the (possibly stale) execution
       const second = createDeferredFn(2);
       const call3 = cache.runAsync({ key: ["/a"], fn: second.fn });
       first.release();
       second.release();
       const [r1, r2, r3] = await Promise.all([call1, call2, call3]);
+
       expect(r1.data).toBe(1);
       expect(r2.meta.deduped).toBe(true);
       expect(r3.data).toBe(2);
       expect(r3.meta.deduped).toBeUndefined();
+
       const hit = await cache.runAsync({ key: ["/a"], fn: first.fn });
+
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toBe(2);
     });
@@ -157,6 +167,7 @@ describe("XMemCache delete", () => {
       a.release();
       b.release();
       const [resultA] = await Promise.all([callA, callB]);
+
       expect(resultA.data).toBe(1);
       expect(cache.size).toBe(1);
       expect(cache.getEntryInfo({ key: ["/b"] })).toBeDefined();
@@ -170,9 +181,12 @@ describe("XMemCache delete", () => {
       });
       const { fn, release } = createDeferredFn(2);
       const call = cache.runAsync({ key: ["/a"], fn, forceRevalidate: true });
+
       expect(cache.delete(meta.generatedKey)).toBe(1);
+
       release();
       const result = await call;
+
       expect(result.data).toBe(2);
       expect(result.meta.cached).toBe(false);
       expect(cache.size).toBe(0);

@@ -12,6 +12,7 @@ describe("json-api typeguards", () => {
         meta: {},
         success: true,
       };
+
       expect(isJsonApiResponse(payload)).toBe(true);
     });
 
@@ -20,6 +21,7 @@ describe("json-api typeguards", () => {
         meta: {},
         success: "biloute",
       };
+
       expect(isJsonApiResponse(payload)).toBe(false);
     });
   });
@@ -31,6 +33,7 @@ describe("json-api typeguards", () => {
         meta: {},
         success: true,
       };
+
       expect(isJsonApiSuccessResponse(payload)).toBe(true);
     });
 
@@ -40,6 +43,7 @@ describe("json-api typeguards", () => {
         meta: {},
         success: false,
       };
+
       expect(isJsonApiSuccessResponse(payload)).toBe(false);
     });
   });
@@ -51,6 +55,7 @@ describe("json-api typeguards", () => {
         meta: {},
         success: true,
       };
+
       expect(isJsonApiErrorResponse(payload)).toBe(false);
     });
 
@@ -59,6 +64,7 @@ describe("json-api typeguards", () => {
         errors: [],
         success: false,
       };
+
       expect(isJsonApiErrorResponse(payload)).toBe(true);
     });
   });
