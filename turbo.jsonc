@@ -77,8 +77,6 @@
     },
     "lint": {
       "description": "Checks lint and formatting with dx-oxlint and dx-oxfmt",
-      // Only in the packages having it, to run it on CI too
-      "dependsOn": ["check-wasm"],
       "cache": true,
       "inputs": [
         "**/*.ts",
