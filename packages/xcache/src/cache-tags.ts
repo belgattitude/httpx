@@ -14,11 +14,21 @@ export type CacheTagDefinitions = Record<
  * are functions returning the tag.
  */
 export type CacheTags<TDefinitions extends CacheTagDefinitions> = {
-  readonly [K in keyof TDefinitions & string]: TDefinitions[K] extends (
-    ...args: infer TArgs
-  ) => infer TValue
+  readonly [
+    K in keyof TDefinitions & (string | number)
+  ]: TDefinitions[K] extends (...args: infer TArgs) => infer TValue
     ? (...args: TArgs) => `${K}:${TValue & CacheTagValue}`
-    : K;
+    : `${K}`;
+};
+
+/**
+ * Reject the definitions being either static or a function (ie: a
+ * condition), as the type of the tag can't be known.
+ */
+type UnambiguousDefinitions<TDefinitions extends CacheTagDefinitions> = {
+  [K in keyof TDefinitions]: true extends TDefinitions[K]
+    ? true
+    : TDefinitions[K];
 };
 
 /**
@@ -60,7 +70,7 @@ export type InferCacheTag<TTags> = {
  * ```
  */
 export const defineCacheTags = <const TDefinitions extends CacheTagDefinitions>(
-  definitions: TDefinitions
+  definitions: TDefinitions & UnambiguousDefinitions<TDefinitions>
 ): CacheTags<TDefinitions> =>
   Object.fromEntries(
     Object.entries(definitions).map(([name, definition]) => [

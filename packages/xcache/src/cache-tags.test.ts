@@ -46,6 +46,28 @@ describe("defineCacheTags", () => {
   });
 });
 
+describe("defineCacheTags names and conditions", () => {
+  it("should support numeric names", () => {
+    const numeric = defineCacheTags({ 404: true, 500: (id: number) => id });
+    expect(numeric[404]).toBe("404");
+    expect(numeric[500](1)).toBe("500:1");
+    expectTypeOf(numeric[404]).toEqualTypeOf<"404">();
+    expectTypeOf<InferCacheTag<typeof numeric>>().toEqualTypeOf<
+      "404" | `500:${number}`
+    >();
+  });
+
+  it("should reject definitions being either static or a function", () => {
+    const createTags = (isStatic: boolean) =>
+      defineCacheTags({
+        // @ts-expect-error the type of the tag can't be known
+        user: isStatic ? true : (id: number) => id,
+      });
+    expect(createTags(true).user).toBe("user");
+    expect(createTags(false).user).toBeTypeOf("function");
+  });
+});
+
 describe("XMemCache with typed tags", () => {
   it("should tag and invalidate entries", async () => {
     const cache = new XMemCache<AppTag>({ lru });
@@ -67,7 +89,15 @@ describe("XMemCache with typed tags", () => {
 
   it("should reject unknown tags", async () => {
     const cache = new XMemCache<AppTag>({ lru });
-    const params = { key: ["/a"], fn: () => Promise.resolve(1) } as const;
+    const params = {
+      key: ["/a"] as [string],
+      fn: () => Promise.resolve(1),
+    };
+    // the same params are accepted with a known tag: the errors expected
+    // below can only come from the tags
+    await cache.runAsync({ ...params, tags: [tags.users] });
+    await cache.runAsync({ ...params, tags: () => [tags.users] });
+    await cache.runAsyncEntry({ ...params, tags: [tags.users] });
     // literals matching a definition are accepted
     cache.invalidateTags("user:1");
     // @ts-expect-error typo
@@ -81,6 +111,7 @@ describe("XMemCache with typed tags", () => {
     // @ts-expect-error unknown tag
     await cache.runAsyncEntry({ ...params, tags: ["unknown"] });
     const cacheFn = createCacheFn<AppTag>({ lru });
+    await cacheFn({ ...params, tags: [tags.users] });
     // @ts-expect-error unknown tag
     await cacheFn({ ...params, tags: ["unknown"] });
     expect(cache.size).toBe(1);
