@@ -1,6 +1,6 @@
 ---
 title: "@httpx/hash"
-description: xxHash64 on WebAssembly, as a bigint or a signed 64-bit integer.
+description: xxHash64 on WebAssembly or in pure JavaScript, as a bigint or a signed 64-bit integer.
 ---
 
 <PackageLinks name="hash" />
@@ -29,13 +29,34 @@ xxHash64.toBigint("some input string"); // unsigned 64-bit integer
 xxHash64.toSigned64("some input string"); // signed 64-bit integer
 ```
 
+## Without WebAssembly
+
+`@httpx/hash/xxhash-purejs` has the same methods and gives the same hashes. It's synchronous, and `xxhash-wasm` doesn't have to be installed:
+
+```typescript
+import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
+
+const xxHash64 = createXXHash64(); // no await
+
+xxHash64.toBigint("some input string");
+```
+
+Use it for short strings such as cache keys, or where WebAssembly isn't available. For long strings, prefer the WebAssembly version. Time per hash on Node.js 26:
+
+| String length      | Pure JavaScript | WebAssembly |
+| ------------------ | --------------: | ----------: |
+| 16 characters      |           36 ns |       43 ns |
+| 128 characters     |           90 ns |       48 ns |
+| 1,000 characters   |          337 ns |       92 ns |
+| 100,000 characters |           46 µs |      5.9 µs |
+
 ## Signed or unsigned
 
 `toBigint()` returns the hash as it's usually written. Some databases, such as SQL Server, have no unsigned 64-bit integer: use `toSigned64()` to store it in a `bigint` column. Both have the same bits.
 
 ## Seed
 
-Use the same seed everywhere you compare hashes. It's `0n` by default, and Spark uses `42`:
+Use the same seed everywhere you compare hashes. It's `0n` by default, and Spark uses `42`. Both versions take the same options:
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
@@ -51,6 +72,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
+| `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (\*) |
 
 (\*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.

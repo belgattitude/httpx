@@ -124,7 +124,8 @@ export const packageGroups: PackageGroup[] = [
       },
       {
         slug: "hash",
-        summary: "xxHash64 on WebAssembly, as bigint or signed 64-bit.",
+        summary:
+          "xxHash64 in WebAssembly or pure JavaScript, as bigint or signed 64-bit.",
         size: { bytes: 825, import: "createXXHash64" },
       },
       {
