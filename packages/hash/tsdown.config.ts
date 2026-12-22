@@ -6,7 +6,11 @@ export default defineConfig((_options) => {
   return {
     clean: true,
     dts: { tsconfig: "./tsconfig.build.json" },
-    entry: ["src/index.ts", "src/xxhash-wasm/index.ts"],
+    entry: [
+      "src/index.ts",
+      "src/xxhash-purejs/index.ts",
+      "src/xxhash-wasm/index.ts",
+    ],
     minify: "dce-only",
     platform: "neutral",
     treeshake: true,
