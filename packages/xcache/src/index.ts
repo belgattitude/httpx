@@ -48,3 +48,6 @@ export type {
   XMemCacheEntryUsage,
   XMemCacheTimings,
 } from "./x-mem-cache-entry";
+// part of the runAsync signature: must be nameable in the declarations of
+// the projects exporting it (ie: createCacheFn result)
+export type { SupportedCacheValues } from "@httpx/lru";
