@@ -23,7 +23,8 @@ description: "In-memory cache for async functions, with optional compression, st
 ## Features
 
 - 🗝️&nbsp; Stable cache keys from any serializable params ([@httpx/stable-hash](https://github.com/belgattitude/httpx/tree/main/packages/stable-hash)).
-- 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson or devalue serializers.
+- 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson, devalue or cbor-x serializers.
+- 🤝&nbsp; [Deduplication](/xcache#deduplication) of concurrent calls, [abort signal](/xcache#abort-signal) support.
 - 🏷️&nbsp; [Tags](/xcache#tags) to invalidate related entries at once, optionally [typed](/xcache#typed-tags).
 - 📊&nbsp; [Statistics](/xcache#statistics), [enable / disable](#enable--disable) globally or per call.
 - 🔥&nbsp; [Hono](/xcache/hono) helper: compressed responses sent as-is, ETag, Cache-Control.
@@ -122,7 +123,14 @@ const { data } = await cacheFn({
 
 ## With compression
 
-You can use compression to reduce the size of the cached data. The library supports `gzip` and `deflate` compression algorithms. To be able to serialize and deserialize the data, you can use adapters like `JsonSerializer` (`@httpx/xcache`) or, with their optional peer dependency installed, `SuperjsonSerializer` (`@httpx/xcache/superjson`), `DevalueSerializer` (`@httpx/xcache/devalue`) and `CborxSerializer` (`@httpx/xcache/cbor-x`).
+You can use compression to reduce the size of the cached data. The library supports `gzip` and `deflate` compression algorithms. To be able to serialize and deserialize the data, you can use adapters like `JsonSerializer` or, with their optional peer dependency installed, `SuperjsonSerializer`, `DevalueSerializer` and `CborxSerializer`:
+
+| Serializer            | Import                    | Peer dependency |
+| --------------------- | ------------------------- | --------------- |
+| `JsonSerializer`      | `@httpx/xcache`           | none            |
+| `SuperjsonSerializer` | `@httpx/xcache/superjson` | `superjson`     |
+| `DevalueSerializer`   | `@httpx/xcache/devalue`   | `devalue`       |
+| `CborxSerializer`     | `@httpx/xcache/cbor-x`    | `cbor-x`        |
 
 <Callout type="info">
 
@@ -140,7 +148,8 @@ const xMemCache = new XMemCache({
 
   compressor: new CacheCompress({
     // To enable compression the data needs to be serialized
-    // Choose between SuperjsonSerializer, DevalueSerializer, JsonSerializer
+    // Choose between SuperjsonSerializer, CborxSerializer, DevalueSerializer,
+    // JsonSerializer
     // (see "Choosing a serializer")
     serializer: new SuperjsonSerializer(),
     algorithm: "gzip", // or 'deflate'
@@ -164,6 +173,12 @@ const xMemCache = new XMemCache({
     // or "base64_urlsafe" if a string is required (~33% larger)
     // @default "binary"
     encoding: "binary",
+
+    // Store plain data (without extended types) as JSON, read with
+    // JSON.parse (meta.content: "json"). Supported by SuperjsonSerializer
+    // at no extra cost, not by DevalueSerializer (see "JSON detection")
+    // @default true
+    detectJson: true,
   }),
 });
 
@@ -199,10 +214,26 @@ const { data, meta } = await xMemCache.runAsync({
 //   algorithm: "gzip",        // "gzip" | "deflate"
 //   encoding: "binary",       // "binary" | "base64" | "base64_urlsafe"
 //   serializer: "superjson",  // serializer identifier
+//   content: "json",          // "string": compressed as-is (not serialized)
+//                             // "json": plain JSON detected (see "JSON detection")
 //   originalSize: 974025,     // serialized string length
 //   compressedSize: 90333,    // compressed length
 //   ratio: 10.78,
 // }
+```
+
+### JSON detection
+
+With `SuperjsonSerializer`, data without extended types (no `Date`, `Map`, `undefined`, shared references...) is stored as plain JSON (`meta.content: "json"`) and read with `JSON.parse`. The detection has no extra cost: superjson only adds a meta when it encountered extended types. Plain JSON is slightly smaller (no superjson envelope) and can be sent as-is by [createHonoXCache](/xcache/hono) to json responses.
+
+`DevalueSerializer` doesn't support it: its output is never plain JSON and it doesn't tell whether extended types were found. Disable it with `detectJson: false`. Custom serializers can support it by implementing `serializeWithJsonDetection`, and `cacheCompress.supportsJsonDetection()` tells whether it's active.
+
+```typescript
+const compressor = new CacheCompress({
+  serializer: new SuperjsonSerializer(),
+  algorithm: "gzip",
+});
+compressor.supportsJsonDetection(); // true (false with DevalueSerializer)
 ```
 
 ## Enable / disable
@@ -247,6 +278,41 @@ xMemCache.compressionEnabled; // false when disabled or without compressor
 Disabling the cache for a call doesn't remove an existing entry, use `forceRevalidate: true` to refresh it. Entries stored while compression is disabled are reported with `skippedReason: "compression_disabled"` in the [statistics](/xcache#statistics).
 
 </Callout>
+
+## Deduplication
+
+On a cache miss, concurrent calls having the same key share the in-flight function execution: the function runs once, and all the callers get its result (or its error). This protects the data source when many requests miss the cache at the same time (ie: after expiration).
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: { maxSize: 50, defaultTTL: 120_000 },
+  // 👇 Global, enabled by default
+  dedupe: true,
+});
+
+const [a, b] = await Promise.all([
+  xMemCache.runAsync({
+    key: ["/api/data", params],
+    fn: () => fetchThings(params),
+  }),
+  xMemCache.runAsync({
+    key: ["/api/data", params],
+    fn: () => fetchThings(params),
+  }),
+]);
+// 👆 fetchThings is called once
+// a.meta: { cached: false }
+// b.meta: { cached: false, deduped: true }
+
+// 👇 Per call: overrides the global option
+await xMemCache.runAsync({ key: ["/api/data"], fn, dedupe: false });
+```
+
+- Errors are not cached: all the waiting callers get the same error, and the next call executes the function again.
+- Calls with `forceRevalidate: true` never wait for an in-flight execution (it may have started before the data changed), but the following calls wait for theirs. A result never replaces an entry created by an execution started after it: an older execution completing last returns its data to its callers, but keeps the newer entry.
+- Bypassed calls (`enabled: false`) are never deduplicated.
+- The first caller's `ttl` (and `fn`) is used, and all the callers get the same data reference (as with cache hits).
+- Deduplication is done per `XMemCache` instance.
 
 ## Tags
 
@@ -356,6 +422,46 @@ const onMessage = (message: string) => {
 };
 ```
 
+## Delete entries
+
+`delete()` removes entries by generated key, and returns the number of (non-expired) entries removed. Generated keys are returned in `meta.generatedKey`, `getEntryInfo().key`, `getStats().entries[].key`, `entries()` and `onEviction`:
+
+```typescript
+const { meta } = await xMemCache.runAsync({
+  key: ["/api/user", { id: 1 }],
+  fn: () => fetchUser(1),
+});
+
+xMemCache.delete(meta.generatedKey); // 1
+// several entries
+xMemCache.delete([key1, key2]);
+// entries created by the hono helper (the generated key includes the origin)
+const info = xcache.getEntryInfo({ key: ["/api/products", { id: "1" }] });
+if (info) xcache.cache.delete(info.key);
+```
+
+- Like `invalidateTags()`, a function executing for a deleted key returns its result but doesn't store it, and with [deduplication](/xcache#deduplication), calls made after the deletion don't join that execution.
+- To remove related entries without tracking their keys, see [tags](/xcache#tags).
+
+## Abort signal
+
+Pass a `signal` to abort a call (ie: `AbortController`, `AbortSignal.timeout()`). The function receives it to cancel its own work (ie: `fetch`).
+
+```typescript
+const { data } = await xMemCache.runAsync({
+  key: ["/api/products", { id }],
+  fn: ({ signal }) =>
+    fetch(`/api/products/${id}`, { signal }).then((r) => r.json()),
+  // 👇 ie: abort after 5 seconds
+  signal: AbortSignal.timeout(5_000),
+});
+```
+
+- The call rejects with the signal reason (ie: `AbortError`, `TimeoutError`) as soon as it's aborted, even if the function ignores the signal. An already aborted signal rejects immediately, cache hits included.
+- The result of an aborted execution is never stored (ie: a function returning a fallback value when aborted).
+- With [deduplication](/xcache#deduplication), the execution is shared: aborting a call only rejects that call, and the function's signal is aborted when **all** the waiting calls are aborted (an aborted execution is never joined). Calls without a signal keep the execution alive.
+- The function receives no signal when the call has none.
+
 ## Statistics
 
 `getStats()` returns statistics about the cached entries and the totals of the instance, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.
@@ -413,13 +519,59 @@ const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
 // same shape as an entry above, or undefined when not cached
 ```
 
+`timings` holds the time spent creating the entry on the cache miss, in milliseconds. It's also returned by `runAsync` in `meta.timings` (on a cache hit: the timings of the execution that created the entry, ie: the time saved).
+
+| Timing | Description |
+| --- | --- |
+| `fn` | Time taken by the cached function. |
+| `serialize` | Serialization time. Absent when not serialized (no compressor, strings, trivial values). |
+| `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (ie: ratio not met). |
+
+On a cache hit of a compressed entry, `runAsync` also returns the time spent reading the entry for this call in `meta.readTimings` (`{ decompress, deserialize }`, `deserialize` being absent for strings). It's not set for native entries (nothing to read) and cache misses.
+
+### Usage and savings
+
+Each entry keeps its `usage` since its creation: `hits`, `deduped` calls (joined the execution that created it), `avgReadTime` (decompress + deserialize, 0 for native entries) and the estimated `savedTime` in milliseconds:
+
+```
+savedTime = (hits + deduped) × timings.fn − total read time − (timings.serialize + timings.compress)
+```
+
+The usage is tied to the entry: it's dropped when the entry expires and starts over when it's replaced (ie: `forceRevalidate`), always measured against the timings of the current entry. A negative `savedTime` means the cache costs more than it saves for that key (ie: a fast function with a large payload to compress).
+
+`totals` sums all the calls of the instance (`runAsync` and `runAsyncEntry`) and is kept when entries expire or the cache is cleared. Use `resetStats()` to reset it.
+
+`totals.peakSize` is the highest measured size of the entries (`compressedSize + nativeOriginalSize`) encountered. It's sampled when calling `getStats()`, `clear()` and `clearExpired()`, so peaks between those calls are not seen (ie: call `clearExpired()` on an interval).
+
+<Callout type="info">
+
+`compressionSavings` and `peakSize` are estimates: sizes are lengths, string chars for string serializers and base64 encoding, bytes for binary ones (non-ASCII chars take more than one byte). They're the same lengths used for the compression `ratio`.
+
+</Callout>
+
+```typescript
+const { totals } = xMemCache.getStats();
+const hitRatio = totals.hits / (totals.hits + totals.misses + totals.deduped);
+
+xMemCache.resetStats(); // ie: after a deployment warmup
+```
+
 <Callout type="info">
 
 Native (uncompressed) entries are live objects: their `originalSize` is only set when it could be computed (serialized before compression was skipped, strings and `Uint8Array`), and only those are included in `nativeOriginalSize`.
 
-`compressionSavings` and `totals.peakSize` are estimates: sizes are lengths, string chars for string serializers and base64 encoding, bytes for binary ones (non-ASCII chars take more than one byte). They're the same lengths used for the compression `ratio`.
-
 </Callout>
+
+### Iterating over the entries
+
+`entries()` iterates over the non-expired entries (least recently used first) without changing the lru order. Entries are returned as stored, use `readEntry()` to get the data of compressed entries:
+
+```typescript
+for (const [key, entry] of xMemCache.entries()) {
+  // entry: { format, data, meta, tags, namespace, createdAt, timings, usage }
+  const data = await xMemCache.readEntry(entry);
+}
+```
 
 ### Clearing expired entries
 
@@ -432,6 +584,36 @@ const removed = xMemCache.clearExpired();
 setInterval(() => xMemCache.clearExpired(), 60_000).unref();
 ```
 
+`expiredEntries()` iterates over the expired entries not removed yet (least recently used first), without removing them or changing the lru order. Like `entries()`, entries are returned as stored:
+
+```typescript
+for (const [key, entry] of xMemCache.expiredEntries()) {
+  // expiresAt: expiry time (epoch milliseconds), also for expired entries
+  console.log(key, entry.format, entry.createdAt, xMemCache.expiresAt(key));
+}
+// number of expired entries
+const expiredCount = xMemCache.size - xMemCache.getStats().items;
+```
+
+### Max TTL
+
+`lru.maxTTL` caps the time to live of all the entries: `defaultTTL` and any `ttl` given to `runAsync()` (shorter ones are kept). Entries are still created as usual (function, serializer, compressor, dedupe, tags), they just expire sooner. Useful in development: unlike `enabled: false`, the whole cache pipeline keeps running while the cache stays very short lived.
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: {
+    maxSize: 500,
+    defaultTTL: 60_000,
+    maxTTL: process.env.NODE_ENV === "development" ? 50 : undefined,
+  },
+});
+
+// stored for 50ms in development, 10 minutes otherwise
+await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
+```
+
+`expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header reflect the capped ttl.
+
 ### Configuration
 
 `getConfig()` returns the configuration of the instance, including the compressor options when set.
@@ -441,6 +623,7 @@ xMemCache.getConfig();
 // {
 //   namespace: "default",
 //   ttl: 120000,              // lru defaultTTL
+//   maxTTL: 50,               // lru maxTTL, when set
 //   maxSize: 50,              // lru maxSize
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
