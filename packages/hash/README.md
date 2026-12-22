@@ -13,7 +13,8 @@ $ pnpm add @httpx/hash
 ## Features
 
 - 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint or a signed 64-bit integer.
-- ⚡&nbsp; Synchronous and without dependencies: [wasm, native or pure js](#choose-an-implementation) depending on the platform.
+- ⚡&nbsp; Chooses the [fastest implementation for each platform](#choose-an-implementation): wasm, native (bun) or pure js.
+- 🪶&nbsp; Synchronous and without dependencies.
 - 📐&nbsp; Lightweight (starts at [~1.1kB](#bundle-size))
 - 🛡️&nbsp; Tested on [node 22-26, bun, deno, browser, cloudflare workers and runtime/edge](#compatibility).
 - 🗝️&nbsp; Available in ESM.
