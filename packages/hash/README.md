@@ -101,7 +101,7 @@ The import is the same everywhere, the fastest implementation available is selec
 | Node, Deno, browsers | `default` | Inlined wasm | ~ 1.8kB |
 | Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
 | Bun < 1.3.0 | `bun` | Inlined wasm | ~ 1.9kB |
-| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.9kB |
+| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.7kB |
 | Browsers with a CSP blocking wasm | `default` | Pure js | ~ 1.8kB |
 
 - **Cloudflare Workers** don't allow to compile an inlined wasm module: the `workerd` condition imports it from a file instead, still without `await`. Wrangler handles it, there's nothing to configure.
