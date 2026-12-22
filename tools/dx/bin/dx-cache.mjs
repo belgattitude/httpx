@@ -9,7 +9,7 @@
  * @example dx-cache clean --dry-run
  */
 
-import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { findMonorepoRoot } from "../src/cache/monorepo-cache-dir.ts";
@@ -31,6 +31,28 @@ Options:
 `;
 
 /**
+ * Checks every component below the base without following symlinks.
+ *
+ * @param {string} base
+ * @param {string} target
+ */
+const isCacheDirectory = (base, target) => {
+  const relative = path.relative(base, target);
+  const components = relative.split(path.sep);
+  if (!relative || path.isAbsolute(relative) || components[0] === "..") {
+    return false;
+  }
+  let current = base;
+  for (const component of components) {
+    current = path.join(current, component);
+    if (!lstatSync(current, { throwIfNoEntry: false })?.isDirectory()) {
+      return false;
+    }
+  }
+  return true;
+};
+
+/**
  * Collects the package cache directories under `dir`, without walking into
  * node_modules and dot directories (.git, .turbo...).
  *
@@ -40,7 +62,7 @@ Options:
 const findPackageCaches = (dir) => {
   const caches = [];
   const packageCache = path.join(dir, dxConfig.packageCacheDir);
-  if (existsSync(packageCache)) {
+  if (isCacheDirectory(dir, packageCache)) {
     caches.push(packageCache);
   }
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -57,17 +79,16 @@ const findPackageCaches = (dir) => {
 
 /**
  * @param {string} root
- * @returns {{ global: string, caches: string[] }} the global cache and all the
- * existing cache directories (one per tool for the global cache)
+ * @returns {string[]} the existing caches (one entry per tool for the global cache)
  */
 const findCaches = (root) => {
   const global = path.join(root, dxConfig.cacheDir);
-  const toolCaches = existsSync(global)
-    ? readdirSync(global, { withFileTypes: true }).map((entry) =>
-        path.join(global, entry.name)
-      )
+  const toolCaches = isCacheDirectory(root, global)
+    ? readdirSync(global, { withFileTypes: true })
+        .filter((entry) => !entry.isSymbolicLink())
+        .map((entry) => path.join(global, entry.name))
     : [];
-  return { global, caches: [...toolCaches, ...findPackageCaches(root)] };
+  return [...toolCaches, ...findPackageCaches(root)];
 };
 
 /**
@@ -77,8 +98,8 @@ const findCaches = (root) => {
  * @returns {{ files: number, bytes: number }}
  */
 const measure = (entryPath) => {
-  const stats = statSync(entryPath, { throwIfNoEntry: false });
-  if (stats === undefined) {
+  const stats = lstatSync(entryPath, { throwIfNoEntry: false });
+  if (stats === undefined || stats.isSymbolicLink()) {
     return { files: 0, bytes: 0 };
   }
   if (!stats.isDirectory()) {
@@ -116,7 +137,7 @@ const formatBytes = (bytes) => {
  * @param {string} root
  */
 const stats = (root) => {
-  const { caches } = findCaches(root);
+  const caches = findCaches(root);
   if (caches.length === 0) {
     console.log("No cache");
     return;
@@ -164,22 +185,25 @@ const stats = (root) => {
  * @param {boolean} dryRun
  */
 const clean = (root, dryRun) => {
-  const { global, caches } = findCaches(root);
   const toRemove = [
-    ...(existsSync(global) ? [global] : []),
-    ...caches.filter((cache) => !cache.startsWith(global + path.sep)),
+    path.join(root, dxConfig.cacheDir),
+    ...findPackageCaches(root),
   ];
-  if (toRemove.length === 0) {
-    console.log("No cache to remove");
-    return;
-  }
+  let found = false;
   for (const cache of toRemove) {
+    if (!isCacheDirectory(root, cache)) {
+      continue;
+    }
+    found = true;
     if (!dryRun) {
       rmSync(cache, { recursive: true, force: true });
     }
     console.log(
       `${dryRun ? "Would remove" : "Removed"} ${path.relative(root, cache)}`
     );
+  }
+  if (!found) {
+    console.log("No cache to remove");
   }
 };
 
@@ -199,12 +223,13 @@ if (command !== "stats" && command !== "clean") {
   process.exit(1);
 }
 
-const root = findMonorepoRoot();
-if (root === undefined) {
+const workspace = findMonorepoRoot();
+if (workspace === undefined) {
   console.error(`dx-cache: no pnpm-workspace.yaml found from ${process.cwd()}`);
   process.exit(1);
 }
 
+const root = realpathSync.native(workspace);
 if (command === "stats") {
   stats(root);
 } else {
