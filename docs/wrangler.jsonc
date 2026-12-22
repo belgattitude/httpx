@@ -6,6 +6,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Served on https://httpx.<account-subdomain>.workers.dev
+  "workers_dev": true,
+  // One url per uploaded version (ie: pull requests)
+  "preview_urls": true,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",

@@ -35,7 +35,6 @@ verifyDepsBeforeRun: install
 
 # pnpm 12.9.1 has an issue still that makes every run command
 # running postinstall scripts, even id virtualStoreType is project
-enableGlobalVirtualStore: false
 #https://github.com/pnpm/pnpm/issues/14972
 virtualStoreType: project
 
@@ -48,7 +47,8 @@ supportedArchitectures:
     - current
 
 allowBuilds:
-  "@swc/core": true
+  # Its postinstall only validates the native binding, and fails on Cloudflare builds
+  "@swc/core": false
   "@tailwindcss/oxide": true
   cbor-extract: set this to true or false
   esbuild: true
