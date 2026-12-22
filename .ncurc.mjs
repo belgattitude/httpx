@@ -13,5 +13,5 @@ export default {
   root: true,
   deprecated: false,
   packageManager: "pnpm",
-  reject: ["primereact", "statuses"],
+  reject: ["primereact", "statuses", "hono-v4"],
 };
