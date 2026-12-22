@@ -167,9 +167,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB (*) |
-
-(*) With the `xxhash-wasm` package, which size-limit doesn't count: ~ 825B without it.
+| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB |
 
 ## Compatibility
 
