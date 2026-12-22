@@ -1,0 +1,31 @@
+---
+title: Comparison
+description: How @httpx/plain-object differs from redux, zod, is-plain-obj and others.
+---
+
+| Library | Same results |
+| --- | --- |
+| [redux](https://github.com/reduxjs/redux) | Yes, verified by the tests |
+| [zod](https://github.com/colinhacks/zod) (`util.isPlainObject`) | [No](#zod) |
+| [is-plain-obj](https://github.com/sindresorhus/is-plain-obj) | [No](#is-plain-obj) |
+| [@sindresorhus/is](https://github.com/sindresorhus/is) | No |
+| [es-toolkit](https://github.com/toss/es-toolkit) | No |
+| [lodash](https://lodash.com/docs/4.17.15#isPlainObject) | No |
+
+## zod
+
+Zod is faster on node because it relies on the `constructor` property (cheap inline-cached property reads) rather than walking the prototype chain with `Object.getPrototypeOf`. The trade-off is that it can be fooled by inherited or user-defined `constructor` keys:
+
+```typescript
+isPlainObject(Object.create({})); // ❌ false, zod ✅ true (prototype isn't Object.prototype)
+isPlainObject({ constructor: class Cls {} }); // ✅ true, zod ❌ false (a regular data key)
+```
+
+See [zod proposal](https://github.com/colinhacks/zod/pull/5972)
+
+## is-plain-obj
+
+This package started from [is-plain-obj](https://github.com/sindresorhus/is-plain-obj) by Sindre Sorhus, and wouldn't exist without it. It adds `assertPlainObject` and the `PlainObject` type. Since its version 2, it differs on these points:
+
+- Built-in namespaces such as `Math` or `JSON` return `true` at runtime, and are refused by TypeScript when the type is known.
+- Objects with a `Symbol.iterator` or a `Symbol.toStringTag` property are plain objects.

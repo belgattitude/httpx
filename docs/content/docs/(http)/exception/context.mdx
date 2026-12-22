@@ -1,0 +1,92 @@
+---
+title: Context and causes
+description: Attach useful information to an exception, and keep the original error.
+---
+
+Every exception accepts a message, or an object with a message and some context. The context is available as properties, for your logs and error reports.
+
+## Parameters
+
+It's possible to attach informational context to an exception. This is particularly useful when used with centralized logging / error reporting.
+
+| HttpExceptionParams | Type | Description |
+| --- | --- | --- |
+| message | `string?` | Message, defaults to the [default message](/exception/status-codes). |
+| url | `string?` | Origin url. |
+| method | `HttpMethod?` | Origin http method. |
+| code | `string?` | Custom error code (not to be confused with statusCode). |
+| errorId | `string?` | Unique custom error id. |
+| cause | `Error?` | @see [nested errors](#nested-errors) |
+| issues | `HttpValidationIssue[]?` | Only supported by HttpUnprocessableEntity (422) |
+
+Example:
+
+```typescript
+import { HttpGatewayTimeout, HttpInternalServerError } from "@httpx/exception";
+
+const e500 = new HttpInternalServerError({
+  url: "https://api.dev/gateway",
+  method: "GET",
+  code: "ERR_UNREACHABLE_SERVICE",
+  errorId: crypto.randomUUID(),
+  // nesting
+  cause: new HttpGatewayTimeout({
+    message: "This Serverless Function has timed out",
+    errorId: "cdg1::h99k2-1664884491087-b41a2832f559",
+  }),
+});
+```
+
+## Properties
+
+All parameters are exposed as properties.
+
+| HttpException | Type | Description |
+| --- | --- | --- |
+| statusCode | `number` | Http error status code (400-599). |
+| message | `string` | Default or provided message. |
+| url | `string?` | Origin url. |
+| method | `HttpMethod?` | Origin http method. |
+| code | `string?` | Custom error code (not to be confused with statusCode). |
+| errorId | `string?` | Unique custom error id. |
+| stack | `string?` | @see [Error.prototype.stack](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/Stack) on MDN. |
+| cause | `Error?` | @see [about nested errors](#nested-errors) |
+| issues | `HttpValidationIssue[]?` | Only supported by HttpUnprocessableEntity (422) |
+
+```typescript
+import { HttpUnprocessableEntity } from "@httpx/exception";
+
+const e422 = new HttpUnprocessableEntity({
+  message: "Request validation failed",
+  url: "https://acme.org/api/user/create",
+  method: "POST",
+  issues: [
+    // typed as HttpValidationIssue[]
+    {
+      message: "Invalid address",
+      path: ["addresses", 0, "line1"],
+      code: "empty_string",
+    },
+  ],
+});
+
+// e422.issues
+// e422.method === 'POST'
+// ...
+```
+
+## Nested errors
+
+When creating a http exception, it's possible to attach the original error to the native [Error.cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause) property.
+
+```typescript
+const e = new HttpBadRequest({
+  // nesting
+  cause: new TypeError("Param validation failed", {
+    // nesting: multiple levels are supported
+    cause: new Error("User id is invalid"),
+  }),
+});
+```
+
+Error cause is supported by [>93% of browsers](https://caniuse.com/mdn-javascript_builtins_error_cause) as of 12/2023. NodeJs supports it since 16.17. Nested cause will simply be discarded if not supported (no runtime error). The [error-cause-polyfill](https://github.com/ehmicky/error-cause-polyfill) can be installed if not provided already by your framework.

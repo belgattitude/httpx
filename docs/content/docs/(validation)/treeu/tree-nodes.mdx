@@ -1,0 +1,59 @@
+---
+title: Tree nodes
+description: The shape and types of the nodes of a tree.
+---
+
+A tree is an array of `TreeNode`. The nodes of the first level have no parent.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `id` | `string \| number` | Unique in the tree. |
+| `parentId` | same as `id`, or `null` | The id of the parent, `null` for the first level. |
+| `children` | `TreeNode[]` | An empty array when there are none. |
+| `value` | your own type, optional | Whatever you want to attach to the node. |
+
+`TreeNode` takes the type of the value, then the type of the id:
+
+```typescript
+import type { TreeNode } from "@httpx/treeu";
+
+type Entry = { type: "folder" } | { type: "file"; size: number };
+
+const treeNodes: TreeNode<Entry>[] = [
+  {
+    id: "readme.md",
+    parentId: null,
+    value: { type: "file", size: 10 },
+    children: [],
+  },
+  {
+    id: "src",
+    parentId: null,
+    value: { type: "folder" },
+    children: [
+      {
+        id: "src/index.ts",
+        parentId: "src",
+        value: { type: "file", size: 30 },
+        children: [],
+      },
+    ],
+  },
+];
+```
+
+## Render a tree
+
+The nodes are plain data, so a recursive function or component is enough:
+
+```typescript
+import type { TreeNode } from "@httpx/treeu";
+
+const print = <T extends string>(nodes: TreeNode<T>[], depth = 0): string =>
+  nodes
+    .map(
+      (node) =>
+        `${"  ".repeat(depth)}${node.value ?? node.id}\n${print(node.children, depth + 1)}`
+    )
+    .join("");
+```

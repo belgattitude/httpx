@@ -1,0 +1,123 @@
+---
+title: Formatters
+description: The Intl constructors you can call on a memoized instance.
+---
+
+The examples use the instance created in the [introduction](/memo-intl):
+
+```typescript
+import { createMIntl } from "@httpx/memo-intl";
+
+const intl = createMIntl();
+```
+
+## NumberFormat
+
+[MDN: Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat)
+
+```typescript
+// Notice: `new Intl.NumberFormat` vs `intl.NumberFormat`
+const formattedPrice = intl
+  .NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    notation: "compact",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  .format(row.price);
+```
+
+## DateTimeFormat
+
+[MDN: Intl.DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)
+
+```typescript
+// Notice: `new Intl.DateTimeFormat` vs `intl.DateTimeFormat`
+const formatter = intl.DateTimeFormat("fr-FR", {
+  dateStyle: "full",
+  timeStyle: "full",
+  timeZone: "UTC",
+});
+const date = Date.parse("2024-05-29T07:42:43.230Z");
+formatter.format(date);
+// "mercredi 29 mai 2024 à 07:42:43 temps universel coordonné"
+```
+
+## RelativeTimeFormat
+
+[MDN: Intl.RelativeTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat)
+
+```typescript
+const rtf = intl.RelativeTimeFormat("en", { style: "short" });
+console.log(rtf.format(3, "month")); // e.g. "in 3 mos."
+```
+
+## DurationFormat
+
+[MDN: Intl.DurationFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DurationFormat)
+
+Requires a runtime supporting `Intl.DurationFormat` (Node 23+, Bun, Chrome 129+, Firefox 136+, Safari 16.4+).
+
+```typescript
+const formatter = intl.DurationFormat("en", { style: "short" });
+console.log(formatter.format({ hours: 1, minutes: 46 })); // "1 hr, 46 min"
+```
+
+## ListFormat
+
+[MDN: Intl.ListFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/ListFormat)
+
+```typescript
+const listFormatter = intl.ListFormat("en", {
+  style: "long",
+  type: "conjunction",
+});
+console.log(listFormatter.format(["Red", "Green", "Blue"]));
+```
+
+## PluralRules
+
+[MDN: Intl.PluralRules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules)
+
+```typescript
+const pr = intl.PluralRules("en-US", { type: "cardinal" });
+console.log(pr.select(1)); // "one"
+```
+
+## Collator
+
+[MDN: Intl.Collator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator)
+
+```typescript
+const collator = intl.Collator("de", { sensitivity: "base" });
+console.log(["Z", "a", "z", "ä"].sort(collator.compare));
+```
+
+## DisplayNames
+
+[MDN: Intl.DisplayNames](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DisplayNames)
+
+```typescript
+const regionNames = intl.DisplayNames("en", { type: "region" });
+console.log(regionNames.of("BE")); // "Belgium"
+```
+
+## Segmenter
+
+[MDN: Intl.Segmenter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter)
+
+```typescript
+const segmenter = intl.Segmenter("fr", { granularity: "word" });
+const result = segmenter.segment("Bonjour le monde");
+console.log([...result].map(({ segment }) => segment));
+```
+
+## Locale
+
+[MDN: Intl.Locale](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale)
+
+```typescript
+const locale = intl.Locale("fr-FR", { caseFirst: "lower" });
+console.log(locale.language); // "fr"
+```

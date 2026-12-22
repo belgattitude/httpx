@@ -1,0 +1,100 @@
+---
+title: "@httpx/memo-intl"
+description: Reuse Intl formatters instead of creating a new one each time. Up to 38x faster on Node.js and 53x on Bun.
+---
+
+<PackageLinks name="memo-intl" />
+
+Creating an `Intl.NumberFormat` or an `Intl.DateTimeFormat` is slow, much slower than formatting a value with it. Code that creates one per row or per render spends most of its time there. This package keeps the formatters you already created and returns them for the same locale and options.
+
+```npm
+npm install @httpx/memo-intl
+```
+
+```typescript
+import { createMIntl } from "@httpx/memo-intl";
+
+// once, at the module level
+export const intl = createMIntl();
+
+const price = intl
+  .NumberFormat("fr-FR", { style: "currency", currency: "EUR" })
+  .format(12.5);
+```
+
+The API is the one of `Intl`. Replace `new Intl.NumberFormat(...)` with `intl.NumberFormat(...)`, and the result is a regular `Intl.NumberFormat`. See [the supported formatters](/memo-intl/formatters).
+
+## How much faster
+
+Formatting 1000 rows, and asking for the formatter on every row:
+
+<BenchChart
+  title="DateTimeFormat"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.13",
+      rows: [
+        ["@httpx/memo-intl", 836],
+        ["new Intl.DateTimeFormat()", 30.9],
+      ],
+    },
+    {
+      title: "Bun 1.4.4",
+      rows: [
+        ["@httpx/memo-intl", 572],
+        ["new Intl.DateTimeFormat()", 12.4],
+      ],
+    },
+  ]}
+/>
+
+<BenchChart
+  title="NumberFormat"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.13",
+      rows: [
+        ["@httpx/memo-intl", 2101],
+        ["new Intl.NumberFormat()", 55.3],
+      ],
+    },
+    {
+      title: "Bun 1.4.4",
+      rows: [
+        ["@httpx/memo-intl", 2224],
+        ["new Intl.NumberFormat()", 41.9],
+      ],
+    },
+  ]}
+/>
+
+If you already create the formatter once, outside the loop, you won't gain anything. The package helps when the locale or the options are only known at the call site.
+
+## The cache
+
+Formatters are kept in an [LRU cache](/lru) of 50 entries by default:
+
+```typescript
+import { createMIntl } from "@httpx/memo-intl";
+
+const intl = createMIntl({ lru: { maxSize: 200 } });
+
+intl.cache.stats();
+intl.cache.clear();
+```
+
+See [in production](/memo-intl/production) to choose the size.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/memo-intl/.size-limit.ts)
+
+| Scenario                                   | Size with deps (compressed) |
+| ------------------------------------------ | --------------------------: |
+| `import { MIntl } from '@httpx/memo-intl'` |                    ~ 1.02kB |
+
+Note that per-se the library weights less than 300 bytes, the size limit accounts for the @httpx/lru dependency.
+
+Upgrading from `MIntl`? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/memo-intl/UPGRADE.md).

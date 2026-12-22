@@ -15,7 +15,8 @@ import {
 import { basePath } from "@/lib/shared";
 
 const DefaultSearchDialog = (props: SharedProps) => {
-  // static export: the index is downloaded once, not prefixed by next
+  // the prerendered index is downloaded once and searched in the browser, not
+  // prefixed by next
   const search = useStaticSearch({
     from: `${basePath}/api/search`,
   });

@@ -1,0 +1,107 @@
+---
+title: "@httpx/exception"
+description: HTTP errors as classes, with default messages, context, nested causes and a serializer.
+---
+
+<PackageLinks name="exception" />
+
+Throw an error that knows its HTTP status, and handle it anywhere in your application.
+
+```npm
+npm install @httpx/exception
+```
+
+```typescript
+import { HttpNotFound } from "@httpx/exception";
+
+const e = new HttpNotFound();
+
+e.message; // "Not found"
+e.statusCode; // 404
+e instanceof Error; // true
+```
+
+## Create an exception
+
+There is a class for each status code, prefixed with `Http` so your editor lists them all. The message is optional.
+
+```typescript
+import { HttpBadRequest, HttpInternalServerError } from "@httpx/exception";
+
+throw new HttpBadRequest("Problems parsing JSON");
+
+throw new HttpInternalServerError({
+  message: "The gateway didn't answer",
+  url: "https://api.dev/gateway",
+});
+```
+
+When the status is only known at runtime, for example when you forward the status of another API, use `createHttpException`:
+
+```typescript
+import { createHttpException } from "@httpx/exception";
+
+const response = await fetch("https://api.dev/users/1");
+if (!response.ok) {
+  throw createHttpException(response.status, "Can't load the user");
+}
+```
+
+## Handle it
+
+```typescript
+import { isHttpException } from "@httpx/exception";
+
+export const toResponse = (e: unknown): Response => {
+  if (isHttpException(e)) {
+    return Response.json({ message: e.message }, { status: e.statusCode });
+  }
+  // unexpected: log it, and don't expose its message
+  console.error(e);
+  return Response.json({ message: "Internal server error" }, { status: 500 });
+};
+```
+
+## The classes
+
+<ExceptionTree />
+
+The `HttpClientException` and `HttpServerException` classes make it easy to log server errors and leave client errors out.
+
+## Go further
+
+<Cards>
+  <Card title="Context and causes" href="/exception/context">
+    Attach a url, a code, an error id and the original error.
+  </Card>
+  <Card title="Type checks" href="/exception/type-checks">
+    instanceof, typeguards, and errors coming from other libraries.
+  </Card>
+  <Card title="Serializer" href="/exception/serializer">
+    Send exceptions as JSON and get the same class back.
+  </Card>
+  <Card title="Status codes" href="/exception/status-codes">
+    Every class, with its status and default message.
+  </Card>
+</Cards>
+
+## Bundle size
+
+Code and bundler have been tuned to target a minimal compressed footprint for the browser. Typical usage will add between 450b and 1750b compressed to your bundle (including default messages for the 40 status codes).
+
+ESM individual imports are tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/exception/.size-limit.ts).
+
+| Scenario                                           | Size (compressed) |
+| -------------------------------------------------- | ----------------: |
+| Import generic exception (`HttpClientException`)   |            ~ 445b |
+| Import 1 client exception                          |            ~ 480b |
+| Import 2 client exceptions                         |            ~ 500b |
+| Import 6 client exceptions                         |            ~ 555b |
+| Import `createHttpException` (all 43 exceptions)   |           ~ 1120b |
+| Import `fromJson` (incl all + createHttpException) |           ~ 1700b |
+| Import everything (exceptions + typeguards)        |           ~ 1730b |
+| All serializer functions + exceptions              |           ~ 2130b |
+| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2320b |
+| All clone functions + exceptions                   |           ~ 2340b |
+
+Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/exception/UPGRADE.md).

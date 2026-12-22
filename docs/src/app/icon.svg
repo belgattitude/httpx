@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .d { fill: hsl(18, 90%, 40%); }
+    @media (prefers-color-scheme: dark) { .d { fill: hsl(24, 95%, 62%); } }
+  </style>
+  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+    <rect width="32" height="32" fill="#fff" />
+    <path d="M10 10L22 22M22 10L10 22" stroke="#000" stroke-width="2" stroke-linecap="round" />
+    <g fill="#000">
+      <circle cx="10" cy="10" r="2.4" />
+      <circle cx="22" cy="10" r="2.4" />
+      <circle cx="10" cy="22" r="2.4" />
+      <circle cx="22" cy="22" r="2.4" />
+    </g>
+  </mask>
+  <rect class="d" x="0.5" y="0.5" width="31" height="31" rx="8" mask="url(#m)" />
+</svg>

@@ -1,0 +1,112 @@
+---
+title: "@httpx/compress"
+description: Compress and decompress strings and bytes with gzip or deflate, on every runtime.
+---
+
+<PackageLinks name="compress" />
+
+A thin layer over the [Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API), without the streams. It works in browsers, Node.js, Bun and workers, and can return a string when bytes aren't practical.
+
+```npm
+npm install @httpx/compress
+```
+
+```typescript
+import { Compressor, Decompressor } from "@httpx/compress";
+
+const compressor = new Compressor("gzip"); // or "deflate"
+const decompressor = new Decompressor("gzip");
+
+const compressed = await compressor.toEncodedString("Hello, World! 🦆");
+const original = await decompressor.fromEncodedString(compressed);
+```
+
+## Strings or bytes
+
+| Method | From | To |
+| --- | --- | --- |
+| `Compressor.toUint8Array(data)` | a string or bytes | compressed bytes |
+| `Compressor.toEncodedString(data, options?)` | a string or bytes | compressed base64 |
+| `Decompressor.fromUint8Array(bytes)` | compressed bytes | the original bytes |
+| `Decompressor.fromEncodedString(text, options?)` | compressed base64 | the original string |
+
+Prefer bytes when you can: base64 adds about a third to the size. Use a string for JSON, cookies or `localStorage`.
+
+```typescript
+import { Compressor, Decompressor } from "@httpx/compress";
+
+const bytes = await new Compressor("gzip").toUint8Array("🦆".repeat(1000));
+const raw = await new Decompressor("gzip").fromUint8Array(bytes);
+
+new TextDecoder().decode(raw); // back to a string
+```
+
+## In a URL
+
+The `base64_urlsafe` encoding only uses characters that are safe in a URL:
+
+```typescript
+import { Compressor, Decompressor } from "@httpx/compress";
+
+const state = JSON.stringify({ filters: ["a", "b"], page: 2 });
+
+const param = await new Compressor("deflate").toEncodedString(state, {
+  encoding: "base64_urlsafe",
+});
+
+await new Decompressor("deflate").fromEncodedString(param, {
+  encoding: "base64_urlsafe",
+});
+```
+
+## Is it worth it?
+
+Compression has a fixed cost, and very short strings can get larger. It pays off from a few hundred bytes of repetitive text, such as JSON or HTML. Images, videos and archives are already compressed.
+
+## Performance
+
+<BenchChart
+  title="gzip, 3.31 MB of text"
+  panels={[
+    {
+      title: "Node.js 26.15, compress",
+      rows: [
+        ["@httpx/compress, bytes", 13.0644],
+        ["@httpx/compress, base64", 12.9856],
+      ],
+    },
+    {
+      title: "Bun 1.5.0, compress",
+      rows: [
+        ["@httpx/compress, bytes", 94.4636],
+        ["@httpx/compress, base64", 93.653],
+      ],
+    },
+    {
+      title: "Node.js 26.15, decompress",
+      rows: [
+        ["@httpx/compress, bytes", 123.59],
+        ["@httpx/compress, base64", 92.0752],
+      ],
+    },
+    {
+      title: "Bun 1.5.0, decompress",
+      rows: [
+        ["@httpx/compress, bytes", 982.04],
+        ["@httpx/compress, base64", 293.73],
+      ],
+    },
+  ]}
+/>
+
+For smaller or faster results on a server, see [zstd and brotli](/compress/zstd-brotli).
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/compress/.size-limit.ts)
+
+| Scenario (esm)                        | Size (compressed) |
+| ------------------------------------- | ----------------: |
+| `import { Compressor }`               |          ~ 1.62kB |
+| `import { Decompressor }`             |          ~ 1.59kB |
+| `import { Decompressor, Compressor }` |          ~ 1.67kB |

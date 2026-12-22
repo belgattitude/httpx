@@ -1,0 +1,102 @@
+---
+title: "@httpx/treeu"
+description: Build a tree from flat paths, search it, and flatten it again.
+---
+
+<PackageLinks name="treeu" />
+
+Files, categories and menus are often stored as a flat list of paths, and displayed as a tree. This package converts one to the other.
+
+```npm
+npm install @httpx/treeu
+```
+
+```typescript
+import { FlatTreeWsMapper } from "@httpx/treeu";
+
+type Entry = { type: "folder" } | { type: "file"; size: number };
+
+const mapper = new FlatTreeWsMapper<Entry>();
+
+const treeNodes = mapper.toTreeNodesOrThrow(
+  new Map<string, Entry>([
+    ["readme.md", { type: "file", size: 10 }],
+    ["src", { type: "folder" }],
+    ["src/index.ts", { type: "file", size: 30 }],
+  ]),
+  { separator: "/" }
+);
+```
+
+`treeNodes` contains `readme.md` and `src`, and `src` has `src/index.ts` as a child. See [the shape of a node](/treeu/tree-nodes).
+
+## Build a tree
+
+`toTreeNodes()` takes a `Map` or an object, whose keys are the full paths. It returns a result instead of throwing:
+
+```typescript
+import { FlatTreeWsMapper } from "@httpx/treeu";
+
+const mapper = new FlatTreeWsMapper<string>();
+const result = mapper.toTreeNodes(
+  { docs: "Docs", "docs/intro": "Introduction" },
+  { separator: "/" }
+);
+
+if (result.success) {
+  result.treeNodes;
+} else {
+  result.message;
+  result.issues; // ie: [{ message: "Empty key given" }]
+}
+```
+
+List the parents before their children, as in the examples: each node takes the id of the entry that creates it.
+
+## Flatten a tree
+
+`fromTreeNodesOrThrow()` does the opposite and returns a `Map`, level by level. It throws when two nodes have the same id.
+
+```typescript
+const flat = mapper.fromTreeNodesOrThrow(treeNodes, {
+  method: "breadth-first",
+});
+
+[...flat.keys()]; // ["readme.md", "src", "src/index.ts"]
+```
+
+## Search a tree
+
+`DfsTreeSearch` finds a node by its id, by its parent, or with a function. It uses a stack rather than recursion, so deep trees don't overflow the call stack.
+
+```typescript
+import { DfsTreeSearch } from "@httpx/treeu";
+
+const search = new DfsTreeSearch(treeNodes);
+
+search.findOne("src/index.ts");
+search.findOne(["parentId", "===", "src"]);
+search.findOne((node) => node.value?.type === "file");
+```
+
+| Option            | Default | Description                           |
+| ----------------- | ------- | ------------------------------------- |
+| `includeChildren` | `false` | Return the children of the node too.  |
+| `reverse`         | `false` | Visit the nodes in the reverse order. |
+
+<Callout type="warn">
+
+When nothing matches, `findOne()` returns an empty object unless `includeChildren` is `true`, in which case it returns `undefined`. Check the `id` of the result rather than the result itself.
+
+</Callout>
+
+The search visits the nodes one by one, so its duration grows with the position of the node. To look up many ids in a large tree, build a `Map` instead.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/treeu/.size-limit.ts)
+
+| Scenario (esm)                                    | Size (compressed) |
+| ------------------------------------------------- | ----------------: |
+| `import { DfsTreeSearch } from '@httpx/treeu'`    |            ~ 270B |
+| `import { FlatTreeWsMapper } from '@httpx/treeu'` |            ~ 802B |

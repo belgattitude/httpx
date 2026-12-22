@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Provider } from "@/components/provider";
+import { siteDescription, siteName, siteTagline } from "@/lib/shared";
 
 import "./global.css";
 
@@ -17,10 +18,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | @httpx",
-    default: "@httpx documentation",
+    template: `%s | ${siteName}`,
+    default: `${siteName}: ${siteTagline}`,
   },
-  description: "@httpx documentation",
+  description: siteDescription,
 };
 
 export default function Layout({ children }: LayoutProps<"/">) {

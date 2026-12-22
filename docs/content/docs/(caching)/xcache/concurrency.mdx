@@ -1,0 +1,60 @@
+---
+title: Concurrent calls
+description: Share one execution between concurrent calls, and abort the ones nobody waits for.
+---
+
+A popular key that expires can send dozens of requests to the data source in the same instant. xcache runs the function once and gives its result to all of them.
+
+## Deduplication
+
+On a cache miss, concurrent calls having the same key share the in-flight function execution: the function runs once, and all the callers get its result (or its error). This protects the data source when many requests miss the cache at the same time (ie: after expiration).
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: { maxSize: 50, defaultTTL: 120_000 },
+  // Global, enabled by default
+  dedupe: true,
+});
+
+const [a, b] = await Promise.all([
+  xMemCache.runAsync({
+    key: ["/api/data", params],
+    fn: () => fetchThings(params),
+  }),
+  xMemCache.runAsync({
+    key: ["/api/data", params],
+    fn: () => fetchThings(params),
+  }),
+]);
+// 👆 fetchThings is called once
+// a.meta: { cached: false }
+// b.meta: { cached: false, deduped: true }
+
+// Per call: overrides the global option
+await xMemCache.runAsync({ key: ["/api/data"], fn, dedupe: false });
+```
+
+- Errors are not cached: all the waiting callers get the same error, and the next call executes the function again.
+- Calls with `forceRevalidate: true` never wait for an in-flight execution (it may have started before the data changed), but the following calls wait for theirs. A result never replaces an entry created by an execution started after it: an older execution completing last returns its data to its callers, but keeps the newer entry.
+- Bypassed calls (`enabled: false`) are never deduplicated.
+- The first caller's `ttl` (and `fn`) is used, and all the callers get the same data reference (as with cache hits).
+- Deduplication is done per `XMemCache` instance.
+
+## Abort signal
+
+Pass a `signal` to abort a call (ie: `AbortController`, `AbortSignal.timeout()`). The function receives it to cancel its own work (ie: `fetch`).
+
+```typescript
+const { data } = await xMemCache.runAsync({
+  key: ["/api/products", { id }],
+  fn: ({ signal }) =>
+    fetch(`/api/products/${id}`, { signal }).then((r) => r.json()),
+  // ie: abort after 5 seconds
+  signal: AbortSignal.timeout(5_000),
+});
+```
+
+- The call rejects with the signal reason (ie: `AbortError`, `TimeoutError`) as soon as it's aborted, even if the function ignores the signal. An already aborted signal rejects immediately, cache hits included.
+- The result of an aborted execution is never stored (ie: a function returning a fallback value when aborted).
+- With [deduplication](#deduplication), the execution is shared: aborting a call only rejects that call, and the function's signal is aborted when **all** the waiting calls are aborted (an aborted execution is never joined). Calls without a signal keep the execution alive.
+- The function receives no signal when the call has none.

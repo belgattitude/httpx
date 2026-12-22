@@ -1,0 +1,175 @@
+---
+title: API
+description: Methods, options and callbacks of LruCache and TimeLruCache.
+---
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `set(key, value)` | Add or replace an entry. |
+| `get(key)` | The value, or `undefined`. Marks the entry as the most recently used. |
+| `peek(key)` | Same as `get()`, without changing the order. |
+| `has(key, options?)` | Whether the entry exists. |
+| `getOrSet(key, valueOrFn)` | The value, created first when missing. |
+| `delete(key)` | Remove an entry. Returns whether it existed. |
+| `clear()` | Remove everything. Returns the number of removed entries. |
+
+`TimeLruCache` adds a TTL to some of them:
+
+| Method | Description |
+| --- | --- |
+| `set(key, value, ttl?)` | `ttl` defaults to `defaultTTL`. |
+| `getOrSet(key, valueOrFn, options?)` | `options.ttl`, and `options.forceRevalidate` to always create the value. |
+| `expiresAt(key)` | When the entry expires, see [below](#expiresat). |
+
+## How entries are evicted
+
+<LruList />
+
+## getOrSet()
+
+Get an item from the cache, if the item doesn't exist or has expired it will create a new entry with the provided value or function and returns it.
+
+In case of a new entry (key either doesn't exist or has expired):
+
+- the provided value or the result of the function will be used as value.
+- it will be marked as most recently used.
+- an eviction will be triggered if the maximum capacity is reached
+
+In case the item exists and hasn't expired:
+
+- the existing value will be returned.
+- it will be marked as most recently used.
+- the provider function is ignored and won't be executed
+
+```typescript
+const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 30_000 });
+
+// The key exists and hasn't expired
+lru.set("key1", "value1");
+lru.getOrSet("key1", () => "value2"); // returns 'value1' (entry exists)
+
+// The key doesn't exist, a new entry will be created from the function return value
+lru.getOrSet("key2", () => "value2", {
+  ttl: 2_000,
+  forceRevalidate: false, // default
+}); // returns 'value2'
+lru.has("key2"); // true (it was added)
+lru.get("key1"); // 'value1'
+
+// Will trigger an eviction as maxSize capacity (2) is reached.
+lru.getOrSet("key3", () => "value3"); // returns 'value3'
+
+lru.get("key1"); // undefined (first entry was evicted)
+```
+
+## has()
+
+Checks whether an entry exist and hasn't expired. If the entry exists but has expired, it will be removed automatically and trigger the `onEviction` callback if present.
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const oneSecondInMillis = 1000;
+
+// As an alternative to constructor, consider using the helper
+//    `getOrCreateTimeLruCache` to ensure only one instance is created
+
+const lru = new TimeLruCache({
+  maxSize: 1,
+  defaultTTL: oneSecondInMillis,
+  onEviction: () => {
+    console.log("evicted");
+  },
+});
+
+lru.set("key0", "value0", 2 * oneSecondInMillis);
+
+// Will evict key0 as maxSize is 1
+lru.set("key1", "value1", 2 * oneSecondInMillis);
+
+lru.has("key0"); // false (item does not exists)
+lru.has("key1"); // true  (item is present and is not expired)
+
+const value = lru.get("key1"); // 'value1' (item is present and is not expired)
+
+// wait 3 seconds, time for the item to expire
+
+lru.has("key1"); // false (item is present but expired - onEviction will be called)
+```
+
+## expiresAt()
+
+Returns the expiry time of an entry (epoch milliseconds), or `undefined` if the entry doesn't exist. It's also returned for expired entries that are still present (ie: to know when an entry expired). It doesn't mark the entry as recently used and doesn't evict expired entries.
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({ maxSize: 10, defaultTTL: 1000 });
+
+lru.set("key1", "value1", 500);
+
+lru.expiresAt("key1"); // Date.now() + 500
+lru.expiresAt("unknown"); // undefined (item does not exist)
+
+// wait 1 second, time for the item to expire
+
+lru.expiresAt("key1"); // still the expiry time (item is present but expired)
+```
+
+## maxTTL
+
+The optional `maxTTL` param caps the `defaultTTL` and any `ttl` given to `set()` or `getOrSet()` (shorter ones are kept). Ie: keep the cache running but very short lived in development.
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  maxTTL: process.env.NODE_ENV === "development" ? 50 : undefined,
+});
+
+lru.set("key1", "value1", 600_000); // expires after 50ms in development
+lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
+```
+
+## onEviction
+
+Called right before an entry is evicted, to release a resource for example. It isn't called by `delete()` and `clear()`.
+
+```typescript
+import { LruCache } from "@httpx/lru";
+
+const cache = new LruCache<string>({
+  maxSize: 2,
+  onEviction: (key, value) => {
+    console.log("evicted", key, value);
+  },
+});
+
+cache.set("key1", "value1");
+cache.set("key2", "value2");
+cache.set("key3", "value3"); // logs: evicted key1 value1
+```
+
+## Iterate
+
+Both caches are iterable, from the least to the most recently used entry. Iterating doesn't change the order.
+
+```typescript
+import { LruCache } from "@httpx/lru";
+
+const cache = new LruCache<string>({ maxSize: 2 });
+
+cache.set("key1", "value1");
+cache.set("key2", "value2");
+cache.get("key1"); // key1 is now the most recent
+
+for (const [key, value] of cache) {
+  console.log(key, value);
+}
+// key2 value2
+// key1 value1
+```

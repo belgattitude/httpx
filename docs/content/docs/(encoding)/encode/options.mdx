@@ -1,0 +1,57 @@
+---
+title: Options
+description: Alphabet, padding, and how strict the decoding is.
+---
+
+The options are the ones of the native `toBase64()` and `fromBase64()`, on every runtime.
+
+Encode options, used by `encode()` and `fromUint8Array()`, same as [Uint8Array.prototype.toBase64()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toBase64#options):
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `alphabet` | `"base64"` | `"base64"` uses `+` and `/` (RFC 4648 §4), `"base64url"` uses `-` and `_` (RFC 4648 §5) |
+| `omitPadding` | `false` | Omit the trailing `=` padding characters |
+
+Decode options, used by `decode()` and `toUint8Array()`, same as [Uint8Array.fromBase64()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/fromBase64#options):
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `alphabet` | both | Restrict to `"base64"` or `"base64url"`. When not set, both alphabets are accepted (even mixed) |
+| `lastChunkHandling` | `"loose"` | `"loose"`, `"strict"` or `"stop-before-partial"`, see below |
+| `fatal` | `false` | `decode()` only. Throw when the decoded bytes are not valid utf-8 instead of replacing them with U+FFFD (�), see [TextDecoder.fatal](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/fatal) |
+
+<Callout type="info">
+
+Unlike `Uint8Array.fromBase64()` that defaults to `"base64"`, the alphabet is not restricted when the option is not set.
+
+</Callout>
+
+How `lastChunkHandling` handles a last chunk of less than 4 characters:
+
+| Input | `"loose"` | `"strict"` | `"stop-before-partial"` |
+| --- | --- | --- | --- |
+| `"Zm9vYg=="` | `"foob"` | `"foob"` | `"foob"` |
+| `"Zm9vYg"` | `"foob"` | throws (missing padding) | `"foo"` |
+| `"Zm9vYg="` | throws | throws | `"foo"` |
+| `"Zm9vY"` | throws | throws | `"foo"` |
+| `"Zh=="` | `"f"` | throws (non-zero bits) | `"f"` |
+
+## Examples
+
+```typescript
+import { Base64 } from "@httpx/encode";
+
+// restrict the alphabet
+Base64.decode("8J+MuA==", { alphabet: "base64url" }); // throws, "+" isn't allowed
+
+// require the padding
+Base64.decode("Zm9vYg", { lastChunkHandling: "strict" }); // throws
+
+// ignore an incomplete end, ie: when reading a stream
+Base64.decode("Zm9vYg", { lastChunkHandling: "stop-before-partial" }); // "foo"
+
+// refuse bytes that aren't text
+Base64.decode("/w==", { fatal: true }); // throws
+```
+
+Line breaks and spaces are ignored when decoding.
