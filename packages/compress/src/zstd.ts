@@ -17,7 +17,7 @@ import {
 type ZlibZstd = {
   zstdCompress: (
     buf: Uint8Array,
-    options: { params: Record<number, number> },
+    options: { params: Record<number, number>; pledgedSrcSize: number },
     cb: ZlibCallback
   ) => void;
   zstdDecompress: (buf: Uint8Array, cb: ZlibCallback) => void;
@@ -64,15 +64,18 @@ const resolveRunner = async (
     );
   }
   if (kind === "compress") {
-    const options = {
-      params: {
-        [zlib.constants.ZSTD_c_compressionLevel]: level ?? 0,
-      },
+    const params = {
+      [zlib.constants.ZSTD_c_compressionLevel]: level ?? 0,
     };
     return (data) =>
       runZlib(
         // oxlint-disable-next-line promise/prefer-await-to-callbacks
-        (buf, cb) => zlib.zstdCompress(buf, options, cb),
+        (buf, cb) => {
+          // Without the size, zstd expects a huge input and high levels
+          // allocate for it: up to several GB with level 22 on node 22
+          const options = { params, pledgedSrcSize: buf.byteLength };
+          zlib.zstdCompress(buf, options, cb);
+        },
         data
       );
   }
