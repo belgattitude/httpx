@@ -1,0 +1,150 @@
+---
+title: Reference
+description: Every typeguard and assertion of @httpx/assert.
+---
+
+| Typeguard | Assertion | Accepts |
+| --- | --- | --- |
+| [`isPlainObject`](#plain-objects) | `assertPlainObject` | A plain object |
+| [`isArrayNonEmpty`](#arrays) | `assertArrayNonEmpty` | An array with at least one item |
+| [`isStringNonEmpty`](#strings) | `assertStringNonEmpty` | A string that isn't blank |
+| [`isParsableSafeInt`](#safe-integers) | `assertParsableSafeInt` | A string containing a safe integer |
+| [`isParsableStrictIsoDateZ`](#iso-dates) | `assertParsableStrictIsoDateZ` | A string containing an ISO date in UTC |
+| [`isNumberSafeInt`](#safe-integers) | `assertNumberSafeInt` | A safe integer |
+| [`isUuid`](#uuid) | `assertUuid` | A UUID v1, v3, v4, v5 or v7 |
+| [`isEan13`](#ean-13) | `assertEan13` | An EAN-13 barcode |
+| [`isNetworkPort`](#network-ports) | `assertNetworkPort` | An integer from 0 to 65535 |
+| [`isHttpMethod`](#http-methods) | `assertHttpMethod` | A given HTTP method |
+| [`isHttpValidMethod`](#http-methods) | `assertHttpValidMethod` | Any HTTP method |
+
+## Plain objects
+
+```typescript
+import { assertPlainObject, isPlainObject } from "@httpx/assert";
+
+isPlainObject({ key: "value" }); // true
+isPlainObject(Object.create(null)); // true
+isPlainObject(new Date()); // false
+isPlainObject([]); // false
+```
+
+This is the check of [`@httpx/plain-object`](/plain-object), where its behaviour and the generic parameter are described.
+
+## Arrays
+
+```typescript
+import { isArrayNonEmpty } from "@httpx/assert";
+
+isArrayNonEmpty([]); // false
+isArrayNonEmpty([null]); // true
+```
+
+## Strings
+
+The value is trimmed for the check, so blank strings are refused.
+
+```typescript
+import { isStringNonEmpty } from "@httpx/assert";
+
+isStringNonEmpty("hello"); // true
+isStringNonEmpty(" "); // false
+```
+
+## Safe integers
+
+`isNumberSafeInt` checks a number, and `isParsableSafeInt` a string.
+
+```typescript
+import { isNumberSafeInt, isParsableSafeInt } from "@httpx/assert";
+
+isNumberSafeInt(Number.MAX_SAFE_INTEGER); // true
+isNumberSafeInt(10n); // false, it's a bigint
+
+isParsableSafeInt("10"); // true
+isParsableSafeInt(10); // false, it's a number
+isParsableSafeInt(`${Number.MAX_SAFE_INTEGER}1`); // false
+```
+
+## ISO dates
+
+`isParsableStrictIsoDateZ` accepts a string in the `YYYY-MM-DDTHH:mm:ss.sssZ` format, for a date that exists. Such a string can be given to `new Date()` without any surprise about its format or time zone. `T` and `Z` can be lowercase.
+
+```typescript
+import { isParsableStrictIsoDateZ } from "@httpx/assert";
+
+isParsableStrictIsoDateZ("2023-12-28T23:37:31.653Z"); // true
+isParsableStrictIsoDateZ("2023-12-28T23:37:31.653"); // false, no "Z"
+isParsableStrictIsoDateZ("2023-02-29T23:37:31.653Z"); // false, not a leap year
+```
+
+## UUID
+
+```typescript
+import { assertUuid, getUuidVersion, isUuid, isUuidV5 } from "@httpx/assert";
+
+const id = "90123e1c-7512-523e-bb28-76fab9f2f73d";
+
+isUuid(id); // true
+isUuid(id, 4); // false, it's a v5
+isUuidV5(id); // true
+assertUuid(id, "Invalid id", { version: 5 });
+
+getUuidVersion(id); // 5
+```
+
+There is a typeguard for each version: `isUuidV1`, `isUuidV3`, `isUuidV4`, `isUuidV5` and `isUuidV7`. Assertions exist for v1, v3, v4 and v5. For the v7, use `assertUuid` with the `version` option.
+
+## EAN-13
+
+```typescript
+import { isEan13 } from "@httpx/assert";
+
+isEan13("1234567890128"); // true, the check digit is verified
+```
+
+For the other barcodes (EAN-8, UPC, GTIN), use [`@httpx/barcode`](/barcode).
+
+## Network ports
+
+```typescript
+import { isNetworkPort } from "@httpx/assert";
+
+isNetworkPort(443); // true
+isNetworkPort(70_000); // false
+```
+
+## HTTP methods
+
+The case doesn't matter.
+
+```typescript
+import { isHttpMethod, isHttpValidMethod } from "@httpx/assert";
+
+isHttpValidMethod("get"); // true, any HTTP method
+isHttpMethod("POST", "get"); // false, not the expected one
+```
+
+## Exhaustive checks
+
+`assertNever` makes the compiler complain when a case is missing, and throws if an unexpected value shows up at runtime.
+
+```typescript
+import { assertNever } from "@httpx/assert";
+
+type State = "resolved" | "rejected" | "running";
+
+const label = (state: State): string => {
+  switch (state) {
+    case "resolved":
+      return "Done";
+    case "rejected":
+      return "Failed";
+    case "running":
+      return "In progress";
+    default:
+      return assertNever(state);
+  }
+};
+```
+
+`assertNeverNoThrow` has the same type check, and returns the value instead of throwing.

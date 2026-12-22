@@ -1,0 +1,59 @@
+---
+title: Comparison
+description: How @httpx/lru, lru-cache and quick-lru store entries, evict them and handle time.
+---
+
+The three libraries are in-memory caches that evict the least recently used entries. They differ in how they store entries and how they read the time.
+
+## How they work
+
+**@httpx/lru** (`LruCache`, `TimeLruCache`): a `Map` for the lookup and a recency list to find the entry to evict. A `get()` moves the entry to the head of the list, the tail is evicted. `TimeLruCache` keeps the recency links and expiry times in typed arrays (indexes instead of node objects), which keeps the memory per entry low.
+
+```text
+Map: key ──▶ entry
+head (most recent) ⇄ ⇄ ⇄ ⇄ tail (least recent)
+get(k)   → move k to the head
+set(new) → add at the head, evict the tail when full
+```
+
+**lru-cache**: a `Map` from key to an index, then parallel arrays (values, keys, typed arrays for next/prev links and for ttl start times) allocated for `max` entries. It is the most complete (size based limits, stale reads, async `fetch`, status tracking...) and the largest.
+
+```text
+Map: key ──▶ index      values[]  keys[]  next[]  prev[]  starts[]  ttls[]
+                            │       │       │       │        │         │
+                            └───────┴───────┴───────┴────────┴─────────┘  one slot per entry
+```
+
+**quick-lru**: two `Map` generations. New entries go to the current one. When it holds `maxSize` entries, it becomes the "old" generation and a new one starts, the previous old generation is dropped. A hit in the old generation promotes the entry to the current one. There is no list to maintain, but up to `2 × maxSize` entries can be alive and eviction is only approximately LRU.
+
+```text
+cache    { newest entries ... }          ← filled first, up to maxSize
+oldCache { previous generation ... }     ← hit here = promote to cache, dropped on rollover
+```
+
+|  | @httpx/lru | lru-cache | quick-lru |
+| --- | --- | --- | --- |
+| Eviction | exact LRU | exact LRU | approximate (two generations) |
+| Entries held | `maxSize` | `max` | up to `2 × maxSize` |
+| TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
+| Clock | `Date.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Size | [~0.6 to 1.15 KB brotli](/lru#bundle-size) | [~5.7 KB gzip](https://bundlejs.com) | [~1.2 KB gzip](https://bundlejs.com) |
+| Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
+
+## How exact is the TTL in lru-cache
+
+Reading the clock is not free: `Date.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access, so an expired entry is never returned.
+
+`lru-cache` avoids most of that cost by reading `performance.now()` once and reusing the value until a 1 ms timer (`ttlResolution`) clears it. This makes `get()` with a ttl nearly as cheap as without, but it leaves a small gap:
+
+- an entry can still be served for up to about `ttlResolution` (1 ms by default) after its ttl has elapsed;
+- the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) the clock can stay frozen and entries do not expire during it;
+- it relies on timers (`setTimeout`, unref'd when the platform supports it).
+
+For caches with ttls of seconds or minutes this is irrelevant, which is why the trade-off is reasonable for `lru-cache`. It is also why `lru-cache` ttl `get()` benchmarks are a bit more favorable than `TimeLruCache`: when strict expiry (or timer free code, tests with fake clocks...) matters, `TimeLruCache` trades about 20 ns per `get()` for exact expiry. Setting `ttlResolution: 0` in `lru-cache` gives the same exactness at a similar cost.
+
+## When to use another one
+
+- **lru-cache** is the most complete: limits based on size, stale values, async `fetch()`, status tracking. Pick it when you need those.
+- **quick-lru** is a good fit when writes dominate and you can afford up to twice the entries in memory.
+- **[@httpx/sieve](/sieve)** has almost the same API as this package, faster reads, and often a better hit ratio.

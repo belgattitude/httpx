@@ -1,0 +1,104 @@
+---
+title: Getting started
+description: What the @httpx packages are, how to pick one, and what to expect from all of them.
+---
+
+`@httpx` is a collection of small TypeScript packages. Each one covers a single concern, such as caching a function, throwing an HTTP error or reading a barcode, and can be installed on its own. There is no framework and no shared setup.
+
+## A first example
+
+Say an API route reads a product from a slow service. Two packages are enough to cache it and to report a missing product properly:
+
+```npm
+npm install @httpx/xcache @httpx/exception
+```
+
+```typescript
+import { HttpNotFound } from "@httpx/exception";
+import { XMemCache } from "@httpx/xcache";
+
+const cache = new XMemCache({
+  lru: { maxSize: 500, defaultTTL: 60_000 },
+});
+
+const getProduct = async (id: string) => {
+  const { data } = await cache.runAsync({
+    key: ["/api/products", { id }],
+    fn: async () => {
+      const product = await findProduct(id);
+      if (product === null) {
+        throw new HttpNotFound(`Product ${id} doesn't exist`);
+      }
+      return product;
+    },
+  });
+  return data;
+};
+```
+
+The function runs once per product and per minute, even when many requests arrive together. An `HttpNotFound` is never cached: it reaches the caller with its `statusCode`, ready for your error handler.
+
+## Pick a package
+
+<Cards>
+  <Card title="Caching" href="/caching">
+    Cache async functions, keep values in an LRU or SIEVE cache, reuse Intl
+    formatters.
+  </Card>
+  <Card title="HTTP and config" href="/http">
+    HTTP errors, JWT verification, DSN parsing, json-api responses.
+  </Card>
+  <Card title="Data and validation" href="/validation">
+    Typeguards, assertions, barcodes, plain objects and trees.
+  </Card>
+  <Card title="Encoding and hashing" href="/encoding">
+    Base64, compression, stable keys, xxHash64 and MD5.
+  </Card>
+</Cards>
+
+<PackageTable />
+
+The size is the compressed weight of a typical import, dependencies included. The "Bundle size" section of each package lists the other imports.
+
+## Conventions
+
+The packages share a few habits, so knowing one helps with the others.
+
+**Results or exceptions.** Functions that parse untrusted input return a result with a `success` flag, and have an `OrThrow` variant. Checking `success` narrows the type, and failures carry a `reason` or an `error` you can branch on.
+
+```typescript
+import { parseDsn, parseDsnOrThrow } from "@httpx/dsn-parser";
+
+const parsed = parseDsn("redis://localhost:6379");
+if (parsed.success) {
+  parsed.value.port; // number | undefined
+} else {
+  parsed.reason; // "PARSE_ERROR" | "INVALID_PORT" | ...
+}
+
+const dsn = parseDsnOrThrow("redis://localhost:6379"); // throws an Error
+```
+
+**Typeguards and assertions.** `isXxx` returns a boolean and `assertXxx` throws. Assertions accept a message, or a function returning your own error.
+
+```typescript
+import { assertStringNonEmpty } from "@httpx/assert";
+import { HttpBadRequest } from "@httpx/exception";
+
+const save = (lang: unknown) => {
+  assertStringNonEmpty(lang, () => new HttpBadRequest("Missing language"));
+  return lang.toLowerCase(); // lang is a string from here
+};
+```
+
+**No secrets in messages.** Default error messages describe the value (its type, its length) and leave its content out, so they are safe to log.
+
+## How the packages relate
+
+Most packages stand alone. A few build on each other, and the package manager installs what they need.
+
+<PackageMap />
+
+## Before 1.0
+
+Several packages still have a `0.x` version: they are tested and published, but a minor release can contain a breaking change. Pin the minor version if that matters to you, and check the changelog linked at the top of each package page.

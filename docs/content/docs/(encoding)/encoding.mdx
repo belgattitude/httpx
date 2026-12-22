@@ -1,0 +1,30 @@
+---
+title: Encoding and hashing
+description: Which package to use to encode, compress, or compute a key or a hash.
+---
+
+<PackageTable group="Encoding and hashing" />
+
+## Which one
+
+| You want to | Use |
+| --- | --- |
+| Put bytes or text in a URL, a cookie or JSON | [`@httpx/encode`](/encode) |
+| Make a large text smaller | [`@httpx/compress`](/compress) |
+| Get the same key for the same object | [`@httpx/stable-hash`](/stable-hash) |
+| Hash many strings quickly, for ids or partitions | [`@httpx/hash`](/hash) |
+| Match an existing MD5 | [`@httpx/md5`](/md5) |
+
+## Encoding, compressing, hashing
+
+- **Encoding** changes the representation. It's reversible, and base64 makes data about a third larger.
+- **Compression** makes data smaller. It's reversible too, and pays off on large and repetitive data.
+- **Hashing** gives a short fingerprint. You can't get the data back.
+
+They combine well. `@httpx/compress` can return a compressed value as base64, and `@httpx/stable-hash` can hash the key it builds.
+
+<Callout type="warn">
+
+None of these packages is made for passwords or signatures. MD5 and xxHash64 can be forged. For passwords use a dedicated algorithm such as Argon2, and for signatures the Web Crypto API.
+
+</Callout>

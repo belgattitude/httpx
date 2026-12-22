@@ -361,9 +361,6 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(@types/react@19.3.4)(react@19.3.1)
-      rehype-raw:
-        specifier: 7.0.0
-        version: 7.0.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -5455,10 +5452,6 @@ packages:
     resolution: {integrity: sha512-7dpzlJy7EHQdw13tWvKlHYEpzK4lzNwqcINCXCRU1eoIFjRRCy+tpWZ9XgONdHLlLGtJZEA/9VdwSVtwFXBfNA==}
     engines: {node: '>=0.12'}
 
-  entities@9.0.0:
-    resolution: {integrity: sha512-87r72w1fyBkZyek/ZZ5Gmqt46AYPM8LGMRdavqo0ivQwg6bLhdI5BfYlaAXCQkmvoV/V+TkzVg3Yxldhq1C9wg==}
-    engines: {node: '>=20.19.0'}
-
   environment@1.1.0:
     resolution: {integrity: sha512-rigI/Ukd9lmTG+YgqhN8OA8h4PdZ3AEAOGtmNN11QEPMZpBCuFpTliY8bD/0CJYc2Xkdfotv7vmj+qi9Mea/pw==}
     engines: {node: '>=18'}
@@ -6044,23 +6037,14 @@ packages:
   hast-util-from-dom@5.0.1:
     resolution: {integrity: sha512-VF6o6M0VD/K2i7jcSyGyWPT5iBRnGrqbIPRL6aO8PTP+C/Bj2GPhgwCwd9qNaSI3zMiCvvpp4NIBbqpuOWI9PA==}
 
-  hast-util-from-parse5@8.0.4:
-    resolution: {integrity: sha512-ucMQG4Vh6shrJyGwWAdGt5PqUVLlU/DPSzF/vV70ECwllk0LgY+1WS/25qLcAPdIxWmURBZiHk9HacAZ1+q36Q==}
-
   hast-util-parse-selector@4.0.0:
     resolution: {integrity: sha512-2N0HWFpE9E7k/sOtSLrbru8i2d9shBKkvBzPCbM1DMYggEA38ODvuyejd9ff2KhJuERamH/+bGHLe46T6YLkQw==}
-
-  hast-util-raw@9.2.2:
-    resolution: {integrity: sha512-HNQMLoCyRAx6BtWY+1/+h2WtgUvjb0GEEV+Qg5L+XfJuF3G0xIopFVMURrSPiobM03DexVuNh9ZnWgEPpVPMig==}
 
   hast-util-to-estree@3.1.4:
     resolution: {integrity: sha512-m+dUtNo2/p14JYI3Oik+pkcQOnlyAjaZVxg5x0c+QWCh1plmcXX24tHlPwWD+yaNAUpM+N06yFOT/GrILqfsFQ==}
 
   hast-util-to-jsx-runtime@2.3.7:
     resolution: {integrity: sha512-eTK9eQSh7u/NJuRmRS3FaR9DIEV60T7/SQUn2jCBGa5rhDnfKufvUUeOoxLNk6EUreXFzGyO8Y8FIrKrD9BBXw==}
-
-  hast-util-to-parse5@8.0.2:
-    resolution: {integrity: sha512-dQBJwUnaY5id0f6eryTzUFnTOnF8oodFhmVAD+4h14HEnqD+/y+biL3elbwu2EmT4A9Bap7KpoW5+9uM8X398Q==}
 
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-UGxKsFnynQf7QfpBOTleWQg1jYUaJOt1SlyBrBSZJtuUyod37HeD10SO2GeUAygAcNbL50uPqPQ9+jDMN5QnLA==}
@@ -6087,9 +6071,6 @@ packages:
 
   hookified@2.2.0:
     resolution: {integrity: sha512-CD9Ml14X54OknNOj2E/twjePoarhkwJRH5QDuBpGhsUZU4gHq/2tEsw3kRvnde8TjaRnhMm/O6Gn2/f/YCIr/A==}
-
-  html-void-elements@3.0.0:
-    resolution: {integrity: sha512-aofUjLo8YARDNAl2KdEwzaMXnKXKZVTLlm/wHEfQWTPUe/zaTI6LdtUU89h/GA8f+7qC4qS44nf0ofhJwBLvPw==}
 
   http-proxy-agent@7.0.2:
     resolution: {integrity: sha512-82Tw8dlajQOTG++IURqDvIos7rrLdKFPgz8/8rP+XzSz84ykPjBoo/GsgO06vmvd7tjSN6T5fn0QaTQxdAAAvQ==}
@@ -7139,9 +7120,6 @@ packages:
   parse5@6.0.1:
     resolution: {integrity: sha512-yFtQKxLo8SAh9qWtfOvU0ZLhFi5f0rVWuOlrsHK9k6HpvKsXTDJuUWxp85cpxlv4exm9W/xMl32GfBVALbFzUQ==}
 
-  parse5@8.1.1:
-    resolution: {integrity: sha512-Y/fHLVFwovlEyk/IagXJCVTQ9p1ASNuvvjC8mQUcmY1eitD20ldoGWPInVjHUbUxGmookcPK0yWe5Q4H7SR3eA==}
-
   path-exists@4.0.0:
     resolution: {integrity: sha512-dJdjQoYgH6hhdC1hh3P9s4aNMBwYBTWk+MJGlsZTnvKm4NA0+21PVCMw8Powg3NOTaNvLD4R/8ZiqNZ78hJowA==}
     engines: {node: '>=8'}
@@ -7394,9 +7372,6 @@ packages:
   regexp-tree@0.1.27:
     resolution: {integrity: sha512-dY6ou79KKjymSjj2+BM9SIkJtjpq5Tt7ZuqZGHzC0DowM1uO7pI1kb+qokYowbBARdSAMfrXAjhozoC3FXsMOA==}
     hasBin: true
-
-  rehype-raw@7.0.0:
-    resolution: {integrity: sha512-K2JiKOaG6yt19qtK/pRR7e19rfXUk4bnzfahhX+D7IR0RgjTmwISHgl/WhE4iVsm8DHknLLzkMGMrd8GezbhXg==}
 
   rehype-recma@1.0.0:
     resolution: {integrity: sha512-WeltDRqIwI9AT8FCiXjojzVfuOJ74spt6eD3iVxQtLeEosfCT4YuwSsohd0Ng98Eine/J5mFuzn/NkyWTqExBg==}
@@ -8126,9 +8101,6 @@ packages:
   verkit@0.5.0:
     resolution: {integrity: sha512-sa33xzZkzwuU1sNN9XuPoUaTYO5U1OazCZOumCtWWIw+PmxtoKgDKWqCHoczYVPEqIeu4V7efkkkplMUEmQ2zw==}
     engines: {node: '>=18.12.0'}
-
-  vfile-location@5.0.4:
-    resolution: {integrity: sha512-HnMfPFH8iVnE1pDFrmAY1dTChVb9g/kLps2Z0eqO+5SRy1jAOLdsrRl0c9IE/AVxQx0TY+gJer5nAW6FiwUR2Q==}
 
   vfile-message@4.0.4:
     resolution: {integrity: sha512-UimzX7Dg6pCt3K8dc7SShSwIT1RLY+zua9TYmbfFphED/MajeghRL3J5wQHf8eJq4RAc9Imyc99qGbEErdWo/A==}
@@ -11471,8 +11443,6 @@ snapshots:
 
   entities@7.0.1: {}
 
-  entities@9.0.0: {}
-
   environment@1.1.0: {}
 
   error-ex@1.3.4:
@@ -12022,36 +11992,9 @@ snapshots:
       hastscript: 9.0.3
       web-namespaces: 2.0.1
 
-  hast-util-from-parse5@8.0.4:
-    dependencies:
-      '@types/hast': 3.0.5
-      '@types/unist': 3.0.3
-      devlop: 1.1.0
-      hastscript: 9.0.3
-      property-information: 7.2.0
-      vfile: 6.0.3
-      vfile-location: 5.0.4
-      web-namespaces: 2.0.1
-
   hast-util-parse-selector@4.0.0:
     dependencies:
       '@types/hast': 3.0.5
-
-  hast-util-raw@9.2.2:
-    dependencies:
-      '@types/hast': 3.0.5
-      '@types/unist': 3.0.3
-      '@ungap/structured-clone': 1.4.0
-      hast-util-from-parse5: 8.0.4
-      hast-util-to-parse5: 8.0.2
-      html-void-elements: 3.0.0
-      mdast-util-to-hast: 13.2.2
-      parse5: 8.1.1
-      unist-util-position: 5.0.0
-      unist-util-visit: 5.2.0
-      vfile: 6.0.3
-      web-namespaces: 2.0.1
-      zwitch: 2.0.4
 
   hast-util-to-estree@3.1.4(supports-color@10.2.2):
     dependencies:
@@ -12094,16 +12037,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  hast-util-to-parse5@8.0.2:
-    dependencies:
-      '@types/hast': 3.0.5
-      comma-separated-tokens: 2.0.3
-      devlop: 1.1.0
-      property-information: 7.2.0
-      space-separated-tokens: 2.0.2
-      web-namespaces: 2.0.1
-      zwitch: 2.0.4
-
   hast-util-whitespace@3.0.0:
     dependencies:
       '@types/hast': 3.0.5
@@ -12127,8 +12060,6 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
-
-  html-void-elements@3.0.0: {}
 
   http-proxy-agent@7.0.2(supports-color@10.2.2):
     dependencies:
@@ -13359,10 +13290,6 @@ snapshots:
 
   parse5@6.0.1: {}
 
-  parse5@8.1.1:
-    dependencies:
-      entities: 9.0.0
-
   path-exists@4.0.0: {}
 
   path-key@3.1.1: {}
@@ -13590,12 +13517,6 @@ snapshots:
   redux@5.0.1: {}
 
   regexp-tree@0.1.27: {}
-
-  rehype-raw@7.0.0:
-    dependencies:
-      '@types/hast': 3.0.5
-      hast-util-raw: 9.2.2
-      vfile: 6.0.3
 
   rehype-recma@1.0.0(supports-color@10.2.2):
     dependencies:
@@ -14276,11 +14197,6 @@ snapshots:
   validate-npm-package-name@5.0.1: {}
 
   verkit@0.5.0: {}
-
-  vfile-location@5.0.4:
-    dependencies:
-      '@types/unist': 3.0.3
-      vfile: 6.0.3
 
   vfile-message@4.0.4:
     dependencies:

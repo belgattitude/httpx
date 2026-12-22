@@ -1,0 +1,110 @@
+---
+title: "@httpx/jwt-verify"
+description: Verify a JWT issued by an OIDC provider, and validate its payload with the schema library of your choice.
+---
+
+<PackageLinks name="jwt-verify" />
+
+`JwtVerifier` checks that a token was issued by your provider, that it's still valid, and that its payload has the shape you expect. The cryptography is done by [jose](https://github.com/panva/jose).
+
+```npm
+npm install @httpx/jwt-verify
+```
+
+```typescript
+import { JwtVerifier } from "@httpx/jwt-verify";
+import * as v from "valibot";
+
+const verifier = new JwtVerifier({
+  authorityHost: "https://login.microsoftonline.com",
+  tenantId: "00000000-0000-0000-0000-000000000000",
+  audience: "api://my-app",
+});
+
+const { data, error } = await verifier.safeParse(token, {
+  schema: v.object({ oid: v.string() }),
+});
+
+if (error) {
+  throw new Error("Invalid token", { cause: error });
+}
+
+data.payload.oid; // string
+```
+
+<Callout type="warn">
+
+Set `audience`. Without it, a token issued by the same provider for another application is accepted too.
+
+</Callout>
+
+## How it works
+
+<JwtFlow />
+
+The configuration of the provider is read from this address:
+
+```text
+{authorityHost}/{tenantId}/v2.0/.well-known/openid-configuration
+```
+
+This is the layout used by Microsoft Entra ID. The verifier accepts tokens signed with `RS256`. For a provider with another layout, use the [OIDC discovery fetcher](/jwt-verify/oidc-discovery) together with jose.
+
+The document is fetched on each call to `safeParse()`. If you verify many tokens, consider caching the result for each token for a short time.
+
+## Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `authorityHost` | required | Host of the provider, with its scheme. |
+| `tenantId` | required | Tenant or directory id. |
+| `audience` | not checked | Expected `aud` claim, one or several. |
+| `expectedIssuer` | from the discovery | Expected `iss` claim, when it differs from the discovered issuer. |
+| `clockToleranceSec` | `60` | Accepted clock difference for the time based claims. |
+| `oidcConfigFetchOptions` | see [options](/jwt-verify/oidc-discovery#options) | Timeout and retries of the discovery request. |
+
+## Validate the payload
+
+Pass a `schema` to `safeParse()`. Any library supporting [Standard Schema](https://standardschema.dev) works, such as Zod or Valibot. The payload is typed from the schema, and only contains what the schema returns.
+
+The unmodified payload stays available:
+
+| Property of `data` | Description |
+| --- | --- |
+| `payload` | The payload, as returned by the schema if there is one. |
+| `rawPayload` | The payload of the token. |
+| `protectedHeader` | The header of the token (`alg`, `kid`...). |
+| `issuer` | The issuer used for the verification. |
+| `jwksUri` | Where the public keys come from. |
+| `expiresAt`, `notBefore` | Validity dates, when present in the token. |
+
+## Errors
+
+`safeParse()` doesn't throw for an invalid token. It returns one of these errors:
+
+| Error | When |
+| --- | --- |
+| `NotATokenError` | The token is empty or isn't a string. |
+| `FetchError` | The provider can't be reached. Has a `url` and a `statusCode`. |
+| `InvalidOidcConfigError` | The provider returned an unexpected document. |
+| `JwtVerifyError` | The signature or a claim is invalid. Its `code` is the one of jose, such as `ERR_JWT_EXPIRED`. |
+| `SchemaValidationError` | The payload doesn't match the schema. |
+
+A `FetchError` is a problem with your provider, not with the token. Answer with a `503` rather than a `401`:
+
+```typescript
+import { FetchError } from "@httpx/jwt-verify";
+
+const status = error instanceof FetchError ? 503 : 401;
+```
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/.size-limit.ts)
+
+| Scenario (esm) | Size (compressed) |
+| --- | --: |
+| `import { JwtVerifier } from '@httpx/jwt-verify'` | ~ 12.30KB |
+| `import { OidcDiscoveryFetcher } from '@httpx/jwt-verify'` | ~ 5.20KB |
+
+The total size accounts for the dependency on [jose](https://github.com/panva/jose).

@@ -1,0 +1,57 @@
+---
+title: Choosing a cache
+description: When to use xcache, lru, sieve or memo-intl.
+---
+
+All four packages keep values in the memory of the current process, with a fixed maximum number of entries. They differ in what they manage for you.
+
+<PackageTable group="Caching" />
+
+## Which one
+
+| You want to | Use |
+| --- | --- |
+| Cache the result of an async function: a query, an API call, a rendered response | [`@httpx/xcache`](/xcache) |
+| Store values yourself, and evict the least recently used | [`@httpx/lru`](/lru) |
+| Store values yourself, with the best throughput and hit ratio | [`@httpx/sieve`](/sieve) |
+| Format many dates or numbers with `Intl` | [`@httpx/memo-intl`](/memo-intl) |
+
+Start with xcache when a function is slow. It builds the key, runs the function on a miss, and shares one execution between concurrent calls. With `lru` or `sieve` you write that part yourself, which suits small synchronous lookups.
+
+## LRU or SIEVE
+
+Both have the same main methods and O(1) operations. The difference is the entry they remove when the cache is full:
+
+- **LRU** removes the entry that was read the longest time ago. It is easy to predict: an entry you just read stays.
+- **SIEVE** removes the oldest entry that wasn't read since the last pass. Entries read once leave early and popular ones stay, so the hit ratio is usually higher when a few keys get most of the traffic.
+
+A hit is also cheaper with SIEVE, as nothing is reordered:
+
+<BenchChart
+  title="get(), 1000 hits"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["@httpx/sieve", 251466.94],
+        ["@httpx/lru", 97620.58],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["@httpx/sieve", 321476.03],
+        ["@httpx/lru", 120872.86],
+      ],
+    },
+  ]}
+/>
+
+With a TTL and an exact clock, reading the time costs more than the lookup and both end up close to each other. See [the clock resolution](/sieve#clock-resolution) to avoid that cost.
+
+## What an in-memory cache can't do
+
+- It's local to the process. With several instances, each one has its own entries, and invalidating a tag only affects the instance that does it.
+- It's empty after a restart or a deployment.
+- `maxSize` counts entries, not bytes. For large values, set a lower limit or enable [compression](/xcache/compression).

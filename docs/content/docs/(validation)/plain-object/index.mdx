@@ -1,0 +1,123 @@
+---
+title: "@httpx/plain-object"
+description: Check that a value is a plain object, in about 80 bytes.
+---
+
+<PackageLinks name="plain-object" />
+
+A plain object is a basic JavaScript object: `{}`, `new Object()` or `Object.create(null)`. Arrays, dates, maps and class instances aren't, although `typeof` returns `"object"` for all of them.
+
+```npm
+npm install @httpx/plain-object
+```
+
+```typescript
+import { isPlainObject } from "@httpx/plain-object";
+
+isPlainObject({ key: "value" }); // true
+isPlainObject([]); // false
+isPlainObject(new Date()); // false
+isPlainObject(null); // false
+```
+
+## What is accepted
+
+| Value                                               | Result  |
+| --------------------------------------------------- | ------- |
+| `{}`, `new Object()`, `Object.create(null)`         | `true`  |
+| `{ [Symbol("tag")]: "A" }`, `new Proxy({}, {})`     | `true`  |
+| An object from another realm (`node:vm`, an iframe) | `true`  |
+| `null`, strings, numbers                            | `false` |
+| Arrays, dates, promises, `Uint8Array`, `Buffer`     | `false` |
+| Class instances, `Object.create({})`                | `false` |
+
+### Edge cases
+
+- **Built-in namespaces** (`Math`, `JSON`, `Intl`, `Reflect`...) return `true`. Checking them would make every call slower. TypeScript refuses them when it knows the type.
+- **`globalThis`** is a plain object on Bun, and isn't elsewhere.
+- **`process.env`** is a plain object on Bun and Cloudflare, and isn't elsewhere.
+
+If you need to refuse the built-in namespaces at runtime, `isStaticBuiltInClass` recognizes them.
+
+## Assert
+
+`assertPlainObject` throws a `TypeError` when the value isn't a plain object. It accepts a message, or a function returning your own error.
+
+```typescript
+import { assertPlainObject } from "@httpx/plain-object";
+
+const read = (value: unknown) => {
+  assertPlainObject(value, "Expected an object");
+  return value["key"]; // unknown
+};
+```
+
+## Describe the content
+
+Pass a type to get autocompletion on the properties. Nothing checks them at runtime, so they are all optional and `unknown`: you still have to verify a value before using it.
+
+```typescript
+import { isPlainObject } from "@httpx/plain-object";
+
+type Media = {
+  id: number;
+  data?: { attributes?: { url?: string | null } | null } | null;
+};
+
+const read = (value: unknown) => {
+  if (isPlainObject<Media>(value)) {
+    const url = value?.data?.attributes?.url; // unknown, with autocompletion
+    if (typeof url === "string") {
+      return url.toUpperCase();
+    }
+  }
+  return null;
+};
+```
+
+To validate the content too, use a schema library.
+
+## Performance
+
+<BenchChart
+  title="isPlainObject(), 110 mixed values"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26",
+      rows: [
+        ["zod", 2263343.78],
+        ["@sindresorhus/is", 1925803.26],
+        ["@httpx/plain-object", 1921739.24],
+        ["is-plain-obj", 1919024.52],
+        ["es-toolkit", 1814065.89],
+        ["redux", 633144.1],
+        ["lodash-es", 73312.2],
+      ],
+    },
+    {
+      title: "Bun 1.4.3",
+      rows: [
+        ["@httpx/plain-object", 7689806.89],
+        ["@sindresorhus/is", 7229347.44],
+        ["is-plain-obj", 4350985.4],
+        ["redux", 3684369.24],
+        ["es-toolkit", 3074880.6],
+        ["zod", 2289090.91],
+        ["lodash-es", 296159.72],
+      ],
+    },
+  ]}
+/>
+
+Speed isn't the only difference: the libraries don't all agree on what a plain object is. See the [comparison](/plain-object/comparison).
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/plain-object/.size-limit.ts)
+
+| Scenario (esm) | Size (compressed) |
+| --- | --: |
+| `import { isPlainObject } from '@httpx/plain-object'` | ~ 80B |
+| `import { assertPlainObject } from '@httpx/plain-object'` | ~ 133B |
+| `Both isPlainObject and assertPlainObject` | ~ 141B |

@@ -1,0 +1,137 @@
+---
+title: "@httpx/sieve"
+description: A SIEVE cache with O(1) operations and an optional TTL. Cheaper hits and a better hit ratio than LRU on skewed workloads.
+---
+
+<PackageLinks name="sieve" />
+
+[SIEVE](https://yazhuozhang.com/assets/pdf/nsdi24-sieve.pdf) is an eviction algorithm published at NSDI'24. It has the main methods of [`@httpx/lru`](/lru), so you can swap one for the other.
+
+```npm
+npm install @httpx/sieve
+```
+
+```typescript
+import { SieveCache } from "@httpx/sieve";
+
+const cache = new SieveCache<string>({ maxSize: 1000 });
+
+cache.set("🦄", "cool"); // true (created), false when overwritten
+cache.get("🦄"); // "cool", marks the item as visited
+cache.has("🦄"); // true, does not mark as visited (see `touchOnHas`)
+cache.peek("🦄"); // "cool", does not mark as visited
+cache.getOrSet("key", () => compute());
+cache.delete("🦄");
+cache.clear();
+```
+
+## With a TTL
+
+```typescript
+import { TimeSieveCache } from "@httpx/sieve";
+
+const cache = new TimeSieveCache<string>({
+  maxSize: 1000,
+  defaultTTL: 60_000, // ms
+  maxTTL: 3_600_000, // optional upper bound
+  onEviction: (key, value) => {
+    // evicted or expired items (not called on delete / clear)
+  },
+});
+
+cache.set("key", "value"); // default ttl
+cache.set("short", "lived", 1000); // per item ttl
+cache.getOrSet("key2", () => "v", { ttl: 5000 });
+cache.expiresAt("short"); // epoch ms
+```
+
+Expired items are removed lazily on `get` / `has`, or when evicted.
+
+## How it works
+
+Entries stay in the order they were added. Reading one only marks it as visited, nothing moves. When the cache is full, a "hand" walks from the oldest entry: it clears the mark of visited entries and evicts the first one that wasn't visited.
+
+<SieveQueue />
+
+This has three effects:
+
+- **A better hit ratio** when a few keys get most of the reads: entries read once leave quickly, popular ones stay.
+- **Cheaper hits**: a map lookup and a bit to check.
+- **Less memory**: entries live in typed arrays, without an object for each.
+
+The price is a less predictable eviction. An entry you just read isn't guaranteed to outlive a newer one that was never read. If you rely on that, use [`@httpx/lru`](/lru).
+
+## Options
+
+| Option | Cache | Description |
+| --- | --- | --- |
+| `maxSize` | both | Maximum number of items (positive integer) |
+| `touchOnHas` | both | Mark items as visited on `has()` (default `false`) |
+| `onEviction` | both | `(key, value) => void`, evicted or expired items |
+| `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
+| `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
+| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it |
+
+Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
+
+## Clock resolution
+
+`TimeSieveCache` reads the clock on every access, which costs more than the lookup itself. Set `ttlResolution` to reuse the time for a few milliseconds:
+
+```typescript
+import { TimeSieveCache } from "@httpx/sieve";
+
+const cache = new TimeSieveCache<string>({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  ttlResolution: 1, // an entry can be served about 1 ms too long
+});
+```
+
+## Performance
+
+<BenchChart
+  title="get(), 1000 hits"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["@httpx/sieve", 276307.34],
+        ["@httpx/sieve, ttlResolution: 1", 219093.9],
+        ["lru-cache 11.6.3", 91083.52],
+        ["@httpx/sieve, exact ttl", 39737.39],
+        ["quick-lru 8.0.0", 22609.53],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["@httpx/sieve", 292481.71],
+        ["@httpx/sieve, ttlResolution: 1", 183062.44],
+        ["lru-cache 11.6.3", 70338.32],
+        ["@httpx/sieve, exact ttl", 49303.29],
+        ["quick-lru 8.0.0", 30057.22],
+      ],
+    },
+  ]}
+/>
+
+### Hit ratio
+
+Synthetic Zipf workload (2M operations, 200k keys, get then set on miss), versus `@httpx/lru` at the same `maxSize`. Indicative only, real traces may differ.
+
+| Workload (maxSize)           | LruCache hit | SieveCache hit |
+| ---------------------------- | -----------: | -------------: |
+| Zipf 1.0 (1k)                |        47.0% |          56.6% |
+| Zipf 1.0 (10k)               |        68.2% |          73.7% |
+| Zipf 1.0 + 30% one-hit (10k) |        43.4% |          50.4% |
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/sieve/.size-limit.ts)
+
+| Scenario (esm)                                  | Size (brotli) |
+| ----------------------------------------------- | ------------: |
+| `import { SieveCache } from '@httpx/sieve'`     |        ~ 841B |
+| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.14KB |

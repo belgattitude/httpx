@@ -1,0 +1,141 @@
+---
+title: "@httpx/lru"
+description: A small and fast LRU cache, with or without a time to live.
+---
+
+<PackageLinks name="lru" />
+
+An LRU cache keeps a fixed number of entries. When it's full, adding one removes the entry that was used the longest time ago.
+
+```npm
+npm install @httpx/lru
+```
+
+```typescript
+import { LruCache } from "@httpx/lru";
+
+const cache = new LruCache({ maxSize: 1000 });
+
+cache.set("duck", "quack");
+cache.get("duck"); // "quack"
+cache.get("cat"); // undefined
+```
+
+## With a time to live
+
+`TimeLruCache` has the same methods, and entries that expire. Times are in milliseconds.
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const cache = new TimeLruCache({ maxSize: 1000, defaultTTL: 60_000 });
+
+cache.set("duck", "quack"); // expires in a minute
+cache.set("cat", "meow", 5_000); // expires in 5 seconds
+```
+
+An expired entry is never returned. It's removed when you access it, or when it gets evicted.
+
+## Get or create
+
+`getOrSet()` replaces the usual "read, compute if missing, then write":
+
+```typescript
+const template = cache.getOrSet("home", () => compileTemplate("home"));
+```
+
+The function only runs when the entry is missing or expired. For async functions, use [`@httpx/xcache`](/xcache), which also handles concurrent calls.
+
+## Keep a single instance
+
+Frameworks such as Next.js can load a module more than once, and a cache created at the module level is then lost or duplicated. These helpers keep one instance per name on `globalThis`:
+
+```typescript
+import { getOrCreateLruCache, getOrCreateTimeLruCache } from "@httpx/lru";
+
+const cache = getOrCreateLruCache("main-cache", { maxSize: 500 });
+
+const timeCache = getOrCreateTimeLruCache("main-time-cache", {
+  maxSize: 500,
+  defaultTTL: 60_000,
+});
+```
+
+## Disable the cache
+
+`NullLruCache` and `NullTimeLruCache` implement the same interfaces and store nothing. They are handy in tests, or to turn a cache off without changing the code that uses it.
+
+```typescript
+import { LruCache, NullLruCache, type ILruCache } from "@httpx/lru";
+
+const cache: ILruCache = isTest
+  ? new NullLruCache({ maxSize: 500 })
+  : new LruCache({ maxSize: 500 });
+```
+
+## Performance
+
+<BenchChart
+  title="get(), 1000 items"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["@httpx/lru", 111501.5],
+        ["lru-cache 11.6.3", 91668.41],
+        ["@httpx/lru with ttl", 39963.71],
+        ["quick-lru 8.0.0", 23731.32],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["@httpx/lru", 113723.5],
+        ["lru-cache 11.6.3", 82156.4],
+        ["@httpx/lru with ttl", 50514.42],
+        ["quick-lru 8.0.0", 31346.84],
+      ],
+    },
+  ]}
+/>
+
+<BenchChart
+  title="set(), 1000 items in a cache of 500"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["quick-lru 8.0.0", 31989.22],
+        ["@httpx/lru", 22105.45],
+        ["@httpx/lru with ttl", 19729.04],
+        ["lru-cache 11.6.3", 19594.44],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["quick-lru 8.0.0", 37393.79],
+        ["@httpx/lru", 33610.36],
+        ["@httpx/lru with ttl", 24102.04],
+        ["lru-cache 11.6.3", 21008.82],
+      ],
+    },
+  ]}
+/>
+
+quick-lru is faster at evicting because it's only approximately LRU. The [comparison](/lru/comparison) explains the trade-offs.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/lru/.size-limit.ts)
+
+| Scenario (esm)                                         | Size (brotli) |
+| ------------------------------------------------------ | ------------: |
+| `import { LruCache } from '@httpx/lru'`                |        ~ 580B |
+| `import { TimeLruCache } from '@httpx/lru'`            |      ~ 1.07KB |
+| `import { getOrCreateLruCache } from '@httpx/lru'`     |        ~ 660B |
+| `import { getOrCreateTimeLruCache } from '@httpx/lru'` |      ~ 1.15KB |
+
+Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/lru/UPGRADE.md).

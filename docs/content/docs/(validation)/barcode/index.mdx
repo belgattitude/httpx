@@ -1,0 +1,93 @@
+---
+title: "@httpx/barcode"
+description: Parse, validate and normalize EAN-13, EAN-8, UPC-A, UPC-E and GTIN-14 barcodes.
+---
+
+<PackageLinks name="barcode" />
+
+A barcode looks like a number, and that's where the trouble starts. Spreadsheets drop its leading zeros, the same product exists with 12, 13 or 14 digits, and a wrong digit goes unnoticed. `parseGtin` takes whatever you have and gives back one reliable identifier.
+
+```npm
+npm install @httpx/barcode
+```
+
+```typescript
+import { parseGtin } from "@httpx/barcode";
+
+const result = parseGtin(36000291452); // a number that lost its leading zero
+
+if (result.success) {
+  result.value; // "036000291452"
+  result.type; // "upca"
+  result.gtin; // "00036000291452"
+} else {
+  result.reason; // ie: "invalid_check_digit"
+}
+```
+
+<GtinFlow />
+
+## Which function
+
+| You want to | Use |
+| --- | --- |
+| Read a form, a CSV or a database column | [`parseGtin`](/barcode/parse-gtin) |
+| Check a value that should already be clean | [`isGtin`, `isEan13`...](/barcode/guards) |
+| Only get the identifier to store | [`normalizeGtin`](/barcode/convert#normalizegtin) |
+| Display a stored GTIN-14 as an EAN-13 | [`formatGtin`](/barcode/convert#formatgtin) |
+| Read the short codes of small packages | [UPC-E](/barcode/upc-e) |
+| Tell apart the labels printed in a store | [In-store codes](/barcode/in-store-codes) |
+
+## The vocabulary
+
+| Name | Digits | Where |
+| --- | --- | --- |
+| EAN-13 | 13 | Most products, outside North America. |
+| UPC-A | 12 | Products in North America. |
+| EAN-8 | 8 | Small packages. |
+| UPC-E | 8 | Small packages, a shorter way to print some UPC-A. |
+| GTIN-14 | 14 | Cases and pallets, with a first digit for the packaging level. |
+
+They are all **GTINs**. The last digit is computed from the others, which catches most typing mistakes. Padded with zeros to 14 digits, codes of any length can be compared: store that form.
+
+## Performance
+
+Validation of 1000 generated codes (mostly ean13) with `isGtin(v)` compared to [zod](https://zod.dev) 4.6.7, on Node 26.13. Zod has no GTIN validator, `schema` is the equivalent a user would write (digits and length regexp, check digit refinement), `z.compile()` is its [ahead-of-time compiled](https://zod.dev/compile) version. Higher is better.
+
+| Implementation | Mixed (~20% invalid) | Valid only |
+| --- | --: | --: |
+| `isGtin(v)` | ~44k ops/s | ~52k ops/s |
+| zod: `z.compile(z.string().refine((v) => isGtin(v)))` | ~14k ops/s | ~40k ops/s |
+| zod: `z.compile(schema).safeParse(v)` | ~4.3k ops/s | ~7.1k ops/s |
+| zod: `schema.safeParse(v)` | ~4.2k ops/s | ~6.0k ops/s |
+
+When using zod, `z.string().refine((v) => isGtin(v))` keeps most of the performance on valid values, invalid ones go through the zod error handling.
+
+See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/barcode/bench) for details.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/barcode/.size-limit.ts)
+
+| Scenario (esm) | Size (brotli) |
+| --- | --: |
+| `import { parseGtin } from '@httpx/barcode'` | ~ 2.83KB |
+| `import { parseGtinOrThrow } from '@httpx/barcode'` | ~ 2.95KB |
+| `import { createGtinParser } from '@httpx/barcode'` | ~ 3.11KB |
+| `import { getGtinIssuer } from '@httpx/barcode'` | ~ 2.86KB |
+| `import { detectBarcodeType } from '@httpx/barcode'` | ~ 460B |
+| `import { isGtin } from '@httpx/barcode'` | ~ 185B |
+| `import { isEan13 } from '@httpx/barcode'` | ~ 175B |
+| `import { isEan8, isEan13, isGtin14, isUpcA } from '@httpx/barcode'` | ~ 190B |
+| `import { assertEan13 } from '@httpx/barcode'` | ~ 315B |
+| `import { assertEan8, assertEan13, assertGtin, assertGtin14, assertUpcA } from '@httpx/barcode'` | ~ 415B |
+| `import { isUpcE } from '@httpx/barcode'` | ~ 200B |
+| `import { assertUpcE } from '@httpx/barcode'` | ~ 340B |
+| `import { expandUpcE } from '@httpx/barcode'` | ~ 400B |
+| `import { compressUpcA } from '@httpx/barcode'` | ~ 500B |
+| `import { formatGtin } from '@httpx/barcode'` | ~ 325B |
+| `import { isInStoreGtin } from '@httpx/barcode'` | ~ 515B |
+| `import { normalizeGtin } from '@httpx/barcode'` | ~ 415B |
+| `import { assertNormalizedGtin } from '@httpx/barcode'` | ~ 555B |
+
+Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/barcode/UPGRADE.md).

@@ -1,0 +1,57 @@
+---
+title: HTTP and config
+description: Errors, tokens, responses and connection strings for servers and their clients.
+---
+
+These packages cover the edges of an application: what comes in, what goes out, and what it connects to.
+
+<PackageTable group="HTTP and config" />
+
+## Together in a request
+
+A typical protected route verifies a token, throws an HTTP error when something is wrong, and turns that error into a response in one place:
+
+```typescript
+import { HttpUnauthorized, isHttpException } from "@httpx/exception";
+import { JsonApiErrorFactory, JsonApiResponseFactory } from "@httpx/json-api";
+import { JwtVerifier } from "@httpx/jwt-verify";
+
+const verifier = new JwtVerifier({
+  authorityHost: "https://login.microsoftonline.com",
+  tenantId: process.env.TENANT_ID ?? "",
+  audience: "api://my-app",
+});
+
+const getUser = async (request: Request) => {
+  const token = request.headers.get("authorization")?.replace("Bearer ", "");
+  const { data, error } = await verifier.safeParse(token ?? "");
+  if (error) {
+    throw new HttpUnauthorized({ cause: error });
+  }
+  return data.payload;
+};
+
+export const handler = async (request: Request) => {
+  try {
+    const user = await getUser(request);
+    return Response.json(JsonApiResponseFactory.fromSuccess({ sub: user.sub }));
+  } catch (e) {
+    if (!isHttpException(e)) {
+      throw e;
+    }
+    return Response.json(
+      JsonApiResponseFactory.fromError(
+        JsonApiErrorFactory.fromHttpException(e)
+      ),
+      { status: e.statusCode }
+    );
+  }
+};
+```
+
+## Where to start
+
+- [`@httpx/exception`](/exception) if your code throws errors that end up as HTTP responses.
+- [`@httpx/jwt-verify`](/jwt-verify) if your API receives tokens issued by Microsoft Entra ID.
+- [`@httpx/dsn-parser`](/dsn-parser) if you read connection strings from the environment.
+- [`@httpx/json-api`](/json-api) if your responses follow a `data` or `errors` shape.

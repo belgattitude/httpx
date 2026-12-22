@@ -1,0 +1,88 @@
+---
+title: "@httpx/stable-hash"
+description: Get the same key, or the same hash, for objects holding the same data.
+---
+
+<PackageLinks name="stable-hash" />
+
+`JSON.stringify()` isn't a good cache key: `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` give different strings, and bigints throw. This package sorts what can be sorted, and refuses what it can't represent.
+
+```npm
+npm install @httpx/stable-hash
+```
+
+```typescript
+import { createStableKeyOrThrow } from "@httpx/stable-hash";
+
+createStableKeyOrThrow({ page: 1, sort: "name" });
+createStableKeyOrThrow({ sort: "name", page: 1 });
+// both: '{"page":1,"sort":"name"}'
+```
+
+## Key or hash
+
+| Function | Returns |
+| --- | --- |
+| `createStableKey(value, options?)` | a result with the `key` |
+| `createStableKeyOrThrow(value, options?)` | the key |
+| `createStableHash(value, options?)` | a promise of a result with the `hash` |
+| `createStableHashOrThrow(value, options?)` | a promise of the hash |
+
+A **key** is a readable string that grows with the value. A **hash** has a fixed length, but it's asynchronous and slower. Use a key for an in-memory cache, and a hash when the length matters, as in a database column or a file name.
+
+```typescript
+import { createStableHash } from "@httpx/stable-hash";
+
+const result = await createStableHash(
+  { page: 1, sort: "name" },
+  { algorithm: "SHA-512" } // "SHA-256" by default
+);
+
+if (result.success) {
+  result.hash; // hexadecimal
+} else {
+  result.error; // the value can't be represented
+}
+```
+
+## Supported values
+
+| Value | In the key |
+| --- | --- |
+| Plain objects | keys are sorted, at every level |
+| Arrays of strings, or of numbers | items are sorted, see [below](#array-order) |
+| Other arrays | unchanged |
+| Strings, numbers, booleans, `null` | as in JSON |
+| `Date` | its ISO string |
+| `bigint` | `"[10n]"` |
+| `undefined` | `"[undefined]"` |
+
+Anything else, such as a `Map`, a function or a class instance, is an error. It's deliberate: ignoring it could give two different values the same key.
+
+## Array order
+
+By default `[3, 1, 2]` and `[1, 2, 3]` give the same key. That's what you want for a list of filters or ids. When the order has a meaning, turn it off:
+
+```typescript
+import { createStableKeyOrThrow } from "@httpx/stable-hash";
+
+createStableKeyOrThrow(["b", "a"]); // '["a","b"]'
+createStableKeyOrThrow(["b", "a"], { sortArrayValues: false }); // '["b","a"]'
+```
+
+It's also faster without the sorting.
+
+## Alternatives
+
+[stable-hash](https://github.com/shuding/stable-hash) is much faster. It accepts any value and never reports an error, and its keys aren't meant to be stored or shared between processes.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/stable-hash/.size-limit.ts)
+
+| Scenario | Size with deps (compressed) |
+| --- | --: |
+| `import { createStableKeyOrThrow } from '@httpx/stable-hash'` | ~ 480B |
+| `import { createStableKey } from '@httpx/stable-hash'` | ~ 520B |
+| `import { createStableHashOrThrow } from '@httpx/stable-hash'` | ~ 650B |
+| `import { createStableHash } from '@httpx/stable-hash'` | ~ 695B |

@@ -1,0 +1,111 @@
+---
+title: "@httpx/dsn-parser"
+description: Parse connection strings such as redis://user:pass@host:6379/0, with typed errors that never contain the password.
+---
+
+<PackageLinks name="dsn-parser" />
+
+<DsnAnatomy />
+
+```npm
+npm install @httpx/dsn-parser
+```
+
+```typescript
+import { parseDsn } from "@httpx/dsn-parser";
+
+const parsed = parseDsn("redis://user:p@/ssword@localhost:6379/0?ssl=true");
+
+if (parsed.success) {
+  parsed.value;
+  // {
+  //   driver: "redis",
+  //   user: "user",
+  //   pass: "p@/ssword",
+  //   host: "localhost",
+  //   port: 6379,
+  //   db: "0",
+  //   params: { ssl: true },
+  // }
+}
+```
+
+Prefer an exception? `parseDsnOrThrow()` returns the value directly and throws an `Error` when the DSN is invalid.
+
+```typescript
+import { parseDsnOrThrow } from "@httpx/dsn-parser";
+
+const { host, port } = parseDsnOrThrow("redis://localhost:6379");
+```
+
+## Why not `new URL()`
+
+`URL` expects the special characters of a password to be encoded, and generated passwords often contain a `/`:
+
+```bash
+openssl rand 60 | openssl base64 -A
+# YFUXIG9INIK7dFyE9aXtxLmjmnYL0zv6YluBJJbC6alKIBema/MwEGy3VUpx0oLAvWHUFGFMagAdLxrB
+```
+
+This parser accepts the DSN as it is. It also converts the port and the parameters to the right type.
+
+## What is parsed
+
+Only the **driver** and the **host** are required. Everything else is optional, and missing parts are left out of the result. There are no default values: the parser won't guess that MySQL uses the port 3306.
+
+| Property | Type                                           |
+| -------- | ---------------------------------------------- |
+| `driver` | `string`                                       |
+| `host`   | `string`                                       |
+| `user`   | `string?`                                      |
+| `pass`   | `string?`                                      |
+| `port`   | `number?`                                      |
+| `db`     | `string?`                                      |
+| `params` | `Record<string, number \| string \| boolean>?` |
+
+### Query parameters
+
+`true` and `false` become booleans and numeric values become numbers. A parameter without a value is `true`. Arrays and nested values aren't supported.
+
+```typescript
+import { parseDsnOrThrow } from "@httpx/dsn-parser";
+
+const { params } = parseDsnOrThrow("redis://host?index=1&compress=false&ssl");
+// { index: 1, compress: false, ssl: true }
+```
+
+## Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `lowercaseDriver` | `false` | Return the driver in lowercase. |
+| `overrides` | none | Force some values. Use `undefined` to remove one. |
+
+```typescript
+import { parseDsnOrThrow } from "@httpx/dsn-parser";
+
+const dsn = parseDsnOrThrow("mySql://localhost:6379/db", {
+  lowercaseDriver: true,
+  overrides: { db: "db3", port: undefined },
+});
+// { driver: "mysql", host: "localhost", db: "db3" }
+```
+
+## Errors
+
+When `success` is `false`, the result has a `reason` you can rely on, and a `message` that is safe to log.
+
+| Reason             | Message                                              |
+| ------------------ | ---------------------------------------------------- |
+| `PARSE_ERROR`      | Cannot parse DSN                                     |
+| `INVALID_ARGUMENT` | DSN must be a string                                 |
+| `EMPTY_DSN`        | DSN cannot be empty                                  |
+| `INVALID_PORT`     | Invalid port: 65636 (it must be between 1 and 65535) |
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/dsn-parser/.size-limit.ts)
+
+| Scenario (esm)                                 | Size (compressed) |
+| ---------------------------------------------- | ----------------: |
+| `import { parseDsn } from '@httpx/dsn-parser'` |            ~ 750B |

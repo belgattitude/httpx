@@ -1,0 +1,81 @@
+---
+title: "@httpx/md5"
+description: MD5 for small strings, synchronous on every runtime and native on Node.js and Bun.
+---
+
+<PackageLinks name="md5" />
+
+```npm
+npm install @httpx/md5
+```
+
+```typescript
+import { md5 } from "@httpx/md5";
+
+md5("Hello: 🌍🚀✨🦄"); // "8f11a08695d43b4f737a9706dffbf208"
+```
+
+The result is the same as with Node's `crypto`, Unicode included.
+
+<Callout type="warn">
+
+MD5 isn't secure: two inputs with the same hash can be made on purpose. Use it to match existing hashes or for checksums. For new projects, [xxHash64](/hash) is a better fit.
+
+</Callout>
+
+## Implementations
+
+| Runtime             | Implementation             |
+| ------------------- | -------------------------- |
+| Node.js, Bun, Deno  | the native `crypto` module |
+| Browsers and others | JavaScript, about 1.2 kB   |
+
+The right one is selected by the exports of the package. To force one, import `@httpx/md5/nodejs` or `@httpx/md5/ecmascript`.
+
+## Performance
+
+The package targets short strings, up to about 8 kB, and many of them.
+
+<BenchChart
+  title="10,000 strings of 690 characters"
+  unit="iterations/s, higher is better"
+  panels={[
+    {
+      title: "Node.js, Unicode",
+      rows: [
+        ["@httpx/md5, native", 22.4828],
+        ["hash-wasm", 17.6759],
+        ["spark-md5", 5.9537],
+        ["@httpx/md5, JavaScript", 5.5168],
+        ["md5", 2.5922],
+      ],
+    },
+    {
+      title: "Node.js, ASCII",
+      rows: [
+        ["hash-wasm", 31.665],
+        ["@httpx/md5, native", 31.0056],
+        ["spark-md5", 19.5659],
+        ["@httpx/md5, JavaScript", 18.5922],
+        ["md5", 3.1793],
+      ],
+    },
+  ]}
+/>
+
+- **[md5](https://www.npmjs.com/package/md5)** is the most popular package. It's slower and larger.
+- **[spark-md5](https://www.npmjs.com/package/spark-md5)** has the same speed in JavaScript, and never uses the native module.
+- **[hash-wasm](https://www.npmjs.com/package/hash-wasm)** is fast but asynchronous, and WebAssembly isn't easy to set up on every edge runtime.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/md5/.size-limit.ts)
+
+| Scenario (esm)                     | Size (brotli) |
+| ---------------------------------- | ------------: |
+| `import { md5 } from '@httpx/md5'` |       ~ 1200B |
+
+## Credits
+
+- The [spark-md5](https://github.com/satazor/js-spark-md5) on which most functions have been ported from.
+- Joseph Myers for the [underlying approach](http://www.myersdaily.org/joseph/javascript/md5-text.html).
