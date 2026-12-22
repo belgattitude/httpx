@@ -115,6 +115,21 @@ describe("XXHash64 (wasm inline)", () => {
     );
   });
 
+  it("should match with a non-ascii character at every position", () => {
+    const mismatches: string[] = [];
+    for (let length = 1; length <= 40; length++) {
+      for (let pos = 0; pos < length; pos++) {
+        for (const char of ["\u0080", "é", "漢", "\uD83D"]) {
+          const input = "a".repeat(pos) + char + "b".repeat(length - pos - 1);
+          if (hasher.toBigint(input) !== wasm.toBigint(input)) {
+            mismatches.push(input);
+          }
+        }
+      }
+    }
+    expect(mismatches).toStrictEqual([]);
+  });
+
   describe("seeds and options", () => {
     it("should use the provided defaultSeed when none is passed", () => {
       const seed = 2n ** 40n + 42n;

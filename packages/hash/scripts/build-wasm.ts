@@ -14,10 +14,26 @@ const outFile = path.join(packageDir, "src/xxhash-wasm-inline/xxh64-base64.ts");
 const wat = await readFile(path.join(packageDir, "wasm/xxh64.wat"), "utf8");
 const module = binaryen.parseText(wat);
 module.setFeatures(binaryen.Features.MVP);
-// Same as -O3: inlines the helper functions
+// -O3 replaces the globals by their value: 60% bigger and not faster. These
+// passes inline the functions without doing it.
 binaryen.setOptimizeLevel(3);
 binaryen.setShrinkLevel(0);
-module.optimize();
+binaryen.setFlexibleInlineMaxSize(200);
+module.runPasses([
+  "inlining",
+  "remove-unused-module-elements",
+  "optimize-instructions",
+  "simplify-locals",
+  "vacuum",
+  "coalesce-locals",
+  "merge-blocks",
+  "simplify-locals",
+  "vacuum",
+  "reorder-locals",
+  "remove-unused-names",
+  "remove-unused-brs",
+  "vacuum",
+]);
 if (!module.validate()) {
   throw new Error("Invalid wasm module");
 }
