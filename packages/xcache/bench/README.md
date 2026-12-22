@@ -9,6 +9,9 @@ pnpm install
 cd packages/xcache
 pnpm build
 pnpm bench
+pnpm bench-bun
+# as in the readme: always show the results, without repeating them for the hono-v4 project
+pnpm bench --reporter=default '--project=!hono-v4*'
 ```
 
 ### Report
