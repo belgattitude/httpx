@@ -21,6 +21,11 @@ describe(`xxHash64`, () => {
           xxhash64.toSigned64(v);
         }
       }),
+      bench(`toSafeInteger`, () => {
+        for (const v of seeds.smallStrings) {
+          xxhash64.toSafeInteger(v);
+        }
+      }),
       benchOptions
     );
   });

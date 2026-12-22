@@ -12,7 +12,7 @@ $ pnpm add @httpx/hash
 
 ## Features
 
-- 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint or a signed 64-bit integer.
+- 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint, a signed 64-bit integer or a [safe integer](#tosafeintegerinput-options).
 - ⚡&nbsp; Chooses the [fastest implementation for each platform](#choose-an-implementation): wasm, native (bun) or pure js.
 - 🪶&nbsp; Synchronous and without dependencies.
 - 📐&nbsp; Lightweight (starts at [~1.1kB](#bundle-size))
@@ -28,6 +28,7 @@ const xxHash64 = createXXHash64();
 
 xxHash64.toBigint("some input string"); // 64-bit unsigned integer
 xxHash64.toSigned64("some input string"); // 64-bit signed integer
+xxHash64.toSafeInteger("some input string"); // 53-bit number, more collisions
 ```
 
 ## Documentation
@@ -84,6 +85,32 @@ Return the hash of a string as a 64-bit unsigned integer, the way it's usually w
 #### toSigned64(input, options?)
 
 Return the same 64 bits as a signed integer. Use it to store the hash in databases without unsigned 64-bit integers, such as the `bigint` column of SQL Server. It's the same as `BigInt.asIntN(64, xxHash64.toBigint(input))`.
+
+#### toSafeInteger(input, options?)
+
+Return the low 53 bits of the hash as a number, between `0` and `Number.MAX_SAFE_INTEGER`. Unlike a bigint, it can be serialized in JSON. It's the same as `Number(BigInt.asUintN(53, xxHash64.toBigint(input)))`, or `hash & 9007199254740991` in SQL.
+
+> [!WARNING]
+> With 11 bits less, collisions are 2048 times more likely than with `toBigint()` or `toSigned64()`: check that it suits your use case.
+
+Chances that at least 2 different strings have the same hash:
+
+| Different strings | `toSafeInteger()` (53 bits) | `toBigint()`, `toSigned64()` (64 bits) |
+| --- | --: | --: |
+| 100,000 | 1 in 1.8 million | 1 in 3.7 billion |
+| 1 million | 1 in 18,000 | 1 in 37 million |
+| 10 million | 0.55% | 1 in 370,000 |
+| 100 million | 43% | 0.03% |
+
+What to use:
+
+| Use case | Recommended |
+| --- | --- |
+| Sharding, bucketing, sampling | `toSafeInteger()`: collisions are harmless |
+| Cache keys, change detection, up to a few million strings | `toSafeInteger()`. If a wrong match matters, also compare the original string |
+| Tens of millions of strings or more | `toBigint()` or `toSigned64()` |
+| Unique ids, deduplication: a collision would corrupt data | `toBigint()` or `toSigned64()`, and compare the original string on a match |
+| Passwords, signatures, untrusted input | None of them: xxHash isn't cryptographic, collisions can be crafted on purpose |
 
 #### Seed
 

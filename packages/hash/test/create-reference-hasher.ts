@@ -11,6 +11,8 @@ export const createReferenceHasher = async () => {
     toBigint,
     toSigned64: (input: string, options?: XXHash64Options): bigint =>
       BigInt.asIntN(64, toBigint(input, options)),
+    toSafeInteger: (input: string, options?: XXHash64Options): number =>
+      Number(BigInt.asUintN(53, toBigint(input, options))),
   };
 };
 
