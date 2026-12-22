@@ -1,7 +1,7 @@
 /**
  * Compile wasm/xxh64.wat to:
  *
- * - src/xxhash-wasm-inline/xxh64.wasm: imported in Cloudflare Workers
+ * - src/xxhash-wasm-inline/xxh64.wasm: imported in Cloudflare Workers and Vercel Edge
  * - src/xxhash-wasm-inline/xxh64-base64.ts: inlined everywhere else
  *
  * Use `--check` to verify that the generated files are up to date.
