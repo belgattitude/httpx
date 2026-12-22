@@ -110,6 +110,46 @@ xcache.getEntryInfo({ key: ["/api/products", { id: "1" }] }); // hono entry info
 
 The `origin` param is also available on `runAsync()`, `runAsyncEntry()` and `getEntryInfo()` for other integrations.
 
+## Tags
+
+Cached responses can be tagged like any other entry (see [tags](/xcache#tags)), and invalidated with the underlying `cache`:
+
+```typescript
+import { defineCacheTags, type InferCacheTag } from "@httpx/xcache";
+import { createHonoXCache } from "@httpx/xcache/hono";
+import { Hono } from "hono";
+
+const tags = defineCacheTags({
+  products: true,
+  product: (id: string) => id,
+});
+
+const xcache = createHonoXCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 500, defaultTTL: 60_000 },
+});
+
+const app = new Hono();
+
+app.get("/api/products/:id", (c) => {
+  const id = c.req.param("id");
+  return xcache.json(c, {
+    key: ["/api/products", { id }],
+    fn: () => fetchProduct(id),
+    tags: [tags.products, tags.product(id)],
+  });
+});
+
+app.put("/api/products/:id", async (c) => {
+  const id = c.req.param("id");
+  await updateProduct(id, await c.req.json());
+  xcache.cache.invalidateTags(tags.product(id));
+  return c.body(null, 204);
+});
+```
+
+- With an existing instance, `createHonoXCache({ cache })` infers the type of the tags from the cache. Invalidating a tag removes its entries whether they were created by the helper or by `cache.runAsync()`.
+- Only the server cache is invalidated: with a [Cache-Control](#cache-control) header, clients may keep their copy until it expires.
+
 ## Cache-Control
 
 By default no `Cache-Control` header is sent: a server memory cache shouldn't make browsers or CDNs cache data that might be private. Use the `cacheControl` option, globally or per call:

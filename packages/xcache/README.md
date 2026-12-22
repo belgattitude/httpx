@@ -363,10 +363,63 @@ xMemCache.invalidateTags(tags.user(1));
 xMemCache.invalidateTags("usr:1"); // ❌ type error
 ```
 
-- Tags are still plain strings (no runtime check): matching literals like `"user:1"` are accepted too.
-- `createCacheFn<AppTag>()` and `createHonoXCache<AppTag>()` are typed the same way. With `createHonoXCache({ cache })`, the type is inferred from the instance.
-- A typed cache isn't assignable to `XMemCache` (accepting any tag): use `XMemCache<AppTag>`, or a generic, in functions receiving it.
+| Definition | Tag | Type |
+| --- | --- | --- |
+| `users: true` | `tags.users` → `"users"` | `"users"` |
+| `user: (id: number) => id` | `tags.user(1)` → `"user:1"` | `` `user:${number}` `` |
+| `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
+| `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
+
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
 - When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
+
+#### Split the definitions
+
+Tags can be defined next to each feature, and merged for the cache. Names must be unique, as they are the tags:
+
+```typescript
+const userTags = defineCacheTags({ users: true, user: (id: number) => id });
+const orgTags = defineCacheTags({ org: (slug: string) => slug });
+
+const tags = { ...userTags, ...orgTags };
+
+const xMemCache = new XMemCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+```
+
+To adopt typed tags progressively, allow the existing ones in the union: ``XMemCache<AppTag | `legacy:${string}`>``.
+
+#### Pass a typed cache to a function
+
+A typed cache isn't assignable to `XMemCache`, as it doesn't accept any tag. Use its type, a generic, or only the methods needed:
+
+```typescript
+// a given type of tags
+const onUserUpdated = (cache: XMemCache<AppTag>, id: number) =>
+  cache.invalidateTags(tags.user(id));
+
+// any type of tags
+const purge = <TTag extends string>(cache: XMemCache<TTag>, tag: TTag) =>
+  cache.invalidateTags(tag);
+
+// read only: accepts all the caches
+const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
+  cache.getStats().totals;
+```
+
+#### Tags received from another process
+
+Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+
+```typescript
+const onMessage = (message: string) => {
+  const received = JSON.parse(message) as AppTag[];
+  xMemCache.invalidateTags(received);
+};
+```
 
 ## Delete entries
 
@@ -692,6 +745,46 @@ xcache.getEntryInfo({ key: ["/api/products", { id: "1" }] }); // hono entry info
 ```
 
 The `origin` param is also available on `runAsync()`, `runAsyncEntry()` and `getEntryInfo()` for other integrations.
+
+### Tags with hono
+
+Cached responses can be tagged like any other entry (see [tags](#tags)), and invalidated with the underlying `cache`:
+
+```typescript
+import { defineCacheTags, type InferCacheTag } from "@httpx/xcache";
+import { createHonoXCache } from "@httpx/xcache/hono";
+import { Hono } from "hono";
+
+const tags = defineCacheTags({
+  products: true,
+  product: (id: string) => id,
+});
+
+const xcache = createHonoXCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 500, defaultTTL: 60_000 },
+});
+
+const app = new Hono();
+
+app.get("/api/products/:id", (c) => {
+  const id = c.req.param("id");
+  return xcache.json(c, {
+    key: ["/api/products", { id }],
+    fn: () => fetchProduct(id),
+    tags: [tags.products, tags.product(id)],
+  });
+});
+
+app.put("/api/products/:id", async (c) => {
+  const id = c.req.param("id");
+  await updateProduct(id, await c.req.json());
+  xcache.cache.invalidateTags(tags.product(id));
+  return c.body(null, 204);
+});
+```
+
+- With an existing instance, `createHonoXCache({ cache })` infers the type of the tags from the cache. Invalidating a tag removes its entries whether they were created by the helper or by `cache.runAsync()`.
+- Only the server cache is invalidated: with a [Cache-Control](#cache-control) header, clients may keep their copy until it expires.
 
 ### Cache-Control
 

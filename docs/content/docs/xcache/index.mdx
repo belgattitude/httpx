@@ -24,6 +24,7 @@ description: "In-memory cache for async functions, with optional compression, st
 
 - 🗝️&nbsp; Stable cache keys from any serializable params ([@httpx/stable-hash](https://github.com/belgattitude/httpx/tree/main/packages/stable-hash)).
 - 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson or devalue serializers.
+- 🏷️&nbsp; [Tags](/xcache#tags) to invalidate related entries at once, optionally [typed](/xcache#typed-tags).
 - 📊&nbsp; [Statistics](/xcache#statistics), [enable / disable](#enable--disable) globally or per call.
 - 🔥&nbsp; [Hono](/xcache/hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 📐&nbsp; Lightweight (starts at [~1.7kB](/xcache#bundle-size)).
@@ -251,7 +252,23 @@ Disabling the cache for a call doesn't remove an existing entry, use `forceReval
 
 ## Tags
 
-Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. A function executing while one of its tags is invalidated returns its result, but doesn't store it.
+Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. It's useful when a mutation affects several cached keys (ie: a user and the lists containing it):
+
+```typescript
+await xMemCache.runAsync({
+  key: ["/api/user", { id: 1 }],
+  fn: () => fetchUser(1),
+  // or a function receiving the result: (user) => [`org:${user.orgId}`]
+  tags: ["users", "user:1"],
+});
+
+xMemCache.invalidateTags("user:1"); // number of removed entries
+xMemCache.invalidateTags(["users", "orgs"]); // entries having at least one
+xMemCache.getTags(); // tags in use: [{ tag: "users", items: 5 }, ...]
+```
+
+- A function executing while one of its tags is invalidated returns its result, but doesn't store it (it may be stale).
+- Tags are shared by all the namespaces, and local to the `XMemCache` instance (and process).
 
 ### Typed tags
 
@@ -283,10 +300,63 @@ xMemCache.invalidateTags(tags.user(1));
 xMemCache.invalidateTags("usr:1"); // ❌ type error
 ```
 
-- Tags are still plain strings (no runtime check): matching literals like `"user:1"` are accepted too.
-- `createCacheFn<AppTag>()` and `createHonoXCache<AppTag>()` are typed the same way. With `createHonoXCache({ cache })`, the type is inferred from the instance.
-- A typed cache isn't assignable to `XMemCache` (accepting any tag): use `XMemCache<AppTag>`, or a generic, in functions receiving it.
+| Definition | Tag | Type |
+| --- | --- | --- |
+| `users: true` | `tags.users` → `"users"` | `"users"` |
+| `user: (id: number) => id` | `tags.user(1)` → `"user:1"` | `` `user:${number}` `` |
+| `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
+| `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
+
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
 - When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
+
+#### Split the definitions
+
+Tags can be defined next to each feature, and merged for the cache. Names must be unique, as they are the tags:
+
+```typescript
+const userTags = defineCacheTags({ users: true, user: (id: number) => id });
+const orgTags = defineCacheTags({ org: (slug: string) => slug });
+
+const tags = { ...userTags, ...orgTags };
+
+const xMemCache = new XMemCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+```
+
+To adopt typed tags progressively, allow the existing ones in the union: ``XMemCache<AppTag | `legacy:${string}`>``.
+
+#### Pass a typed cache to a function
+
+A typed cache isn't assignable to `XMemCache`, as it doesn't accept any tag. Use its type, a generic, or only the methods needed:
+
+```typescript
+// a given type of tags
+const onUserUpdated = (cache: XMemCache<AppTag>, id: number) =>
+  cache.invalidateTags(tags.user(id));
+
+// any type of tags
+const purge = <TTag extends string>(cache: XMemCache<TTag>, tag: TTag) =>
+  cache.invalidateTags(tag);
+
+// read only: accepts all the caches
+const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
+  cache.getStats().totals;
+```
+
+#### Tags received from another process
+
+Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+
+```typescript
+const onMessage = (message: string) => {
+  const received = JSON.parse(message) as AppTag[];
+  xMemCache.invalidateTags(received);
+};
+```
 
 ## Statistics
 
