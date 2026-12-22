@@ -150,6 +150,7 @@ export class FlatTreeWsMapper<
 
   /**
    * Will convert a tree of nodes to a flat tree.
+   * @throws If a node reference or ID is repeated, or an ID is invalid.
    */
   fromTreeNodesOrThrow = <TId extends string = string>(
     treeNodes: TreeNode<TValue, TId>[],
@@ -157,19 +158,14 @@ export class FlatTreeWsMapper<
       method: "breadth-first"; // | 'depth-first';
     }
   ): FlatTreeWsMap<TValue, TKey> => {
-    const result: TreeNode<TValue, TId>[] = [];
-    const queue: TreeNode<TValue, TId>[] = [...treeNodes];
-    let node = queue.shift();
-    while (node !== undefined) {
-      result.push(node);
-      for (const child of node.children ?? []) {
-        queue.push(child);
-      }
-      node = queue.shift();
-    }
-    const map = new Map() as FlatTreeWsMap<TValue, TKey>;
+    const queue: TreeNode<TValue, TId>[] = [];
+    const seen = new WeakSet<TreeNode<TValue, TId>>();
+    const map: FlatTreeWsMap<TValue, TKey> = new Map();
     const { parsedErrorMsg, issues } = flatTreeWsMapperErrors.fromTreeNodes;
-    for (const node of result) {
+    const enqueue = (node: TreeNode<TValue, TId>) => {
+      if (seen.has(node)) {
+        throw new Error(`${parsedErrorMsg} (${issues.DUPLICATE_KEY})`);
+      }
       const key = node.id as unknown as TKey;
       if (typeof key !== "string" && typeof key !== "number") {
         throw new TypeError(
@@ -181,7 +177,18 @@ export class FlatTreeWsMapper<
           `${parsedErrorMsg} (${issues.DUPLICATE_KEY}: '${key}' of type ${typeof key}')`
         );
       }
+      seen.add(node);
       map.set(key, node.value as TValue);
+      queue.push(node);
+    };
+
+    for (const node of treeNodes) {
+      enqueue(node);
+    }
+    for (const node of queue) {
+      for (const child of node.children ?? []) {
+        enqueue(child);
+      }
     }
     return map;
   };
