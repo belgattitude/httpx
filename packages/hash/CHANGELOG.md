@@ -1,5 +1,13 @@
 # @httpx/hash
 
+## 0.7.0
+
+### Minor Changes
+
+- [#3041](https://github.com/belgattitude/httpx/pull/3041) [`5549dd3`](https://github.com/belgattitude/httpx/commit/5549dd3295f0c522fac20dd36f68f1a234769e04) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the `xxhash-wasm` peer dependency. `@httpx/hash/xxhash-wasm` is deprecated and now uses the implementation of `@httpx/hash/xxhash`: `await createXXHash64()` works as before and gives the same hashes. Its `getXXHashAPI` function and `XXHash64` class are removed (`XXHash64` remains as a type), use `createXXHash64()` instead.
+  
+  See [UPGRADE.md](https://github.com/belgattitude/httpx/blob/main/packages/hash/UPGRADE.md) for the migration.
+
 ## 0.6.0
 
 ### Minor Changes

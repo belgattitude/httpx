@@ -1,5 +1,11 @@
 # @httpx/compress
 
+## 0.6.2
+
+### Patch Changes
+
+- [#3042](https://github.com/belgattitude/httpx/pull/3042) [`3b66682`](https://github.com/belgattitude/httpx/commit/3b66682d8c57f01748c56248908d5bd6e4f537b3) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix the memory used by `ZstdCompressor` with high levels: node wasn't given the size of the input, and level 22 could allocate several GB for a small string on node 22. It's also faster, and the compressed data remains compatible.
+
 ## 0.6.1
 
 ### Patch Changes
