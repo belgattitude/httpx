@@ -17,7 +17,7 @@ const config = [
     name: "import xxhash-wasm-inline (ESM)",
     path: ["dist/xxhash-wasm-inline/index.js"],
     import: "{ createXXHash64 }",
-    limit: "950B",
+    limit: "1900B",
   },
 ] satisfies SizeLimitConfig;
 

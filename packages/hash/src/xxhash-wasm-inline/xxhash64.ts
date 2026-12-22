@@ -6,7 +6,7 @@ import type { SignedInt64 } from "../utils/bigint-to-signed-int64";
 import type { Xxh64 } from "./create-xxh64";
 
 /**
- * XXHash64 hasher in WebAssembly, synchronous and without dependencies.
+ * XXHash64 hasher, synchronous and without dependencies.
  *
  * @see createXXHash64
  */

@@ -4,7 +4,7 @@
  */
 import type { XXHash64DefaultOptions } from "../types/xxhash.type";
 import type { Xxh64 } from "./create-xxh64";
-import { getInlineXxh64 } from "./get-inline-xxh64";
+import { getXxh64 } from "./get-xxh64";
 import { XXHash64 } from "./xxhash64";
 
 export type {
@@ -32,6 +32,6 @@ const isNativeSupported = (): boolean =>
 
 export const createXXHash64 = (options?: XXHash64DefaultOptions): XXHash64 => {
   // checked once
-  xxh64 ??= isNativeSupported() ? Bun.hash.xxHash64 : getInlineXxh64();
+  xxh64 ??= isNativeSupported() ? Bun.hash.xxHash64 : getXxh64();
   return new XXHash64(xxh64, options);
 };
