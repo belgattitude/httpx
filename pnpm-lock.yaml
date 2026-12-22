@@ -1055,6 +1055,9 @@ importers:
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
+      binaryen:
+        specifier: 132.0.0
+        version: 132.0.0
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
@@ -5484,6 +5487,10 @@ packages:
   baseline-browser-mapping@2.11.45:
     resolution: {integrity: sha512-R5ZKK4XQlDbTsKshbb+nPlltZ6aeb25GmJZR2Jpz1D/9tliSojiADeioWrE2EAfApJ3JDXSWjeE/Gl0cMd2LAQ==}
     engines: {node: '>=6.0.0'}
+    hasBin: true
+
+  binaryen@132.0.0:
+    resolution: {integrity: sha512-aPlz/uE87Tw85b9JHd+aYSYnw+KCz6yW31AiLFCW2NwOq12vJ/LBDLxv5kfeiZCtoNKIFu4yQ81AlfF/7pednA==}
     hasBin: true
 
   body-parser@2.4.0:
@@ -12693,6 +12700,8 @@ snapshots:
   balanced-match@4.0.4: {}
 
   baseline-browser-mapping@2.11.45: {}
+
+  binaryen@132.0.0: {}
 
   body-parser@2.4.0(supports-color@10.2.2):
     dependencies:

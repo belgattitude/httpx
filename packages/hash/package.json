@@ -39,6 +39,21 @@
       "types": "./dist/xxhash-wasm/index.d.ts",
       "default": "./dist/xxhash-wasm/index.js"
     },
+    "./xxhash": {
+      "workerd": {
+        "httpx-monorepo-source": "./src/xxhash/index.workerd.ts",
+        "types": "./dist/xxhash/index.workerd.d.ts",
+        "default": "./dist/xxhash/index.workerd.js"
+      },
+      "bun": {
+        "httpx-monorepo-source": "./src/xxhash/index.bun.ts",
+        "types": "./dist/xxhash/index.bun.d.ts",
+        "default": "./dist/xxhash/index.bun.js"
+      },
+      "httpx-monorepo-source": "./src/xxhash/index.ts",
+      "types": "./dist/xxhash/index.d.ts",
+      "default": "./dist/xxhash/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -46,11 +61,13 @@
     "bench-bun": "dx-bench --runtime=bun",
     "bench-codspeed": "dx-bench-codspeed",
     "bench-watch": "dx-bench --watch",
-    "build": "pnpm run clean && dx-build",
+    "build": "pnpm run check-wasm && pnpm run clean && dx-build",
     "build-release": "pnpm run build",
+    "build-wasm": "node ./scripts/build-wasm.ts",
     "check-dist": "es-check es2022 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
+    "check-wasm": "node ./scripts/build-wasm.ts --check",
     "ci-coverage-upload": "../../.github/scripts/download/codecov -F httpx-hash-unit --dir ./coverage",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
     "dev": "dx-build --watch",
@@ -62,9 +79,10 @@
     "test": "vitest run",
     "test-unit": "vitest run",
     "test-unit-browser": "vitest run --browser",
-    "test-unit-bun": "bun --bun run vitest run",
-    "test-unit-cloudflare-disabled": "vitest run --config ./vitest.cloudflare.config.ts",
+    "test-unit-bun": "bun --bun run vitest run --config ./vitest.bun.config.ts",
+    "test-unit-cloudflare": "vitest run --config ./vitest.cloudflare.config.ts",
     "test-unit-coverage": "vitest run --coverage",
+    "test-unit-deno": "deno run test-unit",
     "test-unit-edge": "vitest run --environment edge-runtime",
     "test-unit-watch": "vitest --ui --api 4515",
     "typecheck": "dx-typecheck --project tsconfig.json --noEmit",
@@ -78,6 +96,7 @@
     "@size-limit/file": "14.3.0",
     "@size-limit/webpack": "14.3.0",
     "@types/lodash-es": "4.17.12",
+    "binaryen": "132.0.0",
     "browserslist": "4.29.6",
     "es-check": "9.9.2",
     "esbuild": "0.28.2",
@@ -102,6 +121,6 @@
     }
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.18.0"
   }
 }

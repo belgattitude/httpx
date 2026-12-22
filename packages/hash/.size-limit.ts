@@ -13,6 +13,12 @@ const config = [
     import: "{ createXXHash64 }",
     limit: "905B",
   },
+  {
+    name: "import xxhash (ESM)",
+    path: ["dist/xxhash/index.js"],
+    import: "{ createXXHash64 }",
+    limit: "1800B",
+  },
 ] satisfies SizeLimitConfig;
 
 export default config;

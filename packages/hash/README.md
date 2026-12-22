@@ -1,6 +1,6 @@
 # @httpx/hash
 
-[![npm](https://img.shields.io/npm/v/@httpx/hash?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/hash) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-hash-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Fhash) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=20%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browser&message=%3E96%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/hash?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/hash) [![license](https://img.shields.io/npm/l/@httpx/hash?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/@httpx/hash?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/hash) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-hash-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Fhash) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=22.18%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browser&message=%3E96%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/hash?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/hash) [![license](https://img.shields.io/npm/l/@httpx/hash?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
 
 ## Install
 
@@ -12,95 +12,152 @@ $ pnpm add @httpx/hash
 
 ## Features
 
-- 🖖&nbsp; Provides xxhash64 implementation at the moment.
-- 🚀&nbsp; Choice of a wasm or a pure js (synchronous, no dependencies) implementation of xxhash64.
-- 📐&nbsp; Lightweight (starts at [~780B](#bundle-size))
-- 🛡️&nbsp; Tested on [node 20-24, bun, browser, cloudflare workers and runtime/edge](#compatibility).
+- 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint or a signed 64-bit integer.
+- ⚡&nbsp; Chooses the [fastest implementation for each platform](#choose-an-implementation): wasm, native (bun) or pure js.
+- 🪶&nbsp; Synchronous and without dependencies.
+- 📐&nbsp; Lightweight (starts at [~1.1kB](#bundle-size))
+- 🛡️&nbsp; Tested on [node 22-26, bun, deno, browser, cloudflare workers and runtime/edge](#compatibility).
 - 🗝️&nbsp; Available in ESM.
+
+## Quickstart
+
+```typescript
+import { createXXHash64 } from "@httpx/hash/xxhash";
+
+const xxHash64 = createXXHash64();
+
+xxHash64.toBigint("some input string"); // 64-bit unsigned integer
+xxHash64.toSigned64("some input string"); // 64-bit signed integer
+```
 
 ## Documentation
 
-### XXHash64 (wasm)
+[xxHash](https://github.com/Cyan4973/xxHash) is a very fast hash algorithm with few collisions. Its 64-bit variant, xxHash64, suits checksums, hash tables, cache and database keys.
 
-The [XXHash](https://github.com/Cyan4973/xxHash) is a very fast non-cryptographic hash algorithm that offers a low collision rate.
+> [!WARNING]
+> xxHash isn't cryptographic: don't use it for passwords, signatures or anything related to security.
 
-The XXHash64 variant produces a 64-bit hash suitable for checksums, hash tables and databases.
+It passes the [SMHasher](https://github.com/rurban/smhasher) quality tests, but not all the [SMHasher3](https://gitlab.com/fwojcik/smhasher3/-/blob/main/results/README.md#passing-hashes) ones.
 
-- [x] Extremely fast.
-- [x] Low collision rate.
-- [x] 64-bit output (bigint, signed64).
-- [x] Passes [SMHasher](https://github.com/rurban/smhasher) tests.
-- [ ] Doesn't fully pass [SMHasher3](https://gitlab.com/fwojcik/smhasher3) tests
+### Choose an implementation
 
-> Check [SMHasher](https://github.com/rurban/smhasher) and [SMHasher3](https://gitlab.com/fwojcik/smhasher3/-/blob/main/results/README.md#passing-hashes) for more details about quality of hash functions.
+Import `@httpx/hash/xxhash`: the most performant implementation is chosen automatically for your platform, there's nothing to configure.
 
-#### Usage
+| Platform | Condition | Implementation | Size (brotli) |
+| --- | --- | --- | --: |
+| Node, Deno, browsers | `default` | Inlined wasm | ~ 1.8kB |
+| Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
+| Bun < 1.3.0 | `bun` | Inlined wasm | ~ 1.9kB |
+| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.7kB |
+| Where wasm is blocked | `default` | Pure js | ~ 1.8kB |
 
-For most projects, you can benefit from top-level await by creating a file named `xxHash64.ts`. The file will initialize the wasm module and export the hasher instance without async calls in the rest of your code.
+- **Cloudflare Workers** refuse to compile inlined wasm: the module is imported from a file, bundled by Wrangler.
+- **Bun** before 1.3.0 has no native xxHash64, or one giving wrong hashes for some seeds and strings.
+- **Browsers** block wasm when the Content-Security-Policy of the page has no `'wasm-unsafe-eval'` in `script-src`. Hashing still works, in pure js. Add it to get the speed of wasm.
+
+#### Choose your own
+
+In some cases another implementation suits you better. Select it with its own export: the methods and the hashes are the same, only the import changes.
+
+| Export | `createXXHash64()` | Dependency | Choose it for |
+| --- | --- | --- | --- |
+| [`@httpx/hash/xxhash`](#xxhash) | sync | none | The automatic choice, for most projects |
+| [`@httpx/hash/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
+| [`@httpx/hash/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
+
+> In browsers, prefer `xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Keep `xxhash` for long strings or heavy use.
+
+### API
+
+#### createXXHash64(options?)
+
+Create a hasher. Do it once, and reuse it.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultSeed` | `bigint` | `0n` | Seed used when none is given to the methods |
+
+#### toBigint(input, options?)
+
+Return the hash of a string as a 64-bit unsigned integer, the way it's usually written.
+
+#### toSigned64(input, options?)
+
+Return the same 64 bits as a signed integer. Use it to store the hash in databases without unsigned 64-bit integers, such as the `bigint` column of SQL Server. It's the same as `BigInt.asIntN(64, xxHash64.toBigint(input))`.
+
+#### Seed
+
+The same string gives another hash with another seed: use the same one everywhere you compare hashes. Spark uses `42` by default, for example.
 
 ```typescript
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+const xxHash64 = createXXHash64({ defaultSeed: 42n });
 
-// Notice the top-level await as wasm loading is async.
-const xxHash64 = await createXXHash64({
-  // Optionally provide a seed (default is 0n)
-  // For example, Spark uses 42 as a default seed
-  defaultSeed: 0n,
-});
+xxHash64.toBigint("some input string"); // seed: 42n
+xxHash64.toBigint("some input string", { seed: 0n }); // for a single call
 ```
 
-Use it as follows:
+### xxhash
+
+The [automatic choice](#choose-an-implementation). Where wasm is used, the module takes 529 bytes and is inlined in the javascript: there's no file to load and no `await`. Only Cloudflare Workers import it from a file.
 
 ```typescript
-import { xxHash64 } from "./xxHash64";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 
-// Javascript Bigint output as 64-bit unsigned integer
-const hashedBigint = xxHash64.toBigint("some input string");
-
-// Javascript Bigint output as 64-bit signed integer
-// Same as `BigInt.asIntN(64, xxHash64.toBigint('some input string'))`
-const hashedSigned64 = xxHash64.toSigned64("some input string");
+const xxHash64 = createXXHash64();
 ```
 
-### XXHash64 (pure js)
+### xxhash-purejs
 
-Same api and same hashes as the wasm version, but synchronous and without dependencies: no need to install `xxhash-wasm`. It suits environments where wasm isn't available, or short strings such as cache keys.
+Without WebAssembly at all. It's the smallest, and still fast on short strings such as cache keys.
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
 
-// No await
-const xxHash64 = createXXHash64({ defaultSeed: 0n });
-
-const hashedBigint = xxHash64.toBigint("some input string");
-const hashedSigned64 = xxHash64.toSigned64("some input string");
+const xxHash64 = createXXHash64();
 ```
 
-> Prefer the wasm version for long strings: it's about 4x faster at 1k characters and 5x or more from 10k.
+### xxhash-wasm
+
+Based on the [xxhash-wasm](https://github.com/jungomi/xxhash-wasm) package, to install separately:
+
+```bash
+$ pnpm add @httpx/hash xxhash-wasm
+```
+
+Creating the hasher is asynchronous. Do it once in its own file with a top-level await, and the rest of your code stays synchronous:
+
+```typescript
+// xx-hash64.ts
+import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+
+export const xxHash64 = await createXXHash64();
+```
 
 ## Benchmarks
 
-> Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).
->
-> [![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/belgattitude/httpx)
+Time per hash with `toBigint()` on ascii strings, lower is better:
 
-```
- RUN  v4.1.4 /home/sebastien/github/httpx/packages/hash
+| String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm (Node / Bun) | purejs (Node / Bun) |
+| --- | --: | --: | --: | --: |
+| 16 characters | 21 ns | 25 / 26 ns | 43 / 34 ns | 34 / 36 ns |
+| 128 characters | 29 ns | 35 / 35 ns | 52 / 48 ns | 86 / 94 ns |
+| 1,000 characters | 66 ns | 87 / 80 ns | 101 / 92 ns | 337 / 381 ns |
+| 100,000 characters | 4,400 ns | 5,400 / 5,600 ns | 5,900 / 5,400 ns | 38,800 / 49,000 ns |
 
+In a local Cloudflare Worker:
 
- ✓ bench/compare/xxhash.bench.ts > xxHash64 2525ms
-     name                  hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   · toBigint    1,522,043.01  0.0005  8.8832  0.0007  0.0006  0.0010  0.0016  0.0095  ±3.54%   761022
-   · toSigned64  1,242,367.77  0.0006  1.4564  0.0008  0.0007  0.0020  0.0023  0.0152  ±1.13%   621184
+| String length      | xxhash (wasm) |    purejs |
+| ------------------ | ------------: | --------: |
+| 16 characters      |         20 ns |     42 ns |
+| 128 characters     |         76 ns |    140 ns |
+| 1,000 characters   |        122 ns |    374 ns |
+| 100,000 characters |      6,300 ns | 36,500 ns |
 
- BENCH  Summary
+> Measured on Apple silicon with Node 26 and Bun 1.5. See the [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) to run them.
 
-  toBigint - bench/compare/xxhash.bench.ts > xxHash64
-    1.23x faster than toSigned64
+Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).
 
-```
-
-> See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) for details.
+[![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/belgattitude/httpx)
 
 ## Bundle size
 
@@ -109,27 +166,25 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (*) |
-
-(*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.
+| `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
+| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB |
 
 ## Compatibility
 
 | Level | CI | Description |
 | --- | --- | --- |
-| Node | ✅ | CI for 20.x, 22.x, 24.x & 26.x. |
+| Node | ✅ | Node 22.18+. CI for 22.x, 24.x & 26.x. |
 | Browser | ✅ | Tested with latest chrome (vitest/playwright) |
 | Browserslist | ✅ | [> 95%](https://browserslist.dev/?q=ZGVmYXVsdHMsIGNocm9tZSA%2BPSA5NiwgZmlyZWZveCA%2BPSAxMDUsIGVkZ2UgPj0gMTEzLCBzYWZhcmkgPj0gMTUsIGlvcyA%2BPSAxNSwgb3BlcmEgPj0gMTAzLCBub3QgZGVhZA%3D%3D) on 01/2025. [defaults, chrome >= 96, firefox >= 105, edge >= 113, safari >= 15, ios >= 15, opera >= 103, not dead](https://github.com/belgattitude/httpx/blob/main/packages/hash/.browserslistrc) |
 | Edge | ✅ | Ensured on CI with [@vercel/edge-runtime](https://github.com/vercel/edge-runtime). |
 | Bun | ✅ | Tested with latest (at time of writing >= 1.3.3) |
-| Cloudflare | ✅ | Ensured with @cloudflare/vitest-plugin (see [wrangler.toml](https://github.com/belgattitude/httpx/blob/main/devtools/vitest/wrangler.toml) |
+| Deno | ✅ | Tested with latest 2.x |
+| Cloudflare | ✅ | Ensured with @cloudflare/vitest-plugin (see [wrangler.toml](https://github.com/belgattitude/httpx/blob/main/devtools/vitest/wrangler.toml)) |
 | Typescript | ✅ | TS 5.0 + / [are-the-type-wrong](https://github.com/arethetypeswrong/arethetypeswrong.github.io) checks on CI. |
 | ES2022 | ✅ | Dist files checked with [es-check](https://github.com/yowainwright/es-check) |
 | Performance | ✅ | Monitored with [codspeed.io](https://codspeed.io/belgattitude/httpx) |
 
 > For _older_ browsers: most frontend frameworks can transpile the library (ie: [nextjs](https://nextjs.org/docs/app/api-reference/next-config-js/transpilePackages)...)
-
-## Comparison with other libraries
 
 ## Contributors
 

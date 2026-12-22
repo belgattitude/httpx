@@ -26,6 +26,7 @@
     "g:check-dist": "turbo run check-dist --filter='!@examples/*' --filter='!httpx-docs'",
     "g:check-pub": "turbo run check-pub --filter='!@examples/*' --filter='!httpx-docs'",
     "g:check-size": "turbo run check-size --filter='!@examples/*' --filter='!httpx-docs'",
+    "g:check-wasm": "turbo run check-wasm --filter='!@examples/*' --filter='!httpx-docs'",
     "g:ci-coverage-upload": "pnpm -r --if-present --stream run ci-coverage-upload",
     "g:clean": "pnpm clean:global-cache && pnpm -r --parallel --if-present run clean && pnpm clean:turbo",
     "g:docgen": "turbo run docgen --filter='!@examples/*'",

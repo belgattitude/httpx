@@ -117,6 +117,16 @@
       "description": "Removes build outputs, coverage and TypeScript build info",
       "cache": false,
     },
+    "check-wasm": {
+      "description": "Checks that the generated wasm files match their source",
+      "inputs": [
+        "package.json",
+        "wasm/**",
+        "scripts/build-wasm.ts",
+        "src/**/*.wasm",
+        "src/**/*-base64.ts",
+      ],
+    },
     "check-dist": {
       "description": "Checks the built files ES syntax (es-check)",
       "dependsOn": ["build"],
