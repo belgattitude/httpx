@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
@@ -6,9 +6,7 @@ import { performance } from "node:perf_hooks";
 import { runCommand, runPackageBin } from "./run-package-bin.mjs";
 
 /**
- * `bun check` runs the `check` script of the package.json in the working
- * directory instead of the type checker when there's one: it's run from the
- * tmp directory, with absolute paths.
+ * Resolve paths before running Bun from its temporary working directory.
  *
  * @param {string[]} tscArgs
  * @returns {string[]}
@@ -67,9 +65,17 @@ const noSummaryArgs = new Set([
  */
 export const runTypecheck = ({ bun, args }) => {
   if (bun) {
-    runCommand("bun", ["check", ...toBunCheckArgs(args)], {
-      cwd: os.tmpdir(),
-    });
+    const bunArgs = toBunCheckArgs(args);
+    const cwd = mkdtempSync(path.join(os.tmpdir(), "dx-typecheck-"));
+    const cleanup = () => rmSync(cwd, { recursive: true, force: true });
+    try {
+      // Bun looks for a check script in the nearest package.json, including ancestors.
+      writeFileSync(path.join(cwd, "package.json"), "{}", { flag: "wx" });
+      runCommand("bun", ["check", ...bunArgs], { cwd, cleanup });
+    } catch (error) {
+      cleanup();
+      throw error;
+    }
   } else {
     const start = performance.now();
     const summary = !args.some((arg) => noSummaryArgs.has(arg));

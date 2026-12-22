@@ -295,7 +295,7 @@ $ dx-typecheck-bun --project tsconfig.json --noEmit
 
 Every package has a `typecheck-bun` script next to `typecheck`: run them all with `pnpm g:typecheck-bun` (turbo `typecheck-bun` task).
 
-`bun check` runs the `check` script of the package.json in the working directory instead of the type checker when there's one: `dx-typecheck` runs it from the tmp directory, with an absolute `--project` (the current directory by default).
+`bun check` can run a `check` script from the nearest `package.json`. To select the type checker, `dx-typecheck` runs Bun in a private temporary directory with its own script-free `package.json`, and passes an absolute `--project` (the current directory by default).
 
 ## tsdown
 
