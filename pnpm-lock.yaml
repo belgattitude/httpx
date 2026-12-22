@@ -196,7 +196,7 @@ overrides:
   follow-redirects@>=1.16.0 <=1.16.1: 1.16.3
   glob@>=9.0.0 <=14.0.1: 15.0.9
   katex@>=0.11.0 <0.18.2: 0.19.1
-  minimatch@<11.0.1: 11.0.16
+  minimatch@<11.0.1: 11.0.19
   undici@>=7.0.0 <7.30.1: 8.14.1
   zod@<4.6.7: 4.6.7
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
@@ -7227,10 +7227,6 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.16:
-    resolution: {integrity: sha512-+V9YhGJi435QZv1WWajVmqxhr9vRxPvsC0W4T7lV9LUNZsq+dfaVlQfIw7s8g9CPK4AVxEc312B92kspccZ2kg==}
-    engines: {node: 20 || >=22}
-
   minimatch@11.0.19:
     resolution: {integrity: sha512-mHx8Gyft9lAk0XbyadD6B2vGyftTRTTm3ofCxT4sTXaNLxuX9NGhDSmH3NApyIIOdCPeSeifPz7Qju5MhpZiOg==}
     engines: {node: 20 || >=22}
@@ -14173,11 +14169,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.16:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
-      brace-expansion: 5.1.6
-
   minimatch@11.0.19:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
@@ -15352,7 +15343,7 @@ snapshots:
       '@gerrit0/mini-shiki': 3.23.0
       lunr: 2.3.9
       markdown-it: 14.3.4
-      minimatch: 11.0.16
+      minimatch: 11.0.19
       typescript: 7.1.2
       yaml: 2.9.1
 
