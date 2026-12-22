@@ -81,6 +81,38 @@ describe("parseDsn", () => {
     });
   });
 
+  it("uses the last credential separator that leaves a valid host", () => {
+    expect(parseDsn("redis://user:p@ss@host/db?email=a@b/c!")).toStrictEqual({
+      success: true,
+      value: {
+        db: "db",
+        driver: "redis",
+        host: "host",
+        params: { email: "a@b/c!" },
+        pass: "p@ss",
+        user: "user",
+      },
+    });
+  });
+
+  it("rejects malformed input with repeated delimiters", () => {
+    const dsn = `redis://user:p${"@x".repeat(16)}@host/db!`;
+
+    expect(parseDsn(dsn)).toMatchObject({
+      reason: "PARSE_ERROR",
+      success: false,
+    });
+  });
+
+  it("preserves long database names", () => {
+    const db = "a".repeat(4096);
+
+    expect(parseDsn(`redis://host/${db}`)).toStrictEqual({
+      success: true,
+      value: { db, driver: "redis", host: "host" },
+    });
+  });
+
   describe("when a dsn is provided with missing user", () => {
     it("should return the correct parsed params", () => {
       expect(
