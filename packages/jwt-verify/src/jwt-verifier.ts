@@ -304,10 +304,7 @@ export class JwtVerifier {
     const { schema } = options ?? {};
 
     if (schema) {
-      let result = schema["~standard"].validate(payload);
-      if (result instanceof Promise) {
-        result = await result;
-      }
+      const result = await schema["~standard"].validate(payload);
 
       if (result.issues) {
         return fail(new SchemaValidationError());
