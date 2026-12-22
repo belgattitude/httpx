@@ -5,15 +5,20 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "clean": "rimraf ./.next ./out /coverage ./tsconfig.tsbuildinfo",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:upload": "opennextjs-cloudflare upload",
+    "clean": "rimraf ./.next ./.open-next ./out /coverage ./tsconfig.tsbuildinfo",
     "dev": "next dev",
     "format": "dx-oxfmt --write",
     "lint": "next typegen && dx-oxfmt --check --no-error-on-unmatched-pattern && dx-oxlint",
     "lint-fix": "dx-oxlint --fix && dx-oxfmt --write",
-    "start": "sirv ./out --cors --port 8888",
+    "start": "next start --port 8888",
     "typecheck": "next typegen && dx-typecheck --project tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "cn": "0.5.2",
     "fumadocs-core": "17.0.1",
     "fumadocs-mdx": "16.1.4",
@@ -31,9 +36,8 @@
     "@types/react-dom": "19.3.0",
     "postcss": "8.5.35",
     "rimraf": "6.1.5",
-    "sirv": "3.0.2",
-    "sirv-cli": "3.0.1",
     "tailwindcss": "4.3.5",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
   }
 }

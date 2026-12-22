@@ -71,6 +71,9 @@ export default async function Page(props: PageProps<"/[...slug]">) {
   );
 }
 
+// all the pages are known at build time: 404 for the others
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return source.generateParams();
 }

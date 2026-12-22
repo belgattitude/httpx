@@ -23,6 +23,9 @@ export async function GET(
   });
 }
 
+// all the pages are known at build time: 404 for the others
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return source.getPages().map((page) => {
     return { slug: getPageMarkdownUrl(page).segments };

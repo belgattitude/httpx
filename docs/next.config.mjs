@@ -4,7 +4,7 @@ import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
 
-/** Useful when you publish the static export in a different basePath */
+/** Useful when the site is served from a sub path */
 const basePath = process.env.NEXT_BUILD_ENV_BASE_PATH ?? "";
 
 const monorepoRoot = path.resolve(import.meta.dirname, "..");
@@ -18,7 +18,6 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
-  output: "export",
   reactStrictMode: true,
   reactCompiler: true,
   productionBrowserSourceMaps:
@@ -53,6 +52,7 @@ const nextConfig = {
     },
   },
   images: {
+    // no image optimization service on Cloudflare
     unoptimized: true,
   },
 };
