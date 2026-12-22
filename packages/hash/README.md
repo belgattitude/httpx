@@ -13,7 +13,7 @@ $ pnpm add @httpx/hash
 ## Features
 
 - 🖖&nbsp; Provides xxhash64 implementation at the moment.
-- 🚀&nbsp; Choice of a wasm or a pure js (synchronous, no dependencies) implementation of xxhash64.
+- 🚀&nbsp; Choice of a wasm, an inlined wasm or a pure js (both synchronous, no dependencies) implementation of xxhash64.
 - 📐&nbsp; Lightweight (starts at [~780B](#bundle-size))
 - 🛡️&nbsp; Tested on [node 20-24, bun, browser, cloudflare workers and runtime/edge](#compatibility).
 - 🗝️&nbsp; Available in ESM.
@@ -78,6 +78,48 @@ const hashedSigned64 = xxHash64.toSigned64("some input string");
 
 > Prefer the wasm version for long strings: it's about 4x faster at 1k characters and 5x or more from 10k.
 
+### XXHash64 (wasm inline)
+
+Same api and same hashes, synchronous and without dependencies like the pure js version, with the speed of wasm. The wasm module (786 bytes) is inlined in the javascript: there's no file to load, and `xxhash-wasm` doesn't have to be installed.
+
+```typescript
+import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
+
+// No await
+const xxHash64 = createXXHash64({ defaultSeed: 0n });
+
+const hashedBigint = xxHash64.toBigint("some input string");
+const hashedSigned64 = xxHash64.toSigned64("some input string");
+```
+
+#### What runs on each platform
+
+The import is the same everywhere, the fastest implementation available is selected once, when the first hasher is created:
+
+| Platform | Export condition | Implementation | Size to load (brotli) |
+| --- | --- | --- | --: |
+| Node, Deno, browsers | `default` | Inlined wasm | ~ 1.9kB |
+| Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 2kB |
+| Bun < 1.3.0 | `bun` | Inlined wasm | ~ 2kB |
+| Cloudflare Workers | `default` | Pure js | ~ 1.9kB |
+
+- **Cloudflare Workers** don't allow to compile an inlined wasm module: the pure js version is used instead. The same goes for any runtime refusing to compile it or without WebAssembly.
+- **Bun** before 1.3.0 has no native hash or gives different hashes for some seeds and strings, wasm is used instead.
+- The size is the same whatever is selected, as the wasm module and the pure js version are both included.
+
+#### Speed of each implementation
+
+Time per hash with `toBigint()` on ascii strings, lower is better:
+
+| String length | Native (Bun) | Inlined wasm (Node / Bun) | Pure js (Node / Bun) |
+| --- | --: | --: | --: |
+| 16 characters | 21 ns | 26 / 25 ns | 34 / 36 ns |
+| 128 characters | 29 ns | 42 / 43 ns | 86 / 94 ns |
+| 1,000 characters | 66 ns | 92 / 87 ns | 337 / 381 ns |
+| 100,000 characters | 4.4 µs | 5.6 / 5.6 µs | 39 / 49 µs |
+
+> Measured on Apple silicon with Node 26 and Bun 1.5. The pure js column gives an idea of what to expect in Cloudflare Workers, it wasn't measured there. If you hash long strings in Workers, prefer `@httpx/hash/xxhash-wasm`: it loads a wasm file, which Workers allow.
+
 ## Benchmarks
 
 > Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).
@@ -109,6 +151,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
+| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline'` | ~ 1.9kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (*) |
 
 (*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.
