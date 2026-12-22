@@ -1,5 +1,22 @@
 # @httpx/hash
 
+## 0.6.0
+
+### Minor Changes
+
+- [#3038](https://github.com/belgattitude/httpx/pull/3038) [`1e24c06`](https://github.com/belgattitude/httpx/commit/1e24c062435be2ccabd6344e7d084096c70b1a49) Thanks [@belgattitude](https://github.com/belgattitude)! - Require node >= 22.18.0, node 20 is end-of-life.
+
+- [#3038](https://github.com/belgattitude/httpx/pull/3038) [`1e24c06`](https://github.com/belgattitude/httpx/commit/1e24c062435be2ccabd6344e7d084096c70b1a49) Thanks [@belgattitude](https://github.com/belgattitude)! - Add `import { createXXHash64 } from "@httpx/hash/xxhash"`: the most performant xxHash64 is chosen automatically for the platform. It's wasm (inlined, or from a `.wasm` file in Cloudflare Workers), the native hash in Bun (>= 1.3.0), or pure js where wasm is blocked. The hasher has the same methods and gives the same hashes as the one of `@httpx/hash/xxhash-wasm`, but `createXXHash64()` is synchronous and has no dependencies (~1.8kB).
+  
+  Faster than `@httpx/hash/xxhash-wasm`:
+  
+  | String length      | Node 26 | Bun 1.5 (native) |
+  | ------------------ | ------: | ---------------: |
+  | 16 characters      |    1.8x |             1.7x |
+  | 128 characters     |    1.5x |             1.7x |
+  | 1,000 characters   |   1.25x |            1.45x |
+  | 100,000 characters |   1.05x |            1.25x |
+
 ## 0.5.0
 
 ### Minor Changes
