@@ -1,0 +1,13 @@
+{
+  // Next.js app of the docs, built with OpenNext and deployed by Cloudflare
+  // (Workers Builds). The name must match the one of the Cloudflare project.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "httpx",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+}

@@ -1,6 +1,14 @@
 import { createGetUrl } from "fumadocs-core/source";
 
-export const appName = "@httpx";
+export const siteName = "@httpx";
+export const siteTagline = "Small, typed packages that do one thing";
+export const siteDescription =
+  "A collection of small, tree-shakable TypeScript packages for HTTP, caching, validation and encoding. Tested on Node.js, Bun, browsers and Cloudflare Workers.";
+
+/**
+ * Packages are served at the root (ie: "/xcache"), as linked by the `homepage`
+ * of their package.json.
+ */
 export const docsRoute = "/";
 export const docsContentRoute = "/llms.mdx";
 
@@ -13,6 +21,7 @@ export const gitConfig = {
   branch: "main",
   contentDir: "docs/content/docs",
 };
+export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
 const getContentUrl = createGetUrl(docsContentRoute);
 

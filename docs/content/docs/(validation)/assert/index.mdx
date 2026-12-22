@@ -1,0 +1,94 @@
+---
+title: "@httpx/assert"
+description: Typeguards and assertions with a consistent style, from about 100 bytes.
+---
+
+<PackageLinks name="assert" />
+
+```npm
+npm install @httpx/assert
+```
+
+```typescript
+import { assertUuid, isUuid } from "@httpx/assert";
+
+const load = (id: unknown) => {
+  if (isUuid(id)) {
+    // id is a string here
+  }
+  assertUuid(id); // or throws a TypeError
+};
+```
+
+## Naming
+
+Names tell what a function does:
+
+- `isXxx` returns a boolean, and narrows the type.
+- `assertXxx` throws when the check fails, and narrows the type after it.
+- `isParsableXxx` checks that a **string** can be converted safely, to a number or a date for example.
+
+See the [reference](/assert/reference) for the full list.
+
+## Error messages
+
+A failing assertion throws a native `TypeError`. The message says what was expected and describes the value, without its content:
+
+```typescript
+import { assertUuid } from "@httpx/assert";
+
+assertUuid("123");
+// TypeError: Value is expected to be an uuid, got: string(length:3)
+
+assertUuid(false, undefined, { version: 1 });
+// TypeError: Value is expected to be an uuid v1, got: boolean(false)
+```
+
+Pass a message to replace it, or a function to throw your own error:
+
+```typescript
+import { assertEan13, assertStringNonEmpty } from "@httpx/assert";
+import { HttpBadRequest } from "@httpx/exception";
+
+const check = (barcode: unknown, lang: unknown) => {
+  assertEan13(barcode, "Not a barcode");
+  assertStringNonEmpty(lang, () => new HttpBadRequest("Missing language"));
+};
+```
+
+## Checked types
+
+Strings and numbers are narrowed to a type that remembers the check, such as `UuidV7`. It's still assignable to a `string`, and you can ignore it. Or use it to require a checked value:
+
+```typescript
+import { isUuidV7, type UuidV7 } from "@httpx/assert";
+
+const persist = async (id: UuidV7) => {
+  /* ... */
+};
+
+const id: string = "0190163d-8694-739b-aea5-966c26f8ad91";
+
+if (isUuidV7(id)) {
+  await persist(id);
+}
+```
+
+`persist("a_string")` is a type error.
+
+## Bundle size
+
+Code and bundler have been tuned to target a minimal compressed footprint for the browser.
+
+ESM individual imports are tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/assert/.size-limit.ts).
+
+| Scenario                               | Size (compressed) |
+| -------------------------------------- | ----------------: |
+| Import `isPlainObject`                 |            ~ 100b |
+| Import `isUuid`                        |            ~ 175b |
+| Import `isEan13`                       |            ~ 117b |
+| All typeguards, assertions and helpers |           ~ 1700b |
+
+## Credits
+
+Inspired by [sindresorhus/is](https://github.com/sindresorhus/is) and [webmozarts/assert](https://github.com/webmozarts/assert).

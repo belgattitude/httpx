@@ -1,0 +1,158 @@
+---
+title: "@httpx/encode"
+description: Fast, strict and Unicode safe base64, with the options of the native Uint8Array.fromBase64.
+---
+
+<PackageLinks name="encode" />
+
+`btoa()` throws on an emoji, `atob()` returns broken accents, and Node's `Buffer` accepts invalid base64 without a word. `Base64` handles all three, and uses the fastest implementation your runtime has.
+
+```npm
+npm install @httpx/encode
+```
+
+```typescript
+import { Base64 } from "@httpx/encode";
+
+Base64.encode("Hello 🌸"); // "SGVsbG8g8J+MuA=="
+Base64.decode("SGVsbG8g8J+MuA=="); // "Hello 🌸"
+```
+
+## Text or bytes
+
+| Method                            | From   | To     |
+| --------------------------------- | ------ | ------ |
+| `encode(text, options?)`          | text   | base64 |
+| `decode(base64, options?)`        | base64 | text   |
+| `fromUint8Array(bytes, options?)` | bytes  | base64 |
+| `toUint8Array(base64, options?)`  | base64 | bytes  |
+
+`encode` and `decode` treat the content as UTF-8 text. Use the two others for images, hashes, keys and anything that isn't text, otherwise bytes that aren't valid UTF-8 are replaced:
+
+```typescript
+import { Base64 } from "@httpx/encode";
+
+Base64.encode(Base64.decode("/w==")); // "77+9", the byte is lost
+Base64.fromUint8Array(Base64.toUint8Array("/w==")); // "/w=="
+```
+
+## In a URL
+
+Standard base64 contains `+`, `/` and `=`, which have a meaning in a URL. Use the base64url alphabet:
+
+```typescript
+import { Base64 } from "@httpx/encode";
+
+const encoded = Base64.encode("Hello 🌸", {
+  alphabet: "base64url",
+  omitPadding: true,
+}); // "SGVsbG8g8J-MuA"
+
+Base64.decode(encoded); // both alphabets are accepted
+```
+
+See [all the options](/encode/options).
+
+## Compared to btoa and atob
+
+Compared to a raw `btoa()` / `atob()`:
+
+| Input | `btoa()` / `atob()` | `Base64` |
+| --- | --- | --- |
+| `"🌸"` | throws `InvalidCharacterError` | `"8J+MuA=="` |
+| `"é"` | `"6Q=="` (latin1, silently differs) | `"w6k="` (utf-8) |
+| decode `"w6k="` | `"Ã©"` (mojibake) | `"é"` |
+| leading BOM (U+FEFF) | throws | preserved (encode and decode) |
+| lone surrogate (U+D800) | throws | encoded as U+FFFD, like `TextEncoder` |
+| ~1MB input | `String.fromCharCode(...bytes)` overflows the stack | ✅ |
+
+## Invalid input
+
+Invalid input throws an `Error`, the original error (if any) is available in `error.cause`.
+
+| Message starts with | When |
+| --- | --- |
+| `Invalid Base64 input` | Character outside of the alphabet, misplaced or extra `=`, dangling character, `lastChunkHandling: "strict"` |
+| `Invalid UTF-8` | `decode()` with `{ fatal: true }` and the decoded bytes are not valid utf-8 |
+
+```typescript
+Base64.decode("SGVsbG8*"); // throws (invalid character)
+Base64.decode("SGV$bG8="); // throws (node's Buffer silently returns corrupted data)
+Base64.decode("SGVsbG8=="); // throws (extra padding)
+Base64.decode("SGVsb"); // throws (dangling character)
+```
+
+## Performance
+
+<BenchChart
+  title="decode(), 2.8 kB of text"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["@httpx/encode", 376611.12],
+        ["js-base64", 173437.26],
+        ["uint8array-extras", 9946.22],
+      ],
+    },
+    {
+      title: "Node.js 24.21",
+      rows: [
+        ["@httpx/encode", 378299.06],
+        ["js-base64", 117364],
+        ["uint8array-extras", 9816],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["@httpx/encode", 430264.09],
+        ["js-base64", 294962.63],
+        ["uint8array-extras", 82628.7],
+      ],
+    },
+  ]}
+/>
+
+<BenchChart
+  title="encode(), 2.8 kB of text"
+  panels={[
+    {
+      title: "Node.js 26.15",
+      rows: [
+        ["js-base64", 728552.69],
+        ["@httpx/encode", 713647.8],
+        ["uint8array-extras", 59437.5],
+      ],
+    },
+    {
+      title: "Node.js 24.21",
+      rows: [
+        ["@httpx/encode", 306388.83],
+        ["js-base64", 94166.69],
+        ["uint8array-extras", 49752.01],
+      ],
+    },
+    {
+      title: "Bun 1.5.0",
+      rows: [
+        ["js-base64", 766908.72],
+        ["@httpx/encode", 761686.39],
+        ["uint8array-extras", 161549.13],
+      ],
+    },
+  ]}
+/>
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/encode/.size-limit.ts)
+
+| Scenario (esm) | Size (brotli) |
+| --- | --: |
+| `import { Base64 } from '@httpx/encode'` (bun, deno) | ~ 400B |
+| `import { Base64 } from '@httpx/encode'` (node) | ~ 1.1kB |
+| `import { Base64 } from '@httpx/encode'` (browser) | ~ 1.4kB |
+| `import { Base64Uint8Array } from '@httpx/encode/base64/base64.uint8array'` | ~ 400B |
+| `import { Base64Atob } from '@httpx/encode/base64/base64.atob'` (deprecated) | ~ 930B |
+| `import { Base64Purejs } from '@httpx/encode/base64/base64.purejs'` | ~ 1.25kB |

@@ -1,0 +1,157 @@
+---
+title: Tags and invalidation
+description: Remove related entries at once with tags, typed or not, or delete them by key.
+---
+
+A TTL bounds how old an entry can be. When you know the data changed, remove the entry right away: by tag when several entries are affected, or by key for a single one.
+
+## Tags
+
+Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. It's useful when a mutation affects several cached keys (ie: a user and the lists containing it):
+
+```typescript
+await xMemCache.runAsync({
+  key: ["/api/user", { id: 1 }],
+  fn: () => fetchUser(1),
+  // or a function receiving the result: (user) => [`org:${user.orgId}`]
+  tags: ["users", "user:1"],
+});
+
+xMemCache.invalidateTags("user:1"); // number of removed entries
+xMemCache.invalidateTags(["users", "orgs"]); // entries having at least one
+xMemCache.getTags(); // tags in use: [{ tag: "users", items: 5 }, ...]
+```
+
+- A function executing while one of its tags is invalidated returns its result, but doesn't store it (it may be stale).
+- Tags are shared by all the namespaces, and local to the `XMemCache` instance (and process).
+
+## Typed tags
+
+By default any string is accepted. Use `defineCacheTags()` to define the tags in one place, and type the cache with them to catch typos:
+
+```typescript
+import { defineCacheTags, XMemCache, type InferCacheTag } from "@httpx/xcache";
+
+export const tags = defineCacheTags({
+  users: true, // tags.users: "users"
+  user: (id: number) => id, // tags.user(1): "user:1"
+  member: (orgId: number, id: number) => `${orgId}/${id}`, // tags.member(1, 2): "member:1/2"
+});
+
+// "users" | `user:${number}` | `member:${string}`
+type AppTag = InferCacheTag<typeof tags>;
+
+const xMemCache = new XMemCache<AppTag>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+await xMemCache.runAsync({
+  key: ["/api/users", { page }],
+  fn: () => fetchUsers(page),
+  tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
+});
+
+xMemCache.invalidateTags(tags.user(1));
+xMemCache.invalidateTags("usr:1"); // ❌ type error
+```
+
+| Definition | Tag | Type |
+| --- | --- | --- |
+| `users: true` | `tags.users` → `"users"` | `"users"` |
+| `user: (id: number) => id` | `tags.user(1)` → `"user:1"` | `` `user:${number}` `` |
+| `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
+| `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
+
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
+- When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
+
+### Split the definitions
+
+Tags can be defined next to each feature, and merged for the cache. Names must be unique, as they are the tags:
+
+```typescript
+const userTags = defineCacheTags({ users: true, user: (id: number) => id });
+const orgTags = defineCacheTags({ org: (slug: string) => slug });
+
+const tags = { ...userTags, ...orgTags };
+
+const xMemCache = new XMemCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+```
+
+To adopt typed tags progressively, allow the existing ones in the union: ``XMemCache<AppTag | `legacy:${string}`>``.
+
+### Pass a typed cache to a function
+
+A typed cache isn't assignable to `XMemCache`, as it doesn't accept any tag. Use its type, a generic, or only the methods needed:
+
+```typescript
+// a given type of tags
+const onUserUpdated = (cache: XMemCache<AppTag>, id: number) =>
+  cache.invalidateTags(tags.user(id));
+
+// any type of tags
+const purge = <TTag extends string>(cache: XMemCache<TTag>, tag: TTag) =>
+  cache.invalidateTags(tag);
+
+// read only: accepts all the caches
+const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
+  cache.getStats().totals;
+```
+
+### Tags received from another process
+
+Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+
+```typescript
+const onMessage = (message: string) => {
+  const received = JSON.parse(message) as AppTag[];
+  xMemCache.invalidateTags(received);
+};
+```
+
+## Delete by key
+
+`delete()` removes entries by generated key, and returns the number of (non-expired) entries removed. Generated keys are returned in `meta.generatedKey`, `getEntryInfo().key`, `getStats().entries[].key`, `entries()` and `onEviction`:
+
+```typescript
+const { meta } = await xMemCache.runAsync({
+  key: ["/api/user", { id: 1 }],
+  fn: () => fetchUser(1),
+});
+
+xMemCache.delete(meta.generatedKey); // 1
+// several entries
+xMemCache.delete([key1, key2]);
+// entries created by the hono helper (the generated key includes the origin)
+const info = xcache.getEntryInfo({ key: ["/api/products", { id: "1" }] });
+if (info) xcache.cache.delete(info.key);
+```
+
+- Like `invalidateTags()`, a function executing for a deleted key returns its result but doesn't store it, and with [deduplication](/xcache/concurrency#deduplication), calls made after the deletion don't join that execution.
+- To remove related entries without tracking their keys, see [tags](/xcache/hono#tags).
+
+## Clear expired entries
+
+Expired entries are never served, but they're only removed from the lru when accessed or evicted. `clearExpired()` removes them and returns the number of removed entries. `clear()` removes all the entries.
+
+```typescript
+const removed = xMemCache.clearExpired();
+
+// ie: periodically release the memory of expired entries
+setInterval(() => xMemCache.clearExpired(), 60_000).unref();
+```
+
+`expiredEntries()` iterates over the expired entries not removed yet (least recently used first), without removing them or changing the lru order. Like `entries()`, entries are returned as stored:
+
+```typescript
+for (const [key, entry] of xMemCache.expiredEntries()) {
+  // expiresAt: expiry time (epoch milliseconds), also for expired entries
+  console.log(key, entry.format, entry.createdAt, xMemCache.expiresAt(key));
+}
+// number of expired entries
+const expiredCount = xMemCache.size - xMemCache.getStats().items;
+```

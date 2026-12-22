@@ -1,0 +1,87 @@
+---
+title: "@httpx/json-api"
+description: Build and recognize responses that hold either data or errors, inspired by json-api.
+---
+
+<PackageLinks name="json-api" />
+
+A small set of types and helpers for APIs that answer with either `data` or `errors`. The error objects follow [json-api](https://jsonapi.org/format/#errors), and a `success` flag makes the two cases easy to tell apart.
+
+```npm
+npm install @httpx/json-api
+```
+
+<Callout type="warn">
+
+This package is young and its API can still change. It covers the shape of the response and its errors, not the whole json-api specification.
+
+</Callout>
+
+## Build a response
+
+```typescript
+import { JsonApiResponseFactory } from "@httpx/json-api";
+
+JsonApiResponseFactory.fromSuccess({ id: 1 }, { cacheHit: true });
+// { success: true, data: { id: 1 }, meta: { cacheHit: true } }
+
+JsonApiResponseFactory.fromError("Unknown user", 404);
+// { success: false, errors: [{ title: "Unknown user", status: 404 }] }
+```
+
+`fromError()` also takes one error object, or several:
+
+```typescript
+import { JsonApiResponseFactory } from "@httpx/json-api";
+
+JsonApiResponseFactory.fromError([
+  { title: "Invalid email", status: 422, parameter: "email" },
+  { title: "Invalid name", status: 422, parameter: "name" },
+]);
+```
+
+## From an exception
+
+`JsonApiErrorFactory` converts an exception of [`@httpx/exception`](/exception) and keeps its status:
+
+```typescript
+import { HttpNotFound } from "@httpx/exception";
+import { JsonApiErrorFactory } from "@httpx/json-api";
+
+JsonApiErrorFactory.fromHttpException(new HttpNotFound("Unknown user"));
+// { status: 404, title: "Unknown user" }
+```
+
+## Read a response
+
+On the client, the typeguards narrow the type of a response:
+
+```typescript
+import {
+  isJsonApiErrorResponse,
+  isJsonApiSuccessResponse,
+} from "@httpx/json-api";
+
+const response = await fetch("/api/users/1");
+const body: unknown = await response.json();
+
+if (isJsonApiSuccessResponse<{ id: number }>(body)) {
+  body.data.id; // number
+} else if (isJsonApiErrorResponse(body)) {
+  body.errors.map((error) => error.title);
+}
+```
+
+They check the shape of the response, not the type of `data`: use a schema library if you don't control the server.
+
+## The error object
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | A short summary of the problem. |
+| `status` | `number?` | The HTTP status. |
+| `detail` | `string?` | What happened in this case. |
+| `code` | `string?` | An error code of your application. |
+| `id` | `string \| number?` | Identifies this occurrence. |
+| `parameter` | `string?` | The query parameter that caused the error. |
+| `meta` | `Record<string, unknown>?` | Anything else. |

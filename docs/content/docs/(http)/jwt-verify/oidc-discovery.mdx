@@ -1,0 +1,46 @@
+---
+title: OIDC discovery
+description: Fetch and validate the OpenID configuration of any provider.
+---
+
+`OidcDiscoveryFetcher` reads the discovery document of an OpenID provider, retries when the request fails, and checks what it receives. [`JwtVerifier`](/jwt-verify) uses it, and you can use it directly with any provider.
+
+```typescript
+import { OidcDiscoveryFetcher } from "@httpx/jwt-verify";
+
+const fetcher = new OidcDiscoveryFetcher();
+
+const { data, error } = await fetcher.safeFetch(
+  "https://accounts.google.com/.well-known/openid-configuration"
+);
+
+if (error) {
+  // FetchError | InvalidOidcConfigError
+  console.error(error.message);
+} else {
+  console.log(data.issuer, data.jwks_uri);
+}
+```
+
+## Options
+
+They can be given to the constructor, and overridden for each call. These are the defaults:
+
+```typescript
+import { OidcDiscoveryFetcher } from "@httpx/jwt-verify";
+
+const fetcher = new OidcDiscoveryFetcher({
+  timeoutMs: 30_000,
+  retry: {
+    limit: 3,
+    methods: ["get", "head", "options", "trace"],
+    statusCodes: [408, 413, 429, 500, 502, 503, 504],
+    afterStatusCodes: [413, 429, 503], // follow their Retry-After header
+    maxRetryAfter: Number.POSITIVE_INFINITY,
+    retryOnTimeout: true,
+    delay: (attemptCount) => 0.3 * 2 ** (attemptCount - 1) * 1000,
+  },
+});
+```
+
+The delay between two attempts doubles each time: 300 ms, 600 ms, then 1.2 s.

@@ -1,0 +1,93 @@
+---
+title: Status codes
+description: Every exception class, with its status and default message.
+---
+
+Messages are inferred from the Http exception class name. They are [compatible](https://github.com/belgattitude/httpx/blob/main/packages/exception/test/specs/statuses-messages-compatibility.test.ts) with the popular [statuses](https://www.npmjs.com/package/statuses) package.
+
+| Status | Class                           | Message                         |
+| ------ | ------------------------------- | ------------------------------- |
+| 400    | HttpBadRequest                  | Bad request                     |
+| 401    | HttpUnauthorized                | Unauthorized                    |
+| 402    | HttpPaymentRequired             | Payment required                |
+| 403    | HttpForbidden                   | Forbidden                       |
+| 404    | HttpNotFound                    | Not found                       |
+| 405    | HttpMethodNotAllowed            | Method not allowed              |
+| 406    | HttpNotAcceptable               | Not acceptable                  |
+| 407    | HttpProxyAuthenticationRequired | Proxy authentication required   |
+| 408    | HttpRequestTimeout              | Request timeout                 |
+| 409    | HttpConflict                    | Conflict                        |
+| 410    | HttpGone                        | Gone                            |
+| 411    | HttpLengthRequired              | Length required                 |
+| 412    | HttpPreconditionFailed          | Precondition failed             |
+| 413    | HttpPayloadTooLarge             | Payload too large               |
+| 414    | HttpUriTooLong                  | Uri too long                    |
+| 415    | HttpUnsupportedMediaType        | Unsupported media type          |
+| 416    | HttpRangeNotSatisfiable         | Range not satisfiable           |
+| 417    | HttpExpectationFailed           | Expectation failed              |
+| 418    | HttpImATeapot                   | Im a teapot                     |
+| 421    | HttpMisdirectedRequest          | Misdirected request             |
+| 422    | HttpUnprocessableEntity         | Unprocessable entity            |
+| 423    | HttpLocked                      | Locked                          |
+| 424    | HttpFailedDependency            | Failed dependency               |
+| 425    | HttpTooEarly                    | Too early                       |
+| 426    | HttpUpgradeRequired             | Upgrade required                |
+| 428    | HttpPreconditionRequired        | Precondition required           |
+| 429    | HttpTooManyRequests             | Too many requests               |
+| 431    | HttpRequestHeaderFieldsTooLarge | Request header fields too large |
+| 451    | HttpUnavailableForLegalReasons  | Unavailable for legal reasons   |
+
+Server http status error code
+
+| Status | Class                             | Message                         |
+| ------ | --------------------------------- | ------------------------------- |
+| 500    | HttpInternalServerError           | Internal server error           |
+| 501    | HttpNotImplemented                | Not implemented                 |
+| 502    | HttpBadGateway                    | Bad gateway                     |
+| 503    | HttpServiceUnavailable            | Service unavailable             |
+| 504    | HttpGatewayTimeout                | Gateway timeout                 |
+| 505    | HttpVersionNotSupported           | Http version not supported      |
+| 506    | HttpVariantAlsoNegotiates         | Variant also negotiates         |
+| 507    | HttpInsufficientStorage           | Insufficient storage            |
+| 508    | HttpLoopDetected                  | Loop detected                   |
+| 510    | HttpNotExtended                   | Not extended                    |
+| 511    | HttpNetworkAuthenticationRequired | Network authentication required |
+
+### Non-official status codes
+
+While their usage is not recommended, some status codes might be found in the wild (generally server status codes).
+
+```typescript
+import { createHttpException, HttpServerException } from "@httpx/exception";
+
+const nonOfficialStatusCodes = [
+  [509, "Might refer to bandwidth limit"],
+  [525, "Might refer to SSL Handshake Failed (ie: cloudflare)"],
+  [526, "Might refer to Invalid SSL Certificate (ie: cloudflare)"],
+  ["...", "..."],
+];
+
+const e = createHttpException(509, {
+  message: "Bandwidth limit exceeded",
+  // ... others properties
+});
+
+// e instanceof HttpServerException
+
+// alternatively
+const alternate = new HttpServerException(509, {
+  message: "Bandwidth limit exceeded",
+  // ... others properties
+});
+```
+
+## Use a base class
+
+You can also create an exception from its base class, when there is no dedicated one:
+
+```typescript
+import { HttpClientException, HttpServerException } from "@httpx/exception";
+
+const e404 = new HttpClientException(404, "optional message or params");
+const e500 = new HttpServerException(500, "optional message or params");
+```

@@ -7,6 +7,45 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* Neutral greys and one accent, a warm orange. */
+:root {
+  --hx-accent: hsl(18, 90%, 38%);
+  --hx-accent-fill: hsl(22, 95%, 48%);
+  --hx-bar: hsl(0, 0%, 60%);
+  --hx-plate: hsl(0, 0%, 98%);
+  --hx-plate-bar: hsl(0, 0%, 95%);
+
+  --color-fd-background: hsl(0, 0%, 100%);
+  --color-fd-foreground: hsl(0, 0%, 14%);
+  --color-fd-muted: hsl(0, 0%, 96%);
+  --color-fd-muted-foreground: hsl(0, 0%, 38%);
+  --color-fd-card: hsl(0, 0%, 98%);
+  --color-fd-border: hsl(0, 0%, 88%);
+  --color-fd-primary: var(--hx-accent);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-accent: hsl(0, 0%, 94%);
+  --color-fd-ring: var(--hx-accent-fill);
+}
+
+.dark {
+  --hx-accent: hsl(24, 95%, 62%);
+  --hx-accent-fill: hsl(22, 90%, 54%);
+  --hx-bar: hsl(0, 0%, 46%);
+  --hx-plate: hsl(0, 0%, 7.5%);
+  --hx-plate-bar: hsl(0, 0%, 10.5%);
+
+  --color-fd-background: hsl(0, 0%, 5%);
+  --color-fd-foreground: hsl(0, 0%, 88%);
+  --color-fd-muted: hsl(0, 0%, 10%);
+  --color-fd-muted-foreground: hsl(0, 0%, 64%);
+  --color-fd-card: hsl(0, 0%, 8%);
+  --color-fd-border: hsl(0, 0%, 17%);
+  --color-fd-primary: var(--hx-accent);
+  --color-fd-primary-foreground: hsl(0, 0%, 5%);
+  --color-fd-accent: hsl(0, 0%, 13%);
+  --color-fd-ring: var(--hx-accent-fill);
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -16,17 +55,61 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-@layer components {
-  .shields-ctn {
-    @apply mt-5;
-    & > p {
-      @apply flex flex-row flex-wrap gap-1;
-      zoom: 0.93;
-    }
-  }
+::selection {
+  background: color-mix(in oklab, var(--hx-accent-fill) 30%, transparent);
 }
 
-/* unlayered: the fumadocs prose (a later layer) adds a vertical margin to images */
-.shields-ctn img {
-  margin-block: 0;
+/* Docs: quiet tables */
+.prose table {
+  font-size: 0.875rem;
+}
+.prose thead th {
+  color: var(--color-fd-muted-foreground);
+}
+
+/* A flat framed surface: code cards, charts and diagrams */
+.hx-plate {
+  background: var(--hx-plate);
+  border: 1px solid var(--color-fd-border);
+  border-radius: 8px;
+}
+a.hx-plate {
+  transition: border-color 0.15s;
+}
+a.hx-plate:hover {
+  border-color: var(--hx-accent);
+}
+.hx-plate-bar {
+  background: var(--hx-plate-bar);
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+/* Horizontal bars (components/bench-chart.tsx, components/size-board.tsx) */
+.hx-track {
+  height: 10px;
+}
+.hx-bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--hx-bar);
+  border-radius: 0 4px 4px 0;
+}
+.hx-bar[data-highlight="true"] {
+  background: var(--hx-accent-fill);
+}
+.hx-grow .hx-bar {
+  transform-origin: left;
+  animation: hx-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes hx-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-grow .hx-bar {
+    animation: none;
+  }
 }

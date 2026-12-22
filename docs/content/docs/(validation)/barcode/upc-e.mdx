@@ -1,0 +1,59 @@
+---
+title: UPC-E
+description: Read, expand and compress the 8 digits form of a UPC-A.
+---
+
+UPC-E is the zero-suppressed form of a UPC-A, printed on small packages: 8 digits (number system `0` or `1`, 6 digits and the check digit of the UPC-A). It's not a GTIN by itself: its GTIN is the expanded UPC-A, ie: `04252614` is the UPC-A `042100005264`.
+
+An 8 digit value can be both a valid UPC-E and a valid EAN-8 (ie: `10000168`): only the source (ie: the scanner symbology) tells which one it is. 8 digits are read as EAN-8 unless asked otherwise, with the `upce` option of `parseGtin`, `createGtinParser` and `detectBarcodeType`:
+
+- `upce: true`: always read as UPC-E, when the source is known to be UPC-E.
+- `upce: "prefer-ean8"` or `"prefer-upce"`: detected. Read as UPC-E when it starts with `0` and is a valid UPC-E, as EAN-8 otherwise. `0` is the UPC-E number system of the GS1 General Specifications, and an EAN-8 starting with `0` is [restricted circulation](/barcode/in-store-codes#restricted-circulation-numbers) (ie: an in-store code): a regular EAN-8 is never read as UPC-E.
+
+The same 8 digits starting with `0` can be both a valid UPC-E and an in-store EAN-8 with a valid check digit (58% of the UPC-E: always when it ends, before its check digit, with 5 to 9). The digits can't tell which one it is, the two modes differ on those:
+
+| Mode | UPC-E that is also a restricted EAN-8 | UPC-E detected | In-store EAN-8 expanded to a UPC-A |
+| --- | --- | --- | --- |
+| `"prefer-ean8"` (safest) | Kept as EAN-8 (`parseGtin`: `category: "in_store"`) | 42%, the ones that can't be an EAN-8 | Never |
+| `"prefer-upce"` | Read as UPC-E | All | Possible: 58% of the ones starting with `0` (the UPC-A of another product) |
+| `true` | Read as UPC-E (as every 8 digits) | All, number system `1` included | Yes, when the source isn't UPC-E |
+
+Use `upce: true` / `false` from the scanner symbology when it's known, `"prefer-ean8"` when in-store codes can be mixed in (an 8 digit `in_store` EAN-8 starting with `0` can then be either), `"prefer-upce"` only for sources without in-store codes (ie: supplier catalogs). UPC-E with the number system `1` (a scanner extension, ie: `10000168`) are only read with `upce: true`.
+
+```typescript
+import {
+  compressUpcA,
+  detectBarcodeType,
+  expandUpcE,
+  isUpcE,
+  parseGtin,
+} from "@httpx/barcode";
+
+isUpcE("04252614"); // true (number system, check digit of the UPC-A)
+expandUpcE("04252614"); // "042100005264" (UpcA)
+compressUpcA("042100005264"); // "04252614" (UpcE)
+compressUpcA("00042100005264"); // "04252614" (any GTIN form of the UPC-A)
+compressUpcA("036000291452"); // null (no suppressible zeros)
+compressUpcA("10000007"); // null (EAN-8, no UPC-A form)
+
+parseGtin("04252614", { upce: true });
+// { success: true, value: "042100005264", type: "upca", gtin: "00042100005264", format: "upce", ... }
+parseGtin("04252614", { upce: "prefer-ean8" }); // same (starts with 0, valid UPC-E, can't be an EAN-8)
+parseGtin("01234565", { upce: "prefer-ean8" }); // { success: true, value: "01234565", type: "ean8", format: "ean8", ..., category: "in_store" } (also an in-store EAN-8, kept)
+parseGtin("01234565", { upce: "prefer-upce" }); // { success: true, value: "012345000065", type: "upca", format: "upce", ... }
+parseGtin("10000168", { upce: "prefer-upce" }); // { success: true, value: "10000168", type: "ean8", format: "ean8", ... } (number system 1)
+detectBarcodeType("04252614", { upce: "prefer-ean8" }); // "upce"
+
+// exclude UPC-E (or accept only UPC-E) with formats, matched on format
+parseGtin("04252614", { upce: "prefer-ean8", formats: ["upca", "ean13"] }); // { success: false, reason: "format_not_accepted" }
+parseGtin("042100005264", { upce: true, formats: ["upce"] }); // { success: false, reason: "format_not_accepted" }
+parseGtin("04252614", { formats: ["upce"] }); // { success: true, value: "042100005264", format: "upce", ... } (upce: "prefer-ean8" implied)
+
+// the format tells if the value was given as a UPC-E
+const result = parseGtin("04252614", { upce: "prefer-ean8" });
+if (result.success && result.format === "upce") {
+  result.value; // "042100005264", the expanded UPC-A
+}
+```
+
+`expandUpcE` and `compressUpcA` return `null` for invalid values and trim strings unless `{ trim: false }`. A UPC-E is never a restricted circulation number. A UPC-A starting with `0000` is in the GTIN-8 range (the same GTIN as an EAN-8, ie: `000010000007` is the EAN-8 `10000007`): it has no UPC-E, and a UPC-E expanding to it is refused. With `parseGtin`, `minLength` counts a UPC-E as its 12 digit UPC-A. Numbers are never read as UPC-E (the number system digit would be lost), pass a string.

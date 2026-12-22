@@ -1,0 +1,95 @@
+---
+title: Compression
+description: Keep large results compressed in memory, and choose when compressing is worth it.
+---
+
+A list of ten thousand rows takes megabytes as live objects, and often less than 100 kB once serialized and compressed. In exchange, each hit has to decompress and deserialize the entry.
+
+It's worth it for large results you keep for a while. For small ones it isn't, and `CacheCompress` skips them by default.
+
+## Set it up
+
+```typescript
+import { CacheCompress, JsonSerializer, XMemCache } from "@httpx/xcache";
+
+const cache = new XMemCache({
+  lru: { maxSize: 500, defaultTTL: 120_000 },
+  compressor: new CacheCompress({
+    algorithm: "gzip", // or "deflate"
+    serializer: new JsonSerializer(),
+  }),
+});
+```
+
+`JsonSerializer` only supports what JSON supports. If your data has dates, bigints or maps, use one of the serializers below. They have their own entry point, and an optional peer dependency to install.
+
+| Serializer            | Import                    | Peer dependency |
+| --------------------- | ------------------------- | --------------- |
+| `JsonSerializer`      | `@httpx/xcache`           | none            |
+| `SuperjsonSerializer` | `@httpx/xcache/superjson` | `superjson`     |
+| `DevalueSerializer`   | `@httpx/xcache/devalue`   | `devalue`       |
+| `CborxSerializer`     | `@httpx/xcache/cbor-x`    | `cbor-x`        |
+
+See [choosing a serializer](/xcache/serializers) for a comparison.
+
+<Callout type="info">
+
+Without a compressor, values are stored as they are and every hit returns the same instance. Don't mutate it. With compression, every hit returns a new copy.
+
+</Callout>
+
+## When compression is skipped
+
+An entry is stored uncompressed when it doesn't meet one of these thresholds:
+
+| Option                | Default  | Skips when                               |
+| --------------------- | -------- | ---------------------------------------- |
+| `minimumStringLength` | `16_384` | the serialized data is shorter than this |
+| `minimumRatio`        | `1.3`    | the compression ratio is lower           |
+| `minimumByteSaving`   | `32_768` | it saves fewer bytes                     |
+
+The reason is available as `skippedReason` in the [statistics](/xcache/statistics).
+
+Two more options change how entries are stored:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `encoding` | `"binary"` | Keeps bytes. `"base64"` and `"base64_urlsafe"` keep a string, about 33% larger. |
+| `detectJson` | `true` | See [JSON detection](#json-detection). |
+
+## How an entry was compressed
+
+Compressed entries keep a meta describing how they were stored. It's returned by `runAsync` in `meta.compression` (when the data was stored compressed):
+
+```typescript
+const { data, meta } = await xMemCache.runAsync({
+  key: ["/api/data", params],
+  fn: () => fetchThings(params),
+});
+
+// meta.compression
+// {
+//   algorithm: "gzip",        // "gzip" | "deflate"
+//   encoding: "binary",       // "binary" | "base64" | "base64_urlsafe"
+//   serializer: "superjson",  // serializer identifier
+//   content: "json",          // "string": compressed as-is (not serialized)
+//                             // "json": plain JSON detected (see "JSON detection")
+//   originalSize: 974025,     // serialized string length
+//   compressedSize: 90333,    // compressed length
+//   ratio: 10.78,
+// }
+```
+
+## JSON detection
+
+With `SuperjsonSerializer`, data without extended types (no `Date`, `Map`, `undefined`, shared references...) is stored as plain JSON (`meta.content: "json"`) and read with `JSON.parse`. The detection has no extra cost: superjson only adds a meta when it encountered extended types. Plain JSON is slightly smaller (no superjson envelope) and can be sent as-is by [createHonoXCache](/xcache/hono) to json responses.
+
+`DevalueSerializer` doesn't support it: its output is never plain JSON and it doesn't tell whether extended types were found. Disable it with `detectJson: false`. Custom serializers can support it by implementing `serializeWithJsonDetection`, and `cacheCompress.supportsJsonDetection()` tells whether it's active.
+
+```typescript
+const compressor = new CacheCompress({
+  serializer: new SuperjsonSerializer(),
+  algorithm: "gzip",
+});
+compressor.supportsJsonDetection(); // true (false with DevalueSerializer)
+```

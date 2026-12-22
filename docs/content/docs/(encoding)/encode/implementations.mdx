@@ -1,0 +1,25 @@
+---
+title: Implementations
+description: What Base64 uses on each runtime, and how to import one directly.
+---
+
+`import { Base64 } from "@httpx/encode"` resolves to the fastest implementation for the runtime, based on the [benchmarks](/encode#performance):
+
+| Runtime | Implementation |
+| --- | --- |
+| node 25+, bun, deno, chrome 140+, firefox 133+, safari 18.2+ | native `Uint8Array.fromBase64()` / `toBase64()` |
+| node 22 - 24 | `Buffer` |
+| older browsers, edge runtimes without the native api | optimized js (faster than `btoa()` / `atob()`) |
+
+Each implementation can also be imported directly. They all share the same api and behaviour.
+
+`Base64Atob` is deprecated and will be removed in the next major version: `Base64Purejs` is faster on every runtime, use it (or `Base64`) instead.
+
+```typescript
+import { Base64Atob } from "@httpx/encode/base64/base64.atob"; // atob() / btoa(), deprecated
+import { Base64Node20 } from "@httpx/encode/base64/base64.node20"; // Buffer, native on node 25+
+import { Base64Purejs } from "@httpx/encode/base64/base64.purejs"; // no runtime dependency
+import { Base64Uint8Array } from "@httpx/encode/base64/base64.uint8array"; // native, requires Uint8Array.fromBase64
+```
+
+Importing one directly makes sense when you target a single runtime and want the smallest bundle. Otherwise, use `Base64`.

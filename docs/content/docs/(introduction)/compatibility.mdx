@@ -1,0 +1,43 @@
+---
+title: Compatibility
+description: Supported runtimes, browsers and TypeScript versions, and how to use the packages from CommonJS.
+---
+
+The packages target Node.js 22 and later, Bun, and current browsers. They are written in TypeScript and compiled to ES2022.
+
+## Runtimes
+
+| Runtime | How it's checked |
+| --- | --- |
+| Node.js | The test suites run on 22.x, 24.x and 26.x. |
+| Bun | The test suites run on the latest version. |
+| Browsers | The test suites run in Chrome, through Vitest and Playwright. |
+| Cloudflare Workers | The test suites run with the Cloudflare Vitest plugin. |
+
+Some features depend on the runtime rather than on the package:
+
+- [zstd and brotli compression](/compress/zstd-brotli) are only available on Node.js, Bun and Deno.
+- [`Intl.DurationFormat`](/memo-intl/formatters#durationformat) needs a recent runtime.
+- [`@httpx/encode`](/encode/implementations) and [`@httpx/md5`](/md5) pick a native implementation when there is one, with the same results.
+
+## Browsers
+
+Each package has a `.browserslistrc` with the versions it supports. If you need older ones, let your framework transpile the package, for example with [transpilePackages](https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages) in Next.js.
+
+## ESM only
+
+The packages are published as ES modules. CommonJS code can still load them with `require()` on Node.js 20.19+ and 22.12+ (see [require(esm)](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)), on Bun, and through bundlers.
+
+```javascript
+const { LruCache } = require("@httpx/lru");
+```
+
+## TypeScript
+
+Type definitions are included, and checked in CI with [are-the-types-wrong](https://github.com/arethetypeswrong/arethetypeswrong.github.io). TypeScript 5.7 or later covers every package. Many of them work with older 5.x versions.
+
+## Bundle size and performance
+
+Bundle sizes are tracked with [size-limit](https://github.com/ai/size-limit): a change that makes an import heavier than its limit fails in CI. Benchmarks run continuously on [CodSpeed](https://codspeed.io/belgattitude/httpx).
+
+The figures in these docs were measured on the author's machine. Treat them as orders of magnitude, and run the benchmarks of the package on yours when the difference matters.

@@ -1,0 +1,184 @@
+---
+title: "@httpx/xcache"
+description: An in-memory cache for async functions, with deduplication, tags, optional compression and statistics.
+---
+
+<PackageLinks name="xcache" />
+
+Give xcache a key and a function. It runs the function on the first call, keeps the result, and returns it until it expires.
+
+```npm
+npm install @httpx/xcache
+```
+
+```typescript
+import { XMemCache } from "@httpx/xcache";
+
+const cache = new XMemCache({
+  lru: { maxSize: 500, defaultTTL: 60_000 },
+});
+
+const { data, meta } = await cache.runAsync({
+  key: ["/api/products", { id: 1 }],
+  fn: () => fetchProduct(1),
+});
+
+meta.cached; // false, then true for the next 60 seconds
+```
+
+Create the cache once, at the module level, and reuse it.
+
+## How it works
+
+<XcacheFlow />
+
+- **[One execution at a time](/xcache/concurrency)**: concurrent calls missing the same key share a single run of the function.
+- **[Tags](/xcache/tags)**: remove every entry related to a user or a product at once, with types to catch typos.
+- **[Compression](/xcache/compression)**: keep large results in gzip or deflate, for a fraction of the memory.
+- **[Statistics](/xcache/statistics)**: hits, misses, and an estimate of the time each entry saved.
+- **[Hono](/xcache/hono)** and **[Effect](/xcache/effect)**: use it in a route or as a service.
+
+## Keys
+
+A key is a non-empty string followed by any serializable values. It's turned into a stable key by [`@httpx/stable-hash`](/stable-hash): the order of the object keys doesn't matter, and dates and bigints are supported.
+
+```typescript
+// these two calls share the same entry
+await cache.runAsync({ key: ["/api/list", { page: 1, sort: "name" }], fn });
+await cache.runAsync({ key: ["/api/list", { sort: "name", page: 1 }], fn });
+```
+
+Put everything the function depends on in the key. If the result differs per user, the user id belongs there.
+
+Entries are also separated by `namespace`, set on the cache or per call. The final key is returned in `meta.generatedKey`.
+
+## Options of a call
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `key` | required | See [keys](#keys). |
+| `fn` | required | The function to run on a miss. Its errors are thrown to the caller and never cached. |
+| `ttl` | `lru.defaultTTL` | Time to live in milliseconds. |
+| `tags` | none | [Tags](/xcache/tags) of the entry, or a function of the result returning them. |
+| `signal` | none | Aborts the call, see [abort signal](/xcache/concurrency#abort-signal). |
+| `dedupe` | `true` | Share the execution with concurrent calls. |
+| `forceRevalidate` | `false` | Run the function and replace the entry, even if it's cached. |
+| `namespace` | `"default"` | Separates entries that have the same key. |
+| `enabled` | `true` | See [enable or disable](#enable-or-disable). |
+| `compressionEnabled` | `true` | Same, for the compression. |
+
+If you only need `runAsync`, `createCacheFn` returns it directly:
+
+```typescript
+import { createCacheFn } from "@httpx/xcache";
+
+const cacheFn = createCacheFn({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+const { data } = await cacheFn({
+  key: ["/api/data", params],
+  fn: () => fetchSmth(params),
+});
+```
+
+## Enable or disable
+
+The cache and the compression can be enabled or disabled globally, and overridden per call.
+
+| Option | Default | When disabled |
+| --- | --- | --- |
+| `enabled` | `true` | The function is always executed, the cache is neither read nor written (`meta.bypassed: true`). |
+| `compressionEnabled` | `true` | Entries are stored as-is (no serialization cost). Cache keys are unchanged and compressed entries still read. |
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: { maxSize: 50, defaultTTL: 120_000 },
+  compressor: new CacheCompress({
+    algorithm: "gzip",
+    serializer: new SuperjsonSerializer(),
+  }),
+  // Global: ie: disable the cache with an env variable
+  enabled: process.env.XCACHE_ENABLED !== "false",
+  // Global: ie: no compression in development
+  compressionEnabled: process.env.NODE_ENV === "production",
+});
+
+const isPreview = true;
+
+const { data, meta } = await xMemCache.runAsync({
+  key: ["/api/data", params],
+  fn: () => fetchThings(params),
+  // Per call: overrides the global options
+  enabled: !isPreview,
+  compressionEnabled: false,
+});
+
+// meta.bypassed === true when the cache was disabled for this call
+xMemCache.enabled; // global state (readonly)
+xMemCache.compressionEnabled; // false when disabled or without compressor
+```
+
+<Callout type="info">
+
+Disabling the cache for a call doesn't remove an existing entry, use `forceRevalidate: true` to refresh it. Entries stored while compression is disabled are reported with `skippedReason: "compression_disabled"` in the [statistics](/xcache/statistics).
+
+</Callout>
+
+## Limit the TTL
+
+`lru.maxTTL` caps the time to live of all the entries: `defaultTTL` and any `ttl` given to `runAsync()` (shorter ones are kept). Entries are still created as usual (function, serializer, compressor, dedupe, tags), they just expire sooner. Useful in development: unlike `enabled: false`, the whole cache pipeline keeps running while the cache stays very short lived.
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: {
+    maxSize: 500,
+    defaultTTL: 60_000,
+    maxTTL: process.env.NODE_ENV === "development" ? 50 : undefined,
+  },
+});
+
+// stored for 50ms in development, 10 minutes otherwise
+await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
+```
+
+`expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header reflect the capped ttl.
+
+## Read the configuration
+
+`getConfig()` returns the configuration of the instance, including the compressor options when set.
+
+```typescript
+xMemCache.getConfig();
+// {
+//   namespace: "default",
+//   ttl: 120000,              // lru defaultTTL
+//   maxTTL: 50,               // lru maxTTL, when set
+//   maxSize: 50,              // lru maxSize
+//   enabled: true,
+//   compressionEnabled: true, // false when disabled or without compressor
+//   dedupe: true,
+//   compressor: {             // undefined without compressor
+//     id: "cache-compress:superjson",
+//     algorithm: "gzip",
+//     encoding: "binary",     // "binary" | "base64" | "base64_urlsafe"
+//     serializer: "superjson",
+//     binarySerializer: false,
+//     jsonDetection: true,
+//     minimumRatio: 1.3,
+//     minimumStringLength: 16384,
+//     minimumByteSaving: 32768,
+//   },
+// }
+```
+
+Custom compressors can implement the optional `getConfig()` method, otherwise only their `id` is returned.
+
+## Bundle size
+
+Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/xcache/.size-limit.ts)
+
+| Scenario (esm)                                          | Size (compressed) |
+| ------------------------------------------------------- | ----------------: |
+| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.57kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 7.96kB |

@@ -1,0 +1,129 @@
+---
+title: Statistics
+description: See what the cache holds, how often it's hit and how much time it saves.
+---
+
+Statistics answer two questions: is the cache used, and is it worth its memory?
+
+```typescript
+const { items, totals } = cache.getStats();
+
+const calls = totals.hits + totals.misses + totals.deduped;
+const hitRatio = calls === 0 ? 0 : totals.hits / calls;
+
+console.log(`${items} entries, ${Math.round(hitRatio * 100)}% hits`);
+console.log(`${Math.round(totals.savedTime / 1000)}s saved`);
+```
+
+A low hit ratio usually means that keys are too specific or the TTL is too short. A negative `savedTime` means that reading the entry costs more than running the function.
+
+## All the statistics
+
+`getStats()` returns statistics about the cached entries and the totals of the instance, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.
+
+```typescript
+const stats = xMemCache.getStats();
+// {
+//   items: 3,                // non-expired entries
+//   nativeItems: 1,          // stored as-is (no compressor or compression skipped)
+//   compressedItems: 2,
+//   compressedSize: 180666,  // total size of the compressed entries
+//   originalSize: 1948050,   // same entries, serialized size before compression
+//   nativeOriginalSize: 1520, // native entries with a known original size
+//   compressionSavings: 1767384, // originalSize - compressedSize
+//   entries: [               // least recently used first
+//     {
+//       key: '{"compressorId":"cache-compress:superjson","key":["/api/data",{"name":"cool"}],"ns":"default"}',
+//       namespace: "default",
+//       format: "compressed",
+//       size: 90333,
+//       originalSize: 974025, // size before compression
+//       compression: { algorithm: "gzip", encoding: "binary", serializer: "superjson", originalSize: 974025, compressedSize: 90333, ratio: 10.78 },
+//       createdAt: 1792411200000,
+//       timings: { fn: 152.37, serialize: 3.12, compress: 8.4 },
+//       usage: { hits: 42, deduped: 3, avgReadTime: 1.12, savedTime: 6798.09 },
+//       expiresIn: 118500,   // remaining ttl in milliseconds
+//       expiresAt: 1792411320000, // expiry time (epoch milliseconds)
+//     },
+//     {
+//       key: '{"compressorId":"cache-compress:superjson","key":["/api/small"],"ns":"default"}',
+//       namespace: "default",
+//       format: "native",
+//       originalSize: 1520,  // serialized size, when computed
+//       skippedReason: "minimum_byte_saving_not_met",
+//       createdAt: 1792411123000,
+//       timings: { fn: 12.5, serialize: 0.08 },
+//       usage: { hits: 10, deduped: 0, avgReadTime: 0, savedTime: 124.92 },
+//       expiresIn: 42000,
+//       expiresAt: 1792411243000,
+//     },
+//     // ...
+//   ],
+//   totals: {                // since the instance creation (or resetStats)
+//     hits: 1250,
+//     misses: 80,
+//     deduped: 12,
+//     bypassed: 5,
+//     invalidated: 3,        // entries removed by invalidateTags
+//     savedTime: 184320.12,  // estimated time saved in milliseconds
+//     peakSize: 245010,      // highest compressedSize + nativeOriginalSize seen
+//   },
+// }
+
+const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
+// same shape as an entry above, or undefined when not cached
+```
+
+`timings` holds the time spent creating the entry on the cache miss, in milliseconds. It's also returned by `runAsync` in `meta.timings` (on a cache hit: the timings of the execution that created the entry, ie: the time saved).
+
+| Timing | Description |
+| --- | --- |
+| `fn` | Time taken by the cached function. |
+| `serialize` | Serialization time. Absent when not serialized (no compressor, strings, trivial values). |
+| `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (ie: ratio not met). |
+
+On a cache hit of a compressed entry, `runAsync` also returns the time spent reading the entry for this call in `meta.readTimings` (`{ decompress, deserialize }`, `deserialize` being absent for strings). It's not set for native entries (nothing to read) and cache misses.
+
+## Usage and savings
+
+Each entry keeps its `usage` since its creation: `hits`, `deduped` calls (joined the execution that created it), `avgReadTime` (decompress + deserialize, 0 for native entries) and the estimated `savedTime` in milliseconds:
+
+```
+savedTime = (hits + deduped) × timings.fn − total read time − (timings.serialize + timings.compress)
+```
+
+The usage is tied to the entry: it's dropped when the entry expires and starts over when it's replaced (ie: `forceRevalidate`), always measured against the timings of the current entry. A negative `savedTime` means the cache costs more than it saves for that key (ie: a fast function with a large payload to compress).
+
+`totals` sums all the calls of the instance (`runAsync` and `runAsyncEntry`) and is kept when entries expire or the cache is cleared. Use `resetStats()` to reset it.
+
+`totals.peakSize` is the highest measured size of the entries (`compressedSize + nativeOriginalSize`) encountered. It's sampled when calling `getStats()`, `clear()` and `clearExpired()`, so peaks between those calls are not seen (ie: call `clearExpired()` on an interval).
+
+<Callout type="info">
+
+`compressionSavings` and `peakSize` are estimates: sizes are lengths, string chars for string serializers and base64 encoding, bytes for binary ones (non-ASCII chars take more than one byte). They're the same lengths used for the compression `ratio`.
+
+</Callout>
+
+```typescript
+const { totals } = xMemCache.getStats();
+const hitRatio = totals.hits / (totals.hits + totals.misses + totals.deduped);
+
+xMemCache.resetStats(); // ie: after a deployment warmup
+```
+
+<Callout type="info">
+
+Native (uncompressed) entries are live objects: their `originalSize` is only set when it could be computed (serialized before compression was skipped, strings and `Uint8Array`), and only those are included in `nativeOriginalSize`.
+
+</Callout>
+
+## Iterate over the entries
+
+`entries()` iterates over the non-expired entries (least recently used first) without changing the lru order. Entries are returned as stored, use `readEntry()` to get the data of compressed entries:
+
+```typescript
+for (const [key, entry] of xMemCache.entries()) {
+  // entry: { format, data, meta, tags, namespace, createdAt, timings, usage }
+  const data = await xMemCache.readEntry(entry);
+}
+```

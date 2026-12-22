@@ -1,0 +1,60 @@
+---
+title: Helpers
+description: Check a DSN without parsing it, validate environment variables, and convert JDBC strings.
+---
+
+## Check a DSN
+
+`isParsableDsn` returns a boolean, and `assertParsableDsn` throws:
+
+```typescript
+import { assertParsableDsn, isParsableDsn } from "@httpx/dsn-parser";
+
+isParsableDsn("postgresql://localhost:6379/db"); // true
+
+assertParsableDsn("redis:/");
+// throws an Error: "Cannot parse DSN (PARSE_ERROR)"
+```
+
+Both narrow the value to `ParsableDsn`, a string marked as checked. Use this type for a parameter to make sure that nobody passes an unchecked string:
+
+```typescript
+import { assertParsableDsn, type ParsableDsn } from "@httpx/dsn-parser";
+
+const connect = (dsn: ParsableDsn) => {
+  /* ... */
+};
+
+const dsn: string = "redis://localhost";
+assertParsableDsn(dsn);
+connect(dsn); // a type error without the assertion
+```
+
+## Validate the environment with Zod
+
+The `isParsableDsn` can be easily plugged into zod custom validation. Example:
+
+```typescript
+import { isParsableDsn, type ParsableDsn } from "@httpx/dsn-parser";
+import { z } from "zod";
+
+export const serverEnvSchema = z.object({
+  PRISMA_DATABASE_URL: z.custom<ParsableDsn>(
+    (dsn) => isParsableDsn(dsn),
+    "Invalid DSN format."
+  ),
+});
+
+serverEnvSchema.parse(process.env);
+```
+
+## Convert a JDBC string
+
+JDBC strings separate their parameters with semicolons. `convertJdbcToDsn` gives the equivalent DSN, which is useful with SQL Server and [Prisma](https://www.prisma.io/docs/concepts/database-connectors/sql-server#connection-details):
+
+```typescript
+import { convertJdbcToDsn } from "@httpx/dsn-parser";
+
+convertJdbcToDsn("sqlserver://localhost:1433;database=my-db;user=sa");
+// "sqlserver://localhost:1433?database=my-db&user=sa"
+```

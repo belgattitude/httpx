@@ -1,0 +1,52 @@
+---
+title: Data and validation
+description: Check values at runtime and let TypeScript know about it.
+---
+
+A type disappears at runtime. These packages check the value for real, and tell the compiler what was checked.
+
+<PackageTable group="Data and validation" />
+
+## Typeguard, assertion or parser
+
+| You want to | Use | Example |
+| --- | --- | --- |
+| Branch on a check | a typeguard, `isXxx` | `if (isUuid(id))` |
+| Stop when a check fails | an assertion, `assertXxx` | `assertUuid(id)` |
+| Accept imperfect input and clean it | a parser, `parseXxx` | `parseGtin(" 4006381333931 ")` |
+
+Typeguards and assertions never change the value. A parser returns a new one: `parseGtin` trims the input and restores the leading zeros.
+
+## Checked types
+
+Several guards narrow to a type that is still a `string` or a `number`, with a mark that only exists for the compiler. Use it in the signature of a function to require a checked value:
+
+```typescript
+import { isEan13, type Ean13 } from "@httpx/barcode";
+
+const findProduct = (ean: Ean13) => {
+  /* ... */
+};
+
+const input: string = "4006381333931";
+
+if (isEan13(input)) {
+  findProduct(input);
+}
+```
+
+Calling `findProduct` with an unchecked string is a type error.
+
+## Or a schema library?
+
+To validate whole objects, use Zod, Valibot or a similar library. These packages complete them for single values, where they are smaller and faster, and can be used inside a schema:
+
+```typescript
+import { isGtin } from "@httpx/barcode";
+import * as z from "zod";
+
+const productSchema = z.object({
+  name: z.string(),
+  barcode: z.string().refine((v) => isGtin(v), "Invalid barcode"),
+});
+```

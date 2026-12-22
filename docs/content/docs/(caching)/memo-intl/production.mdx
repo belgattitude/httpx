@@ -1,0 +1,62 @@
+---
+title: In production
+description: Size the cache, share an instance, and use the package in a library.
+---
+
+## Memory usage
+
+Cached instances stay in memory until they're evicted from the LRU cache. Most of their memory is native ICU data held outside the JS heap, so it shows up in the process RSS, not in heap snapshots.
+
+Approximate RSS per cached instance, measured with 5000 instances on macOS arm64:
+
+| Constructor        | Node 26.13 | Bun 1.4.4 |
+| ------------------ | ---------: | --------: |
+| Locale             |    ~0.5 KB |   ~0.5 KB |
+| NumberFormat       |      ~1 KB |     ~1 KB |
+| Collator           |    ~1.5 KB |   ~1.5 KB |
+| PluralRules        |      ~4 KB |     ~5 KB |
+| RelativeTimeFormat |      ~8 KB |   ~8.5 KB |
+| DateTimeFormat     |     ~30 KB |    ~13 KB |
+
+With the default `maxSize` of 50, the worst case (50 different `DateTimeFormat` options) holds about 1.5 MB. Size the cache for the number of distinct locale/options combinations you actually use: a larger cache that is never filled costs nothing, but every distinct entry stays allocated until evicted.
+
+## Shared instances
+
+Each `createMIntl()` call returns an independent instance with its own LRU cache.
+
+`MIntl` is the default `globalThis`-shared instance. `getOrCreateMIntl` returns that instance when called without arguments. To create additional shared instances, pass a stable name; the first call for a name sets its LRU options, and a later call with different options logs a warning (except when `NODE_ENV` is `production`). The default LRU size is 50.
+
+```typescript
+import { getOrCreateMIntl } from "@httpx/memo-intl";
+
+const defaultIntl = getOrCreateMIntl();
+const intl = getOrCreateMIntl("my-app", { lru: { maxSize: 200 } });
+```
+
+## Use it in a library
+
+If you publish a library (ie: a UI kit or a date utility) that depends on `@httpx/memo-intl`, don't use `MIntl` or `getOrCreateMIntl()` without a name. Those return the `"default"` instance stored on `globalThis`, which is also the one the app uses. Your formatters would share its LRU slots and evict the app's entries (and the reverse), and a `cache.clear()` on either side would empty both.
+
+Create a private instance instead, sized for the formatters your library actually needs:
+
+```typescript
+// my-lib/src/intl.ts
+import { createMIntl } from "@httpx/memo-intl";
+
+export const intl = createMIntl({ lru: { maxSize: 10 } });
+```
+
+If your library is split into several packages or bundles that should share one cache, use `getOrCreateMIntl` with a name scoped to your package, and pass the same options everywhere:
+
+```typescript
+import { getOrCreateMIntl } from "@httpx/memo-intl";
+
+export const intl = getOrCreateMIntl("@my-scope/my-lib", {
+  lru: { maxSize: 10 },
+});
+```
+
+Other recommendations:
+
+- Never call `cache.clear()` on an instance you don't own.
+- Keep `maxSize` small: each cached entry stays in memory until evicted, up to ~30 KB for a `DateTimeFormat` (see [Memory usage](#memory-usage)).
