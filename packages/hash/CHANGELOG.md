@@ -1,5 +1,11 @@
 # @httpx/hash
 
+## 0.5.0
+
+### Minor Changes
+
+- [#3032](https://github.com/belgattitude/httpx/pull/3032) [`12c93de`](https://github.com/belgattitude/httpx/commit/12c93def5122778d8e56e69893b4a6f634501a34) Thanks [@belgattitude](https://github.com/belgattitude)! - Add a pure js xxHash64: `import { createXXHash64 } from "@httpx/hash/xxhash-purejs"`. Same api and same hashes as `@httpx/hash/xxhash-wasm`, but synchronous and without dependencies (~1.1kB). As fast as wasm on short strings, prefer wasm for long ones.
+
 ## 0.4.3
 
 ### Patch Changes
