@@ -34,6 +34,19 @@ describe("XXHash64 (automatic)", () => {
 
       expectTypeOf(hash).toEqualTypeOf<SignedInt64>();
     });
+
+    it.each([
+      ["", 0x6_db_37_51_d8_e9_99],
+      ["a", 0xe_c4_f1_a9_8c_6e_5b],
+      ["abc", 0x1c_2c_f5_ad_77_09_99],
+    ])("should hash %j as a safe integer", (input, expected) => {
+      const hash = hasher.toSafeInteger(input);
+
+      expect(hash).toBe(expected);
+      expect(Number.isSafeInteger(hash)).toBe(true);
+
+      expectTypeOf(hash).toEqualTypeOf<number>();
+    });
   });
 
   describe("parity with xxhash-wasm", () => {
@@ -106,7 +119,9 @@ describe("XXHash64 (automatic)", () => {
               hasher.toBigint(input, { seed }) !==
                 wasm.toBigint(input, { seed }) ||
               hasher.toSigned64(input, { seed }) !==
-                wasm.toSigned64(input, { seed })
+                wasm.toSigned64(input, { seed }) ||
+              hasher.toSafeInteger(input, { seed }) !==
+                wasm.toSafeInteger(input, { seed })
             ) {
               mismatches.push({ length, seed });
             }
@@ -140,6 +155,9 @@ describe("XXHash64 (automatic)", () => {
       const withDefault = createXXHash64({ defaultSeed: seed });
 
       expect(withDefault.toBigint("abc")).toBe(wasm.toBigint("abc", { seed }));
+      expect(withDefault.toSafeInteger("abc")).toBe(
+        wasm.toSafeInteger("abc", { seed })
+      );
     });
 
     it("should read the current defaultSeed on each call, like wasm", () => {

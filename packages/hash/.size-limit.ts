@@ -11,13 +11,13 @@ const config = [
     name: "import xxhash-wasm (ESM)",
     path: ["dist/xxhash-wasm/index.js"],
     import: "{ createXXHash64 }",
-    limit: "1800B",
+    limit: "1850B",
   },
   {
     name: "import xxhash (ESM)",
     path: ["dist/xxhash/index.js"],
     import: "{ createXXHash64 }",
-    limit: "1800B",
+    limit: "1850B",
   },
 ] satisfies SizeLimitConfig;
 
