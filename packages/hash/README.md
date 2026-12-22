@@ -48,6 +48,8 @@ They all have the same methods and give the same hashes, only the import changes
 | [`/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
 | [`/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
 
+> In browsers, prefer `/xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Prefer `/xxhash-wasm-inline` for long strings or heavy use.
+
 ### API
 
 #### createXXHash64(options?)
