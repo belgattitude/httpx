@@ -13,7 +13,7 @@ $ pnpm add @httpx/hash
 ## Features
 
 - 🖖&nbsp; Provides xxhash64 implementation at the moment.
-- 🚀&nbsp; Uses wasm implementation of xxhash64.
+- 🚀&nbsp; Choice of a wasm or a pure js (synchronous, no dependencies) implementation of xxhash64.
 - 📐&nbsp; Lightweight (starts at [~780B](#bundle-size))
 - 🛡️&nbsp; Tested on [node 20-24, bun, browser, cloudflare workers and runtime/edge](#compatibility).
 - 🗝️&nbsp; Available in ESM.
@@ -62,6 +62,22 @@ const hashedBigint = xxHash64.toBigint("some input string");
 const hashedSigned64 = xxHash64.toSigned64("some input string");
 ```
 
+### XXHash64 (pure js)
+
+Same api and same hashes as the wasm version, but synchronous and without dependencies: no need to install `xxhash-wasm`. It suits environments where wasm isn't available, or short strings such as cache keys.
+
+```typescript
+import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
+
+// No await
+const xxHash64 = createXXHash64({ defaultSeed: 0n });
+
+const hashedBigint = xxHash64.toBigint("some input string");
+const hashedSigned64 = xxHash64.toSigned64("some input string");
+```
+
+> Prefer the wasm version for long strings: it's about 3x faster at 1k characters and 5x or more from 10k.
+
 ## Benchmarks
 
 > Performance is continuously monitored thanks to [codspeed.io](https://codspeed.io/belgattitude/httpx).
@@ -92,6 +108,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
+| `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (*) |
 
 (*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.
