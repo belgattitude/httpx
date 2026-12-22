@@ -1,5 +1,34 @@
 # @httpx/hash
 
+## 0.8.0
+
+### Minor Changes
+
+- [#3048](https://github.com/belgattitude/httpx/pull/3048) [`7994374`](https://github.com/belgattitude/httpx/commit/7994374a6c17e9f86e28ce22f230f83136378f29) Thanks [@belgattitude](https://github.com/belgattitude)! - Add `toSafeInteger()` to the xxHash64 hashers: the low 53 bits of the hash as a number, that can be serialized in JSON.
+  
+  ```typescript
+  import { createXXHash64 } from "@httpx/hash/xxhash";
+  
+  const xxHash64 = createXXHash64();
+  
+  xxHash64.toSafeInteger("some input string");
+  ```
+  
+  Collisions are 2048 times more likely than with `toBigint()` or `toSigned64()`: 1 chance in 18,000 with 1 million different strings, 0.55% with 10 million. See the [recommendations](https://github.com/belgattitude/httpx/blob/main/packages/hash/README.md#tosafeintegerinput-options).
+
+### Patch Changes
+
+- [#3047](https://github.com/belgattitude/httpx/pull/3047) [`2534cc6`](https://github.com/belgattitude/httpx/commit/2534cc68f6242175c87ad91ba3981eed4af5cde9) Thanks [@belgattitude](https://github.com/belgattitude)! - Faster `@httpx/hash/xxhash-purejs`, with the same hashes and a slightly smaller bundle. Time per hash of an ascii string, compared to the previous version:
+  
+  | String length      | Node 22 | Node 24 | Node 26 | Bun 1.5 |
+  | ------------------ | ------: | ------: | ------: | ------: |
+  | 16 characters      |     -5% |     -8% |    -13% |    -13% |
+  | 128 characters     |    -11% |     -5% |    -12% |     -9% |
+  | 4,000 characters   |    -42% |    -27% |    -29% |    -39% |
+  | 100,000 characters |    -44% |    -29% |    -33% |    -42% |
+  
+  `@httpx/hash/xxhash` also uses it where wasm is blocked, ie: a strict CSP.
+
 ## 0.7.0
 
 ### Minor Changes
