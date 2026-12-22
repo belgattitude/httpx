@@ -65,6 +65,7 @@ describe("createHonoXCache", () => {
       const headers = { "Accept-Encoding": "gzip, deflate, br" };
 
       const miss = await app.request("/data", { headers });
+
       expect(miss.status).toBe(200);
       expect(miss.headers.get("X-XCache")).toBe("MISS");
       expect(miss.headers.get("Content-Encoding")).toBe("gzip");
@@ -77,9 +78,12 @@ describe("createHonoXCache", () => {
       );
 
       const hit = await app.request("/data", { headers });
+
       expect(hit.headers.get("X-XCache")).toBe("HIT");
       expect(hit.headers.get("Content-Encoding")).toBe("gzip");
+
       const bytes = new Uint8Array(await hit.clone().arrayBuffer());
+
       expect(hit.headers.get("Content-Length")).toBe(String(bytes.byteLength));
       expect(bytes.byteLength).toBeLessThan(JSON.stringify(payload).length / 5);
       await expect(decompressBody(hit, "gzip")).resolves.toStrictEqual(payload);
@@ -98,6 +102,7 @@ describe("createHonoXCache", () => {
             ? {}
             : { "Accept-Encoding": acceptEncoding },
       });
+
       expect(res.headers.get("X-XCache")).toBe("HIT");
       expect(res.headers.get("Content-Encoding")).toBeNull();
       await expect(res.text()).resolves.toBe(JSON.stringify(payload));
@@ -110,6 +115,7 @@ describe("createHonoXCache", () => {
     const res = await app.request("/data", {
       headers: { "Accept-Encoding": "deflate" },
     });
+
     expect(res.headers.get("Content-Encoding")).toBe("deflate");
     await expect(decompressBody(res, "deflate")).resolves.toStrictEqual(
       payload
@@ -118,6 +124,7 @@ describe("createHonoXCache", () => {
     const gzipOnly = await app.request("/data", {
       headers: { "Accept-Encoding": "gzip" },
     });
+
     expect(gzipOnly.headers.get("Content-Encoding")).toBeNull();
     await expect(gzipOnly.json()).resolves.toStrictEqual(payload);
   });
@@ -127,6 +134,7 @@ describe("createHonoXCache", () => {
     const headers = { "Accept-Encoding": "gzip" };
     await app.request("/small", { headers });
     const res = await app.request("/small", { headers });
+
     expect(res.headers.get("X-XCache")).toBe("HIT");
     expect(res.headers.get("Content-Encoding")).toBeNull();
     expect(res.headers.get("Cache-Control")).toBe("max-age=60");
@@ -143,11 +151,14 @@ describe("createHonoXCache", () => {
     );
     const headers = { "Accept-Encoding": "gzip" };
     await app.request("/text", { headers });
+
     expect(xcache.getEntryInfo({ key: ["/text"] })?.compression).toMatchObject({
       serializer: "json",
       content: "string",
     });
+
     const res = await app.request("/text", { headers });
+
     expect(res.headers.get("X-XCache")).toBe("HIT");
     // the compressed bytes are the string, not a json body
     expect(res.headers.get("Content-Encoding")).toBeNull();
@@ -159,6 +170,7 @@ describe("createHonoXCache", () => {
     const headers = { "Accept-Encoding": "gzip" };
     await app.request("/data", { headers });
     const res = await app.request("/data", { headers });
+
     expect(res.headers.get("X-XCache")).toBe("HIT");
     expect(res.headers.get("Content-Encoding")).toBeNull();
     expect(res.headers.get("Vary")).toBeNull();
@@ -172,11 +184,13 @@ describe("createHonoXCache", () => {
       const { app, xcache } = createApp();
       const first = await app.request("/data");
       const etag = first.headers.get("ETag") ?? "";
+
       expect(etag).toMatch(/^W\/".+"$/);
 
       const notModified = await app.request("/data", {
         headers: { "If-None-Match": etag, "Accept-Encoding": "gzip" },
       });
+
       expect(notModified.status).toBe(304);
       expect(notModified.headers.get("ETag")).toBe(etag);
       expect(notModified.headers.get("Content-Encoding")).toBeNull();
@@ -185,6 +199,7 @@ describe("createHonoXCache", () => {
       const stale = await app.request("/data", {
         headers: { "If-None-Match": 'W/"other"' },
       });
+
       expect(stale.status).toBe(200);
       expect(stale.headers.get("ETag")).toBe(etag);
 
@@ -194,6 +209,7 @@ describe("createHonoXCache", () => {
       const renewed = await app.request("/data", {
         headers: { "If-None-Match": etag },
       });
+
       expect(renewed.status).toBe(200);
       expect(renewed.headers.get("ETag")).not.toBe(etag);
     } finally {
@@ -206,6 +222,7 @@ describe("createHonoXCache", () => {
     const headers = { "Accept-Encoding": "gzip" };
     await app.request("/data", { headers });
     const res = await app.request("/data", { headers });
+
     expect(res.headers.get("X-XCache")).toBe("BYPASS");
     expect(res.headers.get("ETag")).toBeNull();
     expect(res.headers.get("Content-Encoding")).toBeNull();
@@ -226,8 +243,11 @@ describe("createHonoXCache", () => {
     );
     await app.request("/data");
     const hit = await app.request("/data");
+
     expect(hit.headers.get("X-XCache")).toBe("HIT");
+
     const bypass = await app.request("/data?nocache");
+
     expect(bypass.headers.get("X-XCache")).toBe("BYPASS");
   });
 
@@ -238,6 +258,7 @@ describe("createHonoXCache", () => {
       app.request("/data", { headers }),
       app.request("/data", { headers }),
     ]);
+
     expect(fetchData).toHaveBeenCalledOnce();
     expect(a.headers.get("X-XCache")).toBe("MISS");
     expect(b.headers.get("X-XCache")).toBe("DEDUPED");
@@ -254,7 +275,9 @@ describe("createHonoXCache", () => {
       app.request("/data"),
       app.request("/data"),
     ]);
+
     expect(fetchData).toHaveBeenCalledTimes(2);
+
     for (const res of responses) {
       expect(res.headers.get("X-XCache")).toBe("MISS");
     }
@@ -275,6 +298,7 @@ describe("createHonoXCache", () => {
       })
     );
     await Promise.all([app.request("/data"), app.request("/data?nodedupe")]);
+
     expect(fetchData).toHaveBeenCalledTimes(2);
   });
 
@@ -321,6 +345,7 @@ describe("createHonoXCache", () => {
       const res = app.request("/data", { signal: ac.signal });
       ac.abort();
       const response = await res;
+
       expect(response.status).toBe(499);
       await expect(response.text()).resolves.toBe("");
       expect(fetchData.mock.calls[0]?.[0].signal?.aborted).toBe(true);
@@ -330,6 +355,7 @@ describe("createHonoXCache", () => {
     it("should not call the function when already disconnected", async () => {
       const { app, fetchData } = createAbortApp((c) => c.req.raw.signal);
       const res = await app.request("/data", { signal: AbortSignal.abort() });
+
       expect(res.status).toBe(499);
       expect(fetchData).not.toHaveBeenCalled();
     });
@@ -337,6 +363,7 @@ describe("createHonoXCache", () => {
     it("should serve the data when not aborted", async () => {
       const { app, xcache } = createAbortApp((c) => c.req.raw.signal);
       const res = await app.request("/data");
+
       expect(res.status).toBe(200);
       await expect(res.json()).resolves.toStrictEqual(payload);
       expect(xcache.cache.size).toBe(1);
@@ -351,8 +378,11 @@ describe("createHonoXCache", () => {
       const connected = app.request("/data");
       ac.abort();
       const disconnectedRes = await disconnected;
+
       expect(disconnectedRes.status).toBe(499);
+
       const res = await connected;
+
       expect(res.status).toBe(200);
       expect(res.headers.get("X-XCache")).toBe("DEDUPED");
       expect(fetchData).toHaveBeenCalledOnce();
@@ -364,6 +394,7 @@ describe("createHonoXCache", () => {
         AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(5)])
       );
       const res = await app.request("/data");
+
       // default hono error handler
       expect(res.status).toBe(500);
     });
@@ -374,6 +405,7 @@ describe("createHonoXCache", () => {
     const headers = { "Accept-Encoding": "gzip" };
     await app.request("/data", { headers });
     const res = await app.request("/data", { headers });
+
     expect(res.headers.get("X-XCache")).toBe("HIT");
     expect(res.headers.get("Content-Encoding")).toBeNull();
     expect(res.headers.get("ETag")).not.toBeNull();
@@ -386,12 +418,14 @@ describe("createHonoXCache", () => {
       const { app } = createApp();
       await app.request("/data");
       const res = await app.request("/data");
+
       expect(res.headers.get("Cache-Control")).toBeNull();
     });
 
     it("should send a static Cache-Control", async () => {
       const { app } = createApp({ cacheControl: "public, max-age=60" });
       const res = await app.request("/data");
+
       expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
     });
 
@@ -419,22 +453,29 @@ describe("createHonoXCache", () => {
           })
         );
         const miss = await app.request("/data");
+
         expect(miss.headers.get("Cache-Control")).toBe(
           "private, max-age=60, stale-while-revalidate=30"
         );
+
         vi.setSystemTime(10_500);
         const hit = await app.request("/data");
+
         expect(hit.headers.get("Cache-Control")).toBe(
           "private, max-age=49, stale-while-revalidate=30"
         );
+
         const short = await app.request("/short");
+
         expect(short.headers.get("Cache-Control")).toBe(
           "private, max-age=10, stale-while-revalidate=30"
         );
+
         // 304 responses keep the Cache-Control header
         const notModified = await app.request("/data", {
           headers: { "If-None-Match": hit.headers.get("ETag") ?? "" },
         });
+
         expect(notModified.status).toBe(304);
         expect(notModified.headers.get("Cache-Control")).toBe(
           "private, max-age=49, stale-while-revalidate=30"
@@ -480,12 +521,19 @@ describe("createHonoXCache", () => {
         })
       );
       const none = await app.request("/none");
+
       expect(none.headers.get("Cache-Control")).toBeNull();
+
       const custom = await app.request("/custom");
+
       expect(custom.headers.get("Cache-Control")).toBe("private, max-age=5");
+
       const header = await app.request("/header");
+
       expect(header.headers.get("Cache-Control")).toBe("no-store");
+
       const bypass = await app.request("/bypass");
+
       expect(bypass.headers.get("Cache-Control")).toBeNull();
     });
   });
@@ -518,16 +566,19 @@ describe("createHonoXCache", () => {
 
     for (let i = 0; i < 2; i++) {
       const res = await app.request("/products/2");
+
       expect(res.status).toBe(404);
       expect(res.headers.get("X-XCache")).toBeNull();
       await expect(res.json()).resolves.toStrictEqual({
         error: "Product 2 not found",
       });
     }
+
     // errors are not cached: retried on each request
     expect(fetchProduct).toHaveBeenCalledTimes(2);
 
     const ok = await app.request("/products/1");
+
     expect(ok.status).toBe(200);
     expect(xcache.cache.size).toBe(1);
   });
@@ -544,6 +595,7 @@ describe("createHonoXCache", () => {
       })
     );
     const res = await app.request("/data");
+
     expect(res.headers.get("Vary")).toBe("Cookie, Accept-Encoding");
   });
 
@@ -568,6 +620,7 @@ describe("createHonoXCache", () => {
       const refreshed = await app.request("/data?refresh", {
         headers: { "If-None-Match": etag },
       });
+
       expect(refreshed.status).toBe(200);
       expect(refreshed.headers.get("ETag")).not.toBe(etag);
       await expect(refreshed.json()).resolves.toStrictEqual({ version: 2 });
@@ -579,6 +632,7 @@ describe("createHonoXCache", () => {
   it("should not send an ETag when disabled", async () => {
     const { app } = createApp({ etag: false });
     const res = await app.request("/data");
+
     expect(res.headers.get("ETag")).toBeNull();
   });
 
@@ -598,6 +652,7 @@ describe("createHonoXCache", () => {
       const headers = { "Accept-Encoding": "gzip" };
       await app.request("/data", { headers });
       const res = await app.request("/data", { headers });
+
       expect(res.headers.get("Content-Encoding")).toBe("gzip");
       await expect(decompressBody(res, "gzip")).resolves.toStrictEqual(payload);
     }
@@ -621,6 +676,7 @@ describe("createHonoXCache", () => {
     );
     await app.request("/sj");
     const res = await app.request("/sj");
+
     expect(res.headers.get("Content-Type")).toBe("application/superjson+json");
     expect(serializer.deserialize(await res.text())).toStrictEqual(data);
   });
@@ -637,14 +693,19 @@ describe("createHonoXCache", () => {
       );
       const headers = { "Accept-Encoding": "gzip" };
       await app.request("/sj", { headers });
+
       expect(
         xcache.getEntryInfo({ key: ["/sj"] })?.compression
       ).not.toHaveProperty("content");
+
       const res = await app.request("/sj", { headers });
+
       expect(res.headers.get("Content-Encoding")).toBe("gzip");
+
       const bytes = await new Decompressor("gzip").fromUint8Array(
         new Uint8Array(await res.arrayBuffer())
       );
+
       expect(
         serializer.deserialize(new TextDecoder().decode(bytes))
       ).toStrictEqual(payload);
@@ -682,6 +743,7 @@ describe("createHonoXCache", () => {
         fn: () => Promise.resolve({ from: "runAsync", rows: payload.rows }),
       });
       const res = await app.request("/data");
+
       // not served from the runAsync entry
       await expect(res.json()).resolves.toMatchObject({ from: "hono" });
       expect(cache.getStats().items).toBe(2);
@@ -692,8 +754,10 @@ describe("createHonoXCache", () => {
       expect(cache.getEntryInfo({ key: ["/data"] })?.key).toBe(
         meta.generatedKey
       );
+
       // the generated key of the hono entry includes its origin
       const honoKey = xcache.getEntryInfo({ key: ["/data"] })?.key;
+
       expect(honoKey).toBeDefined();
       expect(cache.delete(honoKey!)).toBe(1);
       expect(xcache.getEntryInfo({ key: ["/data"] })).toBeUndefined();
@@ -712,13 +776,16 @@ describe("createHonoXCache", () => {
         const headers = { "Accept-Encoding": "gzip" };
         await app.request("/data", { headers });
         const res = await app.request("/data", { headers });
+
         expect(res.headers.get("X-XCache")).toBe("HIT");
         expect(res.headers.get("Content-Encoding")).toBe("gzip");
         expect(res.headers.get("Vary")).toBe("Accept-Encoding");
         await expect(decompressBody(res, "gzip")).resolves.toStrictEqual(
           payload
         );
+
         const plain = await app.request("/data");
+
         await expect(plain.json()).resolves.toStrictEqual(payload);
       }
     );
@@ -737,6 +804,7 @@ describe("createHonoXCache", () => {
       const headers = { "Accept-Encoding": "gzip" };
       await app.request("/data", { headers });
       const res = await app.request("/data", { headers });
+
       expect(res.headers.get("X-XCache")).toBe("HIT");
       // superjson bytes can't be sent as json
       expect(res.headers.get("Content-Encoding")).toBeNull();
@@ -757,16 +825,21 @@ describe("createHonoXCache", () => {
         );
         const headers = { "Accept-Encoding": "gzip" };
         await app.request("/data", { headers });
+
         expect(
           xcache.getEntryInfo({ key: ["/data"] })?.compression
         ).toMatchObject({ serializer: "superjson", content: "json" });
+
         const res = await app.request("/data", { headers });
+
         expect(res.headers.get("X-XCache")).toBe("HIT");
         expect(res.headers.get("Content-Encoding")).toBe("gzip");
         await expect(decompressBody(res, "gzip")).resolves.toStrictEqual(
           payload
         );
+
         const plain = await app.request("/data");
+
         await expect(plain.json()).resolves.toStrictEqual(payload);
       }
     );
@@ -786,6 +859,7 @@ describe("createHonoXCache", () => {
       const headers = { "Accept-Encoding": "gzip" };
       await app.request("/data", { headers });
       const res = await app.request("/data", { headers });
+
       expect(res.headers.get("X-XCache")).toBe("HIT");
       // the json bytes are not in the superjson format
       expect(res.headers.get("Content-Encoding")).toBeNull();
@@ -803,6 +877,7 @@ describe("createHonoXCache", () => {
         xcache.json(c, { key: ["/data"], fn: () => Promise.resolve(payload) })
       );
       const res = await app.request("/data");
+
       expect(res.headers.get("X-XCache")).toBe("BYPASS");
       expect(res.headers.get("Vary")).toBeNull();
       expect(xcache.cache).toBe(cache);

@@ -34,6 +34,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
   });
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -134,6 +135,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
           vi.setSystemTime(Date.now() + Math.floor(random() * 15));
         }
         const [actualResult, referenceResult] = step(i);
+
         expect(actualResult).toStrictEqual(referenceResult);
         expect(actual.size).toBe(reference.size);
         expect(actual.size).toBeLessThanOrEqual(config.maxSize);
@@ -216,6 +218,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
           cache.set(key, 1);
           reference.set(key, 1);
         }
+
         expect(run(cache)).toStrictEqual(run(reference));
       }
     );

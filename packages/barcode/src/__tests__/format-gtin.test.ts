@@ -42,8 +42,10 @@ describe("formatGtin", () => {
     expect(formatGtin("2123456789010", 14)).toBe("02123456789010");
     expect(formatGtin("00000021234569", 8)).toBe("21234569");
     expect(formatGtin("21234569", 14)).toBe("00000021234569");
+
     // not an option anymore: ignored
     const options = { acceptRestricted: false } as object;
+
     expect(formatGtin("2123456789010", 14, options)).toBe("02123456789010");
   });
 
@@ -56,6 +58,7 @@ describe("formatGtin", () => {
 
   it("should round-trip with normalizeGtin", () => {
     const normalized = normalizeGtin(36_000_291_452);
+
     expect(normalized).not.toBeNull();
     expect(formatGtin(normalized ?? "", 12)).toBe("036000291452");
   });

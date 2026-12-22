@@ -11,10 +11,9 @@ const config = [
     name: "import { md5 } from '@httpx/md5/nodejs'",
     path: ["dist/nodejs/index.mjs"],
     import: "{ md5 }",
-    limit: "110B",
-    modifyEsbuildConfig: (config) => {
-      config.platform = "node";
-      return config;
+    limit: "115B",
+    modifyRolldownConfig: (config) => {
+      return { ...config, platform: "node" };
     },
   },
 ] satisfies SizeLimitConfig;

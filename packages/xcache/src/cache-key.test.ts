@@ -6,6 +6,7 @@ describe("genCacheKeyString", () => {
   it("should generate a stable cache key string", () => {
     const key: CacheKeyTuple = ["/api/user", { id: 1 }];
     const result = genCacheKeyString({ key });
+
     expect(result).toBeTypeOf("string");
     expect(result).toBe('{"key":["/api/user",{"id":1}]}');
   });
@@ -14,6 +15,7 @@ describe("genCacheKeyString", () => {
     const key: CacheKeyTuple = ["/api/user", { id: 2 }];
     const namespace = "test";
     const result = genCacheKeyString({ key, namespace });
+
     expect(result).toBe('{"key":["/api/user",{"id":2}],"ns":"test"}');
   });
 

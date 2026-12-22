@@ -14,10 +14,12 @@ describe("JWTVerifier", () => {
 
     it("should return NotATokenError if token is empty", async () => {
       const { data, error } = await verifier.safeParse("");
+
       expect(data).toBeUndefined();
       expect(error).toBeInstanceOf(TypeError);
       expect(error).toBeInstanceOf(NotATokenError);
       expect(error?.type).toBe("not-a-token");
+
       if (error) {
         expectTypeOf(data).toBeUndefined();
       }

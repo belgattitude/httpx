@@ -22,7 +22,9 @@ describe("createCacheFn", () => {
       key: ["test-async-fn"],
       fn: () => asyncFn({ name: "World" }),
     });
+
     expect(data).toStrictEqual({ message: 'Hello "World"' });
+
     expectTypeOf(data).toEqualTypeOf<{
       message: string;
     }>();
@@ -32,6 +34,7 @@ describe("createCacheFn", () => {
   // returned function (TS2883)
   it("should have the constraint of its results exported", () => {
     type Params = Parameters<ReturnType<typeof createCacheFn>>[0];
+
     expectTypeOf<
       Awaited<ReturnType<Params["fn"]>>
     >().toEqualTypeOf<SupportedCacheValues>();

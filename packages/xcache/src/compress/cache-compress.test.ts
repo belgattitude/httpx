@@ -79,6 +79,7 @@ describe.each([
 
         const result = await cacheGzip.compress(generatedData);
         const { meta, status } = result;
+
         expect(status).toBe("success");
         expect((meta as CacheCompressSuccessMeta).ratio).toBeGreaterThan(2);
         expect(
@@ -89,6 +90,7 @@ describe.each([
         );
 
         const decompressedData = await cacheGzip.decompress(result);
+
         expect(decompressedData).toStrictEqual(generatedData);
       }
     );
@@ -105,6 +107,7 @@ describe.each([
       const result = await cacheCompress.compress(
         generateArrayOfRecords(100, extendedTypeSupport)
       );
+
       expect(result.status).toBe("success");
       expect(result.meta).toMatchObject({
         algorithm,
@@ -133,6 +136,7 @@ describe.each([
       const result = await writer.compress(
         generateArrayOfRecords(100, extendedTypeSupport)
       );
+
       expect(reader.isCompatible(result.meta as CacheCompressSuccessMeta)).toBe(
         false
       );
@@ -146,6 +150,7 @@ describe.each([
         minimumStringLength: 3,
       });
       const result = await cacheGzip.compress("ab");
+
       expect(result.status).toBe("skipped");
       expect((result.meta as { reason?: string }).reason).toBe(
         "minimum_string_length_not_met"
@@ -161,6 +166,7 @@ describe.each([
         minimumByteSaving: 0,
       });
       const result = await cacheGzip.compress("ab");
+
       expect(result.status).toBe("success");
     });
 
@@ -174,11 +180,13 @@ describe.each([
       const result = await cacheGzip.compress(
         generateArrayOfRecords(100, extendedTypeSupport)
       );
+
       expect(result.status).toBe("success");
       expect(result.timings).toStrictEqual({
         serialize: expect.any(Number),
         compress: expect.any(Number),
       });
+
       // compression skipped after compressing: the time was still spent
       const skipped = await new CacheCompress({
         serializer,
@@ -187,6 +195,7 @@ describe.each([
         minimumByteSaving: 0,
         minimumRatio: 1000,
       }).compress(generateArrayOfRecords(100, extendedTypeSupport));
+
       expect(skipped.meta).toStrictEqual({
         reason: "minimum_ratio_not_met",
         originalSize: expect.any(Number),
@@ -207,6 +216,7 @@ describe.each([
       const data = generateArrayOfRecords(100, extendedTypeSupport);
       const compressed = await cacheGzip.compress(data);
       const timings = {};
+
       await expect(
         cacheGzip.decompress(compressed, timings)
       ).resolves.toStrictEqual(data);
@@ -214,9 +224,11 @@ describe.each([
         decompress: expect.any(Number),
         deserialize: expect.any(Number),
       });
+
       // strings are not deserialized
       const str = "Hello 🦆".repeat(500);
       const stringTimings = {};
+
       await expect(
         cacheGzip.decompress(await cacheGzip.compress(str), stringTimings)
       ).resolves.toBe(str);
@@ -246,6 +258,7 @@ describe.each([
       });
       const data = generateArrayOfRecords(100, extendedTypeSupport);
       const compressed = await cacheGzip.compress(data);
+
       expect(compressed.status).toBe("success");
       expect(compressed.meta).not.toHaveProperty("content");
       await expect(cacheGzip.decompress(compressed)).resolves.toStrictEqual(
@@ -272,6 +285,7 @@ describe.each([
           });
           const str = '<p class="text">Hello 🦆</p>'.repeat(500);
           const result = await cacheGzip.compress(str);
+
           expect(result.status).toBe("success");
           expect(result.meta).toMatchObject({
             serializer: serializer.getIdentifier(),
@@ -299,6 +313,7 @@ describe.each([
         const serializeSpy = vi.spyOn(serializer, "serialize");
         const cacheGzip = new CacheCompress({ serializer, algorithm });
         const result = await cacheGzip.compress(val);
+
         expect(result.status).toBe("skipped");
         expect(result.timings).toBeUndefined();
         await expect(cacheGzip.decompress(result)).resolves.toBe(val);
@@ -319,12 +334,14 @@ describe.each([
         const cacheGzip = new CacheCompress({ serializer, algorithm });
 
         const result = await cacheGzip.compress(val);
+
         expect(result.status).toBe("skipped");
         expect(result.meta).toStrictEqual({
           reason,
         });
 
         const data = await cacheGzip.decompress(result);
+
         expect(data).toStrictEqual(val);
       }
     );
@@ -338,11 +355,14 @@ describe.each([
         minimumByteSaving: 0,
       });
       const result = await cacheGzip.compress("ab");
+
       expect(result.status).toBe("skipped");
       expect((result.meta as { reason?: string }).reason).toBe(
         "minimum_ratio_not_met"
       );
+
       const data = await cacheGzip.decompress(result);
+
       expect(data).toBe("ab");
     });
 
@@ -355,6 +375,7 @@ describe.each([
         minimumByteSaving: 128,
       });
       const result = await cacheGzip.compress("ab".repeat(256));
+
       expect(result.status).toBe("success");
     });
 
@@ -372,8 +393,11 @@ describe.each([
         });
         // ~13 KB serialized, below the 16K default
         const data = generateArrayOfRecords(150, false);
+
         expect(serializer.serialize(data).length).toBeLessThan(16_384);
+
         const result = await cacheGzip.compress(data);
+
         expect(result).toStrictEqual({
           status: "skipped",
           meta: {
@@ -396,6 +420,7 @@ describe.each([
         });
         const data = generateArrayOfRecords(150, false);
         const result = await cacheGzip.compress(data);
+
         expect(result.meta).toStrictEqual({
           reason: "minimum_byte_saving_not_met",
           originalSize: getSerializedLength(data),
@@ -409,6 +434,7 @@ describe.each([
         const result = await cacheGzip.compress(
           generateArrayOfRecords(2000, false)
         );
+
         expect(result.status).toBe("success");
         expect(compressionSpy).toHaveBeenCalledOnce();
       });
@@ -417,6 +443,7 @@ describe.each([
     it("should skip compression for strings shorter than 16K characters by default", async () => {
       const cacheGzip = new CacheCompress({ serializer, algorithm });
       const result = await cacheGzip.compress("a".repeat(16_383));
+
       expect(result.status).toBe("skipped");
       expect((result.meta as { reason?: string }).reason).toBe(
         "minimum_string_length_not_met"
@@ -427,11 +454,14 @@ describe.each([
       const cacheGzip = new CacheCompress({ serializer, algorithm });
       // highly compressible: the saving is close to the serialized length
       const below = await cacheGzip.compress("a".repeat(25_000));
+
       expect(below.status).toBe("skipped");
       expect((below.meta as { reason?: string }).reason).toBe(
         "minimum_byte_saving_not_met"
       );
+
       const above = await cacheGzip.compress("a".repeat(40_000));
+
       expect(above.status).toBe("success");
     });
 
@@ -444,6 +474,7 @@ describe.each([
         minimumByteSaving: 256,
       });
       const result = await cacheGzip.compress("ab".repeat(128));
+
       expect(result.status).toBe("skipped");
       expect((result.meta as { reason?: string }).reason).toBe(
         "minimum_byte_saving_not_met"
@@ -489,6 +520,7 @@ describe("CacheCompress JSON detection", () => {
     const deserializeSpy = vi.spyOn(serializer, "deserialize");
     const data = generateArrayOfRecords(100, false);
     const result = await cacheCompress.compress(data);
+
     expect(result.status).toBe("success");
     expect(result.meta).toMatchObject({
       serializer: "superjson",
@@ -498,7 +530,9 @@ describe("CacheCompress JSON detection", () => {
     expect(
       cacheCompress.isCompatible(result.meta as CacheCompressSuccessMeta)
     ).toBe(true);
+
     const timings = {};
+
     await expect(
       cacheCompress.decompress(result, timings)
     ).resolves.toStrictEqual(data);
@@ -514,6 +548,7 @@ describe("CacheCompress JSON detection", () => {
     const cacheCompress = createCompressor(serializer);
     const data = generateArrayOfRecords(100, true);
     const result = await cacheCompress.compress(data);
+
     expect(result.status).toBe("success");
     expect(result.meta).not.toHaveProperty("content");
     await expect(cacheCompress.decompress(result)).resolves.toStrictEqual(data);
@@ -525,6 +560,7 @@ describe("CacheCompress JSON detection", () => {
     const cacheCompress = createCompressor(serializer, false);
     const data = generateArrayOfRecords(100, false);
     const result = await cacheCompress.compress(data);
+
     expect(result.meta).not.toHaveProperty("content");
     expect(detectSpy).not.toHaveBeenCalled();
     await expect(cacheCompress.decompress(result)).resolves.toStrictEqual(data);
@@ -535,6 +571,7 @@ describe("CacheCompress JSON detection", () => {
     const result = await createCompressor(new SuperjsonSerializer()).compress(
       data
     );
+
     await expect(
       createCompressor(new SuperjsonSerializer(), false).decompress(result)
     ).resolves.toStrictEqual(data);
@@ -554,6 +591,7 @@ describe("SuperjsonSerializer.serializeWithJsonDetection", () => {
     "should detect %s",
     (_name, data, json) => {
       const result = serializer.serializeWithJsonDetection(data);
+
       expect(result.json).toBe(json);
       expect(
         json

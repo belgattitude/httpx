@@ -6,7 +6,6 @@ const config = [
     path: ["dist/index.js"],
     import: "*",
     limit: "1.15KB",
-    webpack: false,
   },
 ] satisfies SizeLimitConfig;
 

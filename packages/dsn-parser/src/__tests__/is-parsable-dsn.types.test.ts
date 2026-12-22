@@ -4,7 +4,9 @@ import { isParsableDsn } from "../is-parsable-dsn";
 describe("isParsableDsn types", () => {
   it("should return an opaque type", () => {
     const parsableDsn = "redis://localhost" as ParsableDsn;
+
     expect(isParsableDsn(parsableDsn)).toBe(true);
+
     expectTypeOf(parsableDsn).toExtend<string>();
     expectTypeOf(parsableDsn).toExtend<WeakOpaqueContainer<"ParsableDsn">>();
   });
@@ -12,6 +14,7 @@ describe("isParsableDsn types", () => {
   it("should allow to enforce method signature with WeakOpaqueType", () => {
     const fnWithOpaque = (_dsn: ParsableDsn) => true;
     const dsnAsString = "redis://localhost";
+
     // @ts-expect-error to enforce test to trigger an error
     expect(fnWithOpaque(dsnAsString)).toBe(true);
   });
@@ -19,6 +22,7 @@ describe("isParsableDsn types", () => {
   it("should allow string if not enforced", () => {
     const fnWithString = (_dsn: string) => true;
     const dsnAsString = "redis://localhost";
+
     expect(fnWithString(dsnAsString)).toBe(true);
   });
 });

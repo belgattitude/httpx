@@ -23,6 +23,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
   describe(`${cacheType}.set()`, () => {
     it("should set a value and return true when created", () => {
       const cache = createCache({ maxSize: 1 });
+
       expect(cache.set("key", "value")).toBe(true);
       expect(cache.get("key")).toBe("value");
       expect(cache.size).toBe(1);
@@ -31,6 +32,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     it("should overwrite a value and return false", () => {
       const cache = createCache({ maxSize: 1 });
       cache.set("key", "value");
+
       expect(cache.set("key", "newValue")).toBe(false);
       expect(cache.get("key")).toBe("newValue");
       expect(cache.size).toBe(1);
@@ -39,6 +41,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     it.each(falsyValues)("should set a '%s' (falsy) value", (_, falsy) => {
       const cache = createCache({ maxSize: 2 });
       cache.set("key", falsy);
+
       expect(cache.get("key")).toBe(falsy);
       expect(cache.has("key")).toBe(true);
     });
@@ -46,6 +49,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     it("should support number keys", () => {
       const cache = new SieveCache<string, number>({ maxSize: 2 });
       cache.set(1, "one");
+
       expect(cache.get(1)).toBe("one");
       expect(cache.get(2)).toBeUndefined();
     });
@@ -69,9 +73,12 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       const cache = createCache({ maxSize: 2 });
       cache.set("a", 1);
       cache.set("b", 2);
+
       expect(cache.has("a")).toBe(true);
       expect(cache.peek("a")).toBe(1);
+
       cache.set("c", 3);
+
       // `a` was neither visited by has nor by peek
       expect(cache.has("a")).toBe(false);
     });
@@ -80,8 +87,11 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       const cache = createCache({ maxSize: 2 });
       cache.set("a", 1);
       cache.set("b", 2);
+
       expect(cache.has("a", { touch: true })).toBe(true);
+
       cache.set("c", 3);
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["a", "c"]);
     });
 
@@ -92,6 +102,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.has("a");
       cache.has("b", { touch: false });
       cache.set("c", 3);
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["a", "c"]);
     });
   });
@@ -100,6 +111,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     it("should compute once, and revalidate on demand", () => {
       const cache = createCache({ maxSize: 2 });
       const fn = vi.fn<() => string>(() => "computed");
+
       expect(cache.getOrSet("k", fn)).toBe("computed");
       expect(cache.getOrSet("k", fn)).toBe("computed");
       expect(fn).toHaveBeenCalledOnce();
@@ -114,6 +126,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
     it("should delete and report existence", () => {
       const cache = createCache({ maxSize: 3 });
       cache.set("a", 1);
+
       expect(cache.delete("a")).toBe(true);
       expect(cache.delete("a")).toBe(false);
       expect(cache.size).toBe(0);
@@ -125,6 +138,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("a", 1);
       cache.set("b", 2);
       cache.delete("a");
+
       expect(cache.clear()).toBe(1);
       expect(cache.size).toBe(0);
       expect(onEviction).not.toHaveBeenCalled();
@@ -139,6 +153,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("c", 3);
       cache.set("d", 4);
       cache.set("e", 5);
+
       expect([...cache]).toStrictEqual([
         ["d", 4],
         ["e", 5],
@@ -158,6 +173,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       });
       cache.set("a", "1");
       cache.set("b", "3");
+
       expect(cache.size).toBe(1);
       // the callback runs last: its write overwrites the committed entry
       expect([...cache]).toStrictEqual([["b", "from-callback"]]);
@@ -175,6 +191,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       });
       cache.set("a", "1");
       cache.set("b", "2");
+
       expect(cache.size).toBeLessThanOrEqual(1);
       expect([...cache]).toHaveLength(cache.size);
     });
@@ -189,6 +206,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       });
       cache.set("a", "1");
       cache.set("b", "2");
+
       expect(seen).toStrictEqual([true]);
     });
   });
@@ -199,8 +217,11 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("a", 1);
       cache.set("b", 2);
       const iterator = cache[Symbol.iterator]();
+
       expect(iterator.next().value).toStrictEqual(["a", 1]);
+
       cache.clear();
+
       expect(iterator.next().done).toBe(true);
     });
 
@@ -214,6 +235,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
         visited.push(key);
         cache.delete(key);
       }
+
       expect(visited).toStrictEqual(["a", "b", "c"]);
       expect(cache.size).toBe(0);
     });
@@ -225,6 +247,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("c", 3);
       cache.delete("a");
       cache.set("a", 4);
+
       expect([...cache].map(([key]) => key)).toStrictEqual(["b", "c", "a"]);
     });
   });
@@ -237,6 +260,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("b", 2);
       cache.set("c", 3);
       cache.set("d", 4);
+
       expect(onEviction).toHaveBeenCalledExactlyOnceWith("a", 1);
       expect([...cache].map(([k]) => k)).toStrictEqual(["b", "c", "d"]);
     });
@@ -249,6 +273,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("c", 3);
       cache.get("a");
       cache.set("d", 4);
+
       // a survives (bit cleared), b is the victim; a keeps its place (oldest)
       expect(onEviction).toHaveBeenCalledExactlyOnceWith("b", 2);
       expect([...cache].map(([k]) => k)).toStrictEqual(["a", "c", "d"]);
@@ -260,10 +285,15 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("b", 2);
       cache.get("a");
       cache.set("c", 3); // scan: a visited (bit cleared), b evicted, hand wraps
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["a", "c"]);
+
       cache.set("d", 4); // a is now unvisited and is the oldest: evicted
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["c", "d"]);
+
       cache.set("e", 5); // hand moved on to c
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["d", "e"]);
     });
 
@@ -274,6 +304,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
         cache.get(k);
       }
       cache.set("d", 4);
+
       expect([...cache].map(([k]) => k)).toStrictEqual(["b", "c", "d"]);
     });
 
@@ -283,6 +314,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("b", 2);
       cache.set("a", 11);
       cache.set("c", 3);
+
       expect([...cache]).toStrictEqual([
         ["a", 11],
         ["c", 3],
@@ -300,9 +332,12 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("e", 5);
       cache.set("f", 6);
       cache.set("g", 7);
+
       expect(cache.size).toBe(3);
+
       for (let i = 0; i < 20; i++) {
         cache.set(`x${i}`, i);
+
         expect(cache.size).toBeLessThanOrEqual(3);
       }
     });
@@ -312,6 +347,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
       cache.set("a", 1);
       cache.get("a");
       cache.set("b", 2);
+
       expect([...cache]).toStrictEqual([["b", 2]]);
     });
 
@@ -322,6 +358,7 @@ describe.each(caches)("Common operations", (cacheType, createCache) => {
         cache.get("hot");
         cache.set(`scan-${i}`, i);
       }
+
       expect(cache.has("hot")).toBe(true);
     });
   });
@@ -331,9 +368,11 @@ describe("Types", () => {
   it("should type values and keys", () => {
     const cache = new SieveCache<{ props: boolean }>({ maxSize: 2 });
     cache.set("k", { props: true });
+
     expectTypeOf(cache.get("k")).toEqualTypeOf<
       { props: boolean } | undefined
     >();
+
     // @ts-expect-error - wrong value type
     cache.set("k", true);
     // @ts-expect-error - promises are not supported values

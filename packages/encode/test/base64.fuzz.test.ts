@@ -114,6 +114,7 @@ describe.runIf(isUint8ArrayBase64Supported || atobRealm !== undefined)(
             outcome(() => encoder.toUint8Array(input, options)) !==
             reference(input, options)
         );
+
         expect(mismatches).toStrictEqual([]);
       });
     });

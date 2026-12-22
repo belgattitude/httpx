@@ -65,8 +65,10 @@ describe("barcode guards", () => {
       )("should accept them like any code of its type (%s: %s)", (t, code) => {
         expect(isInStoreGtin(code)).toBe(true);
         expect(guard(code)).toBe(t === type);
+
         // not an option anymore: ignored
         const withOptions = guard as (v: unknown, options: object) => boolean;
+
         expect(withOptions(code, { acceptRestricted: false })).toBe(t === type);
       });
     }
@@ -74,6 +76,7 @@ describe("barcode guards", () => {
 
   it("should be safe to pass to array methods (single argument)", () => {
     const codes = ["4006381333931", "96385074", "2123456789010", "x"];
+
     expect(codes.filter(isEan13)).toStrictEqual([
       "4006381333931",
       "2123456789010",
@@ -98,6 +101,7 @@ describe("barcode guards", () => {
       expect(guard(" 4006381333931")).toBe(false);
       expect(guard("4006381333931\n")).toBe(false);
     }
+
     expect(isEan8(" 96385074")).toBe(false);
     expect(isUpcA("036000291452 ")).toBe(false);
     expect(isGtin14("\t10012345678902")).toBe(false);

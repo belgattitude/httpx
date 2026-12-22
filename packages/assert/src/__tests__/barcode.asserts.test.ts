@@ -14,6 +14,7 @@ describe("barcode assertions tests", () => {
 
   it("should throw custom error when barcode is invalid", () => {
     const e = new Error("cool");
+
     expect(() => assertEan13("12345", () => e)).toThrow(e);
   });
 
@@ -21,6 +22,7 @@ describe("barcode assertions tests", () => {
     it("should return a type string", () => {
       const { ean13 } = eansTestData;
       assertEan13(ean13);
+
       expectTypeOf(ean13).toBeString();
     });
   });

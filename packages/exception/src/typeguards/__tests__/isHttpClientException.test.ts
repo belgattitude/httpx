@@ -8,6 +8,7 @@ import { isHttpClientException } from "../isHttpClientException";
 describe("isHttpClientException", () => {
   it("should return false if not a subclass of HttpClientException", () => {
     const error = new HttpInternalServerError();
+
     expect(isHttpClientException(error)).toBe(false);
   });
 

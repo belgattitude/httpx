@@ -145,6 +145,7 @@ describe("Object typeguards tests", () => {
         const runInNewContext = await import("node:vm").then(
           (mod) => mod.runInNewContext
         );
+
         expect(isPlainObject(runInNewContext("({})"))).toBe(true);
         expect(isPlainObject(runInNewContext("(false)"))).toBe(false);
         expect(isPlainObject(runInNewContext("(new Date())"))).toBe(false);

@@ -31,6 +31,12 @@
 @layer tailwind-base {
   @import "tailwindcss";
 }
+
+@theme {
+  --color-hero-blue: #0141ff;
+  --drop-shadow-logo: 0 0 0.3rem #ffffff70;
+}
+
 /*
 @layer primereact {
 }*/

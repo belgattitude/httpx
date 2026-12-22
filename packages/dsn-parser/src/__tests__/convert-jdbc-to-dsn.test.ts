@@ -6,6 +6,7 @@ describe("convertJdbcToDsn", () => {
     const jdbc =
       "sqlserver://localhost:1433;database=my-db;authentication=default;user=sa;password=pass03$;encrypt=true;trustServerCertificate=true";
     const dsn = convertJdbcToDsn(jdbc);
+
     expect(dsn).toBe(
       "sqlserver://localhost:1433?database=my-db&authentication=default&user=sa&password=pass03$&encrypt=true&trustServerCertificate=true"
     );
@@ -27,6 +28,7 @@ describe("convertJdbcToDsn", () => {
   it("should return a dsn string from a minimal jdbc dsn", () => {
     const jdbc = "sqlserver://localhost:1433";
     const dsn = convertJdbcToDsn(jdbc);
+
     expect(dsn).toBe("sqlserver://localhost:1433");
     expect(parseDsnOrThrow(dsn)).toStrictEqual({
       driver: "sqlserver",
@@ -37,6 +39,7 @@ describe("convertJdbcToDsn", () => {
 
   it("should throw if the given jdbc is not a string", () => {
     const jdbc = 1234 as unknown as string;
+
     expect(() => convertJdbcToDsn(jdbc)).toThrow(TypeError);
   });
 });

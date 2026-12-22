@@ -12,6 +12,7 @@ describe("XMemCache namespace", () => {
     const cache = new XMemCache({ lru: createLru() });
     const miss = await cache.runAsync({ key: ["/a"], fn });
     const hit = await cache.runAsync({ key: ["/a"], fn });
+
     expect(miss.meta.namespace).toBe("default");
     expect(hit.meta.namespace).toBe("default");
     expect(cache.getEntryInfo({ key: ["/a"] })?.namespace).toBe("default");
@@ -25,6 +26,7 @@ describe("XMemCache namespace", () => {
       fn,
       namespace: "admin",
     });
+
     expect(meta.namespace).toBe("shop");
     expect(meta.generatedKey).toContain('"ns":"shop"');
     expect(other.meta.cached).toBe(false);
@@ -38,6 +40,7 @@ describe("XMemCache namespace", () => {
   it("should omit an empty namespace, like the generated key", async () => {
     const cache = new XMemCache({ lru: createLru(), namespace: "" });
     const { meta } = await cache.runAsync({ key: ["/a"], fn });
+
     expect(meta).not.toHaveProperty("namespace");
     expect(meta.generatedKey).not.toContain('"ns"');
     expect(cache.getEntryInfo({ key: ["/a"] })).not.toHaveProperty("namespace");
@@ -47,6 +50,7 @@ describe("XMemCache namespace", () => {
     const cache = new XMemCache({ lru: createLru(), namespace: "shop" });
     await cache.runAsync({ key: ["/a"], fn });
     await cache.runAsync({ key: ["/a"], fn, namespace: "admin" });
+
     expect(
       cache.getStats().entries.map(({ namespace }) => namespace)
     ).toStrictEqual(["shop", "admin"]);
@@ -56,6 +60,7 @@ describe("XMemCache namespace", () => {
     const cache = new XMemCache({ lru: createLru(), namespace: "shop" });
     const miss = await cache.runAsyncEntry({ key: ["/a"], fn });
     const hit = await cache.runAsyncEntry({ key: ["/a"], fn });
+
     expect(miss.namespace).toBe("shop");
     expect(miss.entry.namespace).toBe("shop");
     expect(hit.cached).toBe(true);
@@ -70,6 +75,7 @@ describe("XMemCache namespace", () => {
       fn,
       namespace: "shop",
     });
+
     expect(meta.bypassed).toBe(true);
     expect(meta.namespace).toBe("shop");
   });

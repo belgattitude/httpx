@@ -18,6 +18,7 @@ describe("isNativeError", () => {
       expect(isNativeError(err)).toBe(true);
     });
   });
+
   describe("when a custom error is provided", () => {
     it("should return false for %s", () => {
       class NonNativeError extends Error {
@@ -28,6 +29,7 @@ describe("isNativeError", () => {
         }
       }
       const e = new NonNativeError("cool");
+
       expect(isNativeError(e)).toBe(false);
     });
   });

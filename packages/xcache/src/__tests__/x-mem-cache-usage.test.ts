@@ -56,6 +56,7 @@ describe("XMemCache usage", () => {
     const run = () => cache.runAsync({ key: ["/big"], fn });
 
     const miss = await run();
+
     expect(miss.meta.timings).toStrictEqual({
       fn: 100,
       serialize: 5,
@@ -71,6 +72,7 @@ describe("XMemCache usage", () => {
 
     await run();
     await run();
+
     expect(fn).toHaveBeenCalledOnce();
     // 2 hits * 100ms - 2 reads * 3ms - 5ms serialization
     expect(cache.getEntryInfo({ key: ["/big"] })?.usage).toStrictEqual({
@@ -95,6 +97,7 @@ describe("XMemCache usage", () => {
     for (let i = 0; i < 4; i++) {
       await cache.runAsync({ key: ["/native"], fn });
     }
+
     expect(cache.getStats().entries[0]?.usage).toStrictEqual({
       hits: 3,
       deduped: 0,
@@ -113,6 +116,7 @@ describe("XMemCache usage", () => {
     await Promise.all(
       Array.from({ length: 3 }, () => cache.runAsync({ key: ["/dedupe"], fn }))
     );
+
     expect(fn).toHaveBeenCalledOnce();
     expect(cache.getEntryInfo({ key: ["/dedupe"] })?.usage).toStrictEqual({
       hits: 0,
@@ -138,6 +142,7 @@ describe("XMemCache usage", () => {
       key: ["/entry"],
       fn,
     });
+
     expect(cached).toBe(true);
     expect(entry.usage).toStrictEqual({ hits: 1, deduped: 0, readTime: 0 });
     expect(cache.getStats().totals).toMatchObject({
@@ -150,6 +155,7 @@ describe("XMemCache usage", () => {
   it("should count the bypassed calls without saved time", async () => {
     const { cache, fn } = setup({ compressor: true });
     await cache.runAsync({ key: ["/bypass"], fn, enabled: false });
+
     expect(cache.getStats().totals).toStrictEqual({
       hits: 0,
       misses: 0,
@@ -166,12 +172,16 @@ describe("XMemCache usage", () => {
     const run = () => cache.runAsync({ key: ["/ttl"], fn, ttl: 1000 });
     await run();
     await run();
+
     expect(cache.getEntryInfo({ key: ["/ttl"] })?.usage?.hits).toBe(1);
 
     // expired: the next call creates a new entry
     vi.advanceTimersByTime(2000);
+
     expect(cache.getEntryInfo({ key: ["/ttl"] })).toBeUndefined();
+
     await run();
+
     expect(cache.getEntryInfo({ key: ["/ttl"] })?.usage?.hits).toBe(0);
     expect(cache.getStats().totals).toMatchObject({
       hits: 1,
@@ -182,6 +192,7 @@ describe("XMemCache usage", () => {
     // replaced by a forced revalidation
     await run();
     await cache.runAsync({ key: ["/ttl"], fn, forceRevalidate: true });
+
     expect(cache.getEntryInfo({ key: ["/ttl"] })?.usage?.hits).toBe(0);
     expect(cache.getStats().totals).toMatchObject({ hits: 2, misses: 3 });
   });
@@ -191,11 +202,14 @@ describe("XMemCache usage", () => {
     await cache.runAsync({ key: ["/a"], fn });
     await cache.runAsync({ key: ["/a"], fn });
     cache.clear();
+
     expect(cache.getStats()).toMatchObject({
       items: 0,
       totals: { hits: 1, misses: 1, savedTime: 100 },
     });
+
     cache.resetStats();
+
     expect(cache.getStats().totals).toStrictEqual({
       hits: 0,
       misses: 0,

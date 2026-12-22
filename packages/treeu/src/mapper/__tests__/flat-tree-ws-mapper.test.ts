@@ -189,9 +189,11 @@ describe("FlatTreeWsMapper", () => {
       const flattened2 = mapper.fromTreeNodesOrThrow(treeNodes2, {
         method: "breadth-first",
       });
+
       expect(flattened2).toStrictEqual(flattenedBreadthFirst);
     });
   });
+
   describe("toTreeNodes()", () => {
     describe("when a valid FlatTreeWs is given", () => {
       it("should return a success result with validTreeNodes validTreeNodes", () => {
@@ -201,6 +203,7 @@ describe("FlatTreeWsMapper", () => {
             separator: "/",
           }
         );
+
         expect(treeResult).toStrictEqual({
           success: true,
           treeNodes: validTreeNodes,
@@ -278,6 +281,7 @@ describe("FlatTreeWsMapper", () => {
         const treeResult = new FlatTreeWsMapper().toTreeNodes(reversedPaths, {
           separator: "/",
         });
+
         expect(treeResult).toStrictEqual({
           success: true,
           treeNodes: validTreeNodes,
@@ -304,6 +308,7 @@ describe("FlatTreeWsMapper", () => {
             separator: "/",
           }
         );
+
         expect(treeResult).toStrictEqual({
           success: false,
           message: flatTreeWsMapperErrors.toTreeNodes.parsedErrorMsg,
@@ -329,6 +334,7 @@ describe("FlatTreeWsMapper", () => {
             separator: "/",
           }
         );
+
         expect(treeResult).toStrictEqual({
           success: false,
           message: flatTreeWsMapperErrors.toTreeNodes.parsedErrorMsg,

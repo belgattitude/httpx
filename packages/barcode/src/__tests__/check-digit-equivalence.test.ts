@@ -27,15 +27,19 @@ const naiveIsRestricted = (code: string): boolean => {
 describe("isGtin (optimized) equivalence", () => {
   it("should match a naive implementation on generated codes", () => {
     const codes = getBarcodeSeeds(5000);
+
     expect(codes.filter((c) => isGtin(c) !== naiveIsGtin(c))).toStrictEqual([]);
+
     // sanity: the seeds contain both valid and invalid codes
     const valid = codes.filter((c) => isGtin(c)).length;
+
     expect(valid).toBeGreaterThan(3000);
     expect(valid).toBeLessThan(5000);
   });
 
   it("should match a naive implementation of the restricted ranges", () => {
     const codes = getBarcodeSeeds(5000).filter((c) => isGtin(c));
+
     expect(
       codes.filter((c) => isInStoreGtin(c) !== naiveIsRestricted(c))
     ).toStrictEqual([]);

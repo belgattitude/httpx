@@ -5,7 +5,9 @@ import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
 describe("createXXHash64 (deprecated, async)", () => {
   it("should return a promise", async () => {
     const promise = createXXHash64();
+
     expect(promise).toBeInstanceOf(Promise);
+
     await promise;
   });
 
@@ -19,6 +21,7 @@ describe("createXXHash64 (deprecated, async)", () => {
         sync.toBigint(input, { seed: 0n })
       );
     }
+
     expect(hasher.toBigint("known string", { seed: 0n })).toBe(
       4_605_036_177_168_426_352n
     );

@@ -41,6 +41,7 @@ describe("createGtinParser", () => {
       categories: ["trade_item"],
       inputTypes: ["string"],
     });
+
     expect(parser.parse("4006381333931")).toMatchObject({ success: true });
     expect(parser.parse("96385074")).toStrictEqual({
       success: false,
@@ -59,8 +60,11 @@ describe("createGtinParser", () => {
   it("should be safe to pass methods as callbacks", () => {
     const parser = createGtinParser({ types: ["ean13"] });
     const results = ["4006381333931", "96385074"].map(parser.parse);
+
     expect(results.map((r) => r.success)).toStrictEqual([true, false]);
+
     const { parseOrThrow } = parser;
+
     expect(parseOrThrow("4006381333931").value).toBe("4006381333931");
   });
 
@@ -70,6 +74,7 @@ describe("createGtinParser", () => {
     const parser = createGtinParser(options);
     types.push("ean8");
     options.trim = false;
+
     expect(parser.parse("96385074").success).toBe(false);
     expect(parser.parse(" 4006381333931").success).toBe(true);
     expect(Object.isFrozen(parser.options)).toBe(true);
@@ -83,6 +88,7 @@ describe("createGtinParser", () => {
 
   it("should return a frozen parser", () => {
     const parser = createGtinParser();
+
     expect(Object.isFrozen(parser)).toBe(true);
     expect(Object.isFrozen(parser.extend({ trim: false }))).toBe(true);
   });
@@ -109,6 +115,7 @@ describe("createGtinParser", () => {
         errorFactory: (v, reason) =>
           new HttpBadRequestError(`${typeof v}: ${reason}`),
       });
+
       expect(() => parser.parseOrThrow("9781861972712")).toThrow(
         new HttpBadRequestError("string: invalid_category")
       );
@@ -116,6 +123,7 @@ describe("createGtinParser", () => {
 
     it("should accept a message", () => {
       const parser = createGtinParser({ errorFactory: "Invalid barcode" });
+
       expect(() => parser.parseOrThrow("x")).toThrow(
         new TypeError("Invalid barcode")
       );
@@ -129,6 +137,7 @@ describe("createGtinParser", () => {
         errorFactory: "Invalid barcode",
       });
       const lenient = parser.extend({ categories: ["in_store"] });
+
       expect(lenient.parse("2123456789010")).toMatchObject({
         success: true,
         category: "in_store",
@@ -148,9 +157,11 @@ describe("createGtinParser", () => {
         types: ["ean13"],
         errorFactory: (v, reason) => {
           expectTypeOf(reason).toEqualTypeOf<ParseGtinErrorReason>();
+
           return new HttpBadRequestError(`${typeof v}: ${reason}`);
         },
       });
+
       expect(() => parser.parseOrThrow("96385074")).toThrow(
         new HttpBadRequestError("string: invalid_barcode_type")
       );
@@ -160,6 +171,7 @@ describe("createGtinParser", () => {
       const parser = createGtinParser({ types: ["ean13"] }).extend({
         types: ["ean8"],
       });
+
       expect(parser.parse("96385074").success).toBe(true);
       expect(parser.parse("4006381333931").success).toBe(false);
     });
@@ -178,6 +190,7 @@ describe("createGtinParser", () => {
         categories: ["trade_item", "isbn"],
       });
       type Result = Parsed<typeof parser>;
+
       expectTypeOf<Result["type"]>().toEqualTypeOf<"ean13" | "upca">();
       expectTypeOf<Result["value"]>().toEqualTypeOf<Ean13 | UpcA>();
       expectTypeOf<Result["category"]>().toEqualTypeOf<"trade_item" | "isbn">();
@@ -191,23 +204,31 @@ describe("createGtinParser", () => {
       expectTypeOf<
         Parsed<ReturnType<typeof createGtinParser>>["format"]
       >().toEqualTypeOf<BarcodeFormat | null>();
+
       const parser = createGtinParser({
         upce: "prefer-upce",
         formats: ["ean13", "upce"],
       });
+
       expectTypeOf<Parsed<typeof parser>["format"]>().toEqualTypeOf<
         "ean13" | "upce"
       >();
+
       expect(parser.parse("04252614")).toMatchObject({ format: "upce" });
       expect(parser.parse("042100005264")).toStrictEqual({
         success: false,
         reason: "format_not_accepted",
       });
+
       const extended = parser.extend({ formats: ["upca"] });
+
       expectTypeOf<Parsed<typeof extended>["format"]>().toEqualTypeOf<"upca">();
+
       expect(extended.parse("042100005264")).toMatchObject({ success: true });
+
       // non literal options: can't be narrowed
       const options: GtinParserOptions = { formats: ["ean13"] };
+
       expectTypeOf<
         Parsed<ReturnType<typeof createGtinParser<typeof options>>>["format"]
       >().toEqualTypeOf<BarcodeFormat | null>();
@@ -215,20 +236,26 @@ describe("createGtinParser", () => {
 
     it("should include in_store unless categories excludes it", () => {
       const all = createGtinParser({ types: ["ean13"] });
+
       expectTypeOf<
         Parsed<typeof all>["category"]
       >().toEqualTypeOf<GtinCategory>();
+
       const products = createGtinParser({ categories: ["trade_item", "isbn"] });
+
       expectTypeOf<Parsed<typeof products>["category"]>().toEqualTypeOf<
         "trade_item" | "isbn"
       >();
+
       expect(products.parse("2123456789010")).toStrictEqual({
         success: false,
         reason: "invalid_category",
       });
+
       // non literal options: can't be narrowed
       const options: GtinParserOptions = { errorFactory: "Invalid" };
       const wide = createGtinParser(options);
+
       expectTypeOf<
         Parsed<typeof wide>["category"]
       >().toEqualTypeOf<GtinCategory>();
@@ -239,6 +266,7 @@ describe("createGtinParser", () => {
         types: ["ean8"],
         categories: ["trade_item", "in_store"],
       });
+
       expectTypeOf<Parsed<typeof parser>["type"]>().toEqualTypeOf<"ean8">();
       expectTypeOf<Parsed<typeof parser>["category"]>().toEqualTypeOf<
         "trade_item" | "in_store"

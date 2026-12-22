@@ -5,7 +5,7 @@ const config = [
     name: "import { LruCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ LruCache }",
-    limit: "587B",
+    limit: "595B",
   },
   {
     name: "import { getOrCreateLruCache } (ESM)",

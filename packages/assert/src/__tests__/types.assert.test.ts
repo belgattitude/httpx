@@ -20,6 +20,7 @@ describe("type assertions", () => {
             }
           }
         };
+
         expect(() =>
           ret({
             state: "loading",
@@ -49,6 +50,7 @@ describe("type assertions", () => {
               }
             }
           };
+
           expect(() =>
             ret({
               state: "loading",
@@ -82,6 +84,7 @@ describe("type assertions", () => {
             }
           }
         };
+
         expect(() =>
           ret({
             state: "loading",
@@ -111,6 +114,7 @@ describe("type assertions", () => {
               }
             }
           };
+
           expect(
             ret({
               state: "loading",

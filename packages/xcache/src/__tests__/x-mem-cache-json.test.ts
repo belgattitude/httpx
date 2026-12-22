@@ -133,7 +133,9 @@ describe("XMemCache json serializable results", () => {
       expectJsonSerializable(cache.getStats());
       await fillCache(cache);
       const stats = cache.getStats();
+
       expect(stats.items).toBeGreaterThan(5);
+
       expectJsonSerializable(stats);
       for (const key of ["/big", "/small", "/null"]) {
         expectJsonSerializable(cache.getEntryInfo({ key: [key] }));
@@ -180,6 +182,7 @@ describe("XMemCache json serializable results", () => {
     expectJsonSerializable(cache.getStats());
     expectJsonSerializable(cache.getEntryInfo({ key: ["/a"] }));
     expectJsonSerializable(cache.getConfig());
+
     expect(cache.getEntryInfo({ key: ["/a"] })?.compression).not.toHaveProperty(
       "content"
     );

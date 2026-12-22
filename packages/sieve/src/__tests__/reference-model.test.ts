@@ -81,6 +81,7 @@ describe("Differential test against a naive SIEVE model", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
   });
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -107,9 +108,11 @@ describe("Differential test against a naive SIEVE model", () => {
         ];
         const [actual, expected] =
           operations[Number(op >= 0.5) + Number(op >= 0.9)]?.() ?? [];
+
         expect(actual).toBe(expected);
         expect(cache.size).toBe(model.items.length);
       }
+
       expect(evicted).toStrictEqual(model.evicted);
       expect([...cache]).toStrictEqual(
         model.items.map((i) => [i.key, i.value])
@@ -147,9 +150,11 @@ describe("Differential test against a naive SIEVE model", () => {
         ];
         const [actual, expected] =
           operations[Number(op >= 0.5) + Number(op >= 0.9)]?.() ?? [];
+
         expect(actual).toBe(expected);
         expect(cache.size).toBe(model.items.length);
       }
+
       expect(evicted).toStrictEqual(model.evicted);
     }
   );

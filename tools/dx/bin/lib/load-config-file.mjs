@@ -8,7 +8,7 @@ const extensions = [".ts", ".mts", ".js", ".mjs"];
  * Imports the default export of the first `<basename>.{ts,mts,js,mjs}` found in
  * the current working directory (typescript files rely on the node type stripping).
  *
- * @param {string} basename ie: `escheck.config`
+ * @param {string} basename - ie: `escheck.config`
  * @returns {Promise<{ path: string, config: unknown }>}
  */
 export const loadConfigFile = async (basename) => {

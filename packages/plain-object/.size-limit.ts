@@ -5,7 +5,7 @@ const config = [
     name: "Only { isPlainObject } (ESM)",
     path: ["dist/index.js"],
     import: "{ isPlainObject }",
-    limit: "81B",
+    limit: "100B",
   },
   {
     name: "Only { assertPlainObject } (ESM)",
@@ -17,7 +17,7 @@ const config = [
     name: "Import { assertPlainObject, isPlainObject } (ESM)",
     path: ["dist/index.js"],
     import: "{ assertPlainObject, isPlainObject }",
-    limit: "143B",
+    limit: "155B",
   },
 ] satisfies SizeLimitConfig;
 

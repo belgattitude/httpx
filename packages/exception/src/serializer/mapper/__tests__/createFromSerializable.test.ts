@@ -41,6 +41,7 @@ describe("createFromSerializable", () => {
       "should give the same after serialization (%s)",
       (label, err) => {
         const converted = createFromSerializable(convertToSerializable(err));
+
         expect(converted).toStrictEqual(err);
         expect((converted as HttpException)?.url).toStrictEqual(err.url);
         expect((converted as HttpException)?.method).toStrictEqual(err.method);
@@ -70,6 +71,7 @@ describe("createFromSerializable", () => {
     });
 
     const converted = createFromSerializable(convertToSerializable(e422));
+
     expect(converted).toStrictEqual(e422);
     expect((converted as HttpUnprocessableEntity)?.issues).toStrictEqual(
       e422.issues
@@ -95,6 +97,7 @@ describe("createFromSerializable", () => {
       "should give the same after serialization (%s)",
       (label, err) => {
         const converted = createFromSerializable(convertToSerializable(err));
+
         expect(converted).toStrictEqual(err);
       }
     );
@@ -111,6 +114,7 @@ describe("createFromSerializable", () => {
       const converted = createFromSerializable(
         convertToSerializable(new errorCls("msg"))
       );
+
       expect(converted).toBeInstanceOf(errorCls);
       expect(converted.constructor).toBe(errorCls);
       expect(converted.name).toBe(errorCls.name);
@@ -136,6 +140,7 @@ describe("createFromSerializable", () => {
         cause: new Error("cause"),
       });
       const converted = createFromSerializable(convertToSerializable(e));
+
       expect(converted).toBeInstanceOf(Error);
       expect(converted.name).toBe("Error");
       expect(converted.message).toStrictEqual(e.message);
@@ -147,6 +152,7 @@ describe("createFromSerializable", () => {
     it("switch to build-in Error with custom message", () => {
       const e = new Date() as unknown as Error;
       const converted = createFromSerializable(convertToSerializable(e));
+
       expect(converted.name).toBe("Error");
       expect(converted.message).toBe(
         `Can't serialize error at runtime. Received 'object'`
@@ -221,6 +227,7 @@ describe("createFromSerializable", () => {
           includeStack,
         });
         const { stack } = converted;
+
         expect(stack).toBeTypeOf(expectedReturnType);
       });
     });
@@ -235,6 +242,7 @@ describe("createFromSerializable", () => {
           includeStack,
         });
         const { stack } = converted;
+
         expect(stack).toBeTypeOf(expectedReturnType);
       });
     });
@@ -304,6 +312,7 @@ describe("createFromSerializable", () => {
       const revived = createFromSerializable(
         structuredClone(convertToSerializable(original))
       ) as AggregateError;
+
       expect(revived).toBeInstanceOf(AggregateError);
       expect(revived.message).toBe("many");
       expect(revived.cause).toBeInstanceOf(RangeError);
@@ -319,6 +328,7 @@ describe("createFromSerializable", () => {
         message: "none",
         name: "AggregateError",
       }) as AggregateError;
+
       expect(revived).toBeInstanceOf(AggregateError);
       expect(revived.errors).toStrictEqual([]);
     });

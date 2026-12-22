@@ -19,6 +19,7 @@ describe.skipIf(isNode18)(`createStableHash`, () => {
       };
 
       const result = await createStableHash(params);
+
       expect(result).toStrictEqual({
         success: true,
         hash: "fb17a6300efcf62ae80708e2a672aee581b7f0dd7c6a9a7a748218846c679394",

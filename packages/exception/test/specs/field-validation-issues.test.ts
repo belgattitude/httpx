@@ -21,6 +21,7 @@ describe("HttpUnprocessableEntity (422) with field validation issues", () => {
     const e422 = new HttpUnprocessableEntity({
       issues,
     });
+
     expect(e422.issues).toStrictEqual(issues);
     expect(e422).toMatchSnapshot();
   });

@@ -24,6 +24,7 @@ describe("timing", () => {
       const start = now();
       vi.advanceTimersByTime(advance);
       const elapsed = elapsedSince(start);
+
       expect(String(elapsed)).toMatch(maxTwoDecimals);
       expect(elapsed).toBeCloseTo(advance, 1);
     }

@@ -17,9 +17,11 @@ describe("http assertions tests", () => {
 
     it("should throw custom error when value is invalid", () => {
       const e = new Error("cool");
+
       expect(() => assertHttpValidMethod([], () => e)).toThrow(e);
     });
   });
+
   describe("assertHttpMethod", () => {
     it("should not throw when given value is a valid http method", () => {
       expect(() => assertHttpMethod("GET", "get")).not.toThrow();
@@ -36,6 +38,7 @@ describe("http assertions tests", () => {
 
     it("should throw custom error when value is invalid", () => {
       const e = new Error("cool");
+
       expect(() => assertHttpMethod("GET", [], () => e)).toThrow(e);
     });
   });

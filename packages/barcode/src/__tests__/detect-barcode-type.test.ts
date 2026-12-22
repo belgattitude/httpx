@@ -57,6 +57,7 @@ describe("detectBarcodeType", () => {
 
   it("should ignore acceptRestricted (not an option anymore)", () => {
     const options = { acceptRestricted: false } as object;
+
     expect(detectBarcodeType("2123456789010", options)).toBe("ean13");
   });
 

@@ -123,7 +123,7 @@ export class BrotliCompressor {
   readonly #quality: number | undefined;
 
   /**
-   * @param options.quality brotli quality (integer from 0 to 11, higher
+   * @param options.quality - brotli quality (integer from 0 to 11, higher
    * compresses more but is slower, brotli default is 11). Setting it forces
    * the node:zlib backend since CompressionStream has no options.
    * Out-of-range values are clamped to 0..11.

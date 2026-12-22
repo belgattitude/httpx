@@ -50,11 +50,13 @@ describe("convertToSerializable", () => {
       expect(serializable?.code).toStrictEqual(err?.code);
       expect(serializable?.errorId).toStrictEqual(err?.errorId);
       expect(serializable?.method).toStrictEqual(err?.method);
+
       const {
         cause: _cause,
         stack: _stack,
         ...serializableWithoutCause
       } = serializable;
+
       expect(serializableWithoutCause).toMatchSnapshot();
     });
   });
@@ -76,6 +78,7 @@ describe("convertToSerializable", () => {
       message: "Validation failed",
     });
     const serializable = convertToSerializable(e422);
+
     expect(
       (serializable as unknown as HttpUnprocessableEntity)?.issues
     ).toStrictEqual(e422?.issues);
@@ -98,6 +101,7 @@ describe("convertToSerializable", () => {
       ) as HttpUnprocessableEntity,
       { message: "Unprocessable entity", statusCode: 422, issues }
     );
+
     expect(revived).toBeInstanceOf(HttpUnprocessableEntity);
     expect(convertToSerializable(revived)).toHaveProperty("issues", issues);
   });
@@ -105,6 +109,7 @@ describe("convertToSerializable", () => {
   it("serialize issues of an HttpUnprocessableEntity subclass", () => {
     class ValidationException extends HttpUnprocessableEntity {}
     const issues = [{ message: "Invalid email", path: "email" }];
+
     expect(
       convertToSerializable(new ValidationException({ issues }))
     ).toHaveProperty("issues", issues);
@@ -140,14 +145,17 @@ describe("convertToSerializable", () => {
 
     it.each(natives)("works with %s", (label, err) => {
       const serializable = convertToSerializable(err);
+
       expect(serializable.__type).toBe("NativeError");
       expect(serializable.message).toStrictEqual(err.message);
       expect(serializable.name).toStrictEqual(err.name);
+
       const {
         cause: _cause,
         stack: _stack,
         ...serializableWithoutCause
       } = serializable;
+
       expect(serializableWithoutCause).toMatchSnapshot();
     });
   });
@@ -164,13 +172,16 @@ describe("convertToSerializable", () => {
     it("set the type to NonNativeError", () => {
       const e = new NonNativeError("msg");
       const serializable = convertToSerializable(e);
+
       expect(e.name).toBe("NonNativeError");
       expect(serializable.__type).toBe("NonNativeError");
+
       const {
         cause: _cause,
         stack: _stack,
         ...serializableWithoutCause
       } = serializable;
+
       expect(serializableWithoutCause).toMatchSnapshot();
     });
   });
@@ -179,12 +190,15 @@ describe("convertToSerializable", () => {
     it("switch to build-in Error with custom message", () => {
       const e = new Date() as unknown as Error;
       const serializable = convertToSerializable(e);
+
       expect(serializable.__type).toBe("NonNativeError");
+
       const {
         cause: _cause,
         stack: _stack,
         ...serializableWithoutCause
       } = serializable;
+
       expect(serializableWithoutCause).toMatchSnapshot();
     });
   });
@@ -236,6 +250,7 @@ describe("convertToSerializable", () => {
           includeStack,
         });
         const { stack } = serializable;
+
         expect(stack === undefined).toBe(!hasStack);
       }
     );

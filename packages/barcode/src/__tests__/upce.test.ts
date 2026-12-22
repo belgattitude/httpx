@@ -80,12 +80,14 @@ describe("expandUpcE", () => {
       // UPC-A starting with 0000 (GTIN-8 range) refused
       expect(expandUpcE(upce)).toBe(inGtin8Range(upca) ? null : upca);
     }
+
     expect(samples.some(({ upca }) => inGtin8Range(upca))).toBe(true);
   });
 
   it("should agree with isUpcA on the expanded value", () => {
     for (const { upce, upca } of samples) {
       const expected = isUpcA(upca) && !inGtin8Range(upca);
+
       expect(isUpcE(upce)).toBe(expected);
       expect(expandUpcE(upce)).toBe(expected ? upca : null);
     }
@@ -132,6 +134,7 @@ describe("compressUpcA", () => {
   it("should round-trip with expandUpcE", () => {
     for (const { upca } of samples.filter((v) => !inGtin8Range(v.upca))) {
       const upce = compressUpcA(upca);
+
       // every expanded UPC-E can be compressed back (canonical form)
       expect(upce).not.toBeNull();
       expect(expandUpcE(upce ?? "")).toBe(upca);
@@ -140,7 +143,9 @@ describe("compressUpcA", () => {
 
   it("should not compress the GTIN-8 range (EAN-8, no UPC-A form)", () => {
     const gtin8Range = samples.filter((v) => inGtin8Range(v.upca));
+
     expect(gtin8Range.length).toBeGreaterThan(0);
+
     for (const { upca } of gtin8Range) {
       expect(compressUpcA(upca)).toBeNull();
     }
@@ -149,6 +154,7 @@ describe("compressUpcA", () => {
   it("should give the canonical UPC-E of a non canonical one", () => {
     // d6 = 3 with d3 <= 2: same UPC-A as the d6 = 0-2 form
     const upca = referenceExpand("0", "122453");
+
     expect(upca).toBe("012200000452");
     expect(expandUpcE("01224532")).toBe(upca);
     expect(compressUpcA(upca)).toBe("01204522");
@@ -179,6 +185,7 @@ describe("isUpcE / assertUpcE", () => {
     if (isUpcE(v)) {
       expectTypeOf(v).toEqualTypeOf<UpcE>();
     }
+
     expect(isUpcE(v)).toBe(true);
   });
 
@@ -191,6 +198,7 @@ describe("isUpcE / assertUpcE", () => {
     expect(referenceExpand("0", "000123")).toBe("000000000123");
     // not restricted: EAN-8 "10000007"
     expect(referenceExpand("0", "000104")).toBe("000010000007");
+
     for (const upce of ["00001233", "00001047"]) {
       expect(isUpcE(upce)).toBe(false);
       expect(expandUpcE(upce)).toBeNull();
@@ -406,12 +414,16 @@ describe("upce: prefer-upce", () => {
     for (const code of codes) {
       const [format, value] = reference(code);
       counts[format ?? "null"]++;
+
       expect(detectBarcodeType(code, { upce: "prefer-upce" })).toBe(format);
+
       const parsed = parseGtin(code, { upce: "prefer-upce" });
+
       expect(
         parsed.success ? [parsed.format, parsed.value] : null
       ).toStrictEqual(format === null ? null : [format, value]);
     }
+
     // every outcome covered
     expect(Object.values(counts).every((n) => n > 0)).toBe(true);
   });
@@ -419,10 +431,13 @@ describe("upce: prefer-upce", () => {
   it("should only detect the number system 0", () => {
     const valid = samples.filter((v) => isUpcE(v.upce));
     const system1 = valid.filter((v) => v.upce.startsWith("1"));
+
     expect(system1.length).toBeGreaterThan(100);
     expect(valid.length - system1.length).toBeGreaterThan(100);
+
     for (const { upce, upca } of valid) {
       const expected = upce.startsWith("0") ? "upce" : null;
+
       // number system 1: an EAN-8 (when valid as one), read with upce: true
       expect(detectBarcodeType(upce, { upce: "prefer-upce" })).toBe(
         expected ?? (isEan8(upce) ? "ean8" : null)
@@ -433,6 +448,7 @@ describe("upce: prefer-upce", () => {
     // ending with 5 to 9: zeros inserted in pairs, same check digit as the
     // EAN-8 reading (why the number system 1 can't be detected)
     const ending5to9 = system1.filter(({ upce }) => upce.charAt(6) >= "5");
+
     expect(ending5to9.length).toBeGreaterThan(100);
     expect(ending5to9.every(({ upce }) => isEan8(upce))).toBe(true);
   });
@@ -461,6 +477,7 @@ describe("upce: prefer-upce", () => {
 
   it("should be accepted by createGtinParser", () => {
     const parser = createGtinParser({ upce: "prefer-upce", types: ["upca"] });
+
     expect(parser.parse("04252614")).toMatchObject({
       value: "042100005264",
       format: "upce",
@@ -523,8 +540,11 @@ describe("upce: prefer-ean8", () => {
       // also an in-store EAN-8 with a valid check digit: kept
       const expected = !isEan8(upce);
       counts[expected ? "upce" : "kept"]++;
+
       expect(detectBarcodeType(upce, options) === "upce").toBe(expected);
+
       const parsed = parseGtin(upce, options);
+
       expect(parsed).toMatchObject(
         expected
           ? { value: upca, format: "upce" }
@@ -535,6 +555,7 @@ describe("upce: prefer-ean8", () => {
         !expected || detectBarcodeType(upce, { upce: "prefer-upce" }) === "upce"
       ).toBe(true);
     }
+
     expect(counts.upce).toBeGreaterThan(100);
     expect(counts.kept).toBeGreaterThan(100);
   });
@@ -545,6 +566,7 @@ describe("upce: prefer-ean8", () => {
         parseGtin(code, { ...options, formats: ["upce", "ean8"] })
       );
     }
+
     // kept as an in-store EAN-8: not a listed format
     expect(parseGtin("01234565", { formats: ["upce"] })).toStrictEqual({
       success: false,

@@ -67,6 +67,7 @@ describe("Tree", () => {
 
   it("should return treeNodes", () => {
     const tree = new Tree(treeNodes);
+
     expect(tree.getTreeNodes()).toStrictEqual(treeNodes);
   });
 });

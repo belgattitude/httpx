@@ -3,6 +3,7 @@ import { parseQueryParams } from "../query-param-parser";
 describe("parseQueryParams", () => {
   it("should parse number, booleans and set true for undefined values", () => {
     const qp = "kNumeric=1&kTrue=true&kFalse=false&kUndefined&kString=hello";
+
     expect(
       parseQueryParams(qp, {
         parseBooleans: true,
@@ -62,6 +63,7 @@ describe("parseQueryParams", () => {
 
   it("should honour default options", () => {
     const qp = "kNumeric=1&kTrue=true&kFalse=false&kUndefined&kString=hello";
+
     expect(
       parseQueryParams(qp, {
         parseBooleans: true,

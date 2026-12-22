@@ -12,6 +12,7 @@ describe("isHttpException", () => {
 
   it("should return true if subclass of HttpServerException", () => {
     const error = new HttpInternalServerError();
+
     expect(isHttpException(error)).toBe(true);
   });
 

@@ -9,7 +9,9 @@ describe("barcode types tests", () => {
     it("should return a type Ean13 compatible with string", () => {
       const { ean13 } = eansTestData;
       assertEan13(ean13);
+
       expectTypeOf(ean13).toBeString();
+
       assertType<Ean13>(ean13);
     });
   });

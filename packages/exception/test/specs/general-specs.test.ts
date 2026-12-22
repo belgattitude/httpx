@@ -13,16 +13,19 @@ describe("Common specs", () => {
   describe("Inheritance", () => {
     it("should properly inform Object.prototype.name", () => {
       const err = new HttpNotFound();
+
       expect(err.name).toBe("HttpNotFound");
     });
 
     it("should properly get the default message", () => {
       const err = new HttpNotFound();
+
       expect(err.message).toBe("Not found");
     });
 
     it("should be properly respect inheritance", () => {
       const err = new HttpNotFound();
+
       expect(err.name).toBe("HttpNotFound");
       expect(err).toBeInstanceOf(HttpNotFound);
       expect(err).toBeInstanceOf(HttpException);
@@ -42,6 +45,7 @@ describe("Common specs", () => {
         ],
         message: "Validation failed",
       };
+
       expect(createHttpException(422, e422Params)).toStrictEqual(
         new HttpUnprocessableEntity(e422Params)
       );

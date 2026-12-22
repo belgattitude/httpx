@@ -54,8 +54,8 @@ export class HttpException extends Error implements HttpExceptionParams {
   /**
    * Construct a new HttpException class
    *
-   * @param statusCode http status code between 400-599, no checks are done on the validity of the number.
-   * @param msgOrParams either a message or an object containing HttpExceptionParams
+   * @param statusCode - http status code between 400-599, no checks are done on the validity of the number.
+   * @param msgOrParams - either a message or an object containing HttpExceptionParams
    */
   constructor(
     statusCode: HttpErrorStatusCodeOrNumber,

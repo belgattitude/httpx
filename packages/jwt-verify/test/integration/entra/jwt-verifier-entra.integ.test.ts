@@ -42,6 +42,7 @@ describe.skipIf(entraJwtToken === undefined)(
       const { data, error } = await entraJwtVerifier.safeParse(entraJwtToken!, {
         schema: entraSchema,
       });
+
       expect(error).toBeUndefined();
       expect(data).toBeDefined();
 

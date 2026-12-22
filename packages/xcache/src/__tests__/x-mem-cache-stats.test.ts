@@ -30,6 +30,7 @@ describe("XMemCache stats", () => {
 
   it("should return empty stats", () => {
     const { cache } = createCache();
+
     expect(cache.getStats()).toStrictEqual({
       items: 0,
       nativeItems: 0,
@@ -67,12 +68,14 @@ describe("XMemCache stats", () => {
     });
 
     const stats = cache.getStats();
+
     expect(stats.items).toBe(3);
     expect(stats.compressedItems).toBe(2);
     expect(stats.nativeItems).toBe(1);
 
     const meta1 = big1.meta.compression!;
     const meta2 = big2.meta.compression!;
+
     expect(stats.compressedSize).toBe(
       meta1.compressedSize + meta2.compressedSize
     );
@@ -164,6 +167,7 @@ describe("XMemCache stats", () => {
     const keys = () => cache.getStats().entries.map(({ key }) => key);
     const before = keys();
     cache.getEntryInfo({ key: ["/a"] });
+
     expect(keys()).toStrictEqual(before);
   });
 
@@ -185,6 +189,7 @@ describe("XMemCache stats", () => {
     });
     vi.setSystemTime(5);
     const stats = cache.getStats();
+
     expect(stats.items).toBe(1);
     expect(stats.entries.map((e) => e.key)).toStrictEqual([
       '{"compressorId":"cache-compress:json","key":["/alive"],"ns":"default"}',
@@ -203,17 +208,24 @@ describe("XMemCache stats", () => {
       fn: () => Promise.resolve(smallPayload),
     });
     const entries = [...cache.entries()];
+
     expect(entries.map(([key]) => key)).toStrictEqual(
       cache.getStats().entries.map(({ key }) => key)
     );
+
     const [key, entry] = entries[0] ?? [];
+
     expect(key).toBe(a.meta.generatedKey);
+
     assert(entry !== undefined);
+
     expect(entry.format).toBe("compressed");
     await expect(cache.readEntry(entry)).resolves.toStrictEqual(bigPayload);
     // not touched: still the least recently used
     expect([...cache.entries()][0]?.[0]).toBe(a.meta.generatedKey);
+
     const { entries: detached } = cache;
+
     expect([...detached()]).toStrictEqual(entries);
   });
 
@@ -239,10 +251,12 @@ describe("XMemCache stats", () => {
       key: ["/c"],
       fn: () => Promise.resolve(smallPayload),
     });
+
     expect([...cache.expiredEntries()]).toStrictEqual([]);
 
     vi.setSystemTime(15);
     const expired = [...cache.expiredEntries()];
+
     expect(expired.map(([key]) => key)).toStrictEqual([a.meta.generatedKey]);
     expect(expired[0]?.[1].tags).toStrictEqual(["a"]);
     // expiry time of expired entries
@@ -250,6 +264,7 @@ describe("XMemCache stats", () => {
     expect(cache.expiresAt(c.meta.generatedKey)).toBe(10_000);
 
     vi.setSystemTime(25);
+
     // least recently used first, the non-expired entries are excluded
     expect([...cache.expiredEntries()].map(([key]) => key)).toStrictEqual([
       a.meta.generatedKey,
@@ -258,9 +273,11 @@ describe("XMemCache stats", () => {
     expect([...cache.entries()].map(([key]) => key)).toStrictEqual([
       c.meta.generatedKey,
     ]);
+
     // compressed expired entries can still be read
     const [, bEntry] = [...cache.expiredEntries()][1] ?? [];
     assert(bEntry !== undefined);
+
     await expect(cache.readEntry(bEntry)).resolves.toStrictEqual(bigPayload);
     // not removed by the iteration
     expect(cache.size).toBe(3);
@@ -279,6 +296,7 @@ describe("XMemCache stats", () => {
       key: ["/big"],
       fn: () => Promise.resolve(bigPayload),
     });
+
     expect(cache.getEntryInfo({ key: ["/big"] })).toStrictEqual({
       key: meta.generatedKey,
       namespace: "default",
@@ -322,16 +340,21 @@ describe("XMemCache stats", () => {
         fn: () => Promise.resolve(smallPayload),
       });
       vi.setSystemTime(1000);
+
       expect(cache.getEntryInfo({ key: ["/ttl"] })?.expiresIn).toBe(4000);
       expect(cache.getStats().entries.map((e) => e.expiresIn)).toStrictEqual([
         4000, 9000,
       ]);
+
       const info = cache.getEntryInfo({ key: ["/ttl"] });
+
       expect(info?.expiresAt).toBe(5000);
       expect(cache.getStats().entries.map((e) => e.expiresAt)).toStrictEqual([
         5000, 10_000,
       ]);
+
       assert(info !== undefined);
+
       expect(cache.expiresAt(info.key)).toBe(5000);
     } finally {
       vi.useRealTimers();
@@ -365,12 +388,14 @@ describe("XMemCache stats", () => {
         return Promise.resolve(bigPayload);
       },
     });
+
     expect(miss.meta.compression).toBeDefined();
     expect(miss.meta.timings).toStrictEqual({
       fn: 120,
       serialize: 5,
       compress: expect.any(Number),
     });
+
     // serialized, but too small to be compressed
     await cache.runAsync({
       key: ["/small"],
@@ -386,6 +411,7 @@ describe("XMemCache stats", () => {
       key: ["/slow"],
       fn: () => Promise.resolve(bigPayload),
     });
+
     expect(hit.meta).toMatchObject({
       cached: true,
       timings: miss.meta.timings,
@@ -424,8 +450,11 @@ describe("XMemCache stats", () => {
       cache.runAsync({ key: [key], fn: () => Promise.resolve(data) });
 
     const miss = await run("/big", bigPayload);
+
     expect(miss.meta.readTimings).toBeUndefined();
+
     const hit = await run("/big", bigPayload);
+
     expect(hit.meta.cached).toBe(true);
     expect(hit.data).toStrictEqual(bigPayload);
     expect(hit.meta.readTimings).toStrictEqual({
@@ -438,6 +467,7 @@ describe("XMemCache stats", () => {
     // strings are not deserialized
     await run("/string", "a".repeat(5000));
     const stringHit = await run("/string", "a".repeat(5000));
+
     expect(stringHit.meta.compression?.content).toBe("string");
     expect(stringHit.meta.readTimings).toStrictEqual({
       decompress: expect.any(Number),
@@ -446,6 +476,7 @@ describe("XMemCache stats", () => {
     // nothing to read for native entries
     await run("/small", smallPayload);
     const nativeHit = await run("/small", smallPayload);
+
     expect(nativeHit.meta.cached).toBe(true);
     expect(nativeHit.meta.readTimings).toBeUndefined();
   });
@@ -470,6 +501,7 @@ describe("XMemCache stats", () => {
       key: ["/custom"],
       fn: () => Promise.resolve(smallPayload),
     });
+
     expect(meta.timings).toStrictEqual({
       fn: expect.any(Number),
       serialize: 1.23,
@@ -513,6 +545,7 @@ describe("XMemCache stats", () => {
       });
     await run();
     const { meta } = await run();
+
     expect(meta.readTimings).toStrictEqual({
       decompress: 1.23,
       deserialize: 0,
@@ -527,6 +560,7 @@ describe("XMemCache stats", () => {
       key: ["/native"],
       fn: () => Promise.resolve(bigPayload),
     });
+
     expect(meta.timings).toStrictEqual({ fn: expect.any(Number) });
   });
 
@@ -537,6 +571,7 @@ describe("XMemCache stats", () => {
       key: ["/native"],
       fn: () => Promise.resolve(bigPayload),
     });
+
     expect(cache.getEntryInfo({ key: ["/native"] })).toStrictEqual({
       key: meta.generatedKey,
       namespace: "default",
@@ -576,6 +611,7 @@ describe("XMemCache stats", () => {
         key: ["/object"],
         fn: () => Promise.resolve(smallPayload),
       });
+
       expect(cache.getEntryInfo({ key: ["/string"] })?.originalSize).toBe(5);
       expect(cache.getEntryInfo({ key: ["/bytes"] })?.originalSize).toBe(12);
       expect(cache.getEntryInfo({ key: ["/object"] })).not.toHaveProperty(
@@ -601,6 +637,7 @@ describe("XMemCache stats", () => {
         key: ["/string"],
         fn: () => Promise.resolve("hello"),
       });
+
       expect(cache.getEntryInfo({ key: ["/string"] })).toMatchObject({
         format: "native",
         originalSize: 5,
@@ -619,6 +656,7 @@ describe("XMemCache stats", () => {
         key: ["/trivial"],
         fn: () => Promise.resolve(42),
       });
+
       expect(cache.getEntryInfo({ key: ["/small"] })).toMatchObject({
         format: "native",
         originalSize: JSON.stringify(smallPayload).length,
@@ -641,13 +679,18 @@ describe("XMemCache stats", () => {
         fn: () => Promise.resolve(bigPayload),
       });
       const { compressedSize } = cache.getStats();
+
       expect(compressedSize).toBeGreaterThan(0);
+
       cache.clear();
+
       expect(cache.getStats()).toMatchObject({
         compressedSize: 0,
         totals: { peakSize: compressedSize },
       });
+
       cache.resetStats();
+
       expect(cache.getStats().totals.peakSize).toBe(0);
     });
 
@@ -662,6 +705,7 @@ describe("XMemCache stats", () => {
         fn: () => Promise.resolve("hello"),
       });
       cache.clear();
+
       expect(cache.getStats().totals.peakSize).toBe(5);
 
       await cache.runAsync({
@@ -674,6 +718,7 @@ describe("XMemCache stats", () => {
         fn: () => Promise.resolve("hello world!"),
       });
       vi.advanceTimersByTime(2000);
+
       // the expired entry is not counted
       expect(cache.clearExpired()).toBe(1);
       expect(cache.getStats().totals.peakSize).toBe(12);
