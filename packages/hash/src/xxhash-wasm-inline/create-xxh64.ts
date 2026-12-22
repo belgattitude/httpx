@@ -1,4 +1,4 @@
-/** Hash the utf-8 bytes of a string, as a signed 64-bit integer */
+/** Hash the utf-8 bytes of a string, as a signed or unsigned 64-bit integer */
 export type Xxh64 = (input: string, seed: bigint) => bigint;
 
 type Xxh64Exports = {

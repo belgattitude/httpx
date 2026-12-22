@@ -18,11 +18,14 @@ export class XXHash64 {
     this.options = options;
   }
 
+  readonly #hash = (input: string, options?: XXHash64Options): bigint =>
+    this.#xxh64(input, options?.seed ?? this.options.defaultSeed ?? 0n);
+
   /**
    * Return a 64-bit unsigned integer hash as a bigint using XXHash64 algorithm.
    */
   toBigint = (input: string, options?: XXHash64Options): bigint =>
-    BigInt.asUintN(64, this.toSigned64(input, options));
+    BigInt.asUintN(64, this.#hash(input, options));
 
   /**
    * Convert input string to signed 64-bit integer using XXHash64 algorithm.
@@ -30,8 +33,5 @@ export class XXHash64 {
    * This accommodates some databases like mssql that do not support unsigned 64-bit integers.
    */
   toSigned64 = (input: string, options?: XXHash64Options): SignedInt64 =>
-    this.#xxh64(
-      input,
-      options?.seed ?? this.options.defaultSeed ?? 0n
-    ) as SignedInt64;
+    BigInt.asIntN(64, this.#hash(input, options)) as SignedInt64;
 }

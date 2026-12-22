@@ -13,6 +13,7 @@ export default defineConfig((_options) => {
       "src/xxhash-wasm-inline/index.ts",
       "src/xxhash-wasm-inline/index.workerd.ts",
       "src/xxhash-wasm-inline/index.edge-light.ts",
+      "src/xxhash-wasm-inline/index.bun.ts",
     ],
     // imported as a file in Cloudflare Workers and Vercel Edge
     deps: { neverBundle: [/\.wasm(\?module)?$/] },
