@@ -200,7 +200,7 @@ overrides:
   undici@>=7.0.0 <7.30.1: 8.14.1
   zod@<4.6.7: 4.6.7
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
-  minimatch@>=11.0.6 <=11.0.9: 11.0.17
+  minimatch@>=11.0.6 <=11.0.9: 11.0.19
   terser@>=5.0.0 <5.51.3: 5.51.4
 
 importers:
@@ -7231,10 +7231,6 @@ packages:
     resolution: {integrity: sha512-+V9YhGJi435QZv1WWajVmqxhr9vRxPvsC0W4T7lV9LUNZsq+dfaVlQfIw7s8g9CPK4AVxEc312B92kspccZ2kg==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.17:
-    resolution: {integrity: sha512-ICN9QipDYZ/KUGbsdNS+0zVW66UiSPRXaYUAAaU3BrWAYJzEBrTgSiJRRpMGFu9is/GweEfIsrhT6+fSPZ0Wpw==}
-    engines: {node: 20 || >=22}
-
   minimatch@11.0.19:
     resolution: {integrity: sha512-mHx8Gyft9lAk0XbyadD6B2vGyftTRTTm3ofCxT4sTXaNLxuX9NGhDSmH3NApyIIOdCPeSeifPz7Qju5MhpZiOg==}
     engines: {node: 20 || >=22}
@@ -10201,7 +10197,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.17
+      minimatch: 11.0.19
     transitivePeerDependencies:
       - supports-color
 
@@ -11744,7 +11740,7 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.17
+      minimatch: 11.0.19
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@7.1.2)
@@ -12708,7 +12704,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.17
+      minimatch: 11.0.19
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -13121,7 +13117,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.17
+      minimatch: 11.0.19
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -14178,11 +14174,6 @@ snapshots:
       - utf-8-validate
 
   minimatch@11.0.16:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
-      brace-expansion: 5.1.6
-
-  minimatch@11.0.17:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.6
