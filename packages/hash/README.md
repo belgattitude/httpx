@@ -163,6 +163,10 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
 
+## Upgrade
+
+> Refer to the [UPGRADE.md](https://github.com/belgattitude/httpx/blob/main/packages/hash/UPGRADE.md) for detailed information.
+
 ## Compatibility
 
 | Level | CI | Description |
