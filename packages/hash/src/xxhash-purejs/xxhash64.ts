@@ -1,13 +1,13 @@
+import type { SignedInt64 } from "../types/signed-int64.type";
 import type {
   XXHash64DefaultOptions,
   XXHash64Options,
 } from "../types/xxhash.type";
-import type { SignedInt64 } from "../utils/bigint-to-signed-int64";
 import { xxh64 } from "./xxh64";
 
 /**
  * XXHash64 hasher in pure javascript: synchronous, without WebAssembly nor
- * dependencies. It gives the same hashes as `@httpx/hash/xxhash-wasm`.
+ * dependencies. It gives the same hashes as `@httpx/hash/xxhash`.
  *
  * ```typescript
  * import { XXHash64 } from '@httpx/hash/xxhash-purejs';

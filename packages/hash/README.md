@@ -59,11 +59,11 @@ Import `@httpx/hash/xxhash`: the most performant implementation is chosen automa
 
 In some cases another implementation suits you better. Select it with its own export: the methods and the hashes are the same, only the import changes.
 
-| Export | `createXXHash64()` | Dependency | Choose it for |
-| --- | --- | --- | --- |
-| [`@httpx/hash/xxhash`](#xxhash) | sync | none | The automatic choice, for most projects |
-| [`@httpx/hash/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
-| [`@httpx/hash/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
+| Export | `createXXHash64()` | Choose it for |
+| --- | --- | --- |
+| [`@httpx/hash/xxhash`](#xxhash) | sync | The automatic choice, for most projects |
+| [`@httpx/hash/xxhash-purejs`](#xxhash-purejs) | sync | The smallest size, with short strings |
+| [`@httpx/hash/xxhash-wasm`](#xxhash-wasm-deprecated) | async | Deprecated, use `@httpx/hash/xxhash` |
 
 > In browsers, prefer `xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Keep `xxhash` for long strings or heavy use.
 
@@ -116,28 +116,23 @@ import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
 const xxHash64 = createXXHash64();
 ```
 
-### xxhash-wasm
+### xxhash-wasm (deprecated)
 
-Based on the [xxhash-wasm](https://github.com/jungomi/xxhash-wasm) package, to install separately:
+Same as `@httpx/hash/xxhash`, but `createXXHash64()` is async. It's kept for compatibility and doesn't use the `xxhash-wasm` package anymore: you can uninstall it if nothing else needs it.
 
-```bash
-$ pnpm add @httpx/hash xxhash-wasm
-```
+```diff
+- import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
++ import { createXXHash64 } from "@httpx/hash/xxhash";
 
-Creating the hasher is asynchronous. Do it once in its own file with a top-level await, and the rest of your code stays synchronous:
-
-```typescript
-// xx-hash64.ts
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
-
-export const xxHash64 = await createXXHash64();
+- const xxHash64 = await createXXHash64();
++ const xxHash64 = createXXHash64();
 ```
 
 ## Benchmarks
 
 Time per hash with `toBigint()` on ascii strings, lower is better:
 
-| String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm (Node / Bun) | purejs (Node / Bun) |
+| String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm package (Node / Bun) | purejs (Node / Bun) |
 | --- | --: | --: | --: | --: |
 | 16 characters | 21 ns | 25 / 26 ns | 43 / 34 ns | 34 / 36 ns |
 | 128 characters | 29 ns | 35 / 35 ns | 52 / 48 ns | 86 / 94 ns |
@@ -167,7 +162,6 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB |
 
 ## Compatibility
 

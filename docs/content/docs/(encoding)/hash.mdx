@@ -37,11 +37,7 @@ Where WebAssembly is blocked, the pure JavaScript version is used instead. It ha
 
 ## Choose your own implementation
 
-Two other exports have the same methods and give the same hashes.
-
-### Pure JavaScript
-
-`@httpx/hash/xxhash-purejs` is the smallest version. In browsers, prefer it for short strings such as cache keys: it works with any Content-Security-Policy.
+`@httpx/hash/xxhash-purejs` has the same methods and gives the same hashes. It's the smallest version. In browsers, prefer it for short strings such as cache keys: it works with any Content-Security-Policy.
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
@@ -49,22 +45,23 @@ import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
 const xxHash64 = createXXHash64();
 ```
 
-### With the xxhash-wasm package
+## Migrate from @httpx/hash/xxhash-wasm
 
-`@httpx/hash/xxhash-wasm` suits projects already using [xxhash-wasm](https://github.com/jungomi/xxhash-wasm), which has to be installed. Creating the hasher is asynchronous: do it once in its own file, with a top-level `await`.
+This export is deprecated. It still works, but it doesn't use the `xxhash-wasm` package anymore: you can uninstall it if nothing else needs it. Change the import and remove the `await`:
 
-```typescript
-// xx-hash64.ts
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+```diff
+- import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
++ import { createXXHash64 } from "@httpx/hash/xxhash";
 
-export const xxHash64 = await createXXHash64();
+- const xxHash64 = await createXXHash64();
++ const xxHash64 = createXXHash64();
 ```
 
 ## Speed
 
 Time per hash on Node.js 26 (Apple silicon), lower is better:
 
-| String length | Pure JavaScript | `xxhash` (WebAssembly) | `xxhash-wasm` |
+| String length | Pure JavaScript | `xxhash` (WebAssembly) | `xxhash-wasm` package |
 | --- | --: | --: | --: |
 | 16 characters | 34 ns | 25 ns | 43 ns |
 | 128 characters | 86 ns | 35 ns | 52 ns |
@@ -95,4 +92,3 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB |

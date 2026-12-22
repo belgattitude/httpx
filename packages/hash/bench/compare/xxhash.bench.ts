@@ -1,6 +1,6 @@
 import { describe, test } from "vitest";
 
-import { createXXHash64 } from "../../src/xxhash-wasm";
+import { createXXHash64 } from "../../src/xxhash";
 import { benchOptions } from "../bench-options";
 
 const seeds = {
@@ -9,7 +9,7 @@ const seeds = {
 
 describe(`xxHash64`, () => {
   test(`xxHash64 conversions`, async ({ bench }) => {
-    const xxhash64 = await createXXHash64();
+    const xxhash64 = createXXHash64();
     await bench.compare(
       bench(`toBigint`, () => {
         for (const v of seeds.smallStrings) {

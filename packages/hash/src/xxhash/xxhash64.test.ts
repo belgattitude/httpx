@@ -3,18 +3,18 @@ import { createXXHash64 } from "@httpx/hash/xxhash";
 /* oxlint-disable no-bitwise -- pseudo-random generator */
 import { expectTypeOf } from "vitest";
 
-import type { SignedInt64 } from "../utils/bigint-to-signed-int64";
 import {
-  createXXHash64 as createXXHash64Wasm,
-  type XXHash64 as XXHash64Wasm,
-} from "../xxhash-wasm";
+  createReferenceHasher,
+  type ReferenceHasher,
+} from "../../test/create-reference-hasher";
+import type { SignedInt64 } from "../types/signed-int64.type";
 
 describe("XXHash64 (automatic)", () => {
   const hasher = createXXHash64();
-  let wasm: XXHash64Wasm;
+  let wasm: ReferenceHasher;
 
   beforeAll(async () => {
-    wasm = await createXXHash64Wasm();
+    wasm = await createReferenceHasher();
   });
 
   describe("known hashes", () => {

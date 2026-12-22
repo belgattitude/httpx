@@ -2,7 +2,7 @@ import { describe, test } from "vitest";
 
 import { createXXHash64 as createXXHash } from "../../src/xxhash";
 import { createXXHash64 as createPurejs } from "../../src/xxhash-purejs";
-import { createXXHash64 as createWasm } from "../../src/xxhash-wasm";
+import { createReferenceHasher } from "../../test/create-reference-hasher";
 import { benchOptions } from "../bench-options";
 
 const createStrings = (length: number) =>
@@ -20,7 +20,7 @@ const scenarios = [
 describe(`xxHash64 purejs vs wasm`, () => {
   test.for(scenarios)(`$name`, async ({ strings }, { bench }) => {
     const purejs = createPurejs();
-    const wasm = await createWasm();
+    const wasm = await createReferenceHasher();
     const wasmInline = createXXHash();
     await bench.compare(
       bench(`purejs`, () => {
@@ -28,7 +28,7 @@ describe(`xxHash64 purejs vs wasm`, () => {
           purejs.toBigint(v);
         }
       }),
-      bench(`wasm`, () => {
+      bench(`xxhash-wasm package`, () => {
         for (const v of strings) {
           wasm.toBigint(v);
         }
