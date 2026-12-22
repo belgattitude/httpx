@@ -17,13 +17,13 @@ const config = [
     name: "Only isUuid (ESM)",
     path: ["dist/index.js"],
     import: "{ isUuid }",
-    limit: "180B",
+    limit: "195B",
   },
   {
     name: "Only isEan13 (ESM)",
     path: ["dist/index.js"],
     import: "{ isEan13 }",
-    limit: "120B",
+    limit: "130B",
   },
   {
     name: "Only assertPlainObject (ESM)",

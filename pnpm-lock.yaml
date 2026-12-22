@@ -525,9 +525,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
 
   integrations/prisma-exception:
     dependencies:
@@ -547,12 +544,12 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
-      '@size-limit/webpack-why':
+        version: 14.3.0(size-limit@14.3.0)
+      '@size-limit/rolldown-why':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)(webpack@5.114.1)
+        version: 14.3.0(rolldown@1.5.1)(size-limit@14.3.0)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -598,9 +595,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/assert:
     devDependencies:
@@ -622,9 +616,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
@@ -682,9 +676,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -700,10 +691,10 @@ importers:
       '@httpx/dx':
         specifier: workspace:^
         version: link:../../tools/dx
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       browserslist:
@@ -767,9 +758,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -812,9 +803,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/dsn-parser:
     devDependencies:
@@ -830,9 +818,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
@@ -869,9 +857,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/encode:
     devDependencies:
@@ -890,9 +875,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -950,9 +935,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/exception:
     devDependencies:
@@ -968,12 +950,12 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
-      '@size-limit/webpack-why':
+        version: 14.3.0(size-limit@14.3.0)
+      '@size-limit/rolldown-why':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)(webpack@5.114.1)
+        version: 14.3.0(rolldown@1.5.1)(size-limit@14.3.0)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -1031,9 +1013,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/hash:
     devDependencies:
@@ -1049,9 +1028,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
@@ -1094,9 +1073,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
       xxhash-wasm:
         specifier: 1.1.0
         version: 1.1.0
@@ -1119,9 +1095,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
@@ -1158,9 +1134,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/jwt-verify:
     dependencies:
@@ -1192,10 +1165,10 @@ importers:
       '@httpx/dx':
         specifier: workspace:^
         version: link:../../tools/dx
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       '@standard-schema/spec':
@@ -1264,10 +1237,10 @@ importers:
       '@httpx/dx':
         specifier: workspace:^
         version: link:../../tools/dx
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       browserslist:
@@ -1324,10 +1297,10 @@ importers:
       '@httpx/dx':
         specifier: workspace:^
         version: link:../../tools/dx
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       '@types/md5':
@@ -1400,9 +1373,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
@@ -1442,9 +1415,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/plain-object:
     devDependencies:
@@ -1463,9 +1433,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
@@ -1523,9 +1493,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -1544,10 +1511,10 @@ importers:
       '@httpx/lru':
         specifier: workspace:^
         version: link:../lru
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       browserslist:
@@ -1611,9 +1578,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@tanstack/query-core':
         specifier: 5.108.9
         version: 5.108.9
@@ -1659,9 +1626,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/treeu:
     dependencies:
@@ -1684,9 +1648,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
@@ -1735,9 +1699,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   packages/xcache:
     dependencies:
@@ -1766,9 +1727,9 @@ importers:
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/webpack':
+      '@size-limit/rolldown':
         specifier: 14.3.0
-        version: 14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)
+        version: 14.3.0(size-limit@14.3.0)
       '@tanstack/charts':
         specifier: 1.6.1
         version: 1.6.1(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
@@ -1832,9 +1793,6 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.5)
-      webpack:
-        specifier: 5.114.1
-        version: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
 
   tools/dx:
     dependencies:
@@ -1844,10 +1802,10 @@ importers:
       '@codspeed/vitest-plugin':
         specifier: 6.1.1
         version: 6.1.1(debug@4.4.3)(supports-color@10.2.2)(tinybench@6.2.5)(vite@8.4.5)(vitest@5.1.2)
-      '@size-limit/esbuild':
+      '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@size-limit/file':
+      '@size-limit/rolldown':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       '@tanstack/eslint-plugin-query':
@@ -2615,14 +2573,6 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-pi/42jXJQY1a9Sa4ULrO6ApSsbpysRYHeY5ttYVwjW7V5zO8LnPOlc19NWYWAYYS5DP5vwxBjQVUrIh1ANDksQ==}
     engines: {node: '>=12'}
-
-  '@discoveryjs/json-ext@0.5.7':
-    resolution: {integrity: sha512-5n2MyYYyOvy719fcOnVzHl0mmPMX1pF8cwTxagpGJK0HMfzbz4GOwi/w2x4UKJal3HgCZBZlB/2dQnJNJzeewQ==}
-    engines: {node: '>=10.0.0'}
-
-  '@discoveryjs/natural-compare@1.1.0':
-    resolution: {integrity: sha512-mZD3+0MT/+fuoxc/kfJzubjDn/t3kFIZZdjCTO/vTo5EeFM2410mUKf/ra0bvVXbFn1kFJKM2bOI4SYbOlTeWA==}
-    engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0}
 
   '@dotenvx/dotenvx@2.38.2':
     resolution: {integrity: sha512-hYQcpKrjPcO9Z1wSmXNjkM+ahj8LarPSnHe59SNEqmeIMqrfbgSKGy+1tmeDaF4hCpsfzKMpohuDfzHTCiHNCw==}
@@ -4114,16 +4064,6 @@ packages:
     resolution: {integrity: sha512-Ml0HUqPj1fpB7U5UiBbgLllK4mhWt6ZuskTAOzGO23CXthVH99rTjyadDgIw82r23In6/Sh2WkvfDox+8mMUpQ==}
     engines: {node: '>=18'}
 
-  '@size-limit/esbuild@14.3.0':
-    resolution: {integrity: sha512-CjZv/XQ3sMwGBsrWM/4Vyk8faAikupCc0aflgUSw+3X03KjERbE9la9kXuQcrONtVUjmWTasY2eJnM4CqQkoTQ==}
-    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
-    peerDependencies:
-      '@types/size-limit': '*'
-      size-limit: 14.3.0
-    peerDependenciesMeta:
-      '@types/size-limit':
-        optional: true
-
   '@size-limit/file@14.3.0':
     resolution: {integrity: sha512-HOOoE1WEe2i6PfTnVdY2k0PA8S226emomaA2iLO8OKxm83Ci05mC3dW0cg0mpzMcEGETPTJXxfkQr/nLpzg6tA==}
     engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
@@ -4134,22 +4074,22 @@ packages:
       '@types/size-limit':
         optional: true
 
-  '@size-limit/webpack-why@14.3.0':
-    resolution: {integrity: sha512-w1sKKcebunMqzf6/v31BOmKy1aYTDSC6T9nZcZSH5rdoiXABuF96TyBI+3130c9UPEID3ZRJkANthn01S+KwmA==}
+  '@size-limit/rolldown-why@14.3.0':
+    resolution: {integrity: sha512-4vfbYR9lMs6od0giaQI8jR5Kmc/Qc2ZzECt2Sxar2L4VFdiuoIkMKOF9rwN41dlS1C1NeEDyqkyubMLvKaOFgw==}
     engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
     peerDependencies:
+      '@types/rolldown': '*'
       '@types/size-limit': '*'
-      '@types/webpack': '*'
+      rolldown: ^1.2.8
       size-limit: 14.3.0
-      webpack: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
+      '@types/rolldown':
+        optional: true
       '@types/size-limit':
         optional: true
-      '@types/webpack':
-        optional: true
 
-  '@size-limit/webpack@14.3.0':
-    resolution: {integrity: sha512-/GzDyM5U2C/E22jwWcJV6LUCBYpwEClSPArOxqnbxhSAqpglniidsbNFXxNz5nkKrpkyI3F98H0XHMk/XNTXPA==}
+  '@size-limit/rolldown@14.3.0':
+    resolution: {integrity: sha512-ps61fQkeS/TMReLpXzQMqk0wnjhjUewJIkd/+KB2ZJ1c5WeBWU3d9aI5OXPmTrxvEFYvT9atI1kx3bHJzSWIjA==}
     engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
     peerDependencies:
       '@types/size-limit': '*'
@@ -4315,59 +4255,6 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-9cBzMlneyAQnUSIWAvH2ovQobBB/AwkXfNwN64c7edz2zRpTLQKl1AVJIGQoN1U+Fbz4W4mGP/otBYXUZDjadQ==}
-
-  '@statoscope/extensions@5.28.1':
-    resolution: {integrity: sha512-1WUiCeLqFSvkbU8azOIJvnAmnm0Uri3E4N1dpH8y6Z/FmIaOO1yhzh+FQgoxFXlVwe9zR2zXrKuxlGWtAQ2jrQ==}
-
-  '@statoscope/helpers@5.28.1':
-    resolution: {integrity: sha512-iGhR1yfoKUX4WF1vJqENcEUnQ0H3WcnbZvBKuHJXqDaca89lxmm4RTGw8Vvct6YwiiMaUUrPwkNFhrJOpYT0vw==}
-
-  '@statoscope/report-writer@5.28.1':
-    resolution: {integrity: sha512-ntN467FGjtrKlgXtKN6P9zoLr3EtvtB2YtseJ0AyaoVr//OrKM23OYXsZ2HdZ0RLn7Pwv2+ud8BwSQgVXZnsGQ==}
-
-  '@statoscope/stats-extension-compressed@5.28.1':
-    resolution: {integrity: sha512-RD7EC5hrzvsIw21dSW8faotrZiRCCPKRBjzDVoBgu3vl7K0CXrY58yURMtyXYpMOKah//jXdhuLNUKGUnI8OlQ==}
-
-  '@statoscope/stats-extension-custom-reports@5.28.1':
-    resolution: {integrity: sha512-Jh7ntN//g168oJl6glQvGtrzkMTBFiKavgbbLOh2H1GNhS3LqNbygCdeDmpELQOW8R0v0ZLc8x4PsIHSc3n+tw==}
-
-  '@statoscope/stats-extension-package-info@5.28.1':
-    resolution: {integrity: sha512-PK4paLZGxgLQgYxEGFsXPgvVLl9pLxrodtJMb9DAsmhd6jBm6v9283c1hyhs00if09ZAtO2KXXL57Wlg1oQSjQ==}
-
-  '@statoscope/stats-extension-stats-validation-result@5.28.1':
-    resolution: {integrity: sha512-q3DqmlLssXPveTNOBd8xsvwDpLQhOKmd4t6bqjbBduQZ2S/YA27HEi0Z0BpzOaQxUaEfc6H+QEtPHnkRYX7pjg==}
-
-  '@statoscope/stats@5.28.1':
-    resolution: {integrity: sha512-/5Fo+cZazw7DB84s/YqNd4aO+JJdzZvMK15LHOOh7NUOK/BzH736XaPjd7XEY1ED/AGvqmnVlv03utAjeO4gTA==}
-
-  '@statoscope/types@5.28.1':
-    resolution: {integrity: sha512-H4C67YF1JNW2SuJUgKS1Nn0X/9WqzYL6ykYPbdZGwXRDjERhC45mFtu4PTHq+T8BkwtZNFI10mMtxeGT4CFOXA==}
-
-  '@statoscope/webpack-model@5.29.0':
-    resolution: {integrity: sha512-hzfjkNqY9I8Kw0B36SwL8nnS3ixwKYY+vpiZKsc8ED9ozNdSBkEtl6JZNKl2oC1p5xmrS7Y+HSSpMq9pc3gv8g==}
-
-  '@statoscope/webpack-plugin@5.29.0':
-    resolution: {integrity: sha512-DzUjgiLkRmo2YwM9Ybx5M+3a6MFg35eyJUg+KMbI4q5X9dxvbHoGn+OYS++klNQF5hXQQySLTFoVkMrEUE2xug==}
-    peerDependencies:
-      webpack: ^4.0.0 || ^5.0.0
-
-  '@statoscope/webpack-stats-extension-compressed@5.29.0':
-    resolution: {integrity: sha512-Aqdc0iKqdriEHPLAAH1VJXy2rZC86v639rg7EEawSGIgu6OJa+5ghZE1rmso9UnO1xyvUkbECWmyslEdgyyJQw==}
-    peerDependencies:
-      webpack: ^4.0.0 || ^5.0.0
-
-  '@statoscope/webpack-stats-extension-package-info@5.29.0':
-    resolution: {integrity: sha512-YU4KH6PyENRlSxUkybRcg/qPOGHx1qD2XAdk/00R4CSGsS/zBc8YKbJYnqIkZaL6WEjrEZtZ5xS9zGjxUVb9pA==}
-    peerDependencies:
-      '@rspack/core': ^1.0.0
-      '@types/rspack__core': '*'
-      webpack: ^4.0.0 || ^5.0.0
-    peerDependenciesMeta:
-      '@types/rspack__core':
-        optional: true
-
-  '@statoscope/webpack-ui@5.29.0':
-    resolution: {integrity: sha512-53stqO5LXhXNShDbJL2IyjFcD25xb43cDhcvw/1+wYRw2+0qRBAzCHqih9xthR3U7v7SkjKFRiDHMXLE5R6AMA==}
 
   '@svgr/babel-plugin-add-jsx-attribute@8.0.0':
     resolution: {integrity: sha512-HIRd6CL6mJtzXWz3+WvB//owjXBpPckAUDgYfUKI7mUooD+79pfPoOyV5fnKWBEiAqUdxWtwevMjeDriE4+SLQ==}
@@ -4821,9 +4708,6 @@ packages:
     cpu: [arm64]
     os: [win32]
 
-  '@types/archy@0.0.32':
-    resolution: {integrity: sha512-uW8fn0hwHzirNWaxbvzH8Jj0eIVsY6mm3wcXAmBQ2t6ofVScLF54D6dLtUqbvfCpOxW7XCfUQt08Fx7DDQ5tfw==}
-
   '@types/aria-query@5.0.4':
     resolution: {integrity: sha512-5Vz/eLpi1X4lrcchzuW3n2b6b6VJ8qMuAbPynUOp6VPk5JQprwN5vhsKDbAynrhFMkCRt4bmouHBiKfn/x1gRg==}
 
@@ -4902,9 +4786,6 @@ packages:
   '@types/node@26.6.12':
     resolution: {integrity: sha512-/+8LsEegmEIVtAI2bcA5YEYbDadsODOw+jbzx/6zVJPoanbQ+SU4/kuYvxJFnSYRF6sS2eYti9pZf/qHKB8cfA==}
 
-  '@types/pako@2.0.4':
-    resolution: {integrity: sha512-DALSoBROZixuZH7jA0tevODyD7jkYVIdtd24Fx6qBP0PL5nkz+Auw3evuTm2ai3Yq3QaYF+1psBETEsOUHIJ/w==}
-
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ovEQJgfh24v18OyQsygRjQpEjiTkclwHvTn0s+u0OSsndhMYhoHko1O+GdhRNN8Y6QNTRJ8znVnD990BY5iMYQ==}
     peerDependencies:
@@ -4918,9 +4799,6 @@ packages:
   '@types/react@19.3.4':
     resolution: {integrity: sha512-x7kXzTpEidy3LAkGlo8/01qMcq8ZnEHFqTs0oDH2g4FC4rKKJsJPXND4iiL4En6fJDZyPegDcbVTjRhjBn5mww==}
 
-  '@types/semver@7.8.0':
-    resolution: {integrity: sha512-ukED2yiDMGt/aecKRsrNjg4+gIV+vxzzech/XoFq8ZlFRXil7Y7ryoOKdBex6GLL15cH8udzewDmhTErVe7pOA==}
-
   '@types/spark-md5@3.0.5':
     resolution: {integrity: sha512-CUW0AqnqM/UXxmauSyxce0tCaYc7uno/PuOQBXjMx6tihbm5c/GWVaI40b/XTBgz+JAvNEeefkKaVXDgYcjWsw==}
 
@@ -4932,9 +4810,6 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-6zBEyCssjiE4ynwvsKqLUm1Ar4Y8qfRjir5A2KjAKGsXE1wB5lvzPzKQsZbdTNFRu7oZXGUhsRhhxRcYVKQ3BA==}
-
-  '@types/webpack@5.28.5':
-    resolution: {integrity: sha512-PQMSe2sHUZ8qaKEJ4xKbJYRdagTJPpK19j4zOTtp7vf1xladvzmJmZtojmCZlEnWi+D5RfUEXxiXFbW6O5jgOQ==}
 
   '@types/whatwg-mimetype@3.0.2':
     resolution: {integrity: sha512-Y8ybHJ+Qgn7Csp+l3af3JfcPXSUSU+kn8IZeOi+LnyckaQqsjQBBzedRfQS2n3Ay1D35kejGUUxDuEmaxskW8Q==}
@@ -5273,57 +5148,6 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-8tV5M1lHzQZ1p1/PoShippWq4F2+zNdPZ1Z0Hogi/KS+sZZLX/3s1v8z5StSyFnXoywfxOZIStt1LKvfe673lA==}
 
-  '@webassemblyjs/ast@1.14.1':
-    resolution: {integrity: sha512-Ia1bVf4KJDulakjkdKeRyW2PYr09nYPBI2cOrfJTe0EplHcAQCn2u4LDqehq3jhqWQawzlXjDqqwJ8XQwAPjsA==}
-
-  '@webassemblyjs/floating-point-hex-parser@1.13.2':
-    resolution: {integrity: sha512-pNz+GUBpIakqINkv6v1EX8Odfb7RtN93SNqtzB/bea7LgrycOm+rZj8psLqPk2df6nUjaMOAvCGVVdS58kmypQ==}
-
-  '@webassemblyjs/helper-api-error@1.13.2':
-    resolution: {integrity: sha512-j7V7IUbITLPr5zuOZN1sD1+yjyg1qoWgcNett4QwQLBjXtRtN/7p8YORHf7daFBf38g40GPKrj9y7p+bxhV3uw==}
-
-  '@webassemblyjs/helper-buffer@1.14.1':
-    resolution: {integrity: sha512-7LQqtbWJpjj58jZDw+s2VOjLkwCXnPtNeGa0Kh49JYRd5EyCbSn0uEoHix/xeyQMmrOt0UAigp9ZczVGO5rZRg==}
-
-  '@webassemblyjs/helper-numbers@1.13.2':
-    resolution: {integrity: sha512-hdo+KhIUkHwUe9yivBUBLvTs/qi/e9lB2JMJ0VBEL0ZYvA7EQ1oc6cW4No1hEFdpCkK33TzrqRtaBrSWzjxkyA==}
-
-  '@webassemblyjs/helper-wasm-bytecode@1.13.2':
-    resolution: {integrity: sha512-6Y2ZTme/+RFahVo/EUY6hN+TlM7Ud/Ljt3p80L7El0fDEVGtKf/SKWU5cxKF7ZQS/1vDse5PJUeWDJSDUXEhmQ==}
-
-  '@webassemblyjs/helper-wasm-section@1.14.1':
-    resolution: {integrity: sha512-vNrFWDROhCQX7KSt81HoSwGULwmvJIZ/mqz5oo+SQq8hXQp8BJ1aP1IgT7Fx514AlhZ/7Y4VBPeBjwc58jOziQ==}
-
-  '@webassemblyjs/ieee754@1.13.2':
-    resolution: {integrity: sha512-IBibj1cyookT384xPCa8D768H9n3el5Tf/q8QEQsyTDBxZh2btZby8Fpuujep4oHsYdaxMlQ9hvYaXqVNWCjrw==}
-
-  '@webassemblyjs/leb128@1.13.2':
-    resolution: {integrity: sha512-EJ2Ls747DaFnQh3TGtrHrx60wtssGXi7VPA59UBVE+heUbkJDRhp/8C6CRoDvn3022URxT/KpPxpXRDXiw4NjQ==}
-
-  '@webassemblyjs/utf8@1.13.2':
-    resolution: {integrity: sha512-l3vyk30VQOVtaXR0lwV+RdwdRSCnsIav4GxYqqPj2WLfJmw8IfKxF6IJFy9c9kg+xMS3WD9QkPnuxGKVhxafXg==}
-
-  '@webassemblyjs/wasm-edit@1.14.1':
-    resolution: {integrity: sha512-oYMJg/frg1vtv7cLmJt50BswY+x7HLRb09nZlXb9SOu800d+ynJ9ToStfKSYXDajyk+g0PAB7n6f3xqPBK0OAA==}
-
-  '@webassemblyjs/wasm-gen@1.14.1':
-    resolution: {integrity: sha512-FYE74t0bHXIqzi67K29/fWMmI/QV+5L2lx9NGn4ok0Y4yp/NOPriO/qEBKnrTSzi7EPelsY9FHXdANl7QAq4/w==}
-
-  '@webassemblyjs/wasm-opt@1.14.1':
-    resolution: {integrity: sha512-yUu6jo6RpPZxukCJENQt9cMCqRrip8wDHDLlS36LJSLQXw17FkF07iR4236dlCGTkdc/oUQ1Q5J2f49PYGwcwA==}
-
-  '@webassemblyjs/wasm-parser@1.14.1':
-    resolution: {integrity: sha512-/cq07N+9q/pDtmhJJS0ZpuJ5oidgFv539olrGKZYnXUACeRigGS8rCWfNAFN6qWx6HV9HynVmKQx5TBpj5XSBg==}
-
-  '@webassemblyjs/wast-printer@1.14.1':
-    resolution: {integrity: sha512-9BfHLJZDqVJtZAzFC8OeY3Mrt9vXP9SR44KGRrsd/Vr6+70tc7egaIjDQ6I8u3d4J/KYvLlV58fZNbkJpvoYKQ==}
-
-  '@xtuc/ieee754@1.2.0':
-    resolution: {integrity: sha512-bfMm51BD9iFdunhIx/8G3P0UqLd7DFmGGPASHo24VivCwm5llZhAugH1Ees9GM6IsTv/MAVDRJlKgUo7YKUJ6A==}
-
-  '@xtuc/long@4.2.2':
-    resolution: {integrity: sha512-v/v9bDm509/4BYXQAgHW1+D53wLaY4HUJZ9aouz5tkFqitQ2gTfxNbmNdIy1amX5rX0JRHjJ5T93QS3bCoT1FQ==}
-
   '@yuku-toolchain/darwin-arm64@0.30.2':
     resolution: {integrity: sha512-TBSTN53XmqQZ9MC0cVkkGNghctnhciU5dOMCDZO+L1ARqZZa+vMEaSImX2WxIHaBqfpRdIyr9rFQv3HBoHUsaQ==}
     cpu: [arm64]
@@ -5393,31 +5217,8 @@ packages:
     resolution: {integrity: sha512-X9B94jVAAe6QN5Pfj1PNJKI7YEhCsvGoDI/QrrrH2Lpp3lbOZY9EH4/64JGfHeK22DZB5jjbu6iI34JuBwCuzw==}
     engines: {node: '>= 8.0.0'}
 
-  ajv-formats@3.0.1:
-    resolution: {integrity: sha512-+LunuLGS62TNWDYgOiCSa0PP4x7mzzNfF+g+ON5lHJyhh6oCOqX4b7oqc0xznzYvGHMp3+902ArJRrWEnVrXnw==}
-    peerDependencies:
-      '@types/ajv': '*'
-      ajv: ^8.0.0
-    peerDependenciesMeta:
-      '@types/ajv':
-        optional: true
-      ajv:
-        optional: true
-
-  ajv-keywords@5.1.0:
-    resolution: {integrity: sha512-P5nMMFUj/XqQKOk/zNZrs0lLm6FuySL6xkH/+ljXoX62JN+Yi5k+4ad3mk9mGjtRMlPMbIoKh5mKDVLcgcNWoA==}
-    peerDependencies:
-      '@types/ajv': '*'
-      ajv: ^8.8.2
-    peerDependenciesMeta:
-      '@types/ajv':
-        optional: true
-
   ajv@6.15.0:
     resolution: {integrity: sha512-87vSw/Bc2ZAlsjlXNkmaFBbtKVL5aGT6rQ5CbDMdkrPYbjB7xxOSuvmDXuO0M5eRi/MJGIvUV3K6w/Jb//WbwA==}
-
-  ajv@8.20.0:
-    resolution: {integrity: sha512-UhWdtSDBbBouVEt98VnDuvGxYAXrZCLhR6Zg9PaSfnziYhzNvsz1YVduP/aXWiewh6oq9MgoO/P++PwQxK/rfw==}
 
   ansi-colors@4.1.3:
     resolution: {integrity: sha512-qg0epoDDx70ZMW4bfE5WDfnY58JMvLpVAomE+iMZa4sAO+JFO6VC6U7x4XhG/wvRti3qcEUeZIUFYbidKiIWzw==}
@@ -5453,9 +5254,6 @@ packages:
 
   any-promise@1.3.0:
     resolution: {integrity: sha512-y/O4sAxzjnhizeeK722iXniJvEweScrOSeBiFoagXsIInYJJP/dNGeUtx6sDLiVemeTWKdCV+ydzg7GndHrndQ==}
-
-  archy@1.0.0:
-    resolution: {integrity: sha512-oZ+Jf2qBgF6Ss9KaZc5Cw2J0xXP0pHrHzbtHdkS/OP2PVwFCd/9Xuq/jvACk4S0xKhA9FrsZpXYdnrW3QFhtYw==}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-srEkFK8UkqQMWLAcgQw0/1bhXkGMC8fBilX5ntOyBAvGrIB5dqBLqR4Et4/rucTdZNHbzZ+R04oDL0WDuMcicw==}
@@ -5644,10 +5442,6 @@ packages:
 
   charenc@0.0.2:
     resolution: {integrity: sha512-jsvaAf4DNlKsa7anYKtkMCv0uHGt4IBWl2sfHDi6A5X4AlsBAOaaC9k5lwlehBcYELvBzrh1Sn0wLs3tLj6ysQ==}
-
-  chrome-trace-event@1.0.4:
-    resolution: {integrity: sha512-lx2ZrHxRXyx7SKgwSwJ4CgehE60RAXWMwVUPLSpKPJFS54Vk7oRZnYdbT9ONPeEj0ATTcr3I2r8v/+BZVLNxvQ==}
-    engines: {node: '>=6.0'}
 
   ci-info@4.5.0:
     resolution: {integrity: sha512-RmQondnU7ZBjtBwuY3Oo48XnLDAaC1WgaCLplOxVxf8GBYggq6f+d4LQBhmLmxPjWD8Pgr6AmciAs1cIoMfESw==}
@@ -5949,10 +5743,6 @@ packages:
     resolution: {integrity: sha512-5sHlIhUHXKYTsjmh4Q0lwSUBWOgaUYGADm0/Kvw4BtOCb5w8wmYNQSkSekkVul38fnomeLA+4XicLrKsZbemXg==}
     engines: {node: '>=18'}
 
-  define-lazy-prop@2.0.0:
-    resolution: {integrity: sha512-YKIVkEOCG0N+TFYjyT/GC94LQqfJWo7JjuDpkgfRv7mCUkW5qettLbuLfuZuS4yxakwzO/PH/DfmuUu/NziARA==}
-    engines: {node: '>=8'}
-
   define-lazy-prop@3.0.0:
     resolution: {integrity: sha512-TbFG2LWiVouc16MjAeLwHVpA8DjnrcagmDejIciBb8VveVLIboKfahCczk08pl7RAspS1HnKXtyT7e6t4qLwug==}
     engines: {node: '>=12'}
@@ -6223,10 +6013,6 @@ packages:
     resolution: {integrity: sha512-itICguc+ovtx/5EAR9uhx8n+hjLBJ6Knmdv+j9K8QRVoBmSmKUaDf83FCaizjbJB+qoZdvwaefXt7cwOsvvLlg==}
     engines: {node: '>=6'}
 
-  events@3.3.0:
-    resolution: {integrity: sha512-PnpFOQc0f9JvNzZeCToXtaTfbMe3cX/1XdmwNXA3DTYIAcl/o589L0l5JerclU4zk2+vOAcFhmlAiYmguebavA==}
-    engines: {node: '>=0.8.x'}
-
   execa@10.2.1:
     resolution: {integrity: sha512-pW3tTtSZOc/jvyHo9pMdNLcpf2yx+hpiSERKi048pcq1UDDpfhwJHB5Ti8jydgaFIfKvoc43THmJFDLuHccOCg==}
     engines: {node: '>=22'}
@@ -6260,9 +6046,6 @@ packages:
 
   fast-string-width@3.0.2:
     resolution: {integrity: sha512-vhXqpFjMyKZoRw/EtnguSBIGUeZX/ihPwgGpWnh0E7zr3yFBVlsT15GWfibLh5yQC/Oc2faNTV2dcja6r6KBtA==}
-
-  fast-uri@3.1.9:
-    resolution: {integrity: sha512-epQKTNsuUhEb7rHDGyw6y3j0q8QBoP95If1U+nqgbLJ/iTYoW6T6OPaUsENkvt6kAtGrCHRxq2Igkiri7UGjGw==}
 
   fast-wrap-ansi@0.2.4:
     resolution: {integrity: sha512-vpab81buVS4EavNrS008HAAnB1yziSGuUlLCN/pYbkjGlFVZF7ASnyp2kXNqfIaMOnyQ1NxASfiKfRzvELhaAA==}
@@ -6654,10 +6437,6 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-8iL/ZOBTTk0okpHbF80m7VzQo2XIGGIvlhOfllNY/b4vl9i0pzQtyiY77K70ovUM0+8lRUuRu2kokrOEVhFrdA==}
 
-  gzip-size@6.0.0:
-    resolution: {integrity: sha512-phGtZvnGqS1xZckePjGTpAv4KmsxEKQ3Ow9YJ10J3fY90dsUM9TvRuJgs2sFqtIWyAfiKou72YMITlm4xvJPmA==}
-    engines: {node: '>=10'}
-
   gzip-size@7.0.0:
     resolution: {integrity: sha512-IJHsGbT7e8pFGJZQaY2+W+NfXaJZLvVkbV/1AjTLCPfTc8yD7XqJdYciahgshx1KoQH6TBAid7ooNCZtSK8FSQ==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -6825,11 +6604,6 @@ packages:
   is-decimal@2.0.1:
     resolution: {integrity: sha512-3agn+6mOJ9BkEfr/bC6tc6UDV1UlymgoIZhj7Zrz8EzY6vs62+jKD6CXEVKXozud6MTulu27+jLJ8z6QNZrF5A==}
 
-  is-docker@2.2.1:
-    resolution: {integrity: sha512-JfvIshqbFbLqPqmnnTxd/TroQ8Xe60Kx+NUCC4ST2CerJXlb5gKGYtVnKbFZpBgIqfReqP+P9FBGdoEZo/jJYA==}
-    engines: {node: '>=8'}
-    hasBin: true
-
   is-docker@3.0.0:
     resolution: {integrity: sha512-x9MRHh2D7F68O/ig7KW+jcE0sEsmYuFA6b6Ihy66kkT7V6F472ccqYSff+J+3zEcT5nOitIXPCKpln5h4uD0Cg==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -6889,10 +6663,6 @@ packages:
     resolution: {integrity: sha512-fJt5xKtbEds6obtkkOO3UZYp5lcMGmfYHreCvuY3/5MbGOEjIJY0vxdKF0S1+4cmen64hkC1PIHTWSpB96AHGg==}
     engines: {node: '>=18'}
 
-  is-wsl@2.2.0:
-    resolution: {integrity: sha512-cpFhhEIcWYyuPjjom4s6ewFGdFBl8BWJELi4H/E0HXmh9k7BUhEboyCxU5BPEw2OF0I9yRGexcxpaeOy+/U2BQ==}
-    engines: {node: '>=8'}
-
   is-wsl@3.1.1:
     resolution: {integrity: sha512-gfn7pHt0DpbMs1MEN/d198PiQpSM669CjIxV8AVieMnm8Z+ASBN5AUerZW+ej4J4XX/XgICJCJHELURhlwqd3A==}
     engines: {node: '>=16'}
@@ -6904,20 +6674,12 @@ packages:
     resolution: {integrity: sha512-4aXtEU0bc4ubmzMwRtqosa+g/dqlUfPZ2RUTtVDhG1hS0I4C6vF3rmwrRnocX4eV68Pm/c8So24XC9BceymU2g==}
     engines: {node: '>=20'}
 
-  jest-worker@27.5.1:
-    resolution: {integrity: sha512-5QEFM4TV9hufNpIbc+e7Z5r3ULmwKEtKOoYz194L4d3UR9LVlpmDz2usspFogrujg689tbqQkGQMqpwYmNjIQg==}
-    engines: {node: '>= 10.13.0'}
-
   jiti@2.7.0:
     resolution: {integrity: sha512-hB4r/nrCtBSaw99s9aO5JmDIsj5JosZBIhTYGtSLVXl7lyiqL60baWknt4kNbqEeRNXGP1xPanBPp7syRbsN+w==}
     hasBin: true
 
   jju@1.4.0:
     resolution: {integrity: sha512-Cmb8D/4ARy8yUOiLN4/VsM8Vlsox+eBWegbKlvQde8oxXNsmjHel4z16qLLRYplZfvP8tfy7zIQINYbvBXsMnA==}
-
-  jora@1.0.0-beta.8:
-    resolution: {integrity: sha512-L+wLTo0OJJq26A29fJeYCmKhDe8YhIwDqSF24A9nz4NJdC0YnlM3dC/iyQS/iSE3GBWcMpMXBGJQFiwZdxonaw==}
-    engines: {node: ^10.12.0 || ^12.20.0 || ^14.13.0 || >=15.0.0}
 
   jose@6.3.1:
     resolution: {integrity: sha512-i9UjjBi9r75EcCq5Zc58Acco1YvW6YbWfg5KTmkuuRtdY5D996oEKZCtoLgaH4mXKg40qH773bJE2kAq8Ydu+A==}
@@ -6949,9 +6711,6 @@ packages:
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-JCbYx4MfXjrWv8dCD8v1wiSHqPnLAuxF7hRL+fRCNvXeTF29L6aSF0uGpbWvhEia6zbAR+xKRhEog20txDPZ5g==}
-
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-yhe1VrWLyExSg8YHek0Y0d+1X5dtrZCuFRss8OiyvIjiU18faYUQv69Qj1LP+eG8oH71SXm6jRgf/tKLVlfO0w==}
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-OjyrAdzW1DyewEuIvtxQsQbzQLCgEYEct4fpTVRJbfR1y7+1/h+wNeaA5ZmwVLE4mNTebiiuv1g6NnBg07Gk4w==}
@@ -7304,9 +7063,6 @@ packages:
     resolution: {integrity: sha512-YqRHnVmi22S5N8zn7EFLMaPPQkxqAzv/DsD+qpXDs+28tmzc6JM1b4sbKYB/r9pZO5iinvBv3S4gQM57YR0csw==}
     engines: {node: '>=18'}
 
-  merge-stream@2.0.0:
-    resolution: {integrity: sha512-Eu7xvPMaiDPnvnj6hXYLxDVcMzgOLIebx04cBBIwhIWaXnJYJ6v/FDmW3NhqsDpEXMTT3QbXsJ0HbABdqL8SkA==}
-
   merge2@1.4.1:
     resolution: {integrity: sha512-ZlmshEE9SGqLI3TVTLK0WlmqVXHEAImUUervl+22gJ/I4vh1qWPrvtT6pVXTBo9nNLGCP3dxBWdzIP0CC0SjBQ==}
     engines: {node: '>= 8'}
@@ -7482,64 +7238,6 @@ packages:
   minimatch@11.0.19:
     resolution: {integrity: sha512-mHx8Gyft9lAk0XbyadD6B2vGyftTRTTm3ofCxT4sTXaNLxuX9NGhDSmH3NApyIIOdCPeSeifPz7Qju5MhpZiOg==}
     engines: {node: 20 || >=22}
-
-  minimizer-webpack-plugin@5.16.2:
-    resolution: {integrity: sha512-OUAbrQSrJXVZi4ZqjBqeNX2Mc5LLBh2uRqUJbYiOVLr3EfgUadL7SxUyc43oi7M/t49wUZ3ex8NIOvtRgxUVWA==}
-    engines: {node: '>= 10.13.0'}
-    peerDependencies:
-      '@minify-html/node': '*'
-      '@napi-rs/image': '*'
-      '@swc/core': '*'
-      '@swc/css': '*'
-      '@swc/html': '*'
-      '@types/webpack': '*'
-      clean-css: '*'
-      cssnano: '*'
-      csso: '*'
-      esbuild: '*'
-      html-minifier-terser: '*'
-      imagemin: '*'
-      lightningcss: '*'
-      postcss: '*'
-      sharp: '*'
-      svgo: '*'
-      uglify-js: '*'
-      webpack: ^5.1.0
-    peerDependenciesMeta:
-      '@minify-html/node':
-        optional: true
-      '@napi-rs/image':
-        optional: true
-      '@swc/core':
-        optional: true
-      '@swc/css':
-        optional: true
-      '@swc/html':
-        optional: true
-      '@types/webpack':
-        optional: true
-      clean-css:
-        optional: true
-      cssnano:
-        optional: true
-      csso:
-        optional: true
-      esbuild:
-        optional: true
-      html-minifier-terser:
-        optional: true
-      imagemin:
-        optional: true
-      lightningcss:
-        optional: true
-      postcss:
-        optional: true
-      sharp:
-        optional: true
-      svgo:
-        optional: true
-      uglify-js:
-        optional: true
 
   minipass@7.1.3:
     resolution: {integrity: sha512-ZITo1uakI7gGDJ+NmZYi5+ZhmxrWne9bx4QnGpt25t3MDNVWU4MEQH5Re/HTU1QiAm/gDEkGfQZa8GTfKDvOSw==}
@@ -7739,10 +7437,6 @@ packages:
     resolution: {integrity: sha512-p9hKZuktNNuEPZb5Uz1L21kz/zzA2PNUrBwk6CV+kUoMjueRlFkwY0WnmxhLQDQDQjJTL4vzp3gHXQL2If8Mug==}
     engines: {node: '>=20'}
 
-  open@8.4.2:
-    resolution: {integrity: sha512-pYuitwXWF6ABCKeA7O59P57w8ZlvQ+VlgSQE+pRK0jVqjqgTn2chyY4iUj5bjlvBA4paG0D+s1c/b9UYozw3Gw==}
-    engines: {node: '>=12'}
-
   optionator@0.9.4:
     resolution: {integrity: sha512-PAG12SkbklDTzSYBlloVZ8lzTIkSxNCCqH03AozmLzehZCkgU2DyP97ZlOVIDzum7lK3THMIJPwl5/wubm33ag==}
     engines: {node: '>= 0.8.0'}
@@ -7839,9 +7533,6 @@ packages:
 
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-H7G0ZreAzayxLb5XTJPmBKK9akK315C6j83pr+4mHs/nr/tR49ZlSxQAKajU/40HB6kOjdJI+aJKkaWZDvW8jQ==}
-
-  pako@2.2.0:
-    resolution: {integrity: sha512-WjdDu27wQOooPWf60fD8RJq48EK00Ws3Sym6JEwpCFbhsx0ybo/7L9CU042du9fhlQp7ClpA69tO7xxsowWy7Q==}
 
   parent-module@1.0.1:
     resolution: {integrity: sha512-ztywydtdUeDumUjFSjXZSxABPMwqJjIEF6ODzGm6HwndrHpzxRQA4dpSKMyT5PsyXGFLIogzt5Am1d3c889Mhg==}
@@ -8175,10 +7866,6 @@ packages:
     resolution: {integrity: sha512-kOzaDMqXA7oRjlKTd5ST1WDEqBoJtcyHPuo8wZnABXYAOYt5jeiu/r2FB8CChyvQyAJBPpd64QRQCnoo+dfwdQ==}
     engines: {node: '>=0.10.0'}
 
-  require-from-string@2.0.2:
-    resolution: {integrity: sha512-Q9IXgIZI3LSVIYq4mZxWq+4uYajAYJIHpt5aMMOcxx1m2rph7pvKzWBs9NtGc0IYIaW3N5Kh4I4vjFudw7kXWQ==}
-    engines: {node: '>=0.10.0'}
-
   reselect@5.3.0:
     resolution: {integrity: sha512-KgkmIkXtMFoYGCb7xjhQM46GYBSdVNvAKVk6sfaO1OEzdcXOTvwYcXgaWD8pAboGQ7cr6FemOxY0vJfGFr6LjA==}
 
@@ -8257,6 +7944,25 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
+  rollup-plugin-visualizer@7.3.0:
+    resolution: {integrity: sha512-Qz5ihZXFn1sr43Z8fVXnQkbO2IxgjIF2DAv5HYkglziwGjh1ep4CgHcYpSy+vQPOQanw7VwWIGiCnKkwdejKUA==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      '@types/rolldown': '*'
+      '@types/rollup': '*'
+      rolldown: 1.x || ^1.0.0-beta || ^1.0.0-rc
+      rollup: 2.x || 3.x || 4.x
+    peerDependenciesMeta:
+      '@types/rolldown':
+        optional: true
+      '@types/rollup':
+        optional: true
+      rolldown:
+        optional: true
+      rollup:
+        optional: true
+
   router@2.3.0:
     resolution: {integrity: sha512-5K/n6sTFIk35RH46j3CBaioM/SOJbtT2b7J76iQGah9Kr6BsmMdnCsZzWJmIn6SxW+UxvhrDpeJtRPoBQ+RP+A==}
     engines: {node: '>= 18'}
@@ -8287,19 +7993,6 @@ packages:
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-zrpLnkJp9SgX1Wr08R5sJ9NQHSdOUXekmAGf98mEclbPE8j6mKG1gRUU4l4WhLMpHPggF7nuJvedGik5YR4bQA==}
-
-  schema-utils@4.8.7:
-    resolution: {integrity: sha512-D+imV0M7ZCaO/stYNXw4qSqSFwNgvbZFyGImt642BgsK9Cjo9kqTlgmTT7RhdkJxPEeq4waaW0hYWjlBgualZw==}
-    engines: {node: '>= 10.13.0'}
-    hasBin: true
-    peerDependencies:
-      '@types/webpack': '*'
-      webpack: ^5.0.0
-    peerDependenciesMeta:
-      '@types/webpack':
-        optional: true
-      webpack:
-        optional: true
 
   scroll-into-view-if-needed@3.2.1:
     resolution: {integrity: sha512-EpP+hb+qZugBGUOLax7WUl0tlfSQfHQEmh1Kll5O3tLxCSvlUfXMhJPF5LO/u1MeW2K0xl6ry8Gn6UA6y9pvrA==}
@@ -8517,10 +8210,6 @@ packages:
   supports-color@7.2.0:
     resolution: {integrity: sha512-kyFiheCfg1KaFrpUzO/ylV+M9jJUsOWPPGjyIGKsTxieRRjXfV3c75uDMOHK4dy4spJRwzNJx+HP3kg0NW7w8Q==}
     engines: {node: '>=8'}
-
-  supports-color@8.1.1:
-    resolution: {integrity: sha512-IiErKLCTXqc005+OXowgpLzPQkQHduL7DLgVLptnyyYhXM2JnKx0IAuoDu3bCiQY0c+bNLcis6laGNkuYgnS4g==}
-    engines: {node: '>=10'}
 
   supports-hyperlinks@3.2.0:
     resolution: {integrity: sha512-0Xu+iNqyRmO8VWHSk4G+qJbxSAZ/JAsVBswpHzLmG65hVjLADrCgHdMq2ujSAXBcA8YOGOx6kprnDZ38xRqqpg==}
@@ -9114,10 +8803,6 @@ packages:
       jsdom:
         optional: true
 
-  watchpack@2.8.1:
-    resolution: {integrity: sha512-BYibBN1ZrqOkOe4RdcBcWcNMtzWe/XIB0Q/5S0G8Ywp5kVFO9SrYUySJesge+MbmvfVl91mk/mGAraJnOnDjqQ==}
-    engines: {node: '>=10.13.0'}
-
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-PXcnbUsuiLwel6HG9P/Z6qAbmUn3GGh49y7Hd1xRDY6B4+LBetoCmoUZNcOIQ7+Alisyt3oW/FL1KhQCAzduwQ==}
 
@@ -9127,20 +8812,6 @@ packages:
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-SOIvNM7DUbER6xsDplcPUz939qAMYoKkiE+B6RbRjOtRlBhBBZt7cnWGZSTfVZJGc1Gmt6PcR8p5pJoEsV2c8g==}
-
-  webpack-sources@3.8.1:
-    resolution: {integrity: sha512-+sezsYMSh40VyprvPKnkvEMIFPjsxeKnwU8Qt9CkPdDkCeDMjG/fki545F7ER8I4qh6EbKHZobVbHIbdHNG4fg==}
-    engines: {node: '>=10.13.0'}
-
-  webpack@5.114.1:
-    resolution: {integrity: sha512-pw60ak288ja+V61BVyvj0e0MaM8OfipnfAcq+9Uan3Xj3778rXCddE8f8E089E2ARe4Rg3N2ccb+ZjWIcb/Spg==}
-    engines: {node: '>=10.13.0'}
-    hasBin: true
-    peerDependencies:
-      webpack-cli: '*'
-    peerDependenciesMeta:
-      webpack-cli:
-        optional: true
 
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-V+Pn3yTL0BHnqk9OHS0CGDB1rzpE4RKZDtIaVX6x1YToXKPv22h3d60d5ztag+ILCtGnapa4x61b7/znuXQACw==}
@@ -10408,10 +10079,6 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@discoveryjs/json-ext@0.5.7': {}
-
-  '@discoveryjs/natural-compare@1.1.0': {}
-
   '@dotenvx/dotenvx@2.38.2':
     dependencies:
       '@dotenvx/primitives': 3.3.1
@@ -11423,70 +11090,24 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
-  '@size-limit/esbuild@14.3.0(size-limit@14.3.0)':
-    dependencies:
-      esbuild: 0.28.2
-      size-limit: 14.3.0
-
   '@size-limit/file@14.3.0(size-limit@14.3.0)':
     dependencies:
       size-limit: 14.3.0
 
-  '@size-limit/webpack-why@14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)(webpack@5.114.1)':
+  '@size-limit/rolldown-why@14.3.0(rolldown@1.5.1)(size-limit@14.3.0)':
     dependencies:
-      '@statoscope/webpack-plugin': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)
+      open: 11.0.4
+      rolldown: 1.5.1
+      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)
       size-limit: 14.3.0
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    optionalDependencies:
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
     transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@rspack/core'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - '@types/rspack__core'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
+      - '@types/rollup'
+      - rollup
 
-  '@size-limit/webpack@14.3.0(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(size-limit@14.3.0)':
+  '@size-limit/rolldown@14.3.0(size-limit@14.3.0)':
     dependencies:
+      rolldown: 1.5.1
       size-limit: 14.3.0
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - '@types/webpack'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
 
   '@smithy/config-resolver@4.7.2':
     dependencies:
@@ -11684,190 +11305,6 @@ snapshots:
   '@speed-highlight/core@1.2.24': {}
 
   '@standard-schema/spec@1.1.0': {}
-
-  '@statoscope/extensions@5.28.1': {}
-
-  '@statoscope/helpers@5.28.1':
-    dependencies:
-      '@types/archy': 0.0.32
-      '@types/semver': 7.8.0
-      archy: 1.0.0
-      jora: 1.0.0-beta.8
-      semver: 7.8.6
-
-  '@statoscope/report-writer@5.28.1':
-    dependencies:
-      '@discoveryjs/json-ext': 0.5.7
-      '@types/node': 18.19.130
-      '@types/pako': 2.0.4
-      pako: 2.2.0
-
-  '@statoscope/stats-extension-compressed@5.28.1':
-    dependencies:
-      '@statoscope/extensions': 5.28.1
-      '@statoscope/helpers': 5.28.1
-      '@statoscope/stats': 5.28.1
-      gzip-size: 6.0.0
-
-  '@statoscope/stats-extension-custom-reports@5.28.1':
-    dependencies:
-      '@statoscope/extensions': 5.28.1
-      '@statoscope/helpers': 5.28.1
-      '@statoscope/stats': 5.28.1
-      '@statoscope/types': 5.28.1
-
-  '@statoscope/stats-extension-package-info@5.28.1':
-    dependencies:
-      '@statoscope/extensions': 5.28.1
-      '@statoscope/helpers': 5.28.1
-      '@statoscope/stats': 5.28.1
-
-  '@statoscope/stats-extension-stats-validation-result@5.28.1':
-    dependencies:
-      '@statoscope/extensions': 5.28.1
-      '@statoscope/helpers': 5.28.1
-      '@statoscope/stats': 5.28.1
-      '@statoscope/types': 5.28.1
-
-  '@statoscope/stats@5.28.1': {}
-
-  '@statoscope/types@5.28.1':
-    dependencies:
-      '@statoscope/stats': 5.28.1
-
-  '@statoscope/webpack-model@5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)':
-    dependencies:
-      '@statoscope/extensions': 5.28.1
-      '@statoscope/helpers': 5.28.1
-      '@statoscope/stats': 5.28.1
-      '@statoscope/stats-extension-compressed': 5.28.1
-      '@statoscope/stats-extension-custom-reports': 5.28.1
-      '@statoscope/stats-extension-package-info': 5.28.1
-      '@statoscope/stats-extension-stats-validation-result': 5.28.1
-      '@statoscope/types': 5.28.1
-      '@types/md5': 2.3.6
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      md5: 2.3.0
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-
-  '@statoscope/webpack-plugin@5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)':
-    dependencies:
-      '@discoveryjs/json-ext': 0.5.7
-      '@statoscope/report-writer': 5.28.1
-      '@statoscope/stats': 5.28.1
-      '@statoscope/stats-extension-compressed': 5.28.1
-      '@statoscope/stats-extension-custom-reports': 5.28.1
-      '@statoscope/types': 5.28.1
-      '@statoscope/webpack-model': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      '@statoscope/webpack-stats-extension-compressed': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)
-      '@statoscope/webpack-stats-extension-package-info': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)
-      '@statoscope/webpack-ui': 5.29.0
-      '@types/node': 18.19.130
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      open: 8.4.2
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@rspack/core'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - '@types/rspack__core'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-
-  '@statoscope/webpack-stats-extension-compressed@5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)':
-    dependencies:
-      '@statoscope/stats': 5.28.1
-      '@statoscope/stats-extension-compressed': 5.28.1
-      '@statoscope/webpack-model': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-
-  '@statoscope/webpack-stats-extension-package-info@5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)':
-    dependencies:
-      '@statoscope/stats': 5.28.1
-      '@statoscope/stats-extension-package-info': 5.28.1
-      '@statoscope/webpack-model': 5.29.0(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-
-  '@statoscope/webpack-ui@5.29.0':
-    dependencies:
-      '@statoscope/types': 5.28.1
-      '@types/md5': 2.3.6
 
   '@svgr/babel-plugin-add-jsx-attribute@8.0.0(@babel/core@7.29.21)':
     dependencies:
@@ -12164,8 +11601,6 @@ snapshots:
   '@turbo/windows-arm64@2.11.17':
     optional: true
 
-  '@types/archy@0.0.32': {}
-
   '@types/aria-query@5.0.4': {}
 
   '@types/chai@5.2.3':
@@ -12246,8 +11681,6 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/pako@2.0.4': {}
-
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
       '@types/react': 19.3.4
@@ -12260,8 +11693,6 @@ snapshots:
     dependencies:
       csstype: 3.2.4
 
-  '@types/semver@7.8.0': {}
-
   '@types/spark-md5@3.0.5': {}
 
   '@types/statuses@2.0.6': {}
@@ -12269,59 +11700,6 @@ snapshots:
   '@types/unist@2.0.11': {}
 
   '@types/unist@3.0.3': {}
-
-  '@types/webpack@5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)':
-    dependencies:
-      '@types/node': 26.6.12
-      tapable: 2.3.6
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-
-  '@types/webpack@5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)':
-    dependencies:
-      '@types/node': 26.6.12
-      tapable: 2.3.6
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-      - webpack-cli
-    optional: true
 
   '@types/whatwg-mimetype@3.0.2': {}
 
@@ -12580,86 +11958,6 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@webassemblyjs/ast@1.14.1':
-    dependencies:
-      '@webassemblyjs/helper-numbers': 1.13.2
-      '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-
-  '@webassemblyjs/floating-point-hex-parser@1.13.2': {}
-
-  '@webassemblyjs/helper-api-error@1.13.2': {}
-
-  '@webassemblyjs/helper-buffer@1.14.1': {}
-
-  '@webassemblyjs/helper-numbers@1.13.2':
-    dependencies:
-      '@webassemblyjs/floating-point-hex-parser': 1.13.2
-      '@webassemblyjs/helper-api-error': 1.13.2
-      '@xtuc/long': 4.2.2
-
-  '@webassemblyjs/helper-wasm-bytecode@1.13.2': {}
-
-  '@webassemblyjs/helper-wasm-section@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/helper-buffer': 1.14.1
-      '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-      '@webassemblyjs/wasm-gen': 1.14.1
-
-  '@webassemblyjs/ieee754@1.13.2':
-    dependencies:
-      '@xtuc/ieee754': 1.2.0
-
-  '@webassemblyjs/leb128@1.13.2':
-    dependencies:
-      '@xtuc/long': 4.2.2
-
-  '@webassemblyjs/utf8@1.13.2': {}
-
-  '@webassemblyjs/wasm-edit@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/helper-buffer': 1.14.1
-      '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-      '@webassemblyjs/helper-wasm-section': 1.14.1
-      '@webassemblyjs/wasm-gen': 1.14.1
-      '@webassemblyjs/wasm-opt': 1.14.1
-      '@webassemblyjs/wasm-parser': 1.14.1
-      '@webassemblyjs/wast-printer': 1.14.1
-
-  '@webassemblyjs/wasm-gen@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-      '@webassemblyjs/ieee754': 1.13.2
-      '@webassemblyjs/leb128': 1.13.2
-      '@webassemblyjs/utf8': 1.13.2
-
-  '@webassemblyjs/wasm-opt@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/helper-buffer': 1.14.1
-      '@webassemblyjs/wasm-gen': 1.14.1
-      '@webassemblyjs/wasm-parser': 1.14.1
-
-  '@webassemblyjs/wasm-parser@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/helper-api-error': 1.13.2
-      '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-      '@webassemblyjs/ieee754': 1.13.2
-      '@webassemblyjs/leb128': 1.13.2
-      '@webassemblyjs/utf8': 1.13.2
-
-  '@webassemblyjs/wast-printer@1.14.1':
-    dependencies:
-      '@webassemblyjs/ast': 1.14.1
-      '@xtuc/long': 4.2.2
-
-  '@xtuc/ieee754@1.2.0': {}
-
-  '@xtuc/long@4.2.2': {}
-
   '@yuku-toolchain/darwin-arm64@0.30.2':
     optional: true
 
@@ -12707,28 +12005,12 @@ snapshots:
     dependencies:
       humanize-ms: 1.2.1
 
-  ajv-formats@3.0.1:
-    dependencies:
-      ajv: 8.20.0
-
-  ajv-keywords@5.1.0(ajv@8.20.0):
-    dependencies:
-      ajv: 8.20.0
-      fast-deep-equal: 3.1.3
-
   ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
-
-  ajv@8.20.0:
-    dependencies:
-      fast-deep-equal: 3.1.3
-      fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
-      require-from-string: 2.0.2
 
   ansi-colors@4.1.3: {}
 
@@ -12751,8 +12033,6 @@ snapshots:
   ansi-styles@7.0.0: {}
 
   any-promise@1.3.0: {}
-
-  archy@1.0.0: {}
 
   argparse@2.0.1: {}
 
@@ -12926,8 +12206,6 @@ snapshots:
   character-reference-invalid@2.0.1: {}
 
   charenc@0.0.2: {}
-
-  chrome-trace-event@1.0.4: {}
 
   ci-info@4.5.0: {}
 
@@ -13207,8 +12485,6 @@ snapshots:
     dependencies:
       bundle-name: 4.1.1
       default-browser-id: 5.0.1
-
-  define-lazy-prop@2.0.0: {}
 
   define-lazy-prop@3.0.0: {}
 
@@ -13504,8 +12780,6 @@ snapshots:
 
   event-target-shim@5.0.1: {}
 
-  events@3.3.0: {}
-
   execa@10.2.1:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
@@ -13577,8 +12851,6 @@ snapshots:
   fast-string-width@3.0.2:
     dependencies:
       fast-string-truncated-width: 3.0.3
-
-  fast-uri@3.1.9: {}
 
   fast-wrap-ansi@0.2.4:
     dependencies:
@@ -13871,10 +13143,6 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  gzip-size@6.0.0:
-    dependencies:
-      duplexer: 0.1.2
-
   gzip-size@7.0.0:
     dependencies:
       duplexer: 0.1.2
@@ -14076,8 +13344,6 @@ snapshots:
 
   is-decimal@2.0.1: {}
 
-  is-docker@2.2.1: {}
-
   is-docker@3.0.0: {}
 
   is-extglob@2.1.1: {}
@@ -14114,10 +13380,6 @@ snapshots:
 
   is-unicode-supported@2.1.0: {}
 
-  is-wsl@2.2.0:
-    dependencies:
-      is-docker: 2.2.1
-
   is-wsl@3.1.1:
     dependencies:
       is-inside-container: 1.0.0
@@ -14126,19 +13388,9 @@ snapshots:
 
   isexe@4.0.0: {}
 
-  jest-worker@27.5.1:
-    dependencies:
-      '@types/node': 26.6.12
-      merge-stream: 2.0.0
-      supports-color: 8.1.1
-
   jiti@2.7.0: {}
 
   jju@1.4.0: {}
-
-  jora@1.0.0-beta.8:
-    dependencies:
-      '@discoveryjs/natural-compare': 1.1.0
 
   jose@6.3.1: {}
 
@@ -14159,8 +13411,6 @@ snapshots:
   json-parse-even-better-errors@6.0.0: {}
 
   json-schema-traverse@0.4.1: {}
-
-  json-schema-traverse@1.0.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
@@ -14596,8 +13846,6 @@ snapshots:
 
   merge-descriptors@2.0.0: {}
 
-  merge-stream@2.0.0: {}
-
   merge2@1.4.1: {}
 
   micromark-core-commonmark@2.0.4:
@@ -14944,38 +14192,6 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.6
 
-  minimizer-webpack-plugin@5.16.2(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1):
-    dependencies:
-      jest-worker: 27.5.1
-      schema-utils: 4.8.7(@types/webpack@5.28.5)(webpack@5.114.1)
-      terser: 5.51.4
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-    optionalDependencies:
-      '@swc/core': 1.16.32(@swc/helpers@0.5.24)
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)
-      esbuild: 0.28.2
-      lightningcss: 1.33.0
-      postcss: 8.5.35
-      sharp: 0.35.5(@types/node@26.6.12)
-    transitivePeerDependencies:
-      - '@types/ajv'
-
-  minimizer-webpack-plugin@5.16.2(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)(webpack@5.114.1):
-    dependencies:
-      jest-worker: 27.5.1
-      schema-utils: 4.8.7(@types/webpack@5.28.5)(webpack@5.114.1)
-      terser: 5.51.4
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-    optionalDependencies:
-      '@swc/core': 1.16.32(@swc/helpers@0.5.24)
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-      esbuild: 0.28.2
-      lightningcss: 1.33.0
-      postcss: 8.5.35
-      sharp: 0.35.6(@types/node@26.6.12)
-    transitivePeerDependencies:
-      - '@types/ajv'
-
   minipass@7.1.3: {}
 
   mlly@1.8.2:
@@ -15145,12 +14361,6 @@ snapshots:
       powershell-utils: 0.2.1
       wsl-utils: 1.0.1
 
-  open@8.4.2:
-    dependencies:
-      define-lazy-prop: 2.0.0
-      is-docker: 2.2.1
-      is-wsl: 2.2.0
-
   optionator@0.9.4:
     dependencies:
       deep-is: 0.1.4
@@ -15281,8 +14491,6 @@ snapshots:
   package-json-from-dist@1.0.1: {}
 
   package-manager-detector@1.10.0: {}
-
-  pako@2.2.0: {}
 
   parent-module@1.0.1:
     dependencies:
@@ -15634,8 +14842,6 @@ snapshots:
 
   require-directory@2.1.1: {}
 
-  require-from-string@2.0.2: {}
-
   reselect@5.3.0: {}
 
   resolve-from@4.0.0: {}
@@ -15694,6 +14900,15 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.5.1
       '@rolldown/binding-win32-x64-msvc': 1.5.1
 
+  rollup-plugin-visualizer@7.3.0(rolldown@1.5.1):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      open: 11.0.4
+      picomatch: 4.0.7
+      yargs: 18.2.1
+    optionalDependencies:
+      rolldown: 1.5.1
+
   router@2.3.0(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
@@ -15725,18 +14940,6 @@ snapshots:
   safer-buffer@2.1.2: {}
 
   scheduler@0.28.0: {}
-
-  schema-utils@4.8.7(@types/webpack@5.28.5)(webpack@5.114.1):
-    dependencies:
-      '@types/json-schema': 7.0.15
-      ajv: 8.20.0
-      ajv-formats: 3.0.1
-      ajv-keywords: 5.1.0(ajv@8.20.0)
-    optionalDependencies:
-      '@types/webpack': 5.28.5(@swc/core@1.16.32)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-      webpack: 5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-    transitivePeerDependencies:
-      - '@types/ajv'
 
   scroll-into-view-if-needed@3.2.1:
     dependencies:
@@ -16002,10 +15205,6 @@ snapshots:
   supports-color@10.2.2: {}
 
   supports-color@7.2.0:
-    dependencies:
-      has-flag: 4.0.0
-
-  supports-color@8.1.1:
     dependencies:
       has-flag: 4.0.0
 
@@ -16415,95 +15614,11 @@ snapshots:
       - '@types/picomatch'
       - msw
 
-  watchpack@2.8.1:
-    dependencies:
-      graceful-fs: 4.2.12
-
   web-namespaces@2.0.1: {}
 
   web-streams-polyfill@4.0.0-beta.3: {}
 
   webidl-conversions@3.0.1: {}
-
-  webpack-sources@3.8.1: {}
-
-  webpack@5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5):
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/json-schema': 7.0.15
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/wasm-edit': 1.14.1
-      '@webassemblyjs/wasm-parser': 1.14.1
-      browserslist: 4.29.6
-      chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.27.3
-      events: 3.3.0
-      graceful-fs: 4.2.12
-      mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.2(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.5)(webpack@5.114.1)
-      schema-utils: 4.8.7(@types/webpack@5.28.5)(webpack@5.114.1)
-      tapable: 2.3.6
-      watchpack: 2.8.1
-      webpack-sources: 3.8.1
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - '@types/webpack'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
-
-  webpack@5.114.1(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6):
-    dependencies:
-      '@types/estree': 1.0.11
-      '@types/json-schema': 7.0.15
-      '@webassemblyjs/ast': 1.14.1
-      '@webassemblyjs/wasm-edit': 1.14.1
-      '@webassemblyjs/wasm-parser': 1.14.1
-      browserslist: 4.29.6
-      chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.27.3
-      events: 3.3.0
-      graceful-fs: 4.2.12
-      mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.2(@swc/core@1.16.32)(@types/webpack@5.28.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)(webpack@5.114.1)
-      schema-utils: 4.8.7(@types/webpack@5.28.5)(webpack@5.114.1)
-      tapable: 2.3.6
-      watchpack: 2.8.1
-      webpack-sources: 3.8.1
-    transitivePeerDependencies:
-      - '@minify-html/node'
-      - '@napi-rs/image'
-      - '@swc/core'
-      - '@swc/css'
-      - '@swc/html'
-      - '@types/ajv'
-      - '@types/browserslist'
-      - '@types/webpack'
-      - clean-css
-      - cssnano
-      - csso
-      - esbuild
-      - html-minifier-terser
-      - imagemin
-      - lightningcss
-      - postcss
-      - sharp
-      - svgo
-      - uglify-js
 
   whatwg-mimetype@3.0.0: {}
 

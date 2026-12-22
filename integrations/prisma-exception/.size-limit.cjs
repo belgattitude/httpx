@@ -1,6 +1,6 @@
 /**
  * @see https://github.com/ai/size-limit/
- * @type {{name: string, path: string[], limit: string, import?: string, webpack?: boolean}[]}
+ * @type {{name: string, path: string[], limit: string, import?: string}[]}
  */
 module.exports = [
   {

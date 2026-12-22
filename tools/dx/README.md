@@ -59,7 +59,7 @@ The tools are shipped as regular dependencies of this package, so their versions
 | `typescript` | every package (`dx-typecheck`) |
 | `tsdown`, `@arethetypeswrong/core`, `publint`, `browserslist`, `browserslist-to-esbuild` | publishable packages (`tsdownDefaultConfig`, `tsdownBrowserConfig`) |
 | `es-check` | publishable packages (`escheckDefaultConfig`, `escheckBrowserConfig`) |
-| `size-limit`, `@size-limit/file`, `@size-limit/esbuild` | publishable packages (`createSizeLimitConfig`) |
+| `size-limit`, `@size-limit/file`, `@size-limit/rolldown` | publishable packages (`createSizeLimitConfig`) |
 | `vitest`, `vite`, `@vitest/coverage-v8`, `@vitest/ui`, `@codspeed/vitest-plugin` | tested packages (`@httpx/dx/vitest`) |
 | `@vitejs/plugin-react`, `happy-dom` | React packages only (`createVitestConfig({ react: true })`) |
 | `@testing-library/jest-dom`, `@testing-library/dom` | packages using Testing Library (`createVitestConfig({ testingLibrary: true })`) |
@@ -76,7 +76,7 @@ The bins run the tool versions pinned by @httpx/dx, forwarding the arguments, th
 | `dx-typecheck-bun` | runs `bun check`, same as `dx-typecheck --bun` |
 | `dx-build` | runs tsdown |
 | `dx-escheck` | runs es-check with the package `escheck.config.ts` |
-| `dx-size-limit` | runs size-limit with the `@size-limit/file` and `@size-limit/esbuild` plugins of @httpx/dx |
+| `dx-size-limit` | runs size-limit with the `@size-limit/file` and `@size-limit/rolldown` plugins of @httpx/dx |
 | `dx-vitest` | runs vitest |
 | `dx-bench` | runs the vitest benchmarks, on node or bun (`--runtime`), see [Benchmarks](#benchmarks) |
 | `dx-bench-codspeed` | runs the vitest benchmarks with the CodSpeed instrumentation |
@@ -352,7 +352,7 @@ es-check only reads json configs: `dx-escheck` loads the `escheck.config.{ts,mts
 
 ## size-limit
 
-The limits are specific to each package, so there's no default config: `createSizeLimitConfig(checks, { browserslist })` returns the checks as is, or with `browserslist: true`, bundles them for the browsers of the package `.browserslistrc` (esbuild `target`) instead of the esbuild default (esnext). The resolved target is logged on stderr (to keep `--json` parsable):
+The limits are specific to each package, so there's no default config: `createSizeLimitConfig(checks, { browserslist })` returns the checks as is, or with `browserslist: true`, bundles them for the browsers of the package `.browserslistrc` (rolldown `transform.target`) instead of the rolldown default (esnext). The resolved target is logged on stderr (to keep `--json` parsable):
 
 ```text
 [@httpx/dx] size-limit browserslist enabled, target: chrome109, edge119, ...

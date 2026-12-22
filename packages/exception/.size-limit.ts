@@ -28,7 +28,7 @@ const config = [
     name: "ESM (only HttpNotFound exception)",
     path: ["dist/index.js"],
     import: "{ HttpNotFound }",
-    limit: "490B",
+    limit: "495B",
   },
   {
     name: "ESM (2 client exceptions: HttpNotFound + HttpRequestTimeout)",
@@ -53,7 +53,7 @@ const config = [
     name: "ESM (only isHttpException)",
     path: ["dist/index.js"],
     import: "{ isHttpException }",
-    limit: "482B",
+    limit: "490B",
   },
   {
     name: "ESM (only createHttpException)",
@@ -65,13 +65,13 @@ const config = [
     name: "ESM (createHttpException + isHttpException)",
     path: ["dist/index.js"],
     import: "{ createHttpException, isHttpException }",
-    limit: "1170B",
+    limit: "1185B",
   },
   {
     name: "ESM (createHttpException + isHttpException + isHttpClientException )",
     path: ["dist/index.js"],
     import: "{ createHttpException, isHttpException, isHttpClientException }",
-    limit: "1183B",
+    limit: "1190B",
   },
   {
     name: "ESM serializer ({ toJson })",

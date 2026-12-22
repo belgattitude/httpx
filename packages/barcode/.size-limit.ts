@@ -11,7 +11,7 @@ const config = [
     name: "import { isGtin } (ESM)",
     path: ["dist/index.js"],
     import: "{ isGtin }",
-    limit: "195B",
+    limit: "200B",
   },
   {
     name: "import { isEan13 } (ESM)",
