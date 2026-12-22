@@ -8,40 +8,23 @@ description: xxHash64 on WebAssembly or in pure JavaScript, as a bigint or a sig
 [xxHash](https://github.com/Cyan4973/xxHash) is a very fast hash with few collisions. It suits checksums, hash tables and database keys. It isn't cryptographic: don't use it for anything related to security.
 
 ```npm
-npm install @httpx/hash xxhash-wasm
+npm install @httpx/hash
 ```
 
 ## Create the hasher
 
-Loading the WebAssembly module is asynchronous. Do it once in its own file, with a top-level `await`, and the rest of your code stays synchronous:
+Create it once and reuse it. It's synchronous:
 
 ```typescript
-// xx-hash64.ts
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 
-export const xxHash64 = await createXXHash64();
-```
-
-```typescript
-import { xxHash64 } from "./xx-hash64";
+const xxHash64 = createXXHash64();
 
 xxHash64.toBigint("some input string"); // unsigned 64-bit integer
 xxHash64.toSigned64("some input string"); // signed 64-bit integer
 ```
 
-## Inlined WebAssembly
-
-`@httpx/hash/xxhash-wasm-inline` has the same methods and gives the same hashes. It's synchronous, and `xxhash-wasm` doesn't have to be installed:
-
-```typescript
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
-
-const xxHash64 = createXXHash64(); // no await
-
-xxHash64.toBigint("some input string");
-```
-
-The import is the same everywhere. Each platform gets its fastest implementation, through export conditions:
+The most performant implementation is chosen automatically for your platform, through export conditions:
 
 | Platform | Condition | Implementation | Size (brotli) |
 | --- | --- | --- | --: |
@@ -52,30 +35,41 @@ The import is the same everywhere. Each platform gets its fastest implementation
 
 Where WebAssembly is blocked, the pure JavaScript version is used instead. It happens in browsers when the Content-Security-Policy of the page has no `'wasm-unsafe-eval'` in `script-src`.
 
-## Without WebAssembly
+## Choose your own implementation
 
-`@httpx/hash/xxhash-purejs` has the same methods and gives the same hashes. It's synchronous, and `xxhash-wasm` doesn't have to be installed:
+Two other exports have the same methods and give the same hashes.
+
+### Pure JavaScript
+
+`@httpx/hash/xxhash-purejs` is the smallest version. In browsers, prefer it for short strings such as cache keys: it works with any Content-Security-Policy.
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
 
-const xxHash64 = createXXHash64(); // no await
-
-xxHash64.toBigint("some input string");
+const xxHash64 = createXXHash64();
 ```
 
-It's the smallest version, and suits short strings such as cache keys. For long strings, prefer WebAssembly.
+### With the xxhash-wasm package
+
+`@httpx/hash/xxhash-wasm` suits projects already using [xxhash-wasm](https://github.com/jungomi/xxhash-wasm), which has to be installed. Creating the hasher is asynchronous: do it once in its own file, with a top-level `await`.
+
+```typescript
+// xx-hash64.ts
+import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+
+export const xxHash64 = await createXXHash64();
+```
 
 ## Speed
 
 Time per hash on Node.js 26 (Apple silicon), lower is better:
 
-| String length      | Pure JavaScript | Inlined WebAssembly | `xxhash-wasm` |
-| ------------------ | --------------: | ------------------: | ------------: |
-| 16 characters      |           34 ns |               25 ns |         43 ns |
-| 128 characters     |           86 ns |               35 ns |         52 ns |
-| 1,000 characters   |          337 ns |               87 ns |        101 ns |
-| 100,000 characters |           39 µs |              5.4 µs |        5.9 µs |
+| String length | Pure JavaScript | `xxhash` (WebAssembly) | `xxhash-wasm` |
+| --- | --: | --: | --: |
+| 16 characters | 34 ns | 25 ns | 43 ns |
+| 128 characters | 86 ns | 35 ns | 52 ns |
+| 1,000 characters | 337 ns | 87 ns | 101 ns |
+| 100,000 characters | 39 µs | 5.4 µs | 5.9 µs |
 
 ## Signed or unsigned
 
@@ -86,9 +80,9 @@ Time per hash on Node.js 26 (Apple silicon), lower is better:
 Use the same seed everywhere you compare hashes. It's `0n` by default, and Spark uses `42`. All versions take the same options:
 
 ```typescript
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 
-const xxHash64 = await createXXHash64({ defaultSeed: 42n });
+const xxHash64 = createXXHash64({ defaultSeed: 42n });
 
 xxHash64.toBigint("some input string", { seed: 0n }); // for a single call
 ```
@@ -100,7 +94,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline'` | ~ 1.8kB |
+| `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 825B (\*) |
 
 (\*) Add [2.3KB gzipped](https://github.com/jungomi/xxhash-wasm?tab=readme-ov-file#bundle-size) for the wasm file.

@@ -21,7 +21,7 @@ $ pnpm add @httpx/hash
 ## Quickstart
 
 ```typescript
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 
 const xxHash64 = createXXHash64();
 
@@ -40,7 +40,7 @@ It passes the [SMHasher](https://github.com/rurban/smhasher) quality tests, but 
 
 ### Choose an implementation
 
-Import `@httpx/hash/xxhash-wasm-inline`: the most performant implementation is chosen automatically for your platform, there's nothing to configure.
+Import `@httpx/hash/xxhash`: the most performant implementation is chosen automatically for your platform, there's nothing to configure.
 
 | Platform | Condition | Implementation | Size (brotli) |
 | --- | --- | --- | --: |
@@ -60,11 +60,11 @@ In some cases another implementation suits you better. Select it with its own ex
 
 | Export | `createXXHash64()` | Dependency | Choose it for |
 | --- | --- | --- | --- |
-| [`@httpx/hash/xxhash-wasm-inline`](#xxhash-wasm-inline) | sync | none | The automatic choice, for most projects |
+| [`@httpx/hash/xxhash`](#xxhash) | sync | none | The automatic choice, for most projects |
 | [`@httpx/hash/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
 | [`@httpx/hash/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
 
-> In browsers, prefer `xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Keep `xxhash-wasm-inline` for long strings or heavy use.
+> In browsers, prefer `xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Keep `xxhash` for long strings or heavy use.
 
 ### API
 
@@ -95,12 +95,12 @@ xxHash64.toBigint("some input string"); // seed: 42n
 xxHash64.toBigint("some input string", { seed: 0n }); // for a single call
 ```
 
-### xxhash-wasm-inline
+### xxhash
 
 The [automatic choice](#choose-an-implementation). Where wasm is used, the module takes 529 bytes and is inlined in the javascript: there's no file to load and no `await`. Only Cloudflare Workers import it from a file.
 
 ```typescript
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 
 const xxHash64 = createXXHash64();
 ```
@@ -136,7 +136,7 @@ export const xxHash64 = await createXXHash64();
 
 Time per hash with `toBigint()` on ascii strings, lower is better:
 
-| String length | Bun native | wasm-inline (Node / Bun) | xxhash-wasm (Node / Bun) | purejs (Node / Bun) |
+| String length | xxhash, Bun native | xxhash, inlined wasm (Node / Bun) | xxhash-wasm (Node / Bun) | purejs (Node / Bun) |
 | --- | --: | --: | --: | --: |
 | 16 characters | 21 ns | 25 / 26 ns | 43 / 34 ns | 34 / 36 ns |
 | 128 characters | 29 ns | 35 / 35 ns | 52 / 48 ns | 86 / 94 ns |
@@ -145,12 +145,12 @@ Time per hash with `toBigint()` on ascii strings, lower is better:
 
 In a local Cloudflare Worker:
 
-| String length      | wasm-inline |  purejs |
-| ------------------ | ----------: | ------: |
-| 16 characters      |       20 ns |   42 ns |
-| 128 characters     |       76 ns |  140 ns |
-| 1,000 characters   |      122 ns |  374 ns |
-| 100,000 characters |      6.3 µs | 36.5 µs |
+| String length      | xxhash (wasm) |  purejs |
+| ------------------ | ------------: | ------: |
+| 16 characters      |         20 ns |   42 ns |
+| 128 characters     |         76 ns |  140 ns |
+| 1,000 characters   |        122 ns |  374 ns |
+| 100,000 characters |        6.3 µs | 36.5 µs |
 
 > Measured on Apple silicon with Node 26 and Bun 1.5. See the [benchmark files](https://github.com/belgattitude/httpx/blob/main/packages/hash/bench) to run them.
 
@@ -165,7 +165,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
-| `import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline'` | ~ 1.8kB |
+| `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-wasm'` | ~ 2.3kB (*) |
 
 (*) With the `xxhash-wasm` package, which size-limit doesn't count: ~ 825B without it.

@@ -1,5 +1,5 @@
 // By package name: selects the build of the runtime (native in Bun, .wasm file in Cloudflare)
-import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
+import { createXXHash64 } from "@httpx/hash/xxhash";
 /* oxlint-disable no-bitwise -- pseudo-random generator */
 import { expectTypeOf } from "vitest";
 
@@ -9,7 +9,7 @@ import {
   type XXHash64 as XXHash64Wasm,
 } from "../xxhash-wasm";
 
-describe("XXHash64 (wasm inline)", () => {
+describe("XXHash64 (automatic)", () => {
   const hasher = createXXHash64();
   let wasm: XXHash64Wasm;
 

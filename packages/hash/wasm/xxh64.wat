@@ -1,7 +1,7 @@
 ;; XXH64, one shot
 ;; https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md
 ;;
-;; Compiled to src/xxhash-wasm-inline/xxh64-base64.ts by scripts/build-wasm.ts,
+;; Compiled to src/xxhash/xxh64-base64.ts by scripts/build-wasm.ts,
 ;; which inlines the functions but keeps the globals: 2 bytes per use instead of
 ;; 11 for a constant, and the same machine code.
 (module

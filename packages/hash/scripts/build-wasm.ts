@@ -1,8 +1,8 @@
 /**
  * Compile wasm/xxh64.wat to:
  *
- * - src/xxhash-wasm-inline/xxh64.wasm: imported in Cloudflare Workers
- * - src/xxhash-wasm-inline/xxh64-base64.ts: inlined everywhere else
+ * - src/xxhash/xxh64.wasm: imported in Cloudflare Workers
+ * - src/xxhash/xxh64-base64.ts: inlined everywhere else
  *
  * Use `--check` to verify that the generated files are up to date.
  */
@@ -12,7 +12,7 @@ import path from "node:path";
 import binaryen from "binaryen";
 
 const packageDir = path.resolve(import.meta.dirname, "..");
-const outDir = path.join(packageDir, "src/xxhash-wasm-inline");
+const outDir = path.join(packageDir, "src/xxhash");
 
 const wat = await readFile(path.join(packageDir, "wasm/xxh64.wat"), "utf8");
 const module = binaryen.parseText(wat);

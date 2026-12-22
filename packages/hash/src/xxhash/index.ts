@@ -14,7 +14,7 @@ export type { XXHash64 } from "./xxhash64";
  * strict CSP, the pure javascript version is used: same hashes.
  *
  * ```typescript
- * import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline';
+ * import { createXXHash64 } from '@httpx/hash/xxhash';
  *
  * const xxHash64 = createXXHash64({
  *   defaultSeed: 0n, // optional

@@ -39,20 +39,20 @@
       "types": "./dist/xxhash-wasm/index.d.ts",
       "default": "./dist/xxhash-wasm/index.js"
     },
-    "./xxhash-wasm-inline": {
+    "./xxhash": {
       "workerd": {
-        "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.workerd.ts",
-        "types": "./dist/xxhash-wasm-inline/index.workerd.d.ts",
-        "default": "./dist/xxhash-wasm-inline/index.workerd.js"
+        "httpx-monorepo-source": "./src/xxhash/index.workerd.ts",
+        "types": "./dist/xxhash/index.workerd.d.ts",
+        "default": "./dist/xxhash/index.workerd.js"
       },
       "bun": {
-        "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.bun.ts",
-        "types": "./dist/xxhash-wasm-inline/index.bun.d.ts",
-        "default": "./dist/xxhash-wasm-inline/index.bun.js"
+        "httpx-monorepo-source": "./src/xxhash/index.bun.ts",
+        "types": "./dist/xxhash/index.bun.d.ts",
+        "default": "./dist/xxhash/index.bun.js"
       },
-      "httpx-monorepo-source": "./src/xxhash-wasm-inline/index.ts",
-      "types": "./dist/xxhash-wasm-inline/index.d.ts",
-      "default": "./dist/xxhash-wasm-inline/index.js"
+      "httpx-monorepo-source": "./src/xxhash/index.ts",
+      "types": "./dist/xxhash/index.d.ts",
+      "default": "./dist/xxhash/index.js"
     },
     "./package.json": "./package.json"
   },
