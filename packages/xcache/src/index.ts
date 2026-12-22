@@ -1,4 +1,10 @@
 export type { CacheKeyTuple, CacheStringKey } from "./cache-key";
+export type {
+  CacheTagDefinitions,
+  CacheTags,
+  InferCacheTag,
+} from "./cache-tags";
+export { defineCacheTags } from "./cache-tags";
 export { CacheCompress } from "./compress/cache-compress";
 export type {
   CacheCompressAlgorithm,
@@ -42,3 +48,6 @@ export type {
   XMemCacheEntryUsage,
   XMemCacheTimings,
 } from "./x-mem-cache-entry";
+// part of the runAsync signature: must be nameable in the declarations of
+// the projects exporting it (ie: createCacheFn result)
+export type { SupportedCacheValues } from "@httpx/lru";

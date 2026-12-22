@@ -6,7 +6,7 @@ description: "Use @httpx/xcache as an Effect v3 service."
 XMemCache can be provided as an [Effect](https://effect.website) v3 service, and called with `Effect.tryPromise`. No extra dependency is needed.
 
 ```typescript
-import { TimeLruCache, XMemCache } from "@httpx/xcache";
+import { XMemCache } from "@httpx/xcache";
 import { Context, Data, Effect, Layer, ManagedRuntime } from "effect";
 
 class XCache extends Context.Tag("XCache")<XCache, XMemCache>() {
@@ -14,7 +14,7 @@ class XCache extends Context.Tag("XCache")<XCache, XMemCache>() {
     XCache,
     () =>
       new XMemCache({
-        lru: new TimeLruCache({ maxSize: 500, defaultTTL: 60_000 }),
+        lru: { maxSize: 500, defaultTTL: 60_000 },
       })
   );
 }

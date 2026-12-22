@@ -24,9 +24,10 @@ description: "In-memory cache for async functions, with optional compression, st
 
 - 🗝️&nbsp; Stable cache keys from any serializable params ([@httpx/stable-hash](https://github.com/belgattitude/httpx/tree/main/packages/stable-hash)).
 - 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson or devalue serializers.
+- 🏷️&nbsp; [Tags](/xcache#tags) to invalidate related entries at once, optionally [typed](/xcache#typed-tags).
 - 📊&nbsp; [Statistics](/xcache#statistics), [enable / disable](#enable--disable) globally or per call.
 - 🔥&nbsp; [Hono](/xcache/hono) helper: compressed responses sent as-is, ETag, Cache-Control.
-- 📐&nbsp; Lightweight (starts at [~1.7kB](/xcache#bundle-size)).
+- 📐&nbsp; Lightweight (starts at [~4.6kB](/xcache#bundle-size), lru included).
 - 🛡️&nbsp; Tested on [node 22-26, bun, browser and cloudflare workers](/xcache#compatibility).
 - 🗝️&nbsp; Available in ESM.
 
@@ -59,10 +60,10 @@ npm install @httpx/xcache
 ## Simple usage
 
 ```typescript
-import { XMemCache, TimeLruCache } from "@httpx/xcache";
+import { XMemCache } from "@httpx/xcache";
 
 const xMemCache = new XMemCache({
-  lru: new TimeLruCache({ maxSize: 50, defaultTTL: 60_000 }),
+  lru: { maxSize: 50, defaultTTL: 60_000 },
   namespace: "default",
 });
 
@@ -107,10 +108,10 @@ const { data, meta } = await xMemCache.runAsync({
 Or with `createCacheFn` to get a bound `runAsync` function:
 
 ```typescript
-import { createCacheFn, TimeLruCache } from "@httpx/xcache";
+import { createCacheFn } from "@httpx/xcache";
 
 const cacheFn = createCacheFn({
-  lru: new TimeLruCache({ maxSize: 50, defaultTTL: 60_000 }),
+  lru: { maxSize: 50, defaultTTL: 60_000 },
 });
 
 const { data } = await cacheFn({
@@ -130,12 +131,12 @@ A serializer is only needed with compression. Without a compressor, `XMemCache` 
 </Callout>
 
 ```typescript
-import { XMemCache, TimeLruCache, CacheCompress } from "@httpx/xcache";
+import { XMemCache, CacheCompress } from "@httpx/xcache";
 // serializers with a peer dependency have their own entry
 import { SuperjsonSerializer } from "@httpx/xcache/superjson";
 
 const xMemCache = new XMemCache({
-  lru: new TimeLruCache({ maxSize: 50, defaultTTL: 120_000 }),
+  lru: { maxSize: 50, defaultTTL: 120_000 },
 
   compressor: new CacheCompress({
     // To enable compression the data needs to be serialized
@@ -204,8 +205,6 @@ const { data, meta } = await xMemCache.runAsync({
 // }
 ```
 
-On a cache hit, the meta is checked against the current compressor options. An existing entry created with a different algorithm, encoding or serializer (ie: a shared lru or changed options) is never decoded with the wrong settings, it's treated as a cache miss: the function is executed again and the entry is replaced.
-
 ## Enable / disable
 
 The cache and the compression can be enabled or disabled globally, and overridden per call.
@@ -217,7 +216,7 @@ The cache and the compression can be enabled or disabled globally, and overridde
 
 ```typescript
 const xMemCache = new XMemCache({
-  lru: new TimeLruCache({ maxSize: 50, defaultTTL: 120_000 }),
+  lru: { maxSize: 50, defaultTTL: 120_000 },
   compressor: new CacheCompress({
     algorithm: "gzip",
     serializer: new SuperjsonSerializer(),
@@ -249,9 +248,117 @@ Disabling the cache for a call doesn't remove an existing entry, use `forceReval
 
 </Callout>
 
+## Tags
+
+Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. It's useful when a mutation affects several cached keys (ie: a user and the lists containing it):
+
+```typescript
+await xMemCache.runAsync({
+  key: ["/api/user", { id: 1 }],
+  fn: () => fetchUser(1),
+  // or a function receiving the result: (user) => [`org:${user.orgId}`]
+  tags: ["users", "user:1"],
+});
+
+xMemCache.invalidateTags("user:1"); // number of removed entries
+xMemCache.invalidateTags(["users", "orgs"]); // entries having at least one
+xMemCache.getTags(); // tags in use: [{ tag: "users", items: 5 }, ...]
+```
+
+- A function executing while one of its tags is invalidated returns its result, but doesn't store it (it may be stale).
+- Tags are shared by all the namespaces, and local to the `XMemCache` instance (and process).
+
+### Typed tags
+
+By default any string is accepted. Use `defineCacheTags()` to define the tags in one place, and type the cache with them to catch typos:
+
+```typescript
+import { defineCacheTags, XMemCache, type InferCacheTag } from "@httpx/xcache";
+
+export const tags = defineCacheTags({
+  users: true, // tags.users: "users"
+  user: (id: number) => id, // tags.user(1): "user:1"
+  member: (orgId: number, id: number) => `${orgId}/${id}`, // tags.member(1, 2): "member:1/2"
+});
+
+// "users" | `user:${number}` | `member:${string}`
+type AppTag = InferCacheTag<typeof tags>;
+
+const xMemCache = new XMemCache<AppTag>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+await xMemCache.runAsync({
+  key: ["/api/users", { page }],
+  fn: () => fetchUsers(page),
+  tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
+});
+
+xMemCache.invalidateTags(tags.user(1));
+xMemCache.invalidateTags("usr:1"); // ❌ type error
+```
+
+| Definition | Tag | Type |
+| --- | --- | --- |
+| `users: true` | `tags.users` → `"users"` | `"users"` |
+| `user: (id: number) => id` | `tags.user(1)` → `"user:1"` | `` `user:${number}` `` |
+| `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
+| `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
+
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
+- When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
+
+#### Split the definitions
+
+Tags can be defined next to each feature, and merged for the cache. Names must be unique, as they are the tags:
+
+```typescript
+const userTags = defineCacheTags({ users: true, user: (id: number) => id });
+const orgTags = defineCacheTags({ org: (slug: string) => slug });
+
+const tags = { ...userTags, ...orgTags };
+
+const xMemCache = new XMemCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+```
+
+To adopt typed tags progressively, allow the existing ones in the union: ``XMemCache<AppTag | `legacy:${string}`>``.
+
+#### Pass a typed cache to a function
+
+A typed cache isn't assignable to `XMemCache`, as it doesn't accept any tag. Use its type, a generic, or only the methods needed:
+
+```typescript
+// a given type of tags
+const onUserUpdated = (cache: XMemCache<AppTag>, id: number) =>
+  cache.invalidateTags(tags.user(id));
+
+// any type of tags
+const purge = <TTag extends string>(cache: XMemCache<TTag>, tag: TTag) =>
+  cache.invalidateTags(tag);
+
+// read only: accepts all the caches
+const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
+  cache.getStats().totals;
+```
+
+#### Tags received from another process
+
+Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+
+```typescript
+const onMessage = (message: string) => {
+  const received = JSON.parse(message) as AppTag[];
+  xMemCache.invalidateTags(received);
+};
+```
+
 ## Statistics
 
-`getStats()` returns statistics about the cached entries, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.
+`getStats()` returns statistics about the cached entries and the totals of the instance, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.
 
 ```typescript
 const stats = xMemCache.getStats();
@@ -266,23 +373,40 @@ const stats = xMemCache.getStats();
 //   entries: [               // least recently used first
 //     {
 //       key: '{"compressorId":"cache-compress:superjson","key":["/api/data",{"name":"cool"}],"ns":"default"}',
+//       namespace: "default",
 //       format: "compressed",
 //       size: 90333,
 //       originalSize: 974025, // size before compression
 //       compression: { algorithm: "gzip", encoding: "binary", serializer: "superjson", originalSize: 974025, compressedSize: 90333, ratio: 10.78 },
 //       createdAt: 1792411200000,
+//       timings: { fn: 152.37, serialize: 3.12, compress: 8.4 },
+//       usage: { hits: 42, deduped: 3, avgReadTime: 1.12, savedTime: 6798.09 },
 //       expiresIn: 118500,   // remaining ttl in milliseconds
+//       expiresAt: 1792411320000, // expiry time (epoch milliseconds)
 //     },
 //     {
 //       key: '{"compressorId":"cache-compress:superjson","key":["/api/small"],"ns":"default"}',
+//       namespace: "default",
 //       format: "native",
 //       originalSize: 1520,  // serialized size, when computed
 //       skippedReason: "minimum_byte_saving_not_met",
 //       createdAt: 1792411123000,
+//       timings: { fn: 12.5, serialize: 0.08 },
+//       usage: { hits: 10, deduped: 0, avgReadTime: 0, savedTime: 124.92 },
 //       expiresIn: 42000,
+//       expiresAt: 1792411243000,
 //     },
 //     // ...
 //   ],
+//   totals: {                // since the instance creation (or resetStats)
+//     hits: 1250,
+//     misses: 80,
+//     deduped: 12,
+//     bypassed: 5,
+//     invalidated: 3,        // entries removed by invalidateTags
+//     savedTime: 184320.12,  // estimated time saved in milliseconds
+//     peakSize: 245010,      // highest compressedSize + nativeOriginalSize seen
+//   },
 // }
 
 const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
@@ -291,7 +415,7 @@ const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
 
 <Callout type="info">
 
-Native (uncompressed) entries are live objects: their `originalSize` is only set when it could be computed (serialized before compression was skipped, strings and `Uint8Array`), and only those are included in `nativeOriginalSize`. If the lru is shared, entries of other `XMemCache` instances are included.
+Native (uncompressed) entries are live objects: their `originalSize` is only set when it could be computed (serialized before compression was skipped, strings and `Uint8Array`), and only those are included in `nativeOriginalSize`.
 
 `compressionSavings` and `totals.peakSize` are estimates: sizes are lengths, string chars for string serializers and base64 encoding, bytes for binary ones (non-ASCII chars take more than one byte). They're the same lengths used for the compression `ratio`.
 
@@ -299,7 +423,7 @@ Native (uncompressed) entries are live objects: their `originalSize` is only set
 
 ### Clearing expired entries
 
-Expired entries are never served, but they're only removed from the lru when accessed or evicted. `clearExpired()` removes them (values not created by `XMemCache` are kept) and returns the number of removed entries. `clear()` removes all the entries.
+Expired entries are never served, but they're only removed from the lru when accessed or evicted. `clearExpired()` removes them and returns the number of removed entries. `clear()` removes all the entries.
 
 ```typescript
 const removed = xMemCache.clearExpired();
@@ -337,28 +461,14 @@ xMemCache.getConfig();
 
 Custom compressors can implement the optional `getConfig()` method, otherwise only their `id` is returned.
 
-### Sharing the lru
-
-Every value stored by `XMemCache` is branded, so the lru can safely be shared with other code: values not created by `XMemCache` (even if they look alike) are ignored by `getStats()` / `getEntryInfo()` and treated as a cache miss by `runAsync()`. The `isXMemCacheEntry` typeguard is exported:
-
-```typescript
-import { isXMemCacheEntry } from "@httpx/xcache";
-
-for (const [key, value] of lru) {
-  if (isXMemCacheEntry(value)) {
-    console.log(key, value.format); // "native" | "compressed"
-  }
-}
-```
-
 ## Bundle size
 
 Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/xcache/.size-limit.ts)
 
 | Scenario (esm)                                         | Size (compressed) |
 | ------------------------------------------------------ | ----------------: |
-| `import { XMemCache } from '@httpx/xcache`             |          ~ 1.79kB |
-| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 4.86kB |
+| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.57kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 7.96kB |
 
 ## Compatibility
 

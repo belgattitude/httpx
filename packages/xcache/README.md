@@ -18,7 +18,7 @@ $ pnpm add @httpx/xcache
 - 🗜️&nbsp; Optional [compression](#with-compression) (gzip/deflate) with json, superjson, devalue or cbor-x serializers.
 - 📊&nbsp; [Statistics](#statistics), [enable / disable](#enable--disable) globally or per call.
 - 🐘&nbsp; [Deduplication](#deduplication) of concurrent calls (cache stampede protection).
-- 🏷️&nbsp; [Tags](#tags) to invalidate related entries at once.
+- 🏷️&nbsp; [Tags](#tags) to invalidate related entries at once, optionally [typed](#typed-tags).
 - 🛑&nbsp; [Abort signal](#abort-signal) support (AbortController, timeouts, client disconnects).
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
@@ -332,6 +332,94 @@ xMemCache.getTags();
 
 - Tags are not namespaced: `invalidateTags("users")` removes the entries of all namespaces. Prefix them if needed (ie: `admin:users`).
 - Like the cache, tags are local to the `XMemCache` instance (and process): use a pub/sub to invalidate across processes.
+
+### Typed tags
+
+By default any string is accepted. Use `defineCacheTags()` to define the tags in one place, and type the cache with them to catch typos:
+
+```typescript
+import { defineCacheTags, XMemCache, type InferCacheTag } from "@httpx/xcache";
+
+export const tags = defineCacheTags({
+  users: true, // tags.users: "users"
+  user: (id: number) => id, // tags.user(1): "user:1"
+  member: (orgId: number, id: number) => `${orgId}/${id}`, // tags.member(1, 2): "member:1/2"
+});
+
+// "users" | `user:${number}` | `member:${string}`
+type AppTag = InferCacheTag<typeof tags>;
+
+const xMemCache = new XMemCache<AppTag>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+
+await xMemCache.runAsync({
+  key: ["/api/users", { page }],
+  fn: () => fetchUsers(page),
+  tags: (users) => [tags.users, ...users.map((u) => tags.user(u.id))],
+});
+
+xMemCache.invalidateTags(tags.user(1));
+xMemCache.invalidateTags("usr:1"); // ❌ type error
+```
+
+| Definition | Tag | Type |
+| --- | --- | --- |
+| `users: true` | `tags.users` → `"users"` | `"users"` |
+| `user: (id: number) => id` | `tags.user(1)` → `"user:1"` | `` `user:${number}` `` |
+| `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
+| `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
+
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
+- When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
+- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
+
+#### Split the definitions
+
+Tags can be defined next to each feature, and merged for the cache. Names must be unique, as they are the tags:
+
+```typescript
+const userTags = defineCacheTags({ users: true, user: (id: number) => id });
+const orgTags = defineCacheTags({ org: (slug: string) => slug });
+
+const tags = { ...userTags, ...orgTags };
+
+const xMemCache = new XMemCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+});
+```
+
+To adopt typed tags progressively, allow the existing ones in the union: ``XMemCache<AppTag | `legacy:${string}`>``.
+
+#### Pass a typed cache to a function
+
+A typed cache isn't assignable to `XMemCache`, as it doesn't accept any tag. Use its type, a generic, or only the methods needed:
+
+```typescript
+// a given type of tags
+const onUserUpdated = (cache: XMemCache<AppTag>, id: number) =>
+  cache.invalidateTags(tags.user(id));
+
+// any type of tags
+const purge = <TTag extends string>(cache: XMemCache<TTag>, tag: TTag) =>
+  cache.invalidateTags(tag);
+
+// read only: accepts all the caches
+const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
+  cache.getStats().totals;
+```
+
+#### Tags received from another process
+
+Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+
+```typescript
+const onMessage = (message: string) => {
+  const received = JSON.parse(message) as AppTag[];
+  xMemCache.invalidateTags(received);
+};
+```
 
 ## Delete entries
 
@@ -658,6 +746,46 @@ xcache.getEntryInfo({ key: ["/api/products", { id: "1" }] }); // hono entry info
 
 The `origin` param is also available on `runAsync()`, `runAsyncEntry()` and `getEntryInfo()` for other integrations.
 
+### Tags with hono
+
+Cached responses can be tagged like any other entry (see [tags](#tags)), and invalidated with the underlying `cache`:
+
+```typescript
+import { defineCacheTags, type InferCacheTag } from "@httpx/xcache";
+import { createHonoXCache } from "@httpx/xcache/hono";
+import { Hono } from "hono";
+
+const tags = defineCacheTags({
+  products: true,
+  product: (id: string) => id,
+});
+
+const xcache = createHonoXCache<InferCacheTag<typeof tags>>({
+  lru: { maxSize: 500, defaultTTL: 60_000 },
+});
+
+const app = new Hono();
+
+app.get("/api/products/:id", (c) => {
+  const id = c.req.param("id");
+  return xcache.json(c, {
+    key: ["/api/products", { id }],
+    fn: () => fetchProduct(id),
+    tags: [tags.products, tags.product(id)],
+  });
+});
+
+app.put("/api/products/:id", async (c) => {
+  const id = c.req.param("id");
+  await updateProduct(id, await c.req.json());
+  xcache.cache.invalidateTags(tags.product(id));
+  return c.body(null, 204);
+});
+```
+
+- With an existing instance, `createHonoXCache({ cache })` infers the type of the tags from the cache. Invalidating a tag removes its entries whether they were created by the helper or by `cache.runAsync()`.
+- Only the server cache is invalidated: with a [Cache-Control](#cache-control) header, clients may keep their copy until it expires.
+
 ### Cache-Control
 
 By default no `Cache-Control` header is sent: a server memory cache shouldn't make browsers or CDNs cache data that might be private. Use the `cacheControl` option, globally or per call:
@@ -845,7 +973,10 @@ Compression trades CPU for memory: each cache hit pays gunzip + deserialize (see
 
 ### Performance and size
 
-Measured on Node 26.12.0 with ~11k rows (see [benchmarks](#benchmarks)), gzip sizes with `encoding: "binary"`. Bun 1.4.3 shows the same ranking, with faster json and devalue.
+Measured on Node 26.12.0 with ~11k rows, gzip sizes with `encoding: "binary"`. Bun 1.4.3 shows the same ranking, with faster json and devalue.
+
+> [!NOTE]
+> The table was measured with superjson 2.2.6. In the latest [benchmarks](#benchmarks) (Node 26.15.1, superjson 2.2.7), superjson serializes much faster: 3.4 ms on native types (~2.3x slower than json, and faster than devalue) and 32 ms on extended types.
 
 |  | json | superjson | superjson+dedupe | devalue | cbor-x ³ |
 | --- | --- | --- | --- | --- | --- |
@@ -911,92 +1042,128 @@ By default it uses cbor-x record extensions (`useRecords: true`, object keys are
 >
 > [![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/belgattitude/httpx)
 
-### Node 26.12.0
+Mean times on an Apple M5 Pro, with superjson 2.2.7, devalue 6.0.4 and cbor-x 1.6.9:
+
+|                                       | Node 26.15.1 | Bun 1.5.0 |
+| ------------------------------------- | -----------: | --------: |
+| Cache hit, no compression             |      0.25 µs |   0.20 µs |
+| Cache hit, 974 kB json + deflate      |       2.3 ms |    1.2 ms |
+| Cache hit, 974 kB superjson + deflate |       2.1 ms |    1.2 ms |
+| Cache hit, 1.19 MB devalue + deflate  |       4.8 ms |    2.2 ms |
+| Generate a cache key                  |       1.1 µs |   0.55 µs |
+
+### Node 26.15.1
 
 ```
- RUN  v5.0.5 /home/user/github/httpx/packages/xcache
+ RUN  v5.1.2 /home/user/github/httpx/packages/xcache
 
- ✓ |bench| bench/x-mem-cache.bench.ts > XMemCache benchmarks with 974 kB > XMemCache vs original function 13422ms
-   name                                       hz     min      max    mean     p75      p99     p995     p999     rme  samples
-   with cache (just lru)           14,185,532.56  0.0000  10.0160  0.0001  0.0001   0.0002   0.0002   0.0005  ±2.56%  9524367   fastest
-   with cache                       4,220,301.78  0.0001   0.3229  0.0002  0.0003   0.0004   0.0005   0.0008  ±0.41%  3209694
-   cache with superjson + deflate         460.58  1.8447   7.8180  2.2736  2.2129   5.7580   7.4834   7.7595  ±3.35%      352
-   cache with json + deflate              435.87  1.8042  17.2473  2.4395  2.4116   6.4092  10.5981  16.2490  ±5.40%      328
-   cache with devalue + deflate           217.91  4.1015  12.8965  4.7364  4.5897  11.7926  12.0766  12.7325  ±3.79%      169
-   original function                      2.4931  400.70   401.30  401.11  401.19   401.29   401.29   401.30  ±0.03%       10   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with native types > serialize native types 3195ms
-   name                                             hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   json.serialize(974 kB) - native types        714.20   1.3010   1.8647   1.4044   1.4465   1.6874   1.7330   1.8393  ±0.47%      570   fastest
-   devalue.serialize(1.19 MB) - native types    103.70   7.8809  14.9558   9.8089  10.6467  14.3172  14.6365  14.8920  ±3.05%       82
-   superjson.serialize(974 kB) - native types  85.4016  10.7994  19.5093  11.7781  12.0728  15.4690  17.4891  19.1053  ±2.23%       68   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with native types > deserialize native types 3173ms
-   name                                              hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   json.deserialize(974 kB) - native types       865.66  1.0493  1.7272  1.1625  1.1802  1.6174  1.6465  1.7214  ±0.66%      689   fastest
-   superjson.deserialize(974 kB) - native types  863.39  1.0397  1.7089  1.1652  1.1762  1.5487  1.6154  1.6812  ±0.63%      687
-   devalue.deserialize(1.19 MB) - native types   333.51  2.7449  8.0040  3.0252  3.0225  3.7715  4.0940  7.0061  ±1.52%      267   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with extended types > serialize extended types 2331ms
-   name                                                hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   devalue.serialize(2.47 MB) - extended types    46.4878  19.0080  31.9587  21.7131  22.3943  29.8152  30.8869  31.7443  ±3.55%       38   fastest
-   superjson.serialize(3.62 MB) - extended types  11.8665  75.9182   104.58  85.0763  86.3669   103.87   104.23   104.51  ±7.70%       10
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with extended types > deserialize extended types 2197ms
-   name                                                  hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   devalue.deserialize(2.47 MB) - extended types     118.93   6.7972  14.2278   8.6415  10.0065  11.4253  12.8266  13.9476  ±3.54%       93   fastest
-   superjson.deserialize(3.62 MB) - extended types  29.6767  30.6183  40.6525  33.8839  34.6322  40.5668  40.6096  40.6440  ±3.35%       24
- ✓ |bench| bench/superjson-dedupe.bench.ts > Superjson with/without dedupe compressed in gzip > compress (serialize + gzip) 2136ms
-   name                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   superjson-dedupe.compress(754 kB -> 82.9 kB)  59.2159  14.6333  42.6205  17.4357  17.4945  37.3586  39.9896  42.0943  ±7.61%       46   fastest
-   superjson.compress(2.82 MB -> 121 kB)         26.6899  36.2693  41.1821  37.5065  37.9559  40.9880  41.0851  41.1627  ±1.50%       22
- ✓ |bench| bench/superjson-dedupe.bench.ts > Superjson with/without dedupe compressed in gzip > decompress (gunzip + deserialize) 2139ms
-   name                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   superjson-dedupe.decompress(754 kB -> 82.9 kB)   258.38   3.4363   9.2610   3.9191   3.9884   6.7250   6.9793   8.7964  ±1.99%      205   fastest
-   superjson.decompress(2.82 MB -> 121 kB)         58.2985  15.0163  22.4161  17.4477  19.9369  22.2959  22.3560  22.4041  ±4.07%       47
- ✓ |bench| bench/cache-key.bench.ts > genCacheKey benches > genCacheKeyString 1224ms
-   name                       hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   original function  836,559.34  0.0010  0.2040  0.0012  0.0012  0.0016  0.0018  0.0064  ±0.17%   657110
+ ✓ |bench| bench/serializer.bench.ts (4 tests) 15004ms
+   ✓ Serializer benchmarks with native types (2)
+     ✓ serialize native types 4237ms
+       name                                             hz     min      max     mean      p75      p99     p995     p999     rme  samples
+       json.serialize(974 kB) - native types        677.86  1.3187   2.3110   1.4838   1.5344   1.8357   1.8880   2.2002  ±0.68%      540   fastest
+       cbor-x.serialize(510 kB) - native types      489.30  1.8249   4.5596   2.0835   2.0971   3.8397   4.0621   4.4412  ±1.75%      384
+       superjson.serialize(974 kB) - native types   297.84  3.0828   4.4882   3.3711   3.4566   4.1015   4.1079   4.3982  ±0.85%      238
+       devalue.serialize(1.19 MB) - native types   98.7848  8.1910  22.3926  10.4029  11.2941  17.4733  19.9330  21.9007  ±4.45%       77   slowest
+     ✓ deserialize native types 4218ms
+       name                                              hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       json.deserialize(974 kB) - native types       876.49  1.0345  1.6975  1.1472  1.1504  1.5637  1.6336  1.6925  ±0.62%      698   fastest
+       superjson.deserialize(974 kB) - native types  872.97  1.0394  1.5323  1.1494  1.1576  1.4647  1.4759  1.5147  ±0.46%      697
+       cbor-x.deserialize(510 kB) - native types     638.25  1.4380  1.8996  1.5687  1.5875  1.7493  1.7631  1.8362  ±0.31%      510
+       devalue.deserialize(1.19 MB) - native types   331.53  2.7618  7.2070  3.0403  3.0155  3.9494  4.4253  6.5315  ±1.38%      264   slowest
+   ✓ Serializer benchmarks with extended types (2)
+     ✓ serialize extended types 3292ms
+       name                                                hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       cbor-x.serialize(829 kB) - extended types       302.54   2.9694  11.1069   3.3691   3.3629   5.8163   7.0732  10.2060  ±2.59%      238   fastest
+       devalue.serialize(2.47 MB) - extended types    45.8462  18.9969  38.4718  22.1916  22.3427  37.0038  37.7378  38.3250  ±5.46%       37
+       superjson.serialize(3.62 MB) - extended types  31.0897  29.2516  44.8860  32.4330  32.7778  43.6580  44.2720  44.7632  ±4.26%       25   slowest
+     ✓ deserialize extended types 3255ms
+       name                                                  hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       cbor-x.deserialize(829 kB) - extended types       465.80   1.9757   2.6495   2.1538   2.1574   2.5391   2.5854   2.6331  ±0.61%      372   fastest
+       devalue.deserialize(2.47 MB) - extended types     137.21   6.7270   8.6214   7.3275   7.7121   8.5711   8.5971   8.6165  ±1.44%      110
+       superjson.deserialize(3.62 MB) - extended types  35.3097  25.4075  40.8449  28.5240  29.1297  38.0102  39.4276  40.5614  ±3.67%       29   slowest
+ ✓ |bench| bench/x-mem-cache.bench.ts (1 test) 12172ms
+   ✓ XMemCache benchmarks with 974 kB (1)
+     ✓ XMemCache vs original function 12171ms
+       name                                       hz     min      max    mean     p75     p99     p995     p999     rme  samples
+       with cache (just lru)           13,294,652.99  0.0000   0.4443  0.0001  0.0001  0.0002   0.0003   0.0006  ±0.44%  9035574   fastest
+       with cache                       3,924,526.27  0.0002   0.2429  0.0003  0.0003  0.0004   0.0005   0.0009  ±0.29%  2991023
+       cache with superjson + deflate         487.20  1.7318   4.9577  2.1260  2.1255  4.4281   4.8243   4.9109  ±2.47%      377
+       cache with json + deflate              442.02  1.8507   7.9439  2.3311  2.3960  4.3206   4.9984   6.9969  ±2.43%      344
+       cache with devalue + deflate           215.88  4.0541  12.3064  4.7773  4.6992  9.5186  12.2788  12.3009  ±3.54%      168
+       original function                      2.4928  400.53   401.45  401.16  401.32  401.44   401.45   401.45  ±0.05%       10   slowest
+ ✓ |bench| bench/superjson-dedupe.bench.ts (2 tests) 4248ms
+   ✓ Superjson with/without dedupe compressed in gzip (2)
+     ✓ compress (serialize + gzip) 2122ms
+       name                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       superjson-dedupe.compress(754 kB -> 82.9 kB)   153.51   5.9194   9.1801   6.5388   6.7435   8.0314   8.5476   9.0536  ±1.17%      123   fastest
+       superjson.compress(2.82 MB -> 121 kB)         47.4750  19.3801  27.9143  21.1560  21.5662  26.9411  27.4277  27.8169  ±2.39%       38
+     ✓ decompress (gunzip + deserialize) 2125ms
+       name                                                 hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       superjson-dedupe.decompress(754 kB -> 82.9 kB)   314.76   2.8356   6.8278   3.2073   3.2765   4.8136   5.3293   6.4949  ±1.48%      250   fastest
+       superjson.decompress(2.82 MB -> 121 kB)         66.2808  12.8925  20.0894  15.3065  16.1290  19.8501  19.9698  20.0655  ±3.53%       53
+ ✓ |bench| bench/cache-key.bench.ts (1 test) 1144ms
+   ✓ genCacheKey benches (1)
+     ✓ genCacheKeyString 1143ms
+       name                       hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       original function  890,374.06  0.0010  0.1822  0.0011  0.0011  0.0015  0.0016  0.0064  ±0.15%   700696
 ```
 
-### Bun 1.4.3
+### Bun 1.5.0
 
 ```
- RUN  v5.0.5 /home/user/github/httpx/packages/xcache
+ RUN  v5.1.2 /home/user/github/httpx/packages/xcache
 
- ✓ |bench| bench/x-mem-cache.bench.ts > XMemCache benchmarks with 974 kB > XMemCache vs original function 12654ms
-   name                                       hz     min     max    mean     p75     p99    p995    p999     rme   samples
-   with cache (just lru)           14,397,898.71  0.0000  1.0169  0.0001  0.0001  0.0002  0.0002  0.0004  ±0.48%  10009247   fastest
-   with cache                       4,997,422.52  0.0001  0.8566  0.0002  0.0002  0.0010  0.0013  0.0039  ±0.54%   3493158
-   cache with json + deflate              807.99  1.0905  2.6692  1.2573  1.2588  2.2080  2.3087  2.6217  ±1.19%       637
-   cache with superjson + deflate         775.25  1.0953  3.2749  1.3168  1.3663  2.3776  2.6560  3.0769  ±1.41%       608
-   cache with devalue + deflate           350.60  2.3464  6.5923  2.9184  3.1768  4.4981  4.6188  6.0604  ±2.03%       275
-   original function                      2.4933  400.70  401.27  401.08  401.14  401.26  401.27  401.27  ±0.03%        10   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with native types > serialize native types 3205ms
-   name                                              hz     min      max     mean      p75      p99     p995     p999     rme  samples
-   json.serialize(974 kB) - native types       2,010.22  0.4320   1.9057   0.5057   0.5126   0.8497   1.0988   1.4207  ±0.85%     1583   fastest
-   devalue.serialize(1.19 MB) - native types     166.63  4.1992  15.0555   6.3124   6.5931  13.3483  13.9923  14.8429  ±4.89%      127
-   superjson.serialize(974 kB) - native types   99.7343  8.7260  14.8688  10.1254  10.4451  13.3958  14.1323  14.7215  ±2.39%       80   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with native types > deserialize native types 3168ms
-   name                                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   superjson.deserialize(974 kB) - native types  1,071.85  0.8321  2.1187  0.9413  0.9458  1.4394  1.5962  2.0019  ±0.77%      851   fastest
-   json.deserialize(974 kB) - native types       1,047.95  0.8408  2.0693  0.9679  0.9747  1.6984  1.9283  2.0271  ±1.01%      827
-   devalue.deserialize(1.19 MB) - native types     573.30  1.5199  3.0625  1.7707  1.8143  2.5890  2.7247  2.9259  ±1.26%      452   slowest
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with extended types > serialize extended types 2251ms
-   name                                                hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   devalue.serialize(2.47 MB) - extended types    88.5487   8.1918  20.7223  11.7065  12.3826  20.0981  20.4102  20.6599  ±5.09%       69   fastest
-   superjson.serialize(3.62 MB) - extended types  20.5091  43.2345  52.1202  48.8579  50.5410  52.0493  52.0848  52.1132  ±2.35%       17
- ✓ |bench| bench/serializer.bench.ts > Serializer benchmarks with extended types > deserialize extended types 2163ms
-   name                                                  hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   devalue.deserialize(2.47 MB) - extended types     176.78   4.9828   8.9045   5.6996   5.9128   7.1677   7.7340   8.6704  ±1.57%      141   fastest
-   superjson.deserialize(3.62 MB) - extended types  42.7002  20.8380  28.6947  23.5868  25.0138  28.6349  28.6648  28.6887  ±3.05%       34
- ✓ |bench| bench/superjson-dedupe.bench.ts > Superjson with/without dedupe compressed in gzip > compress (serialize + gzip) 2130ms
-   name                                             hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   superjson-dedupe.compress(754 kB -> 83 kB)  89.2280   9.9837  13.4149  11.2316  11.5258  12.5859  13.0004  13.3320  ±1.12%       72   fastest
-   superjson.compress(2.82 MB -> 121 kB)       54.5481  16.9414  20.0830  18.3625  18.8598  20.0356  20.0593  20.0783  ±1.25%       44
- ✓ |bench| bench/superjson-dedupe.bench.ts > Superjson with/without dedupe compressed in gzip > decompress (gunzip + deserialize) 2123ms
-   name                                               hz      min      max     mean      p75      p99     p995     p999     rme  samples
-   superjson-dedupe.decompress(754 kB -> 83 kB)   249.23   3.4743   5.6800   4.0495   4.2112   5.5777   5.6116   5.6663  ±1.43%      198   fastest
-   superjson.decompress(2.82 MB -> 121 kB)       76.8901  11.4518  15.2440  13.0690  13.4718  15.1195  15.1817  15.2315  ±1.82%       62
- ✓ |bench| bench/cache-key.bench.ts > genCacheKey benches > genCacheKeyString 1276ms
-   name                         hz     min     max    mean     p75     p99    p995    p999     rme  samples
-   original function  1,546,246.21  0.0005  0.6842  0.0007  0.0007  0.0024  0.0039  0.0060  ±0.36%  1153536
+ ✓ |bench| bench/serializer.bench.ts (4 tests) 14881ms
+   ✓ Serializer benchmarks with native types (2)
+     ✓ serialize native types 4225ms
+       name                                              hz     min      max    mean     p75      p99     p995     p999     rme  samples
+       json.serialize(974 kB) - native types       4,089.05  0.2165   1.1692  0.2505  0.2455   0.6931   0.7367   0.8855  ±0.86%     3194   fastest
+       cbor-x.serialize(510 kB) - native types       900.32  0.9666   2.2032  1.1179  1.1410   1.4451   1.9467   2.1559  ±0.69%      716
+       superjson.serialize(974 kB) - native types    392.83  2.3015   6.5897  2.5750  2.5988   3.6302   4.6193   6.1583  ±1.56%      311
+       devalue.serialize(1.19 MB) - native types     221.35  3.6480  12.6536  4.7478  4.7153  11.4426  12.5342  12.6297  ±4.74%      169   slowest
+     ✓ deserialize native types 4235ms
+       name                                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       superjson.deserialize(974 kB) - native types  1,252.81  0.7212  1.7774  0.8014  0.8125  0.9489  1.0114  1.6142  ±0.49%      999   fastest
+       json.deserialize(974 kB) - native types       1,247.75  0.7073  1.7482  0.8047  0.8170  0.9591  1.0375  1.7014  ±0.50%      995
+       cbor-x.deserialize(510 kB) - native types       901.80  1.0158  2.1152  1.1126  1.1293  1.2897  1.5326  1.9412  ±0.49%      720
+       devalue.deserialize(1.19 MB) - native types     645.15  1.3874  2.7578  1.5586  1.5852  2.3446  2.5754  2.7054  ±0.76%      514   slowest
+   ✓ Serializer benchmarks with extended types (2)
+     ✓ serialize extended types 3197ms
+       name                                                hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       cbor-x.serialize(829 kB) - extended types       444.05   2.0119   4.9373   2.2751   2.3316   3.5201   3.6785   4.4987  ±1.27%      352   fastest
+       devalue.serialize(2.47 MB) - extended types     122.90   6.6565  17.3659   8.5169   8.7153  16.1159  16.7409  17.2409  ±5.34%       94
+       superjson.serialize(3.62 MB) - extended types  73.1368  11.9169  20.4102  13.8569  14.1197  20.4043  20.4073  20.4097  ±3.41%       58   slowest
+     ✓ deserialize extended types 3222ms
+       name                                                  hz      min      max     mean      p75      p99     p995     p999     rme  samples
+       cbor-x.deserialize(829 kB) - extended types       627.84   1.4155   2.7248   1.6043   1.6345   2.4123   2.5456   2.6881  ±0.85%      499   fastest
+       devalue.deserialize(2.47 MB) - extended types     198.38   4.6423   6.7863   5.0621   5.1452   6.5408   6.6917   6.7674  ±1.09%      159
+       superjson.deserialize(3.62 MB) - extended types  73.5668  12.5850  16.0317  13.6412  14.1183  15.9261  15.9789  16.0211  ±1.61%       59   slowest
+ ✓ |bench| bench/x-mem-cache.bench.ts (1 test) 12171ms
+   ✓ XMemCache benchmarks with 974 kB (1)
+     ✓ XMemCache vs original function 12170ms
+       name                                       hz     min     max    mean     p75     p99    p995    p999     rme   samples
+       with cache (just lru)           18,269,238.32  0.0000  0.6650  0.0001  0.0001  0.0002  0.0002  0.0003  ±0.32%  12443565   fastest
+       with cache                       4,959,020.29  0.0001  0.7449  0.0002  0.0002  0.0010  0.0013  0.0046  ±0.63%   3432061
+       cache with superjson + deflate         857.06  0.9377  4.5475  1.1942  1.2061  2.3042  2.4898  3.3708  ±1.59%       670
+       cache with json + deflate              855.31  0.9457  7.1956  1.2130  1.1957  2.4531  3.0570  4.7880  ±2.31%       660
+       cache with devalue + deflate           466.32  1.8040  5.7526  2.2025  2.2277  4.2966  5.1947  5.6128  ±2.14%       364
+       original function                      2.4913  400.15  402.80  401.39  401.88  402.79  402.80  402.80  ±0.15%        10   slowest
+ ✓ |bench| bench/superjson-dedupe.bench.ts (2 tests) 4225ms
+   ✓ Superjson with/without dedupe compressed in gzip (2)
+     ✓ compress (serialize + gzip) 2111ms
+       name                                              hz     min      max    mean     p75      p99     p995     p999     rme  samples
+       superjson-dedupe.compress(754 kB -> 54.9 kB)  225.27  4.1147   8.2296  4.4565  4.5521   5.0409   5.4511   7.6739  ±1.12%      180   fastest
+       superjson.compress(2.82 MB -> 89.7 kB)        108.69  8.4756  11.3482  9.2291  9.4722  11.0425  11.1953  11.3176  ±1.23%       87
+     ✓ decompress (gunzip + deserialize) 2112ms
+       name                                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       superjson-dedupe.decompress(754 kB -> 54.9 kB)  507.08  1.7218  4.0868  1.9987  2.0344  3.1548  3.2776  3.8646  ±1.34%      401   fastest
+       superjson.decompress(2.82 MB -> 89.7 kB)        144.49  6.2898  8.7000  6.9564  7.1476  8.5383  8.6219  8.6844  ±1.37%      116
+ ✓ |bench| bench/cache-key.bench.ts (1 test) 1204ms
+   ✓ genCacheKey benches (1)
+     ✓ genCacheKeyString 1203ms
+       name                         hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       original function  1,816,919.15  0.0004  0.5949  0.0006  0.0005  0.0023  0.0040  0.0047  ±0.29%  1346863
 ```
 
 > See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/xcache/bench) for details.

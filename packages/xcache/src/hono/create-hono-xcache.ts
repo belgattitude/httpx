@@ -133,30 +133,31 @@ export type HonoXCacheLruOptions = HonoXCacheBaseOptions & {
  * createHonoXCache options using an existing XMemCache instance (its lru,
  * namespace, compressor and enabled options are used).
  */
-export type HonoXCacheInstanceOptions = HonoXCacheBaseOptions & {
-  /** An existing XMemCache instance */
-  cache: XMemCache;
-  /** Not available, the lru of the instance is used */
-  lru?: never;
-  /** Not available, the namespace of the instance is used (or per call) */
-  namespace?: never;
-  /** Not available, the compressor of the instance is used */
-  compression?: never;
-  /** Not available, the enabled option of the instance is used (or per call) */
-  enabled?: never;
-  /** Not available, the instance option is used (or per call) */
-  compressionEnabled?: never;
-  /** Not available, the instance option is used (or per call) */
-  dedupe?: never;
-};
+export type HonoXCacheInstanceOptions<TTag extends string = string> =
+  HonoXCacheBaseOptions & {
+    /** An existing XMemCache instance */
+    cache: XMemCache<TTag>;
+    /** Not available, the lru of the instance is used */
+    lru?: never;
+    /** Not available, the namespace of the instance is used (or per call) */
+    namespace?: never;
+    /** Not available, the compressor of the instance is used */
+    compression?: never;
+    /** Not available, the enabled option of the instance is used (or per call) */
+    enabled?: never;
+    /** Not available, the instance option is used (or per call) */
+    compressionEnabled?: never;
+    /** Not available, the instance option is used (or per call) */
+    dedupe?: never;
+  };
 
 /**
  * createHonoXCache options: either an lru (a dedicated XMemCache is
  * created) or an existing XMemCache instance.
  */
-export type HonoXCacheOptions =
+export type HonoXCacheOptions<TTag extends string = string> =
   | HonoXCacheLruOptions
-  | HonoXCacheInstanceOptions;
+  | HonoXCacheInstanceOptions<TTag>;
 
 /**
  * Parameters of HonoXCache.json, same as XMemCache.runAsync.
@@ -164,7 +165,8 @@ export type HonoXCacheOptions =
 export type HonoXCacheRespondParams<
   TResult extends SupportedCacheValues,
   TKey extends CacheKeyTuple,
-> = Omit<XMemCacheRunAsyncParams<TResult, TKey>, "origin"> & {
+  TTag extends string = string,
+> = Omit<XMemCacheRunAsyncParams<TResult, TKey, TTag>, "origin"> & {
   /**
    * Additional response headers. A Cache-Control header provided here takes
    * precedence over the cacheControl option.
@@ -177,9 +179,9 @@ export type HonoXCacheRespondParams<
 /**
  * Hono helper returned by createHonoXCache.
  */
-export type HonoXCache = {
+export type HonoXCache<TTag extends string = string> = {
   /** The underlying XMemCache instance */
-  cache: XMemCache;
+  cache: XMemCache<TTag>;
   /**
    * Info about an entry created by the hono helper (same as
    * XMemCache.getEntryInfo, with the hono origin).
@@ -189,7 +191,7 @@ export type HonoXCache = {
     key: TKey;
     /** Namespace, if overridden in json() */
     namespace?: string;
-  }) => XMemCacheEntryInfo | undefined;
+  }) => XMemCacheEntryInfo<TTag> | undefined;
   /**
    * Return a cached response for the async function result.
    *
@@ -206,7 +208,7 @@ export type HonoXCache = {
    */
   json: <TResult extends SupportedCacheValues, TKey extends CacheKeyTuple>(
     c: Context,
-    params: HonoXCacheRespondParams<TResult, TKey>
+    params: HonoXCacheRespondParams<TResult, TKey, TTag>
   ) => Promise<Response>;
 };
 
@@ -216,10 +218,10 @@ const textDecoder = new TextDecoder();
  * Create the dedicated XMemCache instance of the helper, storing compressed
  * entries as raw bytes (binary encoding) so they can be sent as-is.
  */
-const createXMemCache = (
+const createXMemCache = <TTag extends string>(
   options: HonoXCacheLruOptions,
   serializer: ICacheSerializer
-): XMemCache => {
+): XMemCache<TTag> => {
   const {
     lru,
     namespace,
@@ -228,7 +230,7 @@ const createXMemCache = (
     compressionEnabled = true,
     dedupe = true,
   } = options;
-  return new XMemCache({
+  return new XMemCache<TTag>({
     lru,
     enabled,
     compressionEnabled,
@@ -274,8 +276,13 @@ const createXMemCache = (
  *   })
  * );
  * ```
+ *
+ * @typeParam TTag - type of the tags, inferred from an existing instance or
+ * any string by default (see defineCacheTags)
  */
-export const createHonoXCache = (options: HonoXCacheOptions): HonoXCache => {
+export const createHonoXCache = <TTag extends string = string>(
+  options: HonoXCacheOptions<TTag>
+): HonoXCache<TTag> => {
   const {
     serializer = new JsonSerializer(),
     contentType = "application/json; charset=utf-8",
@@ -285,7 +292,7 @@ export const createHonoXCache = (options: HonoXCacheOptions): HonoXCache => {
   } = options;
   const serializerId = serializer.getIdentifier();
 
-  const cache = options.cache ?? createXMemCache(options, serializer);
+  const cache = options.cache ?? createXMemCache<TTag>(options, serializer);
 
   const decompressors = new Map<CacheCompressAlgorithm, Decompressor>();
   const getDecompressor = (algorithm: CacheCompressAlgorithm): Decompressor => {
@@ -297,7 +304,7 @@ export const createHonoXCache = (options: HonoXCacheOptions): HonoXCache => {
     return decompressor;
   };
 
-  const json: HonoXCache["json"] = async (c, params) => {
+  const json: HonoXCache<TTag>["json"] = async (c, params) => {
     const {
       headers: extraHeaders,
       cacheControl = defaultCacheControl,
@@ -386,7 +393,7 @@ export const createHonoXCache = (options: HonoXCacheOptions): HonoXCache => {
     return c.body(serializer.serialize(data), 200, headers);
   };
 
-  const getEntryInfo: HonoXCache["getEntryInfo"] = (params) =>
+  const getEntryInfo: HonoXCache<TTag>["getEntryInfo"] = (params) =>
     cache.getEntryInfo({ ...params, origin: honoXCacheOrigin });
 
   return { cache, json, getEntryInfo };

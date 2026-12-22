@@ -9,5 +9,6 @@ import { XMemCache, type XMemCacheOptions } from "./x-mem-cache";
  * const { data } = await runAsync({ key: ['/api/data'], fn: () => fetchData() });
  * ```
  */
-export const createCacheFn = (options: XMemCacheOptions) =>
-  new XMemCache(options).runAsync;
+export const createCacheFn = <TTag extends string = string>(
+  options: XMemCacheOptions
+) => new XMemCache<TTag>(options).runAsync;
