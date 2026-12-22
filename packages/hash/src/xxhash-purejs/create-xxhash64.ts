@@ -4,8 +4,6 @@ import { XXHash64 } from "./xxhash64";
 /**
  * Helper function to create an instance of the pure javascript `XXHash64` hasher.
  *
- * Contrary to the `@httpx/hash/xxhash-wasm` one, it's synchronous.
- *
  * ```typescript
  * import { createXXHash64 } from '@httpx/hash/xxhash-purejs';
  *

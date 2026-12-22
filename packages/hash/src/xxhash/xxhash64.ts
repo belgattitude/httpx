@@ -1,8 +1,8 @@
+import type { SignedInt64 } from "../types/signed-int64.type";
 import type {
   XXHash64DefaultOptions,
   XXHash64Options,
 } from "../types/xxhash.type";
-import type { SignedInt64 } from "../utils/bigint-to-signed-int64";
 import type { Xxh64 } from "./create-xxh64";
 
 /**

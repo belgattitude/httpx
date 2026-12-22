@@ -14,8 +14,9 @@ export default defineConfig((_options) => {
       "src/xxhash/index.bun.ts",
       "src/xxhash/index.workerd.ts",
     ],
-    // imported as a file in Cloudflare Workers (index.workerd.ts)
-    deps: { neverBundle: [/\.wasm$/] },
+    // .wasm: imported as a file in Cloudflare Workers (index.workerd.ts)
+    // @httpx/hash/xxhash: resolved by the platform, from xxhash-wasm
+    deps: { neverBundle: [/\.wasm$/, "@httpx/hash/xxhash"] },
     copy: [
       {
         from: "src/xxhash/xxh64.wasm",
