@@ -102,8 +102,10 @@ The import is the same everywhere, the fastest implementation available is selec
 | Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 2kB |
 | Bun < 1.3.0 | `bun` | Inlined wasm | ~ 2kB |
 | Cloudflare Workers | `default` | Pure js | ~ 1.9kB |
+| Browsers with a CSP blocking wasm | `default` | Pure js | ~ 1.9kB |
 
 - **Cloudflare Workers** don't allow to compile an inlined wasm module: the pure js version is used instead. The same goes for any runtime refusing to compile it or without WebAssembly.
+- **Browsers** block wasm when the page has a Content-Security-Policy without `'wasm-unsafe-eval'` in `script-src`: the pure js version is used. Add it to get the speed of wasm. The browser might still report the blocked attempt as a CSP violation.
 - **Bun** before 1.3.0 has no native hash or gives different hashes for some seeds and strings, wasm is used instead.
 - The size is the same whatever is selected, as the wasm module and the pure js version are both included.
 
