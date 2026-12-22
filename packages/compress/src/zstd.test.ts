@@ -38,9 +38,17 @@ describe("zstd", () => {
     describe("level option", () => {
       // pseudo random but compressible text, so levels give different sizes
       const text = Array.from(
-        { length: 30_000 },
+        { length: 10_000 },
         (_, i) => `w${(i * 7919) % 1013} ${i % 97}`
       ).join(" ");
+
+      // Compressed once, the max level is slow
+      let max: Uint8Array;
+      let min: Uint8Array;
+      beforeAll(async () => {
+        max = await new ZstdCompressor({ level: 22 }).toUint8Array(text);
+        min = await new ZstdCompressor({ level: -131_072 }).toUint8Array(text);
+      });
 
       it("roundtrips with a level and compresses more at a higher level", async () => {
         const low = await new ZstdCompressor({ level: 1 }).toUint8Array(text);
@@ -69,15 +77,24 @@ describe("zstd", () => {
         }
       );
 
+      it("gives the input size to zstd, to not allocate for a huge input", () => {
+        // Frame header descriptor: size of the content size field, single segment
+        // oxlint-disable-next-line no-bitwise -- flags
+        expect(max[4]! & 0b1110_0000).not.toBe(0);
+      });
+
+      it("compresses an empty input", async () => {
+        const compressed = await new ZstdCompressor({ level: 22 }).toUint8Array(
+          ""
+        );
+        await expect(
+          new ZstdDecompressor().fromUint8Array(compressed)
+        ).resolves.toHaveLength(0);
+      });
+
       it.each([1000, 2_147_483_647, 2_147_483_648, 4_294_967_296])(
         "clamps level %s to the max level (no 32-bit wrapping)",
         async (level) => {
-          const max = await new ZstdCompressor({ level: 22 }).toUint8Array(
-            text
-          );
-          const min = await new ZstdCompressor({
-            level: -131_072,
-          }).toUint8Array(text);
           expect(max.length).toBeLessThan(min.length);
           const compressed = await new ZstdCompressor({
             level,
@@ -89,9 +106,6 @@ describe("zstd", () => {
       it.each([-131_073, -2_147_483_649, -4_294_967_296])(
         "clamps level %s to the min level",
         async (level) => {
-          const min = await new ZstdCompressor({
-            level: -131_072,
-          }).toUint8Array(text);
           const compressed = await new ZstdCompressor({
             level,
           }).toUint8Array(text);
