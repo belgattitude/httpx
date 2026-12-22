@@ -10,8 +10,8 @@ export type { XXHash64 } from "./xxhash64";
 
 /**
  * Create an instance of the `XXHash64` hasher. The wasm module is inlined, and
- * compiled synchronously on the first call. Runtimes refusing to compile it, ie:
- * Cloudflare Workers, use the pure javascript version: same hashes.
+ * compiled synchronously on the first call. Where compiling is refused, ie: a
+ * strict CSP, the pure javascript version is used: same hashes.
  *
  * ```typescript
  * import { createXXHash64 } from '@httpx/hash/xxhash-wasm-inline';

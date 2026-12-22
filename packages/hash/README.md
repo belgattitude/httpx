@@ -101,13 +101,13 @@ The import is the same everywhere, the fastest implementation available is selec
 | Node, Deno, browsers | `default` | Inlined wasm | ~ 1.8kB |
 | Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
 | Bun < 1.3.0 | `bun` | Inlined wasm | ~ 1.9kB |
-| Cloudflare Workers | `default` | Pure js | ~ 1.8kB |
+| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.9kB |
 | Browsers with a CSP blocking wasm | `default` | Pure js | ~ 1.8kB |
 
-- **Cloudflare Workers** don't allow to compile an inlined wasm module: the pure js version is used instead. The same goes for any runtime refusing to compile it or without WebAssembly.
+- **Cloudflare Workers** don't allow to compile an inlined wasm module: the `workerd` condition imports it from a file instead, still without `await`. Wrangler handles it, there's nothing to configure.
 - **Browsers** block wasm when the page has a Content-Security-Policy without `'wasm-unsafe-eval'` in `script-src`: the pure js version is used. Add it to get the speed of wasm. The browser might still report the blocked attempt as a CSP violation.
 - **Bun** before 1.3.0 has no native hash or gives different hashes for some seeds and strings, wasm is used instead.
-- The size is the same whatever is selected, as the wasm module and the pure js version are both included.
+- **Other runtimes** refusing to compile wasm, or without WebAssembly, use the pure js version. Outside of Workers it's always included, as well as the wasm module: the size is the same whatever is selected.
 
 #### Speed of each implementation
 
@@ -120,7 +120,7 @@ Time per hash with `toBigint()` on ascii strings, lower is better:
 | 1,000 characters | 66 ns | 87 / 80 ns | 337 / 381 ns |
 | 100,000 characters | 4.4 µs | 5.4 / 5.6 µs | 39 / 49 µs |
 
-> Measured on Apple silicon with Node 26 and Bun 1.5. The pure js column gives an idea of what to expect in Cloudflare Workers, it wasn't measured there. If you hash long strings in Workers, prefer `@httpx/hash/xxhash-wasm`: it loads a wasm file, which Workers allow.
+> Measured on Apple silicon with Node 26 and Bun 1.5. In a local Cloudflare Worker, wasm takes 20 ns for 16 characters, 122 ns for 1,000 and 6.3 µs for 100,000.
 
 ## Benchmarks
 

@@ -1,4 +1,4 @@
-// By package name: selects the build of the runtime (native in Bun)
+// By package name: selects the build of the runtime (native in Bun, .wasm file in Cloudflare)
 import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
 /* oxlint-disable no-bitwise -- pseudo-random generator */
 import { expectTypeOf } from "vitest";

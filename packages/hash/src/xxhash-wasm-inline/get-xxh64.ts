@@ -11,7 +11,7 @@ export const compileXxh64 = (): Xxh64 => {
       )
     );
   } catch {
-    // Not allowed everywhere, ie: Cloudflare Workers or a strict CSP
+    // Not allowed everywhere, ie: a strict CSP
     return (input, seed) => xxh64PureJs(input, seed).getBigInt64(0);
   }
 };

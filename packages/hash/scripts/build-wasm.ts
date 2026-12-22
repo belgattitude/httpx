@@ -1,7 +1,10 @@
 /**
- * Compile wasm/xxh64.wat to src/xxhash-wasm-inline/xxh64-base64.ts
+ * Compile wasm/xxh64.wat to:
  *
- * Use `--check` to verify that the generated file is up to date.
+ * - src/xxhash-wasm-inline/xxh64.wasm: imported in Cloudflare Workers
+ * - src/xxhash-wasm-inline/xxh64-base64.ts: inlined everywhere else
+ *
+ * Use `--check` to verify that the generated files are up to date.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -9,7 +12,7 @@ import path from "node:path";
 import binaryen from "binaryen";
 
 const packageDir = path.resolve(import.meta.dirname, "..");
-const outFile = path.join(packageDir, "src/xxhash-wasm-inline/xxh64-base64.ts");
+const outDir = path.join(packageDir, "src/xxhash-wasm-inline");
 
 const wat = await readFile(path.join(packageDir, "wasm/xxh64.wat"), "utf8");
 const module = binaryen.parseText(wat);
@@ -39,14 +42,22 @@ if (!module.validate()) {
 }
 const wasm = Buffer.from(module.emitBinary());
 
-const content = `// Generated from wasm/xxh64.wat by scripts/build-wasm.ts, do not edit
+const files = {
+  "xxh64.wasm": wasm,
+  "xxh64-base64.ts":
+    Buffer.from(`// Generated from wasm/xxh64.wat by scripts/build-wasm.ts, do not edit
 export const xxh64Base64 =
   "${wasm.toString("base64")}";
-`;
+`),
+};
 
-if (!process.argv.includes("--check")) {
-  await writeFile(outFile, content);
-  console.log(`wasm: ${wasm.length} bytes`);
-} else if (content !== (await readFile(outFile, "utf8"))) {
-  throw new Error(`${outFile} is outdated, run "pnpm build-wasm"`);
+const isCheck = process.argv.includes("--check");
+for (const [name, content] of Object.entries(files)) {
+  const file = path.join(outDir, name);
+  if (!isCheck) {
+    await writeFile(file, content);
+    console.log(`${name}: ${content.length} bytes`);
+  } else if (!content.equals(await readFile(file))) {
+    throw new Error(`${name} is outdated, run "pnpm build-wasm"`);
+  }
 }
