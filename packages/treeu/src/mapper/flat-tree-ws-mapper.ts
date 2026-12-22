@@ -81,6 +81,11 @@ export class FlatTreeWsMapper<
 
         let context: CollectorContext<TValue, TKey> = collector;
         const splitted = trimmedKey.split(separator);
+        // All nodes created for this key use the same parent ID.
+        const parentId =
+          splitted.length > 1
+            ? (splitted.slice(0, -1).join(separator) as TKey)
+            : null;
         for (const name of splitted) {
           if (name.trim().length === 0) {
             throw new Error(
@@ -93,10 +98,6 @@ export class FlatTreeWsMapper<
               writable: false,
             });
 
-            const parents = splitted.slice(0, -1) as TKey[];
-            const parentId = (parents.length > 0
-              ? parents.join(separator)
-              : null) as unknown as TKey | null;
             const children = (context[name] as CollectorContext<TValue, TKey>)[
               sym
             ];

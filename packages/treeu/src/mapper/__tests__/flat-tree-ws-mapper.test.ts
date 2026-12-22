@@ -275,6 +275,22 @@ describe("FlatTreeWsMapper", () => {
         expect(mapToObject(flattened)).toStrictEqual(selectedTreeNodes);
       });
 
+      it("should preserve parent IDs for implicit branches and later entries", () => {
+        const [root] = new FlatTreeWsMapper().toTreeNodesOrThrow(
+          { " root::branch::leaf ": null, "root::other": null },
+          { separator: "::" }
+        );
+        const [branch, other] = root?.children ?? [];
+        const [leaf] = branch?.children ?? [];
+
+        expect([
+          root?.parentId,
+          branch?.parentId,
+          leaf?.parentId,
+        ]).toStrictEqual(["root::branch", "root::branch", "root::branch"]);
+        expect(other?.parentId).toBe("root");
+      });
+
       // oxlint-disable-next-line vitest/no-disabled-tests -- known limitation, kept as a reminder
       it.skip("should be insensitive to path order", () => {
         const reversedPaths = new Map([...validFlatTreeWs].toReversed());
