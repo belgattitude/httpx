@@ -13,7 +13,7 @@ $ pnpm add @httpx/hash
 ## Features
 
 - 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint or a signed 64-bit integer.
-- ⚡&nbsp; Synchronous and without dependencies: [wasm, native or pure js](#what-runs-on-each-platform) depending on the platform.
+- ⚡&nbsp; Synchronous and without dependencies: [wasm, native or pure js](#choose-an-implementation) depending on the platform.
 - 📐&nbsp; Lightweight (starts at [~1.1kB](#bundle-size))
 - 🛡️&nbsp; Tested on [node 22-26, bun, deno, browser, cloudflare workers and runtime/edge](#compatibility).
 - 🗝️&nbsp; Available in ESM.
@@ -40,15 +40,31 @@ It passes the [SMHasher](https://github.com/rurban/smhasher) quality tests, but 
 
 ### Choose an implementation
 
-They all have the same methods and give the same hashes, only the import changes:
+Import `@httpx/hash/xxhash-wasm-inline`: the most performant implementation is chosen automatically for your platform, there's nothing to configure.
 
-| Import from `@httpx/hash` | `createXXHash64()` | Dependency | Choose it for |
+| Platform | Condition | Implementation | Size (brotli) |
+| --- | --- | --- | --: |
+| Node, Deno, browsers | `default` | Inlined wasm | ~ 1.8kB |
+| Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
+| Bun < 1.3.0 | `bun` | Inlined wasm | ~ 1.9kB |
+| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.7kB |
+| Where wasm is blocked | `default` | Pure js | ~ 1.8kB |
+
+- **Cloudflare Workers** refuse to compile inlined wasm: the module is imported from a file, bundled by Wrangler.
+- **Bun** before 1.3.0 has no native xxHash64, or one giving wrong hashes for some seeds and strings.
+- **Browsers** block wasm when the Content-Security-Policy of the page has no `'wasm-unsafe-eval'` in `script-src`. Hashing still works, in pure js. Add it to get the speed of wasm.
+
+#### Choose your own
+
+In some cases another implementation suits you better. Select it with its own export: the methods and the hashes are the same, only the import changes.
+
+| Export | `createXXHash64()` | Dependency | Choose it for |
 | --- | --- | --- | --- |
-| [`/xxhash-wasm-inline`](#xxhash-wasm-inline) | sync | none | Most projects: fast on every platform |
-| [`/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
-| [`/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
+| [`@httpx/hash/xxhash-wasm-inline`](#xxhash-wasm-inline) | sync | none | The automatic choice, for most projects |
+| [`@httpx/hash/xxhash-purejs`](#xxhash-purejs) | sync | none | The smallest size, with short strings |
+| [`@httpx/hash/xxhash-wasm`](#xxhash-wasm) | async | `xxhash-wasm` | Projects already using `xxhash-wasm` |
 
-> In browsers, prefer `/xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Prefer `/xxhash-wasm-inline` for long strings or heavy use.
+> In browsers, prefer `xxhash-purejs` for short strings such as cache keys: it's smaller and works with any Content-Security-Policy. Keep `xxhash-wasm-inline` for long strings or heavy use.
 
 ### API
 
@@ -81,29 +97,13 @@ xxHash64.toBigint("some input string", { seed: 0n }); // for a single call
 
 ### xxhash-wasm-inline
 
-The wasm module takes 529 bytes and is inlined in the javascript: there's no file to load and no `await`.
+The [automatic choice](#choose-an-implementation). Where wasm is used, the module takes 529 bytes and is inlined in the javascript: there's no file to load and no `await`. Only Cloudflare Workers import it from a file.
 
 ```typescript
 import { createXXHash64 } from "@httpx/hash/xxhash-wasm-inline";
 
 const xxHash64 = createXXHash64();
 ```
-
-#### What runs on each platform
-
-The import is the same everywhere. Export conditions select the build of the platform, there's nothing to configure:
-
-| Platform | Condition | Implementation | Size (brotli) |
-| --- | --- | --- | --: |
-| Node, Deno, browsers | `default` | Inlined wasm | ~ 1.8kB |
-| Bun >= 1.3.0 | `bun` | Native `Bun.hash.xxHash64` | ~ 1.9kB |
-| Bun < 1.3.0 | `bun` | Inlined wasm | ~ 1.9kB |
-| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.7kB |
-| Where wasm is blocked | `default` | Pure js | ~ 1.8kB |
-
-- **Cloudflare Workers** refuse to compile inlined wasm: the module is imported from a file, bundled by Wrangler.
-- **Bun** before 1.3.0 has no native xxHash64, or one giving wrong hashes for some seeds and strings.
-- **Browsers** block wasm when the Content-Security-Policy of the page has no `'wasm-unsafe-eval'` in `script-src`. Hashing still works, in pure js. Add it to get the speed of wasm.
 
 ### xxhash-purejs
 
