@@ -1,5 +1,15 @@
 # @httpx/jwt-verify
 
+## 0.5.0
+
+### Minor Changes
+
+- [#3087](https://github.com/belgattitude/httpx/pull/3087) [`a76231b`](https://github.com/belgattitude/httpx/commit/a76231bda9a7f03a25227d8a9dd04108c57a42f9) Thanks [@belgattitude](https://github.com/belgattitude)! - Require Node.js 22.15.0 or later.
+  
+  `ky` 2, used to fetch the OIDC discovery document, already requires Node.js 22: the previous `>=20.9.0` in `engines` was wrong. Node.js 20 is end-of-life, and the CI tests Node.js 22, 24 and 26.
+  
+  Also fix the bundle sizes in the README: ~16.2kB for `JwtVerifier` and ~10.2kB for `OidcDiscoveryFetcher`. Most of it comes from `ky` (~9.6kB) and, in `JwtVerifier`, from `jose` (~6.3kB). See [#3086](https://github.com/belgattitude/httpx/issues/3086).
+
 ## 0.4.10
 
 ### Patch Changes
