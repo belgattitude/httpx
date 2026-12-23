@@ -1,5 +1,11 @@
 # @httpx/exception
 
+## 4.2.3
+
+### Patch Changes
+
+- [#3089](https://github.com/belgattitude/httpx/pull/3089) [`33a9101`](https://github.com/belgattitude/httpx/commit/33a9101ad5657224395481ba659db99e3729865e) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix the serializer examples in the README: the deserialized exception is a new instance of the same class, not the same object.
+
 ## 4.2.2
 
 ### Patch Changes

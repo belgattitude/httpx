@@ -1,5 +1,43 @@
 # @httpx/hash
 
+## 0.9.0
+
+### Minor Changes
+
+- [#3084](https://github.com/belgattitude/httpx/pull/3084) [`2803e2b`](https://github.com/belgattitude/httpx/commit/2803e2b20d34027938ef1a5ae647fc7e1aa8ee1a) Thanks [@belgattitude](https://github.com/belgattitude)! - Add [rapidhash](https://github.com/Nicoshev/rapidhash) V1, with the same options and methods as xxHash64.
+  
+  ```typescript
+  import { createRapidHashV1 } from "@httpx/hash/rapidhash";
+  
+  const rapidHash = createRapidHashV1();
+  
+  rapidHash.toBigint("some input string"); // 64-bit unsigned integer
+  rapidHash.toSigned64("some input string"); // 64-bit signed integer
+  rapidHash.toSafeInteger("some input string"); // 53-bit number, more collisions
+  ```
+  
+  - `@httpx/hash/rapidhash` chooses the implementation for your platform: native on Bun 1.3.0 and later, wasm elsewhere, or pure js where wasm is blocked.
+  - `@httpx/hash/rapidhash-purejs` never uses wasm, and is the smallest (~1.1kB).
+  
+  On Bun it takes up to 25% less time than the native xxHash64. On the other platforms prefer `@httpx/hash/xxhash`: it's about 1.5 times faster on long strings.
+  
+  The default seed is `0n`, as in `Bun.hash.rapidhash()`. To get the same hashes as the `rapidhash()` function in C, set `defaultSeed` to `0xbdd89aa982704029n`.
+  
+  Like xxHash64, rapidhash isn't cryptographic: knowing the seed, collisions can be crafted in a few milliseconds ([#3088](https://github.com/belgattitude/httpx/issues/3088)). If a part of a cache key comes from a user, compare the original string on a match, or use SHA-256.
+  
+  The `license` field is now `MIT AND BSD-2-Clause`: the rapidhash implementations are based on rapidhash V1, under the BSD 2-Clause License. Its full notice is in the `LICENSE` file.
+
+### Patch Changes
+
+- [#3085](https://github.com/belgattitude/httpx/pull/3085) [`fd15bf0`](https://github.com/belgattitude/httpx/commit/fd15bf01507a7605c7daa4acdf7b0f71193093c6) Thanks [@belgattitude](https://github.com/belgattitude)! - Document that xxHash64 collisions can be crafted on purpose ([#3082](https://github.com/belgattitude/httpx/issues/3082)).
+  
+  Knowing a string, another one with the same hash can be found in a fraction of a second, with any implementation of xxHash64. It matters for a cache key with a part typed by a user, such as a search text: another user could craft a text that gives the same key, and get the cached data of the first one.
+  
+  - If a part of a cache key comes from a user, compare the original string on a match, or use a cryptographic hash such as SHA-256.
+  - A secret seed doesn't prevent it.
+  
+  No code change: the hashes are right, it's how xxHash64 works. See the "Crafted collisions" section of the README.
+
 ## 0.8.0
 
 ### Minor Changes
