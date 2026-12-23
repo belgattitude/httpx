@@ -59,6 +59,8 @@ createHonoXCache({
   enabled: true,
   // Share the in-flight execution of concurrent requests (default: true)
   dedupe: true,
+  // Run the function again when it fails (default: false), see "Retries"
+  retry: { baseDelayMs: 50, shouldRetry: (error) => isUnavailable(error) },
   compressionEnabled: process.env.NODE_ENV === "production",
 });
 ```

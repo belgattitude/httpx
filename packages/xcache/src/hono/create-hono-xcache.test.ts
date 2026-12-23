@@ -269,6 +269,28 @@ describe("createHonoXCache", () => {
     );
   });
 
+  it("should retry the function, unless disabled for the call", async () => {
+    const xcache = createHonoXCache({
+      lru: { maxSize: 50, defaultTTL: 60_000 },
+      retry: { baseDelayMs: 0, maxAttempts: 3, shouldRetry: () => true },
+    });
+    const fn = vi
+      .fn<() => Promise<typeof payload>>()
+      .mockRejectedValue(new Error("503"));
+    const app = new Hono();
+    app.get("/retry", (c) => xcache.json(c, { key: ["/retry"], fn }));
+    app.get("/once", (c) =>
+      xcache.json(c, { key: ["/once"], fn, retry: false })
+    );
+    app.onError((_error, c) => c.text("error", 500));
+
+    await expect(app.request("/retry")).resolves.toHaveProperty("status", 500);
+    expect(fn).toHaveBeenCalledTimes(3);
+
+    await expect(app.request("/once")).resolves.toHaveProperty("status", 500);
+    expect(fn).toHaveBeenCalledTimes(4);
+  });
+
   it("should not dedupe concurrent requests when disabled", async () => {
     const { app, fetchData } = createApp({ dedupe: false });
     const responses = await Promise.all([
@@ -943,6 +965,24 @@ describe("createHonoXCache", () => {
       // the json bytes are not in the superjson format
       expect(res.headers.get("Content-Encoding")).toBeNull();
       expect(serializer.deserialize(await res.text())).toStrictEqual(payload);
+    });
+
+    it("should retry with the instance option", async () => {
+      const cache = new XMemCache({
+        lru: { maxSize: 50, defaultTTL: 60_000 },
+        retry: { baseDelayMs: 0, shouldRetry: () => true },
+      });
+      const xcache = createHonoXCache({ cache });
+      const fn = vi
+        .fn<() => Promise<typeof payload>>()
+        .mockRejectedValueOnce(new Error("503"))
+        .mockResolvedValue(payload);
+      const app = new Hono();
+      app.get("/data", (c) => xcache.json(c, { key: ["/data"], fn }));
+      const res = await app.request("/data");
+
+      expect(res.status).toBe(200);
+      expect(fn).toHaveBeenCalledTimes(2);
     });
 
     it("should use the instance enabled option", async () => {

@@ -46,6 +46,7 @@ describe("XMemCache stats", () => {
         deduped: 0,
         bypassed: 0,
         invalidated: 0,
+        retries: 0,
         savedTime: 0,
         peakSize: 0,
       },

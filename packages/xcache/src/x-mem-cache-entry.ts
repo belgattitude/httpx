@@ -4,7 +4,7 @@ import type { CacheCompressSuccessMeta } from "./compress/types";
  * Time spent creating a cache entry on a cache miss (milliseconds).
  */
 export type XMemCacheTimings = {
-  /** Time taken by the cached function */
+  /** Time taken by the cached function (last attempt when retried) */
   fn: number;
   /**
    * Serialization time, absent when not serialized (ie: strings, no
@@ -61,6 +61,8 @@ export type XMemCacheEntry<T = unknown, TTag extends string = string> = {
   namespace?: string;
   /** Tags of the entry (see runAsync `tags` and invalidateTags) */
   tags?: readonly TTag[];
+  /** Number of retries of the function, when retried */
+  retries?: number;
 } & (
   | {
       format: "compressed";

@@ -1,0 +1,47 @@
+---
+title: Retries
+description: Run the function again after a short outage, with a random delay between the attempts.
+---
+
+When the function fails because of a short outage (a 503, a refused connection), it can be executed again. Retries are off by default.
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+  // Global, for all the calls
+  retry: {
+    maxAttempts: 3,
+    // only a failure worth retrying
+    shouldRetry: (error) => error instanceof HttpServiceUnavailable,
+  },
+});
+
+// Per call: the given fields win over the global ones
+await xMemCache.runAsync({ key: ["/api/data"], fn, retry: { maxAttempts: 5 } });
+
+// never retried
+await xMemCache.runAsync({ key: ["/api/data"], fn, retry: false });
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `shouldRetry` | none, required | Whether to retry after an error. |
+| `maxAttempts` | `4` | Maximum number of attempts, the first one included. |
+| `baseDelayMs` | `250` | Maximum delay before the first retry in milliseconds, doubled for each retry. |
+| `maxDelayMs` | `5000` | Upper limit of the delay in milliseconds. |
+
+The delay is random between 0 and its maximum: 0-250ms, 0-500ms, then 0-1s. Without the random part, all the instances of a service would retry at the same time.
+
+`shouldRetry` has no default: only you know if running the function again is safe. Invalid options, or enabling the retries without `shouldRetry`, throw a `TypeError`.
+
+- With [deduplication](/xcache/concurrency#deduplication), the attempts and the waits are shared: all the waiting callers get the result of the last attempt, and the `retry` of the first caller is used.
+- The [abort signal](/xcache/concurrency#abort-signal) covers all the attempts and the waits. `AbortSignal.timeout(5_000)` limits the total time, retries included.
+- When a tag is invalidated or the key deleted between two attempts, the result is returned but not stored.
+- The function is also retried when the cache is disabled (`enabled: false`).
+- `meta.retries` is the number of retries, when there are some, and `totals.retries` their sum in the [statistics](/xcache/statistics). `timings.fn` is the time of the last attempt, without the waits.
+
+<Callout type="info">
+
+With [hono](/xcache/hono), the client waits for the response: up to 1.75 seconds more with the default options. Prefer a shorter `baseDelayMs`, and a `signal` to limit the total time.
+
+</Callout>

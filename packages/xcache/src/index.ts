@@ -26,6 +26,7 @@ export type {
   ICacheSerializer,
   ICacheSerializerJsonDetection,
 } from "./serializer/types";
+export type { XMemCacheRetryOptions } from "./retry";
 export type {
   CacheableAsyncFunction,
   XCacheRunAsyncParams,
