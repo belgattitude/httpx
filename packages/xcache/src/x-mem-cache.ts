@@ -1551,7 +1551,7 @@ export class XMemCache<TTag extends string = string> {
   readonly #expiresIn = (key: string): number | undefined => {
     // -1: missing entries are handled as expired
     const remaining = (this.#lru.expiresAt(key) ?? -1) - Date.now();
-    return remaining < 0 ? undefined : remaining;
+    return remaining >= 0 ? remaining : undefined;
   };
 
   /**

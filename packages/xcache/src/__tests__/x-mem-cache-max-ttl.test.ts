@@ -74,6 +74,35 @@ describe("XMemCache lru maxTTL", () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["runAsync", "runAsyncEntry"] as const)(
+    "should reject invalid ttl on %s without storing or replacing an entry",
+    async (method) => {
+      const cache = createCache();
+      const key: [string] = ["/existing"];
+      await cache.runAsync({ key, fn: () => Promise.resolve("original") });
+      const invalid = { ttl: Number.NaN, fn: () => Promise.resolve("invalid") };
+
+      await expect(
+        cache[method]({ ...invalid, key: ["/new"] })
+      ).rejects.toThrow(TypeError);
+      await expect(
+        cache[method]({ ...invalid, key, forceRevalidate: true })
+      ).rejects.toThrow(TypeError);
+
+      expect(cache.size).toBe(1);
+
+      const hit = await cache.runAsync({ key, fn: invalid.fn });
+
+      expect(hit.meta.cached).toBe(true);
+      expect(hit.data).toBe("original");
+
+      vi.setSystemTime(51);
+
+      expect(cache.clearExpired()).toBe(1);
+      expect(cache.size).toBe(0);
+    }
+  );
+
   it("should not change the ttl when not set", async () => {
     const cache = createCache({ maxTTL: undefined });
     await cache.runAsync({

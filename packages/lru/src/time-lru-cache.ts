@@ -177,7 +177,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return false;
     }
-    if (this.#expiries[slot]! < Date.now()) {
+    if (!(this.#expiries[slot]! >= Date.now())) {
       this.#expire(slot, key);
       return false;
     }
@@ -188,15 +188,15 @@ export class TimeLruCache<
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
+    const expiry = this.#getExpiry(ttl);
     const existing = this.#cache.get(key);
     if (existing !== undefined) {
       this.#values[existing] = value;
-      this.#expiries[existing] = this.#getExpiry(ttl);
+      this.#expiries[existing] = expiry;
       this.#moveToHead(existing);
       return false;
     }
 
-    const expiry = this.#getExpiry(ttl);
     const slot = this.#allocate();
     this.#keys[slot] = key;
     this.#values[slot] = value;
@@ -214,9 +214,15 @@ export class TimeLruCache<
   /**
    * Expiry time of an entry set now with the ttl (or the defaultTTL),
    * capped by maxTTL.
+   *
+   * @throws TypeError if the ttl isn't a number, the entry would never expire
    */
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    return Date.now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    const duration = Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    if (Number.isNaN(duration)) {
+      throw new TypeError("Invalid ttl");
+    }
+    return Date.now() + duration;
   }
 
   get(key: TKey): TValue | undefined {
@@ -224,7 +230,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    if (this.#expiries[slot]! < Date.now()) {
+    if (!(this.#expiries[slot]! >= Date.now())) {
       this.#expire(slot, key);
       return undefined;
     }
@@ -264,7 +270,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    return this.#expiries[slot]! < Date.now() ? undefined : this.#values[slot];
+    return this.#expiries[slot]! >= Date.now() ? this.#values[slot] : undefined;
   }
 
   /**
