@@ -46,7 +46,11 @@ export const withApiErrorHandler = (params?: Params) => {
               url: req.url,
             }
           : {
-              message: error instanceof Error ? error.message : "Unknown error",
+              // Not meant for the client, it might contain internal details
+              message:
+                process.env.NODE_ENV === "development" && error instanceof Error
+                  ? error.message
+                  : "Internal server error",
               statusCode: defaultStatusCode,
             };
 

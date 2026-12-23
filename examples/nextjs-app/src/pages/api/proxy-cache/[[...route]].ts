@@ -1,4 +1,4 @@
-import { serve } from "@hono/node-server";
+import { getRequestListener } from "@hono/node-server";
 import { Hono } from "hono";
 
 import { proxyCacheConfig } from "@/server/config/proxy-cache.config";
@@ -18,7 +18,4 @@ const app = new Hono().basePath(proxyCacheBasePath);
 
 app.all("*", async (c) => await proxyCache.getResponse(c));
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type HandlerTypeCompat = (req: any, res: any) => unknown;
-
-export default serve(app) as unknown as HandlerTypeCompat;
+export default getRequestListener(app.fetch);
