@@ -150,7 +150,7 @@ export class FlatTreeWsMapper<
 
   /**
    * Will convert a tree of nodes to a flat tree.
-   * @throws If a node reference or ID is repeated, or an ID is invalid.
+   * @throws Error if an ID is invalid or repeated, i.e. when the tree has a cycle.
    */
   fromTreeNodesOrThrow = <TId extends string = string>(
     treeNodes: TreeNode<TValue, TId>[],
@@ -159,13 +159,10 @@ export class FlatTreeWsMapper<
     }
   ): FlatTreeWsMap<TValue, TKey> => {
     const queue: TreeNode<TValue, TId>[] = [];
-    const seen = new WeakSet<TreeNode<TValue, TId>>();
     const map: FlatTreeWsMap<TValue, TKey> = new Map();
     const { parsedErrorMsg, issues } = flatTreeWsMapperErrors.fromTreeNodes;
+    // Ids are checked before visiting the children, otherwise a cycle never ends
     const enqueue = (node: TreeNode<TValue, TId>) => {
-      if (seen.has(node)) {
-        throw new Error(`${parsedErrorMsg} (${issues.DUPLICATE_KEY})`);
-      }
       const key = node.id as unknown as TKey;
       if (typeof key !== "string" && typeof key !== "number") {
         throw new TypeError(
@@ -177,7 +174,6 @@ export class FlatTreeWsMapper<
           `${parsedErrorMsg} (${issues.DUPLICATE_KEY}: '${key}' of type ${typeof key}')`
         );
       }
-      seen.add(node);
       map.set(key, node.value as TValue);
       queue.push(node);
     };
