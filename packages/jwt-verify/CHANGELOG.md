@@ -1,5 +1,28 @@
 # @httpx/jwt-verify
 
+## 0.4.9
+
+### Patch Changes
+
+- [#3055](https://github.com/belgattitude/httpx/pull/3055) [`ec64cf9`](https://github.com/belgattitude/httpx/commit/ec64cf9094a07b6ee418cd0bc6948016c75b2e65) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix `safeParse()` skipping the schema validation when the schema is async and its result isn't an instance of the global `Promise` (i.e. promises of another realm, or a polyfill replacing `Promise`). The token was accepted with its unvalidated payload.
+  
+  Sync and async schemas of zod and valibot weren't affected in a standard environment. The verification of the signature, the issuer, the expiry and the audience (when configured) is unchanged.
+
+- [#3066](https://github.com/belgattitude/httpx/pull/3066) [`88452d4`](https://github.com/belgattitude/httpx/commit/88452d44ef5aac43d378a4572b47cb6d91518201) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix the `schema` given to the `JwtVerifier` constructor being ignored. It's documented as the default for all `safeParse()` calls but was never applied: **tokens that don't match it were accepted**. They're now rejected with a `SchemaValidationError`. The `schema` given to `safeParse()` wasn't affected, and still overrides the default.
+  
+  ```typescript
+  const verifier = new JwtVerifier({
+    authorityHost: "https://login.microsoftonline.com",
+    tenantId: "00000000-0000-0000-0000-000000000000",
+    audience: "api://my-app",
+    schema: v.object({ role: v.literal("admin") }), // was ignored
+  });
+  ```
+  
+  Also fix `data.payload` being the unvalidated payload when a schema returns `null` or `undefined` (i.e. from a transform): it's now what the schema returned. The payload of the token stays available in `data.rawPayload`.
+- Updated dependencies [[`37b65b8`](https://github.com/belgattitude/httpx/commit/37b65b833ef15ae075ef0316896f691cc368c268)]:
+  - @httpx/lru@0.19.1
+
 ## 0.4.8
 
 ### Patch Changes

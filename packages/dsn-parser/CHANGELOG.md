@@ -1,5 +1,21 @@
 # @httpx/dsn-parser
 
+## 1.12.0
+
+### Minor Changes
+
+- [#3059](https://github.com/belgattitude/httpx/pull/3059) [`cd72e8a`](https://github.com/belgattitude/httpx/commit/cd72e8a8700df7b1df213c5092223dbbbfc6212e) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix wrong host and password when the query contains an `@`.
+  
+  `redis://user:pass@host/db?email=a@b.com` was parsed with `b.com` as the host and `pass@host/db?email=a` as the password. The same applied to converted jdbc urls having an `@` in the password.
+  
+  As a consequence, `?name=` always starts the query: unencoded passwords containing a `?` followed by a name and `=` (i.e. `p?ss=word`) aren't supported anymore. Put a placeholder in the dsn and set the real one with `overrides: { pass }`.
+
+### Patch Changes
+
+- [#3059](https://github.com/belgattitude/httpx/pull/3059) [`cd72e8a`](https://github.com/belgattitude/httpx/commit/cd72e8a8700df7b1df213c5092223dbbbfc6212e) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix slow parsing of malformed dsn. A crafted dsn of 1,400 characters could take more than 50ms to be rejected, it's now immediate.
+  
+  Hosts containing `?` or `@` are now rejected, i.e. `redis://host?`.
+
 ## 1.11.2
 
 ### Patch Changes
