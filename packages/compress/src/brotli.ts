@@ -8,6 +8,12 @@ import {
   type Runner,
   type ZlibCallback,
 } from "./codec-utils";
+import {
+  createZlibDecompressor,
+  type DecompressorOptions,
+  getMaxOutputLength,
+  runDecompressionStream,
+} from "./decompression-limit";
 import { globalCache } from "./global-cache";
 import {
   type EncodeStringOptions,
@@ -20,7 +26,11 @@ type ZlibBrotli = {
     options: { params?: Record<number, number> },
     cb: ZlibCallback
   ) => void;
-  brotliDecompress: (buf: Uint8Array, cb: ZlibCallback) => void;
+  brotliDecompress: (
+    buf: Uint8Array,
+    options: { maxOutputLength?: number },
+    cb: ZlibCallback
+  ) => void;
   constants: { BROTLI_PARAM_QUALITY: number };
 };
 
@@ -38,23 +48,10 @@ const hasBrotliStream = (
   ctor: typeof CompressionStream | typeof DecompressionStream | undefined
 ) => hasStreamSupport(ctor, "brotli");
 
-const resolveRunner = async (
-  kind: "compress" | "decompress",
-  quality?: number
-): Promise<Runner> => {
-  // CompressionStream has no option, a quality requires node:zlib.
-  if (
-    quality === undefined &&
-    kind === "compress" &&
-    hasBrotliStream(globalThis.CompressionStream)
-  ) {
+const resolveCompressor = async (quality?: number): Promise<Runner> => {
+  // CompressionStream does not support a compression quality option.
+  if (quality === undefined && hasBrotliStream(globalThis.CompressionStream)) {
     return (data) => runStream(new CompressionStream("brotli"), data);
-  }
-  if (
-    kind === "decompress" &&
-    hasBrotliStream(globalThis.DecompressionStream)
-  ) {
-    return (data) => runStream(new DecompressionStream("brotli"), data);
   }
   const zlib = await loadBrotliZlib();
   if (zlib === null) {
@@ -64,19 +61,34 @@ const resolveRunner = async (
         : "brotli compression quality is not supported in this runtime"
     );
   }
-  if (kind === "compress") {
-    const options =
-      quality === undefined
-        ? {}
-        : { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: quality } };
+  const options =
+    quality === undefined
+      ? {}
+      : { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: quality } };
+  return (data) =>
+    runZlib(
+      // oxlint-disable-next-line promise/prefer-await-to-callbacks
+      (buf, cb) => zlib.brotliCompress(buf, options, cb),
+      data
+    );
+};
+
+const resolveDecompressor = async (
+  maxOutputLength: number
+): Promise<Runner> => {
+  if (hasBrotliStream(globalThis.DecompressionStream)) {
     return (data) =>
-      runZlib(
-        // oxlint-disable-next-line promise/prefer-await-to-callbacks
-        (buf, cb) => zlib.brotliCompress(buf, options, cb),
-        data
+      runDecompressionStream(
+        new DecompressionStream("brotli"),
+        data,
+        maxOutputLength
       );
   }
-  return (data) => runZlib(zlib.brotliDecompress, data);
+  const zlib = await loadBrotliZlib();
+  if (zlib === null) {
+    throw new Error("brotli is not supported in this runtime");
+  }
+  return createZlibDecompressor(zlib.brotliDecompress, maxOutputLength);
 };
 
 /**
@@ -151,7 +163,7 @@ export class BrotliCompressor {
       typeof data === "string"
         ? globalCache.utf8TextEncoder.encode(data)
         : data;
-    const run = await resolveRunner("compress", this.#quality);
+    const run = await resolveCompressor(this.#quality);
     return await run(input);
   };
 
@@ -179,17 +191,23 @@ export class BrotliCompressor {
  * Brotli decompressor, see {@link BrotliCompressor} for runtime support.
  */
 export class BrotliDecompressor {
+  readonly #maxOutputLength: number;
+
+  constructor(options?: DecompressorOptions) {
+    this.#maxOutputLength = getMaxOutputLength(options);
+  }
+
   /**
-   * @throws Error if brotli is not supported in the runtime or data is invalid
+   * @throws Error if brotli is unsupported, data is invalid, or output exceeds the limit
    */
   fromUint8Array = async (data: Uint8Array): Promise<Uint8Array> => {
-    const run = await resolveRunner("decompress");
+    const run = await resolveDecompressor(this.#maxOutputLength);
     return await run(data);
   };
 
   /**
    * @throws TypeError if the encoding is not supported
-   * @throws Error if brotli is not supported in the runtime or data is invalid
+   * @throws Error if brotli is unsupported, data is invalid, or output exceeds the limit
    */
   fromEncodedString = async (
     compressedString: string,

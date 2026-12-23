@@ -45,7 +45,7 @@ export const loadNodeZlib = (): Promise<Record<string, unknown> | null> => {
 };
 
 export const runStream = async (
-  stream: CompressionStream | DecompressionStream,
+  stream: CompressionStream,
   data: Uint8Array
 ): Promise<Uint8Array> => {
   const readable = new ReadableStream({

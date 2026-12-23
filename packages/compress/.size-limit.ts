@@ -11,13 +11,13 @@ const config = [
     name: "Only { Decompressor } (ESM)",
     path: ["dist/index.js"],
     import: "{ Decompressor }",
-    limit: "1650B",
+    limit: "1800B",
   },
   {
     name: "{ Decompressor, Compressor } (ESM)",
     path: ["dist/index.js"],
     import: "{ Decompressor, Compressor }",
-    limit: "1750B",
+    limit: "1900B",
   },
 ] satisfies SizeLimitConfig;
 

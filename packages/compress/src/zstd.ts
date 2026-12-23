@@ -8,6 +8,12 @@ import {
   type Runner,
   type ZlibCallback,
 } from "./codec-utils";
+import {
+  createZlibDecompressor,
+  type DecompressorOptions,
+  getMaxOutputLength,
+  runDecompressionStream,
+} from "./decompression-limit";
 import { globalCache } from "./global-cache";
 import {
   type EncodeStringOptions,
@@ -20,7 +26,11 @@ type ZlibZstd = {
     options: { params: Record<number, number>; pledgedSrcSize: number },
     cb: ZlibCallback
   ) => void;
-  zstdDecompress: (buf: Uint8Array, cb: ZlibCallback) => void;
+  zstdDecompress: (
+    buf: Uint8Array,
+    options: { maxOutputLength?: number },
+    cb: ZlibCallback
+  ) => void;
   constants: { ZSTD_c_compressionLevel: number };
 };
 
@@ -38,22 +48,11 @@ const hasZstdStream = (
   ctor: typeof CompressionStream | typeof DecompressionStream | undefined
 ) => hasStreamSupport(ctor, "zstd");
 
-const resolveRunner = async (
-  kind: "compress" | "decompress",
-  level?: number
-): Promise<Runner> => {
-  // CompressionStream has no option, a level requires node:zlib.
-  if (
-    level === undefined &&
-    kind === "compress" &&
-    hasZstdStream(globalThis.CompressionStream)
-  ) {
+const resolveCompressor = async (level?: number): Promise<Runner> => {
+  // CompressionStream does not support a compression level option.
+  if (level === undefined && hasZstdStream(globalThis.CompressionStream)) {
     return (data) =>
       runStream(new CompressionStream("zstd" as CompressionFormat), data);
-  }
-  if (kind === "decompress" && hasZstdStream(globalThis.DecompressionStream)) {
-    return (data) =>
-      runStream(new DecompressionStream("zstd" as CompressionFormat), data);
   }
   const zlib = await loadZstdZlib();
   if (zlib === null) {
@@ -63,23 +62,38 @@ const resolveRunner = async (
         : "zstd compression level is not supported in this runtime"
     );
   }
-  if (kind === "compress") {
-    const params = {
-      [zlib.constants.ZSTD_c_compressionLevel]: level ?? 0,
-    };
+  const params = {
+    [zlib.constants.ZSTD_c_compressionLevel]: level ?? 0,
+  };
+  return (data) =>
+    runZlib(
+      // oxlint-disable-next-line promise/prefer-await-to-callbacks
+      (buf, cb) => {
+        // Without the size, zstd expects a huge input and high levels
+        // allocate for it: up to several GB with level 22 on node 22
+        const options = { params, pledgedSrcSize: buf.byteLength };
+        zlib.zstdCompress(buf, options, cb);
+      },
+      data
+    );
+};
+
+const resolveDecompressor = async (
+  maxOutputLength: number
+): Promise<Runner> => {
+  if (hasZstdStream(globalThis.DecompressionStream)) {
     return (data) =>
-      runZlib(
-        // oxlint-disable-next-line promise/prefer-await-to-callbacks
-        (buf, cb) => {
-          // Without the size, zstd expects a huge input and high levels
-          // allocate for it: up to several GB with level 22 on node 22
-          const options = { params, pledgedSrcSize: buf.byteLength };
-          zlib.zstdCompress(buf, options, cb);
-        },
-        data
+      runDecompressionStream(
+        new DecompressionStream("zstd" as CompressionFormat),
+        data,
+        maxOutputLength
       );
   }
-  return (data) => runZlib(zlib.zstdDecompress, data);
+  const zlib = await loadZstdZlib();
+  if (zlib === null) {
+    throw new Error("zstd is not supported in this runtime");
+  }
+  return createZlibDecompressor(zlib.zstdDecompress, maxOutputLength);
 };
 
 /**
@@ -154,7 +168,7 @@ export class ZstdCompressor {
       typeof data === "string"
         ? globalCache.utf8TextEncoder.encode(data)
         : data;
-    const run = await resolveRunner("compress", this.#level);
+    const run = await resolveCompressor(this.#level);
     return await run(input);
   };
 
@@ -182,17 +196,23 @@ export class ZstdCompressor {
  * Zstandard decompressor, see {@link ZstdCompressor} for runtime support.
  */
 export class ZstdDecompressor {
+  readonly #maxOutputLength: number;
+
+  constructor(options?: DecompressorOptions) {
+    this.#maxOutputLength = getMaxOutputLength(options);
+  }
+
   /**
-   * @throws Error if zstd is not supported in the runtime or data is invalid
+   * @throws Error if zstd is unsupported, data is invalid, or output exceeds the limit
    */
   fromUint8Array = async (data: Uint8Array): Promise<Uint8Array> => {
-    const run = await resolveRunner("decompress");
+    const run = await resolveDecompressor(this.#maxOutputLength);
     return await run(data);
   };
 
   /**
    * @throws TypeError if the encoding is not supported
-   * @throws Error if zstd is not supported in the runtime or data is invalid
+   * @throws Error if zstd is unsupported, data is invalid, or output exceeds the limit
    */
   fromEncodedString = async (
     compressedString: string,
