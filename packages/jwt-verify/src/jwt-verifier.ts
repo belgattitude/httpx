@@ -301,7 +301,7 @@ export class JwtVerifier {
 
     let validatedPayload: TValidatedPayload;
 
-    const { schema } = options ?? {};
+    const schema = options?.schema ?? this.#options.schema;
 
     if (schema) {
       let result = schema["~standard"].validate(payload);
