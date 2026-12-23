@@ -214,12 +214,15 @@ export class TimeLruCache<
   /**
    * Expiry time of an entry set now with the ttl (or the defaultTTL),
    * capped by maxTTL.
+   *
+   * @throws TypeError if the ttl isn't a number, the entry would never expire
    */
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    if (ttl !== undefined && (typeof ttl !== "number" || Number.isNaN(ttl))) {
+    const duration = Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    if (Number.isNaN(duration)) {
       throw new TypeError("Invalid ttl");
     }
-    return Date.now() + Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
+    return Date.now() + duration;
   }
 
   get(key: TKey): TValue | undefined {

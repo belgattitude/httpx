@@ -64,7 +64,7 @@ describe("TimeLruCache", () => {
   });
 
   describe("per-entry TTL overrides", () => {
-    it.each([Number.NaN, "100" as unknown as number])(
+    it.each([Number.NaN, "1 minute" as unknown as number])(
       "should reject invalid ttl (%s) without inserting or replacing entries",
       (ttl) => {
         const lru = new TimeLruCache({
