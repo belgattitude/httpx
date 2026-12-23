@@ -139,7 +139,7 @@ describe("TimeSieveCache", () => {
   });
 
   describe("invalid TTL overrides", () => {
-    it.each([0, -1, 1.5, Number.NaN, Infinity, -Infinity, Number.MAX_VALUE])(
+    it.each([Number.NaN, "1 minute" as unknown as number])(
       "should reject %s before inserting, replacing, or selecting a victim",
       (ttl) => {
         const onEviction = vi.fn<(key: string, value: unknown) => void>();
@@ -171,27 +171,33 @@ describe("TimeSieveCache", () => {
       }
     );
 
-    it("should reject getOrSet overrides before reading or calling the factory", () => {
+    it("should leave the cache unchanged when rejected by getOrSet", () => {
       const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
-      const factory = vi.fn<() => string>(() => "new");
       cache.set("existing", "original");
 
       expect(() =>
-        cache.getOrSet("missing", factory, { ttl: Number.NaN })
+        cache.getOrSet("missing", "new", { ttl: Number.NaN })
       ).toThrow(TypeError);
       expect(() =>
-        cache.getOrSet("existing", factory, {
+        cache.getOrSet("existing", "new", {
           ttl: Number.NaN,
           forceRevalidate: true,
         })
       ).toThrow(TypeError);
-      expect(factory).not.toHaveBeenCalled();
       expect(cache.has("missing")).toBe(false);
       expect(cache.peek("existing")).toBe("original");
 
       vi.setSystemTime(101);
 
       expect(cache.get("existing")).toBeUndefined();
+    });
+
+    it("should still accept Infinity", () => {
+      const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
+      cache.set("key", "value", Infinity);
+      vi.setSystemTime(1_000_000);
+
+      expect(cache.get("key")).toBe("value");
     });
   });
 

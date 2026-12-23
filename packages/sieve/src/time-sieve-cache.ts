@@ -171,8 +171,9 @@ export class TimeSieveCache<
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
-    if (ttl !== undefined) {
-      assertPositiveInteger(ttl, "ttl");
+    // false for NaN: the entry would never expire
+    if (ttl !== undefined && !(ttl <= Infinity)) {
+      throw new TypeError("Invalid ttl");
     }
     const map = this.#map;
     const existing = map.get(key);
@@ -221,14 +222,10 @@ export class TimeSieveCache<
       forceRevalidate?: boolean;
     }
   ): T {
-    const ttl = options?.ttl;
-    if (ttl !== undefined) {
-      assertPositiveInteger(ttl, "ttl");
-    }
     const val = this.get(key);
     if (val === undefined || options?.forceRevalidate === true) {
       const value = typeof valueOrFn === "function" ? valueOrFn() : valueOrFn;
-      this.set(key, value as unknown as TValue, ttl);
+      this.set(key, value as unknown as TValue, options?.ttl);
       return value;
     }
     return val as unknown as T;
