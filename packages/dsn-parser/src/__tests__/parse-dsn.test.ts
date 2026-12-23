@@ -182,6 +182,24 @@ describe("parseDsn", () => {
       }
     );
 
+    it.each([
+      "u?x:pw=1@host:6379/0",
+      "host?a:b=me@b.com",
+      "host?a:b=1&c=me@b.com",
+    ])("should refuse an ambiguous host: %s", (dsn) => {
+      expect(parseRedisDsn(dsn)).toMatchObject({
+        reason: "PARSE_ERROR",
+        success: false,
+      });
+    });
+
+    it("should accept a param name with a colon", () => {
+      expect(parseRedisDsn("host?a:b=1&c=2")).toMatchObject({
+        success: true,
+        value: { host: "host", params: { "a:b": 1, c: 2 } },
+      });
+    });
+
     it("should refuse the port 0", () => {
       expect(parseRedisDsn("host:0")).toMatchObject({
         reason: "INVALID_PORT",

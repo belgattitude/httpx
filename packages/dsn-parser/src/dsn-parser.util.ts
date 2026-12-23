@@ -37,26 +37,20 @@ export const isValidNetworkPort = (port: number): port is ValidNetworkPort =>
 
 export const removeUndefined = (
   obj: Record<string, unknown>
-): Record<string, unknown> => {
-  const definedObj: Record<string, unknown> = {};
-  for (const key in obj) {
-    if (obj[key] !== undefined) {
-      definedObj[key] = obj[key];
-    }
-  }
-  return definedObj;
-};
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== undefined)
+  );
 
 export const mergeDsnOverrides = (
   parsedDsn: ParsedDsn,
   overrides: Exclude<ParseDsnOptions["overrides"], undefined>
 ): ParsedDsn => {
-  const merged: Record<string, unknown> = {};
-  const { params, ...restDsn } = parsedDsn;
-  for (const [key, value] of Object.entries(restDsn)) {
-    merged[key] =
-      key in overrides ? (overrides as Record<string, unknown>)[key] : value;
+  const merged: Record<string, unknown> = { ...parsedDsn };
+  for (const key in parsedDsn) {
+    if (key !== "params" && key in overrides) {
+      merged[key] = (overrides as Record<string, unknown>)[key];
+    }
   }
-  merged.params = params;
   return merged as unknown as ParsedDsn;
 };

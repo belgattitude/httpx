@@ -16,13 +16,9 @@ import { parseQueryParams } from "./query-param-parser";
 // - The user and password can't contain `?name=`, whatever the characters
 //   of the name (i.e. `?filter[mail]=`), otherwise an `@` in the query
 //   would be taken for the end of the credentials, and what follows for the host
+// - `u?x:y=1@host` is refused: `u` can be the start of the user, or the host
 const dsnRegexp =
-  /^(?<driver>[\w+-]{1,40}):\/\/((?<user>((?!\?[^?@=]+=)[^/:]){1,200})?(:(?<pass>((?!\?[^?@=]+=).){0,200}))?@)?(?<host>[^/:?@]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>[\w#$.@-]+))?(\?(?<params>.{1,1000}))?$/;
-
-const defaultOptions = {
-  lowercaseDriver: false,
-  overrides: {},
-} as const satisfies ParseDsnOptions;
+  /^(?<driver>[\w+-]{1,40}):\/\/(?![^/:?@]*\?[^?@=:]*:[^?@=]*=.*@)((?<user>((?!\?[^?@=]+=)[^/:]){1,200})?(:(?<pass>((?!\?[^?@=]+=).){0,200}))?@)?(?<host>[^/:?@]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>[\w#$.@-]+))?(\?(?<params>.{1,1000}))?$/;
 
 export const parseDsn = (
   dsn: unknown,
@@ -33,9 +29,7 @@ export const parseDsn = (
       typeof dsn === "string" ? "EMPTY_DSN" : "INVALID_ARGUMENT"
     );
   }
-  const opts = { ...defaultOptions, ...options };
-  // oxlint-disable-next-line typescript/no-useless-default-assignment -- js callers may pass `overrides: undefined`
-  const { lowercaseDriver, overrides = {} } = opts;
+  const { lowercaseDriver = false, overrides = {} } = options ?? {};
   const groups = dsnRegexp.exec(dsn)?.groups;
   // Not excluded by the regexp: it would look for another host in the dsn
   if (!groups || /\s/.test(`${groups.host}`)) {

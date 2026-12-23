@@ -308,7 +308,7 @@ openssl rand 60 | openssl base64 -A
 # YFUXIG9INIK7dFyE9aXtxLmjmnYL0zv6YluBJJbC6alKIBema/MwEGy3VUpx0oLAvWHUFGFMagAdLxrB
 ```
 
-An unencoded `?` is supported too, unless it's followed by a name and an `=`, with no `?` or `@` in the name (i.e. `p?ss=word`): `?name=` always starts the query. The same applies to a `?` in the username. In that case, put a placeholder in the dsn and set the real value with `overrides: { user, pass }`.
+An unencoded `?` is supported too, unless it's followed by a name and an `=`, with no `?` or `@` in the name (i.e. `p?ss=word`): `?name=` always starts the query. The same applies to a `?` in the username, which can also be a `PARSE_ERROR`. In that case, put a placeholder in the dsn and set the real value with `overrides: { user, pass }`.
 
 ## Bundle size
 
