@@ -105,42 +105,48 @@ describe("TreeSearch", () => {
         const liveSearch = new DfsTreeSearch([root]);
         child.children.push(root);
 
-        const seen: TreeNode[] = [];
+        let visits = 0;
         const result = liveSearch.findOne(
-          (node) => {
-            // Fail on a repeat so a regression cannot hang the test runner.
-            expect(seen).not.toContain(node);
-
-            seen.push(node);
+          () => {
+            visits++;
+            // Fail rather than hang the test runner
+            if (visits > 100_000) {
+              throw new Error("Endless search");
+            }
             return false;
           },
           { includeChildren: true, reverse }
         );
 
         expect(result).toBeUndefined();
-        expect(seen.map((node) => node.id)).toStrictEqual(["root", "child"]);
         expect(liveSearch.findOne("child", { includeChildren: true })).toBe(
           child
         );
       }
     );
 
-    it("should visit shared nodes once across roots without merging equal ids", () => {
-      const shared: TreeNode = { id: "same", parentId: "first", children: [] };
-      const match: TreeNode = { ...shared, children: [] };
-      const graphSearch = new DfsTreeSearch<undefined>([
-        { id: "first", parentId: null, children: [shared] },
-        { id: "second", parentId: null, children: [shared, match] },
-      ]);
-      const predicate = vi.fn<(node: TreeNode) => boolean>(
-        (node) => node === match
-      );
+    it.each([false, true])(
+      "should find the last node of a large tree (reverse: %s)",
+      (reverse) => {
+        const children: TreeNode[] = [];
+        for (let i = 0; i < 200; i++) {
+          const leaves: TreeNode[] = [];
+          for (let j = 0; j < 100; j++) {
+            leaves.push({ id: `${i}/${j}`, parentId: `${i}`, children: [] });
+          }
+          children.push({ id: `${i}`, parentId: "root", children: leaves });
+        }
+        const largeSearch = new DfsTreeSearch<undefined>([
+          { id: "root", parentId: null, children },
+        ]);
+        const id = reverse ? "0/0" : "199/99";
 
-      expect(graphSearch.findOne(predicate, { includeChildren: true })).toBe(
-        match
-      );
-      expect(predicate).toHaveBeenCalledTimes(4);
-    });
+        expect(largeSearch.findOne(id, { reverse })?.id).toBe(id);
+        expect(
+          largeSearch.findOne("missing", { includeChildren: true, reverse })
+        ).toBeUndefined();
+      }
+    );
 
     describe("when giving a, id", () => {
       it("should return the matching node by id", () => {

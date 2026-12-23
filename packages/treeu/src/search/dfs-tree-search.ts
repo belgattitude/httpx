@@ -39,8 +39,8 @@ export class DfsTreeSearch<
 
   /**
    * Find first matching node in the tree. The `reverse` parameter can be used
-   * to traverse the tree in reverse order. Each node object is visited at most
-   * once per search.
+   * to traverse the tree in reverse order. The search ends even if the tree has
+   * a cycle.
    */
   findOne = (
     idOrConditionOrFn:
@@ -53,20 +53,23 @@ export class DfsTreeSearch<
     if (!Array.isArray(this.treeNodes) || this.treeNodes.length === 0) {
       return undefined;
     }
-    let result;
-    const visited = new Set<TreeNode<TValue, TKey>>();
+    let visits = 0;
+    const visited = new Set();
 
     for (const treeNode of this.treeNodes) {
       const stack = [treeNode] as TreeNodeOptionalChildren<TValue, TKey>[];
-      while (stack.length > 0) {
-        const node = reverse ? stack.pop() : stack.shift();
-        if (node === undefined) {
-          break;
-        }
-        if (visited.has(node)) {
+      // Moving an index rather than using shift(), slow on large arrays
+      let index = 0;
+      while (stack.length > index) {
+        const node = (
+          reverse ? stack.pop() : stack[index++]
+        ) as TreeNodeOptionalChildren<TValue, TKey>;
+        // Remembering the nodes makes the search almost twice slower: only done
+        // after many visits, which is enough to end when there's a cycle.
+        // The size is unchanged when the node was already there.
+        if (++visits > 10_000 && visited.size === visited.add(node).size) {
           continue;
         }
-        visited.add(node);
 
         let isFound: boolean;
         if (typeof idOrConditionOrFn === "function") {
@@ -79,8 +82,11 @@ export class DfsTreeSearch<
           isFound = node.id === idOrConditionOrFn;
         }
         if (isFound) {
-          result = node;
-          break;
+          if (includeChildren) {
+            return node;
+          }
+          const { children: _children, ...rest } = node;
+          return rest as TreeNodeOptionalChildren<TValue, TKey>;
         }
         if (node.children !== undefined) {
           stack.push(
@@ -91,14 +97,9 @@ export class DfsTreeSearch<
           );
         }
       }
-      if (result) {
-        break;
-      }
     }
-    if (includeChildren === true) {
-      return result;
-    }
-    const { children: _children, ...rest } = result ?? {};
-    return rest as TreeNodeOptionalChildren<TValue, TKey>;
+    return includeChildren
+      ? undefined
+      : ({} as TreeNodeOptionalChildren<TValue, TKey>);
   };
 }
