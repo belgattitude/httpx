@@ -141,6 +141,72 @@ describe("parseDsn", () => {
       }
     );
 
+    it.each([
+      "filter[email]",
+      "filter%5Bemail%5D",
+      "a+b",
+      "ssl;email",
+      "ns:email",
+      "a/b",
+      "$email",
+      "é",
+      "a b",
+    ])("should support any param name: %s", (name) => {
+      for (const credentials of ["user:pass@", "user@", ""]) {
+        expect(
+          parseRedisDsn(`${credentials}host:6379/0?${name}=me@b.com`)
+        ).toMatchObject({
+          success: true,
+          value: { db: "0", host: "host", port: 6379 },
+        });
+      }
+    });
+
+    it.each(["email=%zz", "filter[email]=%zz@b.com", "a=1&b=%"])(
+      "should not throw when the encoding is malformed: %s",
+      (params) => {
+        expect(parseRedisDsn(`host:6379/0?${params}`)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+    );
+
+    it.each(["host\n", " host", "ho st", "host\t:6379", "me?a@host\n"])(
+      "should refuse whitespaces in the host: %j",
+      (host) => {
+        expect(parseRedisDsn(host)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+    );
+
+    it.each([
+      "u?x:pw=1@host:6379/0",
+      "host?a:b=me@b.com",
+      "host?a:b=1&c=me@b.com",
+    ])("should refuse an ambiguous host: %s", (dsn) => {
+      expect(parseRedisDsn(dsn)).toMatchObject({
+        reason: "PARSE_ERROR",
+        success: false,
+      });
+    });
+
+    it("should accept a param name with a colon", () => {
+      expect(parseRedisDsn("host?a:b=1&c=2")).toMatchObject({
+        success: true,
+        value: { host: "host", params: { "a:b": 1, c: 2 } },
+      });
+    });
+
+    it("should refuse the port 0", () => {
+      expect(parseRedisDsn("host:0")).toMatchObject({
+        reason: "INVALID_PORT",
+        success: false,
+      });
+    });
+
     it("should fail rather than return a wrong host", () => {
       expect(
         parseRedisDsn("user:pass@host/invalid%20db?email=a@b.com")
@@ -389,6 +455,38 @@ describe("parseDsn", () => {
       });
     });
 
+    it("should set the values missing in the dsn", () => {
+      const overrides = { db: "db1", pass: "p@ss?a=1", port: 6379, user: "me" };
+
+      expect(parseDsn("redis://localhost?a=1", { overrides })).toStrictEqual({
+        success: true,
+        value: {
+          ...overrides,
+          driver: "redis",
+          host: "localhost",
+          params: { a: 1 },
+        },
+      });
+    });
+
+    it("should ignore the overrides of the params and the unknown ones", () => {
+      const overrides: object = { other: 1, params: { b: 1 } };
+
+      expect(parseDsn("redis://localhost?a=1", { overrides })).toStrictEqual({
+        success: true,
+        value: { driver: "redis", host: "localhost", params: { a: 1 } },
+      });
+    });
+
+    it.each([0, -1, 65_536, Number.NaN])(
+      "should refuse an invalid port: %s",
+      (port) => {
+        expect(
+          parseDsn("redis://localhost", { overrides: { port } })
+        ).toMatchObject({ reason: "INVALID_PORT", success: false });
+      }
+    );
+
     it("should set overrides as {} if undefined", () => {
       const dsn = "redis://localhost";
 
@@ -449,7 +547,7 @@ describe("parseDsn", () => {
   describe("when port is not a valid one", () => {
     it("should return an INVALID_PORT reason", () => {
       expect(parseDsn("pgsql://localhost:12345678")).toStrictEqual({
-        message: "Invalid port: 12345678",
+        message: "Invalid port",
         reason: "INVALID_PORT",
         success: false,
       });

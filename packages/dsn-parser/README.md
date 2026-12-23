@@ -54,7 +54,7 @@ try {
   });
 } catch (e) {
   // example:
-  // e -> Error("Can't parse dsn: Invalid port: 12345678 (INVALID_PORT)")
+  // e -> Error("Can't parse dsn: Invalid port (INVALID_PORT)")
 }
 ```
 
@@ -86,7 +86,7 @@ if (parsed.success) {
     success: false,
     // Reasons might vary
     reason: "INVALID_PORT",
-    message: "Invalid http port: 12345678",
+    message: "Invalid port",
   });
 }
 ```
@@ -116,7 +116,7 @@ assert.deepEqual(parsed.value, {
 | Params | Type | Description |
 | --- | --- | --- |
 | `lowercaseDriver` | `boolean` | Driver name in lowercase, default `false` |
-| `overrides` | `ParseDsnOptions` | Overrides allows to force specific values |
+| `overrides` | `ParseDsnOptions` | Force some values, also when missing in the dsn. `undefined` removes one |
 
 ## Utilities
 
@@ -191,6 +191,7 @@ const jdbcDsn =
 
 const dsn = convertJdbcToDsn(jdbc);
 
+// The special characters of the values are encoded (i.e. '&' in a password)
 // -> 'sqlserver://localhost:1433?database=my-db&authentication=default&user=sa&password=pass03$&encrypt=true&trustServerCertificate=true'
 ```
 
@@ -229,7 +230,7 @@ should work.
 
 ### Query parameters
 
-Simple query parameters are supported (no arrays, no nested). For convenience it will cast `'true'` and `'false'` to **booleans**, parse numeric string to **numbers** if possible. When a query parameter does not contain a value, it will be returned as `true`.
+Simple query parameters are supported (no arrays, no nested). For convenience it will cast `'true'` and `'false'` to **booleans**, parse integers to **numbers**, unless it would change them (i.e. `007` or more than 15 digits stay strings). When a query parameter does not contain a value, it will be returned as `true`.
 
 ```typescript
 const dsn = "redis://host?index=1&compress=false&ssl";
@@ -256,7 +257,7 @@ const parsed = parseDsn("redis://localhost:65636");
 assert.deepEqual(parsed, {
   success: false,
   reason: "INVALID_PORT",
-  message: "Invalid port: 65636",
+  message: "Invalid port",
 });
 if (!parsed.success) {
   // `success: false` narrows the type to
@@ -268,12 +269,12 @@ if (!parsed.success) {
 }
 ```
 
-| Reason               | Message                 | Comment         |
-| -------------------- | ----------------------- | --------------- |
-| `'PARSE_ERROR'`      | `Cannot parse DSN`      | _Regexp failed_ |
-| `'INVALID_ARGUMENT'` | `DSN must be a string`  |                 |
-| `'EMPTY_DSN'`        | `DSN cannot be empty`   |                 |
-| `'INVALID_PORT'`     | `Invalid port: ${port}` | [1-65535]       |
+| Reason               | Message                | Comment         |
+| -------------------- | ---------------------- | --------------- |
+| `'PARSE_ERROR'`      | `Cannot parse DSN`     | _Regexp failed_ |
+| `'INVALID_ARGUMENT'` | `DSN must be a string` |                 |
+| `'EMPTY_DSN'`        | `DSN cannot be empty`  |                 |
+| `'INVALID_PORT'`     | `Invalid port`         | [1-65535]       |
 
 ## Ecosystem
 
@@ -307,7 +308,7 @@ openssl rand 60 | openssl base64 -A
 # YFUXIG9INIK7dFyE9aXtxLmjmnYL0zv6YluBJJbC6alKIBema/MwEGy3VUpx0oLAvWHUFGFMagAdLxrB
 ```
 
-An unencoded `?` is supported too, unless it's followed by a name and `=` (i.e. `p?ss=word`): `?name=` always starts the query. For such passwords, put a placeholder in the dsn and set the real one with `overrides: { pass }`.
+An unencoded `?` is supported too, unless it's followed by a name and an `=`, with no `?` or `@` in the name (i.e. `p?ss=word`): `?name=` always starts the query. The same applies to a `?` in the username, which can also be a `PARSE_ERROR`. In that case, put a placeholder in the dsn and set the real value with `overrides: { user, pass }`.
 
 ## Bundle size
 

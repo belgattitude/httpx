@@ -23,10 +23,12 @@ export const isNonEmptyString = (
 ): value is string =>
   typeof value === "string" && (trim ? value.trim() : value).length > 0;
 
-const parsableNumberRegexp = /^-?\d{1,16}$/;
-
-export const isParsableNumber = (value: unknown): value is number =>
-  typeof value === "string" && parsableNumberRegexp.test(value);
+/**
+ * Whether a string can be converted to a number and back without changes,
+ * i.e. not "007" or an integer with too many digits.
+ */
+export const isParsableNumber = (value: string): boolean =>
+  Number.isSafeInteger(+value) && String(+value) === value;
 
 type ValidNetworkPort = number;
 
@@ -35,26 +37,20 @@ export const isValidNetworkPort = (port: number): port is ValidNetworkPort =>
 
 export const removeUndefined = (
   obj: Record<string, unknown>
-): Record<string, unknown> => {
-  const definedObj: Record<string, unknown> = {};
-  for (const key in obj) {
-    if (obj[key] !== undefined) {
-      definedObj[key] = obj[key];
-    }
-  }
-  return definedObj;
-};
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== undefined)
+  );
 
 export const mergeDsnOverrides = (
   parsedDsn: ParsedDsn,
   overrides: Exclude<ParseDsnOptions["overrides"], undefined>
 ): ParsedDsn => {
-  const merged: Record<string, unknown> = {};
-  const { params, ...restDsn } = parsedDsn;
-  for (const [key, value] of Object.entries(restDsn)) {
-    merged[key] =
-      key in overrides ? (overrides as Record<string, unknown>)[key] : value;
+  const merged: Record<string, unknown> = { ...parsedDsn };
+  for (const key in parsedDsn) {
+    if (key !== "params" && key in overrides) {
+      merged[key] = (overrides as Record<string, unknown>)[key];
+    }
   }
-  merged.params = params;
   return merged as unknown as ParsedDsn;
 };

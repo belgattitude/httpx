@@ -22,7 +22,7 @@ describe("parseDsnOrThrow", () => {
   describe("when dsn contains an invalid port", () => {
     it("should throw with the INVALID_PORT reason", () => {
       expect(() => parseDsnOrThrow("pgsql://localhost:12345678")).toThrow(
-        new Error("Can't parse dsn: Invalid port: 12345678 (INVALID_PORT)")
+        new Error("Can't parse dsn: Invalid port (INVALID_PORT)")
       );
     });
   });

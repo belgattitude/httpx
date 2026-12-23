@@ -24,12 +24,11 @@ export const parseQueryParams = (
   const parts = queryParams.split("&").filter((v) => v.trim().length > 0);
   const entries: [string, boolean | null | number | string][] = [];
   for (const keyValuePair of parts) {
-    const [key, value = null] = keyValuePair.split("=") as [
-      string,
-      string | undefined,
-    ];
+    // The value can contain some `=`, i.e. base64
+    const [key, ...rest] = keyValuePair.split("=") as [string, ...string[]];
+    const value = rest.join("=");
     let val;
-    if (typeof value === "string") {
+    if (rest.length > 0) {
       if (parseNumbers && isParsableNumber(value)) {
         val = Number.parseInt(value, 10);
       } else {
