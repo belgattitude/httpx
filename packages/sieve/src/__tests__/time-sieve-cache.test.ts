@@ -11,6 +11,7 @@ describe("TimeSieveCache", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -69,7 +70,27 @@ describe("TimeSieveCache", () => {
       expect(cache.get("a")).toBeUndefined();
     });
 
+    it("should use an exact clock on Cloudflare Workers", () => {
+      vi.stubGlobal("WebSocketPair", () => {});
+      vi.setSystemTime(1000);
+      const cache = new TimeSieveCache({
+        maxSize: 2,
+        defaultTTL: 5,
+        ttlResolution: 10,
+      });
+      cache.set("a", "v");
+
+      // a timer would be lost at the end of the request
+      expect(vi.getTimerCount()).toBe(0);
+
+      vi.setSystemTime(1006);
+
+      expect(cache.get("a")).toBeUndefined();
+    });
+
     it("should reuse the clock until the resolution elapsed", () => {
+      // defined when the tests run on Cloudflare Workers
+      vi.stubGlobal("WebSocketPair", undefined);
       vi.setSystemTime(1000);
       const cache = new TimeSieveCache({
         maxSize: 2,

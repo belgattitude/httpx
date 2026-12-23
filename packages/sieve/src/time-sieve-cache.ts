@@ -35,6 +35,9 @@ export type TimeSieveCacheParams<
    * most once per resolution (the cached value is dropped by an unref'd
    * timer). Faster, but the expiry is only accurate to the resolution, and a
    * synchronous block holds the clock until the timer can fire.
+   *
+   * Always exact on Cloudflare Workers: a timer is lost at the end of the
+   * request that created it, the clock would stop.
    * @default false
    */
   ttlResolution?: Milliseconds | false | undefined;
@@ -274,7 +277,11 @@ export class TimeSieveCache<
       return this.#cachedNow;
     }
     const now = Date.now();
-    if (this.#resolution > 0) {
+    if (
+      this.#resolution > 0 &&
+      // only defined on Cloudflare Workers
+      (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
+    ) {
       this.#cachedNow = now;
       const timer = setTimeout(() => {
         this.#cachedNow = 0;
