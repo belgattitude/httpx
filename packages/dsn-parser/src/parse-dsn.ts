@@ -43,21 +43,19 @@ export const parseDsn = (
   const parsed: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(matches.groups)) {
     if (typeof value === "string") {
-      switch (key) {
-        case "driver": {
-          parsed.driver = lowercaseDriver ? value.toLowerCase() : value;
-          break;
-        }
-        case "port": {
-          parsed.port = Number.parseInt(value, 10);
-          break;
-        }
-        case "params": {
-          parsed.params = parseQueryParams(value);
-          break;
-        }
-        default: {
-          parsed[key] = value;
+      parsed[key] = value;
+      if (key === "driver" && lowercaseDriver) {
+        parsed[key] = value.toLowerCase();
+      }
+      if (key === "port") {
+        parsed[key] = Number.parseInt(value, 10);
+      }
+      if (key === "params") {
+        try {
+          parsed[key] = parseQueryParams(value);
+        } catch {
+          // Malformed percent-encoding, i.e. `?name=%zz`
+          return createErrorResult("PARSE_ERROR");
         }
       }
     }
