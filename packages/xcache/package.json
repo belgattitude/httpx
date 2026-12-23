@@ -61,7 +61,6 @@
     "check-dist": "es-check es2023 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
-    "ci-coverage-upload": "../../.github/scripts/download/codecov -F httpx-xcache --dir ./coverage",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
     "dev": "dx-build --watch",
     "docgen": "run-s docgen-typedoc",

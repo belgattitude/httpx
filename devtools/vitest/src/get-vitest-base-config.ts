@@ -43,9 +43,11 @@ export const getVitestBaseConfig = (
         instances: [{ browser: "chromium" }],
       },
       coverage: {
-        exclude: ["**/*.bench.ts"],
-        // concatenated to the dx `text` reporter, read by codecov
-        reporter: ["json", "clover"],
+        // __tests__ holds test helpers and reference implementations, not package code
+        exclude: ["**/*.bench.ts", "**/__tests__/**"],
+        // concatenated to the dx `text` reporter. Codecov reads coverage-final.json: it misreads
+        // the istanbul clover branch counts (all branches taken is shown as a partial line)
+        reporter: ["json"],
       },
       include: testFiles,
       globals: true,

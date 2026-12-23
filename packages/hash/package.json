@@ -93,7 +93,6 @@
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
     "check-wasm": "node ./scripts/build-wasm.ts --check",
-    "ci-coverage-upload": "../../.github/scripts/download/codecov -F httpx-hash-unit --dir ./coverage",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
     "dev": "dx-build --watch",
     "docgen": "run-s docgen-typedoc",

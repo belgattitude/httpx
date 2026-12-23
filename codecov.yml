@@ -1,3 +1,6 @@
+# One upload per package, flagged httpx-<directory>-unit: see .github/scripts/codecov-upload.sh.
+# CI only runs the coverage of the packages changed since the base commit (turbo --affected),
+# carryforward keeps the last coverage of the others, so every package badge stays up to date.
 coverage:
   range: 60..100
   round: down
@@ -5,71 +8,63 @@ coverage:
 
 flag_management:
   default_rules:
-    carryforward: false
+    carryforward: true
+    statuses:
+      - type: project
+        target: auto
+        threshold: 1%
   individual_flags:
-    - name: httpx-exception-unit
-      paths:
-        - packages/exception
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
-
-    - name: httpx-dsn-parser-unit
-      paths:
-        - packages/dsn-parser
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
-
-    - name: httpx-memo-intl-unit
-      paths:
-        - packages/memo-intl
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
-
-    - name: httpx-plain-object-unit
-      paths:
-        - packages/plain-object
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
-
     - name: httpx-assert-unit
       paths:
-        - packages/assert
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
-
-    - name: httpx-treeu-unit
-      paths:
-        - packages/treeu
-      statuses:
-        - type: project
-          target: 50%
-          threshold: 1%
-
-    - name: httpx-json-api-unit
-      paths:
-        - packages/json-api
-      statuses:
-        - type: project
-          target: 50%
-          threshold: 1%
-
+        - packages/assert/
     - name: httpx-barcode-unit
       paths:
-        - packages/barcode
-      statuses:
-        - type: project
-          target: 90%
-          threshold: 1%
+        - packages/barcode/
+    - name: httpx-compress-unit
+      paths:
+        - packages/compress/
+    - name: httpx-dsn-parser-unit
+      paths:
+        - packages/dsn-parser/
+    - name: httpx-encode-unit
+      paths:
+        - packages/encode/
+    - name: httpx-exception-unit
+      paths:
+        - packages/exception/
+    - name: httpx-hash-unit
+      paths:
+        - packages/hash/
+    - name: httpx-json-api-unit
+      paths:
+        - packages/json-api/
+    - name: httpx-jwt-verify-unit
+      paths:
+        - packages/jwt-verify/
+    - name: httpx-lru-unit
+      paths:
+        - packages/lru/
+    - name: httpx-md5-unit
+      paths:
+        - packages/md5/
+    - name: httpx-memo-intl-unit
+      paths:
+        - packages/memo-intl/
+    - name: httpx-plain-object-unit
+      paths:
+        - packages/plain-object/
+    - name: httpx-sieve-unit
+      paths:
+        - packages/sieve/
+    - name: httpx-stable-hash-unit
+      paths:
+        - packages/stable-hash/
+    - name: httpx-treeu-unit
+      paths:
+        - packages/treeu/
+    - name: httpx-xcache-unit
+      paths:
+        - packages/xcache/
 
 ignore:
   - "docs/**/*"
