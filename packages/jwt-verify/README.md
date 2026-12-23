@@ -1,6 +1,6 @@
 # @httpx/jwt-verify
 
-[![npm](https://img.shields.io/npm/v/@httpx/jwt-verify?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/jwt-verify) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-jwt-verify-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Fjwt-verify) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=20%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browser&message=%3E96%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/jwt-verify?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/jwt-verify) [![license](https://img.shields.io/npm/l/@httpx/jwt-verify?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/@httpx/jwt-verify?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/jwt-verify) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-jwt-verify-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Fjwt-verify) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=22.15%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browser&message=%3E96%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/jwt-verify?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/jwt-verify) [![license](https://img.shields.io/npm/l/@httpx/jwt-verify?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
 
 ## Install
 
@@ -17,7 +17,7 @@ $ pnpm add @httpx/jwt-verify
 - ✨&nbsp; Customize payload validation with any [standard-schema](https://github.com/standard-schema/standard-schema) compatible library (ie: zod, valibot...).
 - 🛡️&nbsp; Rely on battle tested [jose](https://github.com/panva/jose) for jwt validation and decoding.
 - ✨️&nbsp; OIDC Discovery Fetcher to safely fetch and validate OIDC configurations (retries...).
-- 🧪&nbsp; Tested on [node 20-25, bun, browser, cloudflare workers and runtime/edge](#compatibility).
+- 🧪&nbsp; Tested on [node 22-26, bun, browser, cloudflare workers and runtime/edge](#compatibility).
 
 ## Documentation
 
@@ -135,16 +135,16 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
-| `import { JwtVerifier } from '@httpx/jwt-verify` | ~ 12.30KB |
-| `import { OidcDiscoveryFetcher } from '@httpx/jwt-verify` | ~ 5.20KB |
+| `import { JwtVerifier } from '@httpx/jwt-verify'` | ~ 16.2kB |
+| `import { OidcDiscoveryFetcher } from '@httpx/jwt-verify'` | ~ 10.2kB |
 
-The total size accounts for the dependency on [jose](https://github.com/panva/jose).
+Most of it comes from the dependencies: [ky](https://github.com/sindresorhus/ky) to fetch, in both imports, and [jose](https://github.com/panva/jose) to verify, in `JwtVerifier`.
 
 ## Compatibility
 
 | Level | CI | Description |
 | --- | --- | --- |
-| Node | ✅ | CI for 20.x, 22.x, 24.x & 26.x. |
+| Node | ✅ | Node 22.15+. CI for 22.x, 24.x & 26.x. |
 | Browser | ✅ | Tested with latest chrome (vitest/playwright) |
 | Browserslist | ✅ | [defaults, > 0.26%, last 2 versions, Firefox ESR, not dead](https://github.com/belgattitude/httpx/blob/main/packages/jwt-verify/.browserslistrc) |
 | Bun | ✅ | Tested with latest (at time of writing >= 1.3.3) |
