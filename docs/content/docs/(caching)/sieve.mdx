@@ -70,7 +70,7 @@ The price is a less predictable eviction. An entry you just read isn't guarantee
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it |
+| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it. Ignored on Cloudflare Workers |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
@@ -87,6 +87,8 @@ const cache = new TimeSieveCache<string>({
   ttlResolution: 1, // an entry can be served about 1 ms too long
 });
 ```
+
+It has no effect on Cloudflare Workers, where the clock is always exact: it would need a timer, and they're lost at the end of a request.
 
 ## Performance
 

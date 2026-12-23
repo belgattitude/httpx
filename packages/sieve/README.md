@@ -69,7 +69,7 @@ Expired items are removed lazily on `get` / `has`, or when evicted.
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it |
+| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it. Ignored on Cloudflare Workers |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
