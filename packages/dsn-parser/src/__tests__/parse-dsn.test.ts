@@ -58,6 +58,39 @@ describe("parseDsn", () => {
     });
   });
 
+  describe("when the dsn is malformed", () => {
+    it.each([
+      [
+        "host and params",
+        `${"@".repeat(200)}${"?".repeat(200)}${"a".repeat(1001)}\n`,
+      ],
+      ["database", `${"@".repeat(200)}/${"a".repeat(100_000)}!`],
+      ["port", `${"@".repeat(200)}:${"1".repeat(200_000)}!`],
+    ])("should fail fast on repeated separators before the %s", (_, rest) => {
+      const dsn = `redis://user:${rest}`;
+      const start = performance.now();
+      // Takes more than a second when the regexp backtracks, a few ms otherwise
+      for (let i = 0; i < 30; i++) {
+        expect(parseDsn(dsn)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+
+      expect(performance.now() - start).toBeLessThan(400);
+    });
+
+    it.each(["redis://host?", "redis://user:pass@host?", "redis://host@"])(
+      "should not accept ? or @ in the host: %s",
+      (dsn) => {
+        expect(parseDsn(dsn)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+    );
+  });
+
   describe("when provided password contains special characters", () => {
     it("should return the correct parsed params", () => {
       expect(
