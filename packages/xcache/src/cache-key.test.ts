@@ -29,12 +29,31 @@ describe("genCacheKeyString", () => {
   });
 });
 
+describe("genCacheKeyString collisions", () => {
+  it.each([
+    [undefined, "[undefined]"],
+    [1n, "[1n]"],
+    [Number.NaN, null],
+    [Number.NaN, "[NaN]"],
+    [Infinity, -Infinity],
+  ])("should have different keys: %s and %s", (a, b) => {
+    expect(genCacheKeyString({ key: ["/api", a] })).not.toBe(
+      genCacheKeyString({ key: ["/api", b] })
+    );
+    expect(genCacheKeyString({ key: ["/api", { a }] })).not.toBe(
+      genCacheKeyString({ key: ["/api", { a: b }] })
+    );
+  });
+});
+
 describe("genCacheKeyString equivalence with createStableKeyOrThrow", () => {
   it.each([
     [["/api/user"]],
     [["/api/user", 1, true, null, "a"]],
     [["/api/user", { b: 2, a: [3, 1, 2], d: new Date(0), n: 10n }]],
     [["/api/user", [3, 1, 2], undefined]],
+    [["/api/user", "[undefined]"]],
+    [["[/api/user]", Number.NaN, Infinity, "["]],
   ] satisfies [CacheKeyTuple][])("should match for case %#", (key) => {
     for (const namespace of [undefined, "", "ns-1"]) {
       for (const compressorId of [undefined, "", "cache-compress:devalue"]) {

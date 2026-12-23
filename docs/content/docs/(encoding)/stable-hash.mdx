@@ -52,10 +52,14 @@ if (result.success) {
 | Plain objects | keys are sorted, at every level |
 | Arrays of strings, or of numbers | items are sorted, see [below](#array-order) |
 | Other arrays | unchanged |
-| Strings, numbers, booleans, `null` | as in JSON |
+| Strings, numbers, booleans, `null` | as in JSON, with an additional `[` before the strings starting with one |
 | `Date` | its ISO string |
 | `bigint` | `"[10n]"` |
 | `undefined` | `"[undefined]"` |
+| `NaN`, `Infinity` | `"[NaN]"`, `"[Infinity]"` |
+| Invalid `Date` | `"[null]"` |
+
+The additional `[` avoids giving the same key to `undefined` and to the text `"[undefined]"`, which could come from a query string.
 
 Anything else, such as a `Map`, a function or a class instance, is an error. It's deliberate: ignoring it could give two different values the same key.
 

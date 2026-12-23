@@ -4,8 +4,6 @@ import { sortArr } from "./sort-arr";
 import { sortObjKeys } from "./sort-obj-keys";
 import type { CreateStableKeyOptions, SupportedDataTypesRW } from "./types";
 
-const baseTypes = new Set(["string", "number", "boolean"]);
-
 /**
  * Create a stable key from a given value useful for caching or memoization.
  *
@@ -42,30 +40,35 @@ export const createStableKeyOrThrow = <T extends SupportedDataTypesRW>(
   options?: CreateStableKeyOptions
 ): string => {
   const { sortArrayValues = true } = options ?? {};
-  return JSON.stringify(value, (_, val) => {
-    if (val === undefined) {
-      return "[undefined]";
+  return JSON.stringify(
+    value,
+    function replacer(this: unknown, key, val: unknown) {
+      // The values without equivalent in json are between brackets. A bracket is
+      // added to the strings starting with one, so they can't have the same key.
+      if (typeof val === "string") {
+        return val.startsWith("[") ? `[${val}` : val;
+      }
+      if (typeof val === "boolean" || Number.isFinite(val)) {
+        return val;
+      }
+      if (typeof val === "bigint") {
+        return `[${val}n]`;
+      }
+      // JSON.stringify gives null for the invalid dates
+      if (val === null && (this as Record<string, unknown>)[key] === null) {
+        return val;
+      }
+      // undefined, NaN, Infinity and invalid dates
+      if (val === undefined || val === null || typeof val === "number") {
+        return `[${val}]`;
+      }
+      if (Array.isArray(val)) {
+        return sortArrayValues ? sortArr<unknown>(val) : (val as unknown[]);
+      }
+      if (isPlainObject(val)) {
+        return sortObjKeys(val);
+      }
+      throw new TypeError(`Unsupported data type: ${typeof val}`);
     }
-    if (val === null) {
-      return null;
-    }
-    const valType = typeof val;
-    if (baseTypes.has(valType)) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return val;
-    }
-    if (valType === "bigint") {
-      return `[${val}n]`;
-    }
-    if (Array.isArray(val)) {
-      return sortArrayValues ? sortArr<unknown>(val) : (val as unknown[]);
-    }
-    if (isPlainObject(val)) {
-      return sortObjKeys(val);
-    }
-    if (val instanceof Date) {
-      return val.toJSON();
-    }
-    throw new TypeError(`Unsupported data type: ${valType}`);
-  });
+  );
 };

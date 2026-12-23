@@ -28,6 +28,7 @@ describe("sortArr", () => {
   describe("when an array contains bigints", () => {
     it("should sort", () => {
       expect(sortArr([10n, 8n])).toStrictEqual([8n, 10n]);
+      expect(sortArr([3n, 1n, 2n])).toStrictEqual([1n, 2n, 3n]);
     });
   });
 

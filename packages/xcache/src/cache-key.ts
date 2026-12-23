@@ -44,11 +44,17 @@ export function assertValidCacheKeyTuple(
 
 /**
  * Whether a key part can be stringified with JSON.stringify and give the same
- * result as createStableKeyOrThrow (string, number, boolean or null).
+ * result as createStableKeyOrThrow (string not starting with a bracket, finite
+ * number, boolean or null).
  */
 const isPrimitiveKeyPart = (v: unknown): boolean => {
   const t = typeof v;
-  return t === "string" || t === "number" || t === "boolean" || v === null;
+  return (
+    (t === "string" && !(v as string).startsWith("[")) ||
+    Number.isFinite(v) ||
+    t === "boolean" ||
+    v === null
+  );
 };
 
 /**
