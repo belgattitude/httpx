@@ -84,8 +84,12 @@ export const runCommand = (command, args, options = {}) => {
     env: { ...process.env, ...options.env },
   });
 
-  const forwardSigint = () => child.kill("SIGINT");
-  const forwardSigterm = () => child.kill("SIGTERM");
+  const forwardSigint = () => {
+    child.kill("SIGINT");
+  };
+  const forwardSigterm = () => {
+    child.kill("SIGTERM");
+  };
   process.on("SIGINT", forwardSigint);
   process.on("SIGTERM", forwardSigterm);
 
