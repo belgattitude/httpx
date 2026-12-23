@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { HttpBadRequest } from "@httpx/exception";
+import { HttpMethodNotAllowed } from "@httpx/exception";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 const getFakeData = () =>
@@ -17,9 +17,11 @@ export default async function handler(
 ) {
   const { dynamicPathNames, ...qp } = req.query;
   if (!["GET", "POST"].includes(req.method ?? "")) {
-    res.status(HttpBadRequest.STATUS).json({
+    res.setHeader("Allow", "GET, POST");
+    res.status(HttpMethodNotAllowed.STATUS).json({
       error: "Method Not Allowed",
     });
+    return;
   }
 
   await sleep(200);

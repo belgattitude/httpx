@@ -50,7 +50,8 @@ allowBuilds:
   # Its postinstall only validates the native binding, and fails on Cloudflare builds
   "@swc/core": false
   "@tailwindcss/oxide": true
-  cbor-extract: set this to true or false
+  # Optional native addon of cbor-x, which falls back to javascript
+  cbor-extract: false
   esbuild: true
   lefthook: true
   workerd: true

@@ -2,7 +2,6 @@ import { Compressor, Decompressor } from "@httpx/compress";
 import type { ITimeLruCache } from "@httpx/lru";
 import { createStableHashOrThrow } from "@httpx/stable-hash";
 import type { Context } from "hono";
-import { getCookie } from "hono/cookie";
 import { proxy } from "hono/proxy";
 
 export type ProxyCacheConfig = {
@@ -15,21 +14,20 @@ export type ProxyCacheConfig = {
 };
 
 export type ProxyCacheItem = {
-  requestHeaders: Record<string, string>;
-  requestParams: {
-    body?: Record<string, string | File> | null;
-    contentType: string | null;
-    method: string;
-    query?: Record<string, string[] | undefined> | null;
-    url: string;
-  };
+  contentType: string;
   responseText: string;
 };
 
-type CacheKeyParams = ProxyCacheItem["requestParams"] & {
-  session: {
-    userId: string | null;
-  } | null;
+/**
+ * Everything that might change the response: the credentials must be part of
+ * the key, otherwise a user could receive the response of another one.
+ */
+type CacheKeyParams = {
+  accept: string | null;
+  acceptLanguage: string | null;
+  authorization: string | null;
+  cookie: string | null;
+  url: string;
 };
 
 export class ProxyCache {
@@ -46,17 +44,16 @@ export class ProxyCache {
 
   getResponse = async (c: Context): Promise<Response> => {
     const targetUrl = this.#getTargetUrl(c);
-    const contentType = c.req.header("Content-Type");
-
+    // Only GET can be cached, others might change data and have a body
+    if (c.req.method !== "GET") {
+      return await this.#fetch(c, targetUrl);
+    }
     const cacheKeyParams: CacheKeyParams = {
+      accept: c.req.header("Accept") ?? null,
+      acceptLanguage: c.req.header("Accept-Language") ?? null,
+      authorization: c.req.header("Authorization") ?? null,
+      cookie: c.req.header("Cookie") ?? null,
       url: targetUrl,
-      method: c.req.method,
-      query: c.req.queries(),
-      body: await c.req.parseBody(),
-      contentType: contentType ?? null,
-      session: {
-        userId: getCookie(c, "muxData") ?? null,
-      },
     };
     const key = await createStableHashOrThrow(cacheKeyParams);
 
@@ -67,26 +64,36 @@ export class ProxyCache {
       return c.body(text, {
         headers: {
           "X-Proxy-Cached": "1",
-          "Content-Type": "application/json;charset=utf-8",
+          "Content-Type": cached.contentType,
         },
       });
     }
-    const res = await proxy(targetUrl, {
-      method: c.req.method,
-      headers: {
-        ...c.req.header(),
-        "X-Forwarded-For": targetUrl,
-      },
-    });
-    const responseText = await res.clone().text();
-    const data: ProxyCacheItem = {
-      requestHeaders: Object.fromEntries(res.headers),
-      requestParams: cacheKeyParams,
-      responseText: await this.#compress(responseText),
-    };
-    cache.set(key, data);
+    const res = await this.#fetch(c, targetUrl);
+    if (this.#isCacheable(res)) {
+      cache.set(key, {
+        contentType: res.headers.get("Content-Type") ?? "application/json",
+        responseText: await this.#compress(await res.clone().text()),
+      });
+    }
     return res;
   };
+
+  readonly #fetch = async (c: Context, targetUrl: string) =>
+    await proxy(targetUrl, {
+      raw: c.req.raw,
+      headers: {
+        ...c.req.header(),
+        "X-Forwarded-Host": c.req.header("Host"),
+      },
+    });
+
+  /** Successful json responses, unless the api doesn't allow it */
+  readonly #isCacheable = (res: Response): boolean =>
+    res.status === 200 &&
+    /^application\/(?:[\w.-]+\+)?json\b/i.test(
+      res.headers.get("Content-Type") ?? ""
+    ) &&
+    !/no-store|no-cache/i.test(res.headers.get("Cache-Control") ?? "");
 
   readonly #getTargetUrl = (c: Context) => {
     const { basePath, targetBaseUrl } = this.#config.proxy;
@@ -95,7 +102,7 @@ export class ProxyCache {
       .split("/")
       .filter(Boolean)
       .join("/");
-    return `${targetBaseUrl}/${path}`;
+    return `${targetBaseUrl}/${path}${new URL(c.req.url).search}`;
   };
 
   readonly #decompress = async (text: string): Promise<string> =>
