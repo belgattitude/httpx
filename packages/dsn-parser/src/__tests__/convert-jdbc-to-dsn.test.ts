@@ -37,6 +37,22 @@ describe("convertJdbcToDsn", () => {
     });
   });
 
+  it.each(["a&b=c", "abc==", "100%", "%41", "a+b c", "a@b?c#d", "007"])(
+    "should keep the special characters of the values: %s",
+    (password) => {
+      const dsn = convertJdbcToDsn(
+        `sqlserver://localhost:1433;password=${password};encrypt=true`
+      );
+
+      expect(parseDsnOrThrow(dsn)).toStrictEqual({
+        driver: "sqlserver",
+        host: "localhost",
+        params: { encrypt: true, password },
+        port: 1433,
+      });
+    }
+  );
+
   it("should throw if the given jdbc is not a string", () => {
     const jdbc = 1234 as unknown as string;
 

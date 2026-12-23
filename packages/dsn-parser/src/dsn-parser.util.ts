@@ -23,10 +23,12 @@ export const isNonEmptyString = (
 ): value is string =>
   typeof value === "string" && (trim ? value.trim() : value).length > 0;
 
-const parsableNumberRegexp = /^-?\d{1,16}$/;
-
-export const isParsableNumber = (value: unknown): value is number =>
-  typeof value === "string" && parsableNumberRegexp.test(value);
+/**
+ * Whether a string can be converted to a number and back without changes,
+ * i.e. not "007" or an integer with too many digits.
+ */
+export const isParsableNumber = (value: string): boolean =>
+  Number.isSafeInteger(+value) && String(+value) === value;
 
 type ValidNetworkPort = number;
 

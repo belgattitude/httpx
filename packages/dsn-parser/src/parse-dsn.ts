@@ -36,14 +36,16 @@ export const parseDsn = (
   const opts = { ...defaultOptions, ...options };
   // oxlint-disable-next-line typescript/no-useless-default-assignment -- js callers may pass `overrides: undefined`
   const { lowercaseDriver, overrides = {} } = opts;
-  const matches = dsnRegexp.exec(dsn);
-  if (!matches?.groups) {
+  const groups = dsnRegexp.exec(dsn)?.groups;
+  // Not excluded by the regexp: it would look for another host in the dsn
+  if (!groups || /\s/.test(`${groups.host}`)) {
     return createErrorResult("PARSE_ERROR");
   }
   const parsed: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(matches.groups)) {
-    if (typeof value === "string") {
-      parsed[key] = value;
+  // The groups missing in the dsn are present, with undefined as value
+  for (const [key, value] of Object.entries<string | undefined>(groups)) {
+    parsed[key] = value;
+    if (value !== undefined) {
       if (key === "driver" && lowercaseDriver) {
         parsed[key] = value.toLowerCase();
       }
@@ -63,12 +65,9 @@ export const parseDsn = (
   const val = removeUndefined(
     mergeDsnOverrides(parsed as ParsedDsn, overrides)
   ) as ParsedDsn;
-  // oxlint-disable-next-line typescript/no-non-null-assertion -- not undefined after Boolean()
-  if (Boolean(val.port) && !isValidNetworkPort(val.port!)) {
-    return createErrorResult(
-      "INVALID_PORT",
-      `Invalid port: ${val.port as unknown as number}`
-    );
+  if (val.port !== undefined && !isValidNetworkPort(val.port)) {
+    // Without the value: in `redis://user:12345678`, it's a password
+    return createErrorResult("INVALID_PORT");
   }
   return {
     success: true,

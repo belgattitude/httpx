@@ -67,7 +67,7 @@ Only the **driver** and the **host** are required. Everything else is optional, 
 
 ### Query parameters
 
-`true` and `false` become booleans and numeric values become numbers. A parameter without a value is `true`. Arrays and nested values aren't supported.
+`true` and `false` become booleans and integers become numbers, unless it would change them: `007` stays a string. A parameter without a value is `true`. Arrays and nested values aren't supported.
 
 ```typescript
 import { parseDsnOrThrow } from "@httpx/dsn-parser";
@@ -81,7 +81,7 @@ const { params } = parseDsnOrThrow("redis://host?index=1&compress=false&ssl");
 | Option | Default | Description |
 | --- | --- | --- |
 | `lowercaseDriver` | `false` | Return the driver in lowercase. |
-| `overrides` | none | Force some values. Use `undefined` to remove one. |
+| `overrides` | none | Force some values, also when missing in the DSN. Use `undefined` to remove one. |
 
 ```typescript
 import { parseDsnOrThrow } from "@httpx/dsn-parser";
@@ -97,12 +97,12 @@ const dsn = parseDsnOrThrow("mySql://localhost:6379/db", {
 
 When `success` is `false`, the result has a `reason` you can rely on, and a `message` that is safe to log.
 
-| Reason             | Message                                              |
-| ------------------ | ---------------------------------------------------- |
-| `PARSE_ERROR`      | Cannot parse DSN                                     |
-| `INVALID_ARGUMENT` | DSN must be a string                                 |
-| `EMPTY_DSN`        | DSN cannot be empty                                  |
-| `INVALID_PORT`     | Invalid port: 65636 (it must be between 1 and 65535) |
+| Reason             | Message                                       |
+| ------------------ | --------------------------------------------- |
+| `PARSE_ERROR`      | Cannot parse DSN                              |
+| `INVALID_ARGUMENT` | DSN must be a string                          |
+| `EMPTY_DSN`        | DSN cannot be empty                           |
+| `INVALID_PORT`     | Invalid port (it must be between 1 and 65535) |
 
 ## Bundle size
 
