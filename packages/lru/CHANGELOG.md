@@ -1,5 +1,14 @@
 # @httpx/lru
 
+## 0.19.1
+
+### Patch Changes
+
+- [#3061](https://github.com/belgattitude/httpx/pull/3061) [`37b65b8`](https://github.com/belgattitude/httpx/commit/37b65b833ef15ae075ef0316896f691cc368c268) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix entries that never expire when their `ttl` is `NaN`, i.e. computed from a missing environment variable. `maxTTL` didn't cap them either.
+  
+  - `TimeLruCache`: `set()` and `getOrSet()` now throw a `TypeError` when the `ttl` isn't a number, and leave the cache unchanged.
+  - `XMemCache`: `runAsync()` and `runAsyncEntry()` reject with the same error when they have to store an entry.
+
 ## 0.19.0
 
 ### Minor Changes

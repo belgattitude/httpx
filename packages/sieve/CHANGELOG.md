@@ -1,5 +1,11 @@
 # @httpx/sieve
 
+## 0.1.2
+
+### Patch Changes
+
+- [#3063](https://github.com/belgattitude/httpx/pull/3063) [`dac0716`](https://github.com/belgattitude/httpx/commit/dac07161d803e7120672d795667fa89dc1f2a03c) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix `TimeSieveCache` entries that never expire when their `ttl` is `NaN`, i.e. computed from a missing environment variable. `maxTTL` didn't cap them either. `set()` and `getOrSet()` now throw a `TypeError` when the `ttl` isn't a number, and leave the cache unchanged.
+
 ## 0.1.1
 
 ### Patch Changes

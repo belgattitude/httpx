@@ -1,5 +1,11 @@
 # @httpx/barcode
 
+## 0.5.3
+
+### Patch Changes
+
+- [#3058](https://github.com/belgattitude/httpx/pull/3058) [`07c2f53`](https://github.com/belgattitude/httpx/commit/07c2f53fd09d0130b136570f9b97172dc907415e) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix `formatGtin()` accepting any target length at runtime. An unsupported length returned an invalid GTIN, or exhausted the memory when very large. It now returns `null` unless the length is 8, 12, 13 or 14.
+
 ## 0.5.2
 
 ### Patch Changes

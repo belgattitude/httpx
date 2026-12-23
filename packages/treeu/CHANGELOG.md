@@ -1,5 +1,17 @@
 # @httpx/treeu
 
+## 0.8.3
+
+### Patch Changes
+
+- [#3053](https://github.com/belgattitude/httpx/pull/3053) [`8f4762c`](https://github.com/belgattitude/httpx/commit/8f4762c8ca60a3f63796b055fa95aa88a4d78157) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix `FlatTreeWsMapper.fromTreeNodesOrThrow()` never ending, until the memory is exhausted, when the tree has a cycle. Duplicate ids are now detected while walking the tree, and throw the same `Duplicate unique id` error as before.
+  
+  It's also much faster on large trees: 200,000 nodes are converted in 50ms rather than several seconds.
+
+- [#3054](https://github.com/belgattitude/httpx/pull/3054) [`f9b8dde`](https://github.com/belgattitude/httpx/commit/f9b8dde8272b33837f9b6d66154709f3f492db19) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix slow `FlatTreeWsMapper.toTreeNodes()` on deeply nested paths. The time was quadratic: a single path of 10,000 segments took more than 400ms, it now takes 3ms. The result is unchanged.
+
+- [#3065](https://github.com/belgattitude/httpx/pull/3065) [`44914eb`](https://github.com/belgattitude/httpx/commit/44914eb247d151a18b8d51123023c8cf7d124826) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix `DfsTreeSearch.findOne()` never ending when the tree has a cycle and no node matches before it. The search is also faster on large trees.
+
 ## 0.8.2
 
 ### Patch Changes

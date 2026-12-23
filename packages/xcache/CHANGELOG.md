@@ -1,5 +1,25 @@
 # @httpx/xcache
 
+## 0.22.1
+
+### Patch Changes
+
+- [#3056](https://github.com/belgattitude/httpx/pull/3056) [`4ac0e17`](https://github.com/belgattitude/httpx/commit/4ac0e17e2338ed8e80fd2185a93075c4ec7ba078) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Require devalue 5.9.3 or later within 5.x (was 5.4.2), or 6.x. Previous 5.x versions have known vulnerabilities when parsing or serializing untrusted data: [CVE-2026-22774](https://github.com/advisories?query=CVE-2026-22774), [CVE-2026-22775](https://github.com/advisories?query=CVE-2026-22775), [CVE-2026-30226](https://github.com/advisories?query=CVE-2026-30226), [CVE-2026-42570](https://github.com/advisories?query=CVE-2026-42570) and [CVE-2026-92708](https://github.com/advisories?query=CVE-2026-92708).
+  
+  This only concerns `@httpx/xcache/devalue`: devalue is an optional peer dependency.
+
+- [#3061](https://github.com/belgattitude/httpx/pull/3061) [`37b65b8`](https://github.com/belgattitude/httpx/commit/37b65b833ef15ae075ef0316896f691cc368c268) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix entries that never expire when their `ttl` is `NaN`, i.e. computed from a missing environment variable. `maxTTL` didn't cap them either.
+  
+  - `TimeLruCache`: `set()` and `getOrSet()` now throw a `TypeError` when the `ttl` isn't a number, and leave the cache unchanged.
+  - `XMemCache`: `runAsync()` and `runAsyncEntry()` reject with the same error when they have to store an entry.
+
+- [#3062](https://github.com/belgattitude/httpx/pull/3062) [`0791cb9`](https://github.com/belgattitude/httpx/commit/0791cb9874dab156a40c295f1b245d46f542db8b) Thanks [@coderabbitai](https://github.com/apps/coderabbitai)! - Fix the `Vary` header of the middlewares being lost in `createHonoXCache()` responses. With a middleware setting `Vary: Cookie`, the response only had `Vary: Accept-Encoding` (or only `Vary: Cookie`, depending on how it was set): a CDN or a proxy could serve the response of a user to another one.
+  
+  The `Vary` of the middlewares, of the `headers` option and `Accept-Encoding` are now merged, without duplicates. `Vary: *` is preserved.
+- Updated dependencies [[`aef6c84`](https://github.com/belgattitude/httpx/commit/aef6c8476a7193fc01be0cfe3830331b89fb02bc), [`37b65b8`](https://github.com/belgattitude/httpx/commit/37b65b833ef15ae075ef0316896f691cc368c268)]:
+  - @httpx/compress@0.7.0
+  - @httpx/lru@0.19.1
+
 ## 0.22.0
 
 ### Minor Changes
