@@ -2,6 +2,6 @@
 "@httpx/xcache": patch
 ---
 
-<!-- coderabbit-ai-generated:v1 -->
+Require devalue 5.9.3 or later within 5.x (was 5.4.2), or 6.x. Previous 5.x versions have known vulnerabilities when parsing or serializing untrusted data: [CVE-2026-22774](https://github.com/advisories?query=CVE-2026-22774), [CVE-2026-22775](https://github.com/advisories?query=CVE-2026-22775), [CVE-2026-30226](https://github.com/advisories?query=CVE-2026-30226), [CVE-2026-42570](https://github.com/advisories?query=CVE-2026-42570) and [CVE-2026-92708](https://github.com/advisories?query=CVE-2026-92708).
 
-Require devalue 5.6.2 or later within 5.x to address a deserialization denial of service. The existing devalue 6.x range is still supported.
+This only concerns `@httpx/xcache/devalue`: devalue is an optional peer dependency.
