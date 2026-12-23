@@ -7,6 +7,7 @@ import {
   isUuidV3,
   isUuidV4,
   isUuidV5,
+  isUuidV7,
   isUuidVersion,
 } from "../uuid.guards";
 import type { UuidVersion } from "../uuid.types";
@@ -22,6 +23,12 @@ describe("Uuid typeguards tests", () => {
       [true, undefined, uuidsTestData.v3],
       [true, undefined, uuidsTestData.v4],
       [true, undefined, uuidsTestData.v5],
+      [true, 7, uuidsTestData.v7],
+      [true, undefined, uuidsTestData.v7],
+      [true, 7, uuidsTestData.v7.toUpperCase()],
+      [false, 4, uuidsTestData.v7],
+      [false, 7, uuidsTestData.v4],
+      [false, undefined, uuidsTestData.v7.replace("-7", "-8")],
       [false, 6, uuidsTestData.v5],
       [false, 5, "A90123e1c-7512-523e-bb28-76fab9f2f73d"],
       [false, 5, " 90123e1c-7512-523e-bb28-76fab9f2f73d"],
@@ -68,6 +75,11 @@ describe("Uuid typeguards tests", () => {
 
     it("should return true for isUuidV5 and valid uuid v5", () => {
       expect(isUuidV5(uuidsTestData.v5)).toBe(true);
+    });
+
+    it("should return true for isUuidV7 and valid uuid v7", () => {
+      expect(isUuidV7(uuidsTestData.v7)).toBe(true);
+      expect(isUuidV7(uuidsTestData.v4)).toBe(false);
     });
   });
 });

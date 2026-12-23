@@ -5,6 +5,7 @@ import {
   assertUuidV3,
   assertUuidV4,
   assertUuidV5,
+  assertUuidV7,
 } from "../uuid.asserts";
 
 describe("uuid assertions tests", () => {
@@ -19,6 +20,8 @@ describe("uuid assertions tests", () => {
     expect(() => assertUuidV3(uuidsTestData.v3)).not.toThrow();
     expect(() => assertUuidV4(uuidsTestData.v4)).not.toThrow();
     expect(() => assertUuidV5(uuidsTestData.v5)).not.toThrow();
+    expect(() => assertUuid(uuidsTestData.v7)).not.toThrow();
+    expect(() => assertUuidV7(uuidsTestData.v7)).not.toThrow();
   });
 
   it("should throw when uuid is invalid", () => {
@@ -39,6 +42,11 @@ describe("uuid assertions tests", () => {
     );
     expect(() => assertUuidV5(() => {})).toThrow(
       new TypeError("Value is expected to be an uuid v5, got: function")
+    );
+    expect(() => assertUuidV7(uuidsTestData.v4)).toThrow(
+      new TypeError(
+        "Value is expected to be an uuid v7, got: string(length:36)"
+      )
     );
   });
 
