@@ -120,6 +120,55 @@ describe("FlatTreeWsMapper", () => {
   ];
 
   describe("fromTreeNodesOrThrow", () => {
+    it("should reject a cycle without expanding the same node twice", () => {
+      const children: TreeNode<CustomValue>[] = [];
+      let childReads = 0;
+      const root: TreeNode<CustomValue> = {
+        id: "root",
+        parentId: null,
+        get children() {
+          // Keep this test finite even if repeat detection regresses.
+          return ++childReads === 1 ? children : [];
+        },
+      };
+      children.push({ id: "child", parentId: "root", children: [root] });
+
+      expect(() =>
+        new FlatTreeWsMapper<CustomValue>().fromTreeNodesOrThrow([root], {
+          method: "breadth-first",
+        })
+      ).toThrow("Duplicate unique id");
+      expect(childReads).toBe(1);
+    });
+
+    it.each([true, false])(
+      "should reject duplicate IDs before expanding the duplicate (same object: %s)",
+      (sameObject) => {
+        const readChildren = vi.fn<() => []>(() => []);
+        const child: TreeNode<CustomValue> = {
+          id: "child",
+          parentId: "first",
+          get children() {
+            return readChildren();
+          },
+        };
+        const otherChild = sameObject
+          ? child
+          : { id: "child", parentId: "second", children: [] };
+        const roots: TreeNode<CustomValue>[] = [
+          { id: "first", parentId: null, children: [child] },
+          { id: "second", parentId: null, children: [otherChild] },
+        ];
+
+        expect(() =>
+          new FlatTreeWsMapper<CustomValue>().fromTreeNodesOrThrow(roots, {
+            method: "breadth-first",
+          })
+        ).toThrow("Duplicate unique id");
+        expect(readChildren).not.toHaveBeenCalled();
+      }
+    );
+
     it("should return a valid flat tree", () => {
       const mapper = new FlatTreeWsMapper<CustomValue>();
       const treeNodes = mapper.fromTreeNodesOrThrow(validTreeNodes, {
@@ -143,13 +192,6 @@ describe("FlatTreeWsMapper", () => {
           },
         ],
         [
-          "constructor/constructor.d.ts",
-          {
-            size: 50,
-            type: "file",
-          },
-        ],
-        [
           "folder1/file1.ts",
           {
             size: 30,
@@ -170,6 +212,13 @@ describe("FlatTreeWsMapper", () => {
           },
         ],
         [
+          "constructor/constructor.d.ts",
+          {
+            size: 50,
+            type: "file",
+          },
+        ],
+        [
           "folder2/subfolder1/file1.ts",
           {
             size: 50,
@@ -180,6 +229,9 @@ describe("FlatTreeWsMapper", () => {
 
       expect(treeNodes).toHaveLength(validFlatTreeWs.size);
       expect(treeNodes).toStrictEqual(flattenedBreadthFirst);
+      expect([...treeNodes.keys()]).toStrictEqual([
+        ...flattenedBreadthFirst.keys(),
+      ]);
 
       // Back and forth
       const treeNodes2 = mapper.toTreeNodesOrThrow(flattenedBreadthFirst, {

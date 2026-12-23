@@ -150,6 +150,7 @@ export class FlatTreeWsMapper<
 
   /**
    * Will convert a tree of nodes to a flat tree.
+   * @throws Error if an ID is invalid or repeated, i.e. when the tree has a cycle.
    */
   fromTreeNodesOrThrow = <TId extends string = string>(
     treeNodes: TreeNode<TValue, TId>[],
@@ -157,19 +158,11 @@ export class FlatTreeWsMapper<
       method: "breadth-first"; // | 'depth-first';
     }
   ): FlatTreeWsMap<TValue, TKey> => {
-    const result: TreeNode<TValue, TId>[] = [];
-    const queue: TreeNode<TValue, TId>[] = [...treeNodes];
-    let node = queue.shift();
-    while (node !== undefined) {
-      result.push(node);
-      for (const child of node.children ?? []) {
-        queue.push(child);
-      }
-      node = queue.shift();
-    }
-    const map = new Map() as FlatTreeWsMap<TValue, TKey>;
+    const queue: TreeNode<TValue, TId>[] = [];
+    const map: FlatTreeWsMap<TValue, TKey> = new Map();
     const { parsedErrorMsg, issues } = flatTreeWsMapperErrors.fromTreeNodes;
-    for (const node of result) {
+    // Ids are checked before visiting the children, otherwise a cycle never ends
+    const enqueue = (node: TreeNode<TValue, TId>) => {
       const key = node.id as unknown as TKey;
       if (typeof key !== "string" && typeof key !== "number") {
         throw new TypeError(
@@ -182,6 +175,16 @@ export class FlatTreeWsMapper<
         );
       }
       map.set(key, node.value as TValue);
+      queue.push(node);
+    };
+
+    for (const node of treeNodes) {
+      enqueue(node);
+    }
+    for (const node of queue) {
+      for (const child of node.children ?? []) {
+        enqueue(child);
+      }
     }
     return map;
   };
