@@ -49,6 +49,8 @@ openssl rand 60 | openssl base64 -A
 
 This parser accepts the DSN as it is. It also converts the port and the parameters to the right type.
 
+The only exception is an unencoded `?` followed by a name and `=` in the password, such as `p?ss=word`: `?name=` always starts the query. For such passwords, put a placeholder in the DSN and set the real one with `overrides: { pass }`.
+
 ## What is parsed
 
 Only the **driver** and the **host** are required. Everything else is optional, and missing parts are left out of the result. There are no default values: the parser won't guess that MySQL uses the port 3306.

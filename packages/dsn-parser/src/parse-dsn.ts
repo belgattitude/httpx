@@ -12,8 +12,11 @@ import {
 } from "./dsn-parser.util";
 import { parseQueryParams } from "./query-param-parser";
 
+// - The host excludes `?` and `@`, otherwise malformed dsn trigger excessive backtracking
+// - The user and password can't contain `?name=`, otherwise an `@` in the query
+//   would be taken for the end of the credentials, and what follows for the host
 const dsnRegexp =
-  /^(?<driver>([\w+-]{1,40})):\/\/((?<user>[^/:]{1,200})?(:(?<pass>.{0,200}))?@)?(?<host>[^/:]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>([\w#$.@-])+))?(\?(?<params>.{1,1000}))?$/;
+  /^(?<driver>[\w+-]{1,40}):\/\/((?<user>((?!\?[\w&.-]+=)[^/:]){1,200})?(:(?<pass>((?!\?[\w&.-]+=).){0,200}))?@)?(?<host>[^/:?@]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>[\w#$.@-]+))?(\?(?<params>.{1,1000}))?$/;
 
 const defaultOptions = {
   lowercaseDriver: false,
@@ -62,7 +65,7 @@ export const parseDsn = (
     mergeDsnOverrides(parsed as ParsedDsn, overrides)
   ) as ParsedDsn;
   if (
-    val?.port !== undefined &&
+    val.port !== undefined &&
     Boolean(val.port) &&
     !isValidNetworkPort(val.port)
   ) {

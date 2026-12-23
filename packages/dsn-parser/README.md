@@ -307,6 +307,8 @@ openssl rand 60 | openssl base64 -A
 # YFUXIG9INIK7dFyE9aXtxLmjmnYL0zv6YluBJJbC6alKIBema/MwEGy3VUpx0oLAvWHUFGFMagAdLxrB
 ```
 
+An unencoded `?` is supported too, unless it's followed by a name and `=` (i.e. `p?ss=word`): `?name=` always starts the query. For such passwords, put a placeholder in the dsn and set the real one with `overrides: { pass }`.
+
 ## Bundle size
 
 Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/dsn-parser/.size-limit.ts)
