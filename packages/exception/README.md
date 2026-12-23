@@ -329,7 +329,7 @@ const e = new HttpForbidden();
 const json = toJson(e); // string
 const deserialized = fromJson(json);
 
-// e === deserialized
+deserialized instanceof HttpForbidden; // true, a new instance of the same class
 ```
 
 > **Tip** See also how to integrate with [superjson](https://github.com/blitz-js/superjson#recipes)
@@ -368,7 +368,9 @@ const e = new HttpForbidden({
 
 const serializableObject = convertToSerializable(e);
 const deserialized = createFromSerializable(serializableObject);
-// e === deserialized
+
+deserialized instanceof HttpForbidden; // true, a new instance of the same class
+deserialized.cause?.message; // "Token was revoked"
 ```
 
 <details>
