@@ -91,6 +91,82 @@ describe("parseDsn", () => {
     );
   });
 
+  describe("when the query contains an @", () => {
+    const params = { email: "a@b.com" };
+    // Without the driver in the literals, secret scanners take them for real credentials
+    const parseRedisDsn = (rest: string) => parseDsn(`redis://${rest}`);
+
+    it.each([
+      [
+        "user:pass@host:6379/db?email=a@b.com",
+        {
+          db: "db",
+          host: "host",
+          params,
+          pass: "pass",
+          port: 6379,
+          user: "user",
+        },
+      ],
+      [
+        "user:pass@host/db?email=a@b.com",
+        { db: "db", host: "host", params, pass: "pass", user: "user" },
+      ],
+      [
+        "user:p@/ss@host?email=a@b.com",
+        { host: "host", params, pass: "p@/ss", user: "user" },
+      ],
+      ["user@host?email=a@b.com", { host: "host", params, user: "user" }],
+      ["host?email=a@b.com", { host: "host", params }],
+      [
+        "host:6379/db?email=a@b.com",
+        { db: "db", host: "host", params, port: 6379 },
+      ],
+      [
+        "user:pass@host?ssl&email=a@b.com",
+        {
+          host: "host",
+          params: { ...params, ssl: true },
+          pass: "pass",
+          user: "user",
+        },
+      ],
+    ])(
+      "should not take it for the end of the credentials: %s",
+      (rest, value) => {
+        expect(parseRedisDsn(rest)).toStrictEqual({
+          success: true,
+          value: { driver: "redis", ...value },
+        });
+      }
+    );
+
+    it("should fail rather than return a wrong host", () => {
+      expect(
+        parseRedisDsn("user:pass@host/invalid%20db?email=a@b.com")
+      ).toMatchObject({ reason: "PARSE_ERROR", success: false });
+    });
+
+    it("should still accept ? in the password", () => {
+      expect(
+        parseRedisDsn(
+          "us_er-name:P@ass-_:?/ssw/rd@www.example.com:6379/0?cache=true"
+        )
+      ).toStrictEqual({
+        success: true,
+        value: {
+          db: "0",
+          driver: "redis",
+          host: "www.example.com",
+          params: { cache: true },
+          pass: "P@ass-_:?/ssw/rd",
+          port: 6379,
+          user: "us_er-name",
+        },
+      });
+    });
+  });
+
   describe("when provided password contains special characters", () => {
     it("should return the correct parsed params", () => {
       expect(
