@@ -3,7 +3,15 @@ export const sortObjKeys = <T extends object>(object: T): T => {
   const sortedKeys = Object.keys(object).sort() as unknown as [keyof T];
   const sorted = {} as T;
   for (const key of sortedKeys) {
-    sorted[key] = object[key];
+    if (key === "__proto__") {
+      // An assignment would change the prototype rather than adding the key
+      Object.defineProperty(sorted, key, {
+        enumerable: true,
+        value: object[key],
+      });
+    } else {
+      sorted[key] = object[key];
+    }
   }
   return sorted;
 };
