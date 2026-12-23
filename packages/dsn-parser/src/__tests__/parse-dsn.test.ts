@@ -141,6 +141,27 @@ describe("parseDsn", () => {
       }
     );
 
+    it.each([
+      "filter[email]",
+      "filter%5Bemail%5D",
+      "a+b",
+      "ssl;email",
+      "ns:email",
+      "a/b",
+      "$email",
+      "é",
+      "a b",
+    ])("should support any param name: %s", (name) => {
+      for (const credentials of ["user:pass@", "user@", ""]) {
+        expect(
+          parseRedisDsn(`${credentials}host:6379/0?${name}=me@b.com`)
+        ).toMatchObject({
+          success: true,
+          value: { db: "0", host: "host", port: 6379 },
+        });
+      }
+    });
+
     it("should fail rather than return a wrong host", () => {
       expect(
         parseRedisDsn("user:pass@host/invalid%20db?email=a@b.com")

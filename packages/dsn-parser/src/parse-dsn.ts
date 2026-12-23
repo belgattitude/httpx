@@ -13,10 +13,11 @@ import {
 import { parseQueryParams } from "./query-param-parser";
 
 // - The host excludes `?` and `@`, otherwise malformed dsn trigger excessive backtracking
-// - The user and password can't contain `?name=`, otherwise an `@` in the query
+// - The user and password can't contain `?name=`, whatever the characters
+//   of the name (i.e. `?filter[mail]=`), otherwise an `@` in the query
 //   would be taken for the end of the credentials, and what follows for the host
 const dsnRegexp =
-  /^(?<driver>[\w+-]{1,40}):\/\/((?<user>((?!\?[\w&.-]+=)[^/:]){1,200})?(:(?<pass>((?!\?[\w&.-]+=).){0,200}))?@)?(?<host>[^/:?@]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>[\w#$.@-]+))?(\?(?<params>.{1,1000}))?$/;
+  /^(?<driver>[\w+-]{1,40}):\/\/((?<user>((?!\?[^?@=]+=)[^/:]){1,200})?(:(?<pass>((?!\?[^?@=]+=).){0,200}))?@)?(?<host>[^/:?@]{1,200}?)(:(?<port>\d+)?)?(\/(?<db>[\w#$.@-]+))?(\?(?<params>.{1,1000}))?$/;
 
 const defaultOptions = {
   lowercaseDriver: false,
@@ -64,11 +65,7 @@ export const parseDsn = (
   const val = removeUndefined(
     mergeDsnOverrides(parsed as ParsedDsn, overrides)
   ) as ParsedDsn;
-  if (
-    val.port !== undefined &&
-    Boolean(val.port) &&
-    !isValidNetworkPort(val.port)
-  ) {
+  if (Boolean(val.port) && !isValidNetworkPort(val.port as number)) {
     return createErrorResult(
       "INVALID_PORT",
       `Invalid port: ${val.port as unknown as number}`

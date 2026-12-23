@@ -49,7 +49,7 @@ openssl rand 60 | openssl base64 -A
 
 This parser accepts the DSN as it is. It also converts the port and the parameters to the right type.
 
-The only exception is an unencoded `?` followed by a name and `=` in the password, such as `p?ss=word`: `?name=` always starts the query. For such passwords, put a placeholder in the DSN and set the real one with `overrides: { pass }`.
+The only exception is an unencoded `?` followed by an `=` in the password, with no `?` or `@` in between, such as `p?ss=word`: `?name=` always starts the query. For such passwords, put a placeholder in the DSN and set the real one with `overrides: { pass }`.
 
 ## What is parsed
 
