@@ -63,6 +63,74 @@ describe("TimeLruCache", () => {
     );
   });
 
+  describe("per-entry TTL overrides", () => {
+    it.each([Number.NaN, "100" as unknown as number])(
+      "should reject invalid ttl (%s) without inserting or replacing entries",
+      (ttl) => {
+        const lru = new TimeLruCache({
+          maxSize: 2,
+          defaultTTL: HUNDRED_MILLIS,
+          maxTTL: SIXTY_MILLIS,
+        });
+        lru.set("first", "original");
+        lru.set("second", "other");
+
+        expect(() => lru.set("new", "invalid", ttl)).toThrow(TypeError);
+        expect(() => lru.set("first", "invalid", ttl)).toThrow(TypeError);
+        expect([...lru]).toStrictEqual([
+          ["first", "original"],
+          ["second", "other"],
+        ]);
+        expect(lru.expiresAt("first")).toBe(SIXTY_MILLIS);
+
+        expect(() =>
+          lru.getOrSet("first", () => "invalid", { ttl, forceRevalidate: true })
+        ).toThrow(TypeError);
+        expect(() => lru.getOrSet("new", "invalid", { ttl })).toThrow(
+          TypeError
+        );
+        expect(lru.peek("first")).toBe("original");
+        expect(lru.expiresAt("first")).toBe(SIXTY_MILLIS);
+        expect(lru.size).toBe(2);
+      }
+    );
+
+    it("should preserve Infinity overrides and apply maxTTL when configured", () => {
+      const params = { maxSize: 1, defaultTTL: HUNDRED_MILLIS };
+      const capped = new TimeLruCache({ ...params, maxTTL: SIXTY_MILLIS });
+      const uncapped = new TimeLruCache(params);
+      capped.set("key", "value", Infinity);
+      uncapped.set("key", "value", Infinity);
+
+      vi.setSystemTime(SIXTY_MILLIS);
+
+      expect(capped.peek("key")).toBe("value");
+
+      vi.setSystemTime(SIXTY_MILLIS + 1);
+
+      expect(capped.peek("key")).toBeUndefined();
+      expect(uncapped.get("key")).toBe("value");
+      expect(uncapped.expiresAt("key")).toBe(Infinity);
+    });
+
+    it("should treat an invalid deadline as expired", () => {
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: HUNDRED_MILLIS });
+      const clock = vi.spyOn(Date, "now").mockReturnValue(Number.NaN);
+      try {
+        lru.set("has", "value");
+        lru.set("get", "value");
+      } finally {
+        clock.mockRestore();
+      }
+
+      expect(lru.peek("has")).toBeUndefined();
+      expect(lru.size).toBe(2);
+      expect(lru.has("has")).toBe(false);
+      expect(lru.get("get")).toBeUndefined();
+      expect(lru.size).toBe(0);
+    });
+  });
+
   describe("expiresAt", () => {
     it("should return the expiry time, also for expired items", () => {
       const fn = vi.fn<(key: string, value: unknown) => void>();

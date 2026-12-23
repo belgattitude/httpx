@@ -628,32 +628,28 @@ describe("odd inputs", () => {
     });
   });
 
-  it.each([
-    [0],
-    [-1],
-    [Number.NaN],
-    [Number.POSITIVE_INFINITY],
-    [1e308],
-    [0.5],
-  ])("set with ttl %s behaves like the reference", (ttl) => {
-    type TtlCache = {
-      set: (k: string, v: number, ttl?: number) => boolean;
-      get: (k: string) => number | undefined;
-      expiresAt: (k: string) => number | undefined;
-    };
-    const observe = (c: TtlCache) => {
-      vi.setSystemTime(1_000_000);
-      c.set("k", 1, ttl);
-      const first = c.get("k");
-      vi.advanceTimersByTime(1000);
-      return { first, later: c.get("k"), expiresAt: c.expiresAt("k") };
-    };
-    const params = { maxSize: 3, defaultTTL: 100 };
+  it.each([[0], [-1], [Number.POSITIVE_INFINITY], [1e308], [0.5]])(
+    "set with ttl %s behaves like the reference",
+    (ttl) => {
+      type TtlCache = {
+        set: (k: string, v: number, ttl?: number) => boolean;
+        get: (k: string) => number | undefined;
+        expiresAt: (k: string) => number | undefined;
+      };
+      const observe = (c: TtlCache) => {
+        vi.setSystemTime(1_000_000);
+        c.set("k", 1, ttl);
+        const first = c.get("k");
+        vi.advanceTimersByTime(1000);
+        return { first, later: c.get("k"), expiresAt: c.expiresAt("k") };
+      };
+      const params = { maxSize: 3, defaultTTL: 100 };
 
-    expect(observe(new TimeLruCache<number>(params))).toStrictEqual(
-      observe(new ReferenceTimeLruCache<number>(params))
-    );
-  });
+      expect(observe(new TimeLruCache<number>(params))).toStrictEqual(
+        observe(new ReferenceTimeLruCache<number>(params))
+      );
+    }
+  );
 });
 
 describe("boundaries", () => {
