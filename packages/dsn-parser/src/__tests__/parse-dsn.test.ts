@@ -162,6 +162,16 @@ describe("parseDsn", () => {
       }
     });
 
+    it.each(["email=%zz", "filter[email]=%zz@b.com", "a=1&b=%"])(
+      "should not throw when the encoding is malformed: %s",
+      (params) => {
+        expect(parseRedisDsn(`host:6379/0?${params}`)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+    );
+
     it("should fail rather than return a wrong host", () => {
       expect(
         parseRedisDsn("user:pass@host/invalid%20db?email=a@b.com")
