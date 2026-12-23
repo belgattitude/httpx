@@ -70,11 +70,12 @@ export const resolveTsgolintExecutable = () => {
 
 /**
  * Runs a command, forwarding the signals and the exit code (`options.onExit`
- * is called before exiting).
+ * is called before exiting normally; `options.cleanup` also runs on errors
+ * and signal exits).
  *
  * @param {string} command
  * @param {string[]} args
- * @param {{ env?: Record<string, string>, cwd?: string, onExit?: (code: number) => void }} [options]
+ * @param {{ env?: Record<string, string>, cwd?: string, onExit?: (code: number) => void, cleanup?: () => void }} [options]
  */
 export const runCommand = (command, args, options = {}) => {
   const child = spawn(command, args, {
@@ -83,19 +84,26 @@ export const runCommand = (command, args, options = {}) => {
     env: { ...process.env, ...options.env },
   });
 
-  for (const signal of ["SIGINT", "SIGTERM"]) {
-    process.on(signal, () => {
-      child.kill(signal);
-    });
-  }
+  const forwardSigint = () => {
+    child.kill("SIGINT");
+  };
+  const forwardSigterm = () => {
+    child.kill("SIGTERM");
+  };
+  process.on("SIGINT", forwardSigint);
+  process.on("SIGTERM", forwardSigterm);
 
   child.on("error", (error) => {
+    options.cleanup?.();
     console.error(`dx: failed to run ${command}: ${error.message}`);
     process.exit(1);
   });
 
   child.on("exit", (code, signal) => {
+    options.cleanup?.();
     if (signal) {
+      process.off("SIGINT", forwardSigint);
+      process.off("SIGTERM", forwardSigterm);
       process.kill(process.pid, signal);
       return;
     }
