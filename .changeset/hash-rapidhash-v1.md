@@ -20,3 +20,5 @@ rapidHash.toSafeInteger("some input string"); // 53-bit number, more collisions
 On Bun it takes up to 25% less time than the native xxHash64. On the other platforms prefer `@httpx/hash/xxhash`: it's about 1.5 times faster on long strings.
 
 The default seed is `0n`, as in `Bun.hash.rapidhash()`. To get the same hashes as the `rapidhash()` function in C, set `defaultSeed` to `0xbdd89aa982704029n`.
+
+Like xxHash64, rapidhash isn't cryptographic: knowing the seed, collisions can be crafted in a few milliseconds (#3088). If a part of a cache key comes from a user, compare the original string on a match, or use SHA-256.

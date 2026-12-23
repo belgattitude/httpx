@@ -181,6 +181,23 @@ The [options and methods](#api) are the same as `createXXHash64()`, and so are t
 
 Rapidhash multiplies 64-bit integers to a 128-bit result. Native code does it with one or two instructions, but WebAssembly and javascript need several multiplications.
 
+#### Crafted collisions with rapidhash
+
+Like xxHash64, rapidhash isn't safe for a cache key with a part typed by a user. Knowing a string and the seed, someone can craft another string with the same hash in a few milliseconds:
+
+```typescript
+rapidHash.toBigint(
+  "user-001-this part is the same--this part is the same--this part is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+rapidHash.toBigint(
+  "7C4Cax74-this part is the same--this part is the same--t_<dW_NeN is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+```
+
+Before each multiplication, rapidhash mixes its internal state into the input with a xor. Change some bytes, then change 8 bytes of the next round by the difference of the state: the multiplication gets the same numbers, and the hash is the same.
+
+Such a pair only works for the seed it was crafted for. But the default seed (`0n`) is public, and rapidhash makes no security promise about a secret seed. If a part of a cache key comes from a user, compare the original string on a match, or use a cryptographic hash such as SHA-256.
+
 #### Implementations
 
 `@httpx/hash/rapidhash` chooses the implementation for your platform, as [`@httpx/hash/xxhash`](#choose-an-implementation) does. `@httpx/hash/rapidhash-purejs` never uses WebAssembly. They all give the same hashes.
