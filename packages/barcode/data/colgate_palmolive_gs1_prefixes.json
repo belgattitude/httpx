@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "conglomerate": "Colgate-Palmolive",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:8714789|8718951|3014230|5000209|0035000|7610108|3540550)\\d{6}|(?:0{1,2})?(?:035000|052742|074182|079565|077326)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Colgate-Palmolive Company",
+      "gs1_prefix": "035000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "North American toothpaste, toothbrushes, dish soaps, and body washes",
+      "regex_pattern": "^(?:0{1,2})?035000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Colgate-Palmolive Europe",
+      "gs1_prefix": "8714789",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe (GS1 Nederland)",
+      "typical_usage_products": "Primary European & Benelux oral care, personal care, and home care lines",
+      "regex_pattern": "^[0-8]?8714789\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Colgate-Palmolive Europe",
+      "gs1_prefix": "8718951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe (GS1 Nederland)",
+      "typical_usage_products": "European Colgate toothpastes, Palmolive shower gels, and Ajax cleaners",
+      "regex_pattern": "^[0-8]?8718951\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Colgate",
+      "gs1_prefix": "8718951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Colgate-Palmolive)",
+      "typical_usage_products": "Colgate Total, Max White, Sensitive Pro-Relief, and mouthwashes",
+      "regex_pattern": "^[0-8]?8718951\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Palmolive",
+      "gs1_prefix": "8714789",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Colgate-Palmolive)",
+      "typical_usage_products": "Palmolive dishwashing liquids, hand soaps, and shower gels",
+      "regex_pattern": "^[0-8]?8714789\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ajax & Soupline / Suavitel",
+      "gs1_prefix": "8714789",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Colgate-Palmolive)",
+      "typical_usage_products": "All-purpose household cleaners, glass sprays, and fabric softeners",
+      "regex_pattern": "^[0-8]?8714789\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sanex",
+      "gs1_prefix": "8718951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (Colgate-Palmolive)",
+      "typical_usage_products": "Dermatological shower gels, deodorants, and body lotions in Benelux/EU",
+      "regex_pattern": "^[0-8]?8718951\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "elmex & meridol",
+      "gs1_prefix": "7610108",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (GABA International / Colgate-Palmolive)",
+      "typical_usage_products": "Specialty pharmacy & retail toothpastes, mouthwashes, and toothbrushes",
+      "regex_pattern": "^[0-8]?7610108\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Hill's Pet Nutrition (Science Diet / Prescription Diet)",
+      "gs1_prefix": "052742",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States / Global (Hill's Pet Nutrition)",
+      "typical_usage_products": "Veterinary and specialty dry/canned dog and cat foods globally",
+      "regex_pattern": "^(?:0{1,2})?052742\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Softsoap & Irish Spring",
+      "gs1_prefix": "074182",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Colgate-Palmolive)",
+      "typical_usage_products": "North American liquid hand soaps, body washes, and bar soaps",
+      "regex_pattern": "^(?:0{1,2})?074182\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Tom's of Maine",
+      "gs1_prefix": "077326",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Tom's of Maine / Colgate-Palmolive)",
+      "typical_usage_products": "Natural toothpastes, deodorants, and personal care items",
+      "regex_pattern": "^(?:0{1,2})?077326\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Filorga & PCA Skin",
+      "gs1_prefix": "3540550",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Laboratoires Filorga / Colgate-Palmolive)",
+      "typical_usage_products": "Anti-aging dermo-cosmetic skincare lines",
+      "regex_pattern": "^[0-8]?3540550\\d{6}$"
+    }
+  ]
+}

@@ -1,0 +1,544 @@
+{
+  "meta": {
+    "description": "Ferrero Corporate, Core Brands, and Acquired Brands GS1 Prefixes with Regex Matchers",
+    "regex_notes": {
+      "GTIN-8": "Matches native 8-digit codes or 13/14-digit zero-padded equivalents",
+      "UPC-A": "Matches native 12-digit UPC-A, 13-digit EAN-13 (single leading 0), or 14-digit GTIN-14 (two leading 0s)",
+      "EAN-13": "Matches native 13-digit EAN-13 or 14-digit GTIN-14 (leading packaging indicator digit 0-8)"
+    },
+    "combined_prefix_regex": "^(?:[0-8]?(?:8000500|3017620|4008400|5400141|3017626|3017627|3017681|5413548|5012035|5410081|5701184|5010035|5000232|5018357|5391532|3760129)\\d{6}|(?:0{1,2})?(?:009800|062020|099900|041420|030100|052745|071567|077330|850004|070640)\\d{6}|(?:0{5,6})?(?:80768|80050|80052|80850|80969|40084|80051|80900)\\d{3})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Ferrero S.p.A.)",
+      "typical_usage_products": "Primary global/Italian corporate prefix across all core brands",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "3017620",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Ferrero France)",
+      "typical_usage_products": "Primary French & Benelux distribution prefix",
+      "regex_pattern": "^[0-8]?3017620\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Ferrero Deutschland)",
+      "typical_usage_products": "Primary German & Central European distribution prefix",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "5400141",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg",
+      "typical_usage_products": "Local distribution & seasonal packaging",
+      "regex_pattern": "^[0-8]?5400141\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "009800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ferrero U.S.A.)",
+      "typical_usage_products": "North American retail (0009800 when padded to EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?009800\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Ferrero (Corporate)",
+      "gs1_prefix": "062020",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada (Ferrero Canada)",
+      "typical_usage_products": "Canadian retail (0062020 when padded to EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?062020\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nutella",
+      "gs1_prefix": "3017620",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "Standard glass jars sold in Belgium, France, and the Netherlands",
+      "regex_pattern": "^[0-8]?3017620\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nutella",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Italian jars, Nutella B-ready, and Nutella Biscuits",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nutella",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "German-market jars and multipacks",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nutella",
+      "gs1_prefix": "009800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US jars and Nutella & Go! snack packs",
+      "regex_pattern": "^(?:0{1,2})?009800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nutella",
+      "gs1_prefix": "062020",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada",
+      "typical_usage_products": "Canadian-market Nutella jars",
+      "regex_pattern": "^(?:0{1,2})?062020\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "Kinder Chocolate, Kinder Maxi, Bueno, Schoko-Bons, seasonal figures",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Kinder Joy, Kinder Surprise, Kinder Delice, Kinder Cards, Brioss",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "3017620",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French/Benelux multipacks of Kinder Bueno and Milk Slice",
+      "regex_pattern": "^[0-8]?3017620\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "3017626",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French/Benelux Kinder Bueno multipacks",
+      "regex_pattern": "^[0-8]?3017626\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "3017627",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French/Benelux Kinder Milk Slice / Tranches au Lait",
+      "regex_pattern": "^[0-8]?3017627\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "80768",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single-unit small items (e.g., individual Kinder Joy eggs)",
+      "regex_pattern": "^(?:0{5,6})?80768\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kinder",
+      "gs1_prefix": "009800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US-market Kinder Joy and Kinder Bueno",
+      "regex_pattern": "^(?:0{1,2})?009800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ferrero Rocher",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Standard praline boxes and wholesale cases (08000500... in GTIN-14)",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ferrero Rocher",
+      "gs1_prefix": "3017620",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French & Benelux gift boxes and seasonal packs",
+      "regex_pattern": "^[0-8]?3017620\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ferrero Rocher",
+      "gs1_prefix": "3017681",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French & Benelux seasonal/gift assortments",
+      "regex_pattern": "^[0-8]?3017681\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ferrero Rocher",
+      "gs1_prefix": "80050",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Small impulse packs (e.g., 3-piece rolls)",
+      "regex_pattern": "^(?:0{5,6})?80050\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Raffaello",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Standard coconut-almond praline boxes",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Raffaello",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "German & Western European multi-piece packs",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Raffaello",
+      "gs1_prefix": "80052",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Small 3-piece impulse packs",
+      "regex_pattern": "^(?:0{5,6})?80052\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Multipacks and larger mint boxes",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "5413548",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium",
+      "typical_usage_products": "Belgian/Benelux larger 49g packs",
+      "regex_pattern": "^[0-8]?5413548\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "80052",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Standard pocket-sized single flip-top boxes",
+      "regex_pattern": "^(?:0{5,6})?80052\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "80850",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single flip-top boxes (regional variants)",
+      "regex_pattern": "^(?:0{5,6})?80850\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "80969",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single flip-top boxes (regional variants)",
+      "regex_pattern": "^(?:0{5,6})?80969\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "009800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US single packs and bottle packs",
+      "regex_pattern": "^(?:0{1,2})?009800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Tic Tac",
+      "gs1_prefix": "062020",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada",
+      "typical_usage_products": "Canadian single packs and bottle packs",
+      "regex_pattern": "^(?:0{1,2})?062020\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Duplo & Hanuta",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "Multipacks of Hanuta hazelnut wafers and Duplo bars",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Duplo & Hanuta",
+      "gs1_prefix": "40084",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "Single-bar impulse wrappers (Germany)",
+      "regex_pattern": "^(?:0{5,6})?40084\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Duplo & Hanuta",
+      "gs1_prefix": "80052",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single-bar impulse wrappers (Italy)",
+      "regex_pattern": "^(?:0{5,6})?80052\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Mon Cheri",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "Standard cherry liqueur praline boxes sold across Europe",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Mon Cheri",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Italian-market gift boxes",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pocket Coffee",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Espresso-filled chocolate boxes",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pocket Coffee",
+      "gs1_prefix": "4008400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "German/Central European packs",
+      "regex_pattern": "^[0-8]?4008400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pocket Coffee",
+      "gs1_prefix": "80051",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Small 5-piece and 18-piece packs",
+      "regex_pattern": "^(?:0{5,6})?80051\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Estathe",
+      "gs1_prefix": "8000500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Bottled iced tea multipacks",
+      "regex_pattern": "^[0-8]?8000500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Estathe",
+      "gs1_prefix": "80050",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single plastic cups (20cl) and small bottles",
+      "regex_pattern": "^(?:0{5,6})?80050\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Estathe",
+      "gs1_prefix": "80900",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy",
+      "typical_usage_products": "Single-serve iced tea formats",
+      "regex_pattern": "^(?:0{5,6})?80900\\d{3}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Thorntons",
+      "gs1_prefix": "5012035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Thorntons Ltd)",
+      "typical_usage_products": "British boxed chocolates, Continental, and seasonal Easter/Christmas items",
+      "regex_pattern": "^[0-8]?5012035\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Delacre",
+      "gs1_prefix": "5410081",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Biscuits Delacre)",
+      "typical_usage_products": "Belgian biscuit tins, Marquisette, Cigarettes Russes, Tea Time assortments",
+      "regex_pattern": "^[0-8]?5410081\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ferrara Candy (Butterfinger, Crunch, Baby Ruth)",
+      "gs1_prefix": "099900",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ferrara Candy Co.)",
+      "typical_usage_products": "Former Nestle USA chocolate bars (Butterfinger, Crunch, Baby Ruth, 100 Grand)",
+      "regex_pattern": "^(?:0{1,2})?099900\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ferrara Candy (Nerds, Trolli, Brach's)",
+      "gs1_prefix": "041420",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ferrara Candy Co.)",
+      "typical_usage_products": "Sugar confectionery: Nerds, SweeTARTS, Trolli, Brach's, Lemonhead",
+      "regex_pattern": "^(?:0{1,2})?041420\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Keebler / Famous Amos / Mother's / Murray",
+      "gs1_prefix": "030100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ferrara / Former Kellogg)",
+      "typical_usage_products": "Keebler cookies, Fudge Stripes, Famous Amos, Mother's Circus Animal, Murray",
+      "regex_pattern": "^(?:0{1,2})?030100\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Fannie May",
+      "gs1_prefix": "052745",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Fannie May Confections)",
+      "typical_usage_products": "Pixies, Mint Meltaways, and boxed American chocolates",
+      "regex_pattern": "^(?:0{1,2})?052745\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Jelly Belly",
+      "gs1_prefix": "071567",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Jelly Belly Candy Co.)",
+      "typical_usage_products": "Jelly Belly jelly beans and BeanBoozled packs",
+      "regex_pattern": "^(?:0{1,2})?071567\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Royal Dansk / Kjeldsens (Kelsen Group)",
+      "gs1_prefix": "5701184",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Denmark (Kelsen Group A/S)",
+      "typical_usage_products": "Danish butter cookie blue tins (Royal Dansk, Kjeldsens)",
+      "regex_pattern": "^[0-8]?5701184\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Royal Dansk (US Import)",
+      "gs1_prefix": "077330",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kelsen Inc.)",
+      "typical_usage_products": "North American retail Danish butter cookie tins",
+      "regex_pattern": "^(?:0{1,2})?077330\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Fox's & Burton's Biscuits",
+      "gs1_prefix": "5010035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Fox's Biscuits)",
+      "typical_usage_products": "Fox's Party Rings, Crunch Creams, Rocky, Viennese biscuits",
+      "regex_pattern": "^[0-8]?5010035\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Fox's & Burton's Biscuits",
+      "gs1_prefix": "5000232",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Burton's Biscuit Co.)",
+      "typical_usage_products": "Maryland Cookies, Jammie Dodgers, Wagon Wheels",
+      "regex_pattern": "^[0-8]?5000232\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Eat Natural",
+      "gs1_prefix": "5018357",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Eat Natural Ltd)",
+      "typical_usage_products": "Fruit & nut cereal bars and toasted muesli",
+      "regex_pattern": "^[0-8]?5018357\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "FULFIL Nutrition",
+      "gs1_prefix": "5391532",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Ireland (FULFIL Nutrition)",
+      "typical_usage_products": "Vitamin & protein bars sold across Ireland, UK, and Europe",
+      "regex_pattern": "^[0-8]?5391532\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Michel et Augustin",
+      "gs1_prefix": "3760129",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Michel et Augustin)",
+      "typical_usage_products": "French cookies (Petits Carres), shortbreads, and desserts",
+      "regex_pattern": "^[0-8]?3760129\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Halo Top / Blue Bunny (Wells Enterprises)",
+      "gs1_prefix": "850004",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Wells Enterprises / Eden)",
+      "typical_usage_products": "Halo Top low-calorie ice cream pints",
+      "regex_pattern": "^(?:0{1,2})?850004\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Blue Bunny / Bomb Pop (Wells Enterprises)",
+      "gs1_prefix": "070640",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Wells Enterprises)",
+      "typical_usage_products": "Blue Bunny ice cream tubs and Bomb Pop frozen novelties",
+      "regex_pattern": "^(?:0{1,2})?070640\\d{6}$"
+    }
+  ]
+}

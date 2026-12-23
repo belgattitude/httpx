@@ -1,0 +1,134 @@
+{
+  "metadata": {
+    "conglomerate": "Beiersdorf",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:4005800|4005808|4005900|4042448|7611773)\\d{6}|(?:0{1,2})?(?:072140|075609|030112|656509)\\d{6}|(?:0{5,6})?40058\\d{3})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Beiersdorf AG",
+      "gs1_prefix": "4005800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (GS1 Germany)",
+      "typical_usage_products": "Core European Nivea creams, lotions, deodorants, and sun care",
+      "regex_pattern": "^[0-8]?4005800\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Beiersdorf AG",
+      "gs1_prefix": "4005808",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (GS1 Germany)",
+      "typical_usage_products": "European personal care, body washes, and facial skincare lines",
+      "regex_pattern": "^[0-8]?4005808\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Beiersdorf AG",
+      "gs1_prefix": "4005900",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (GS1 Germany)",
+      "typical_usage_products": "Nivea Men, deodorants, and seasonal skincare multipacks",
+      "regex_pattern": "^[0-8]?4005900\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Beiersdorf Inc.",
+      "gs1_prefix": "072140",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "North American Nivea body lotions, lip care, and men's grooming",
+      "regex_pattern": "^(?:0{1,2})?072140\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nivea",
+      "gs1_prefix": "40058",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Germany (Beiersdorf AG)",
+      "typical_usage_products": "Small tins of Nivea Creme (30ml/50ml) and Labello lip balms",
+      "regex_pattern": "^(?:0{5,6})?40058\\d{3}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Eucerin & Aquaphor",
+      "gs1_prefix": "4005800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Beiersdorf Dermocosmetics)",
+      "typical_usage_products": "European pharmacy skincare, sun protection, and healing ointments",
+      "regex_pattern": "^[0-8]?4005800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Eucerin & Aquaphor",
+      "gs1_prefix": "072140",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Beiersdorf Inc.)",
+      "typical_usage_products": "US dermatologist-recommended creams, lotions, and Aquaphor ointments",
+      "regex_pattern": "^(?:0{1,2})?072140\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Hansaplast & Elastoplast",
+      "gs1_prefix": "4005800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Beiersdorf Health Care)",
+      "typical_usage_products": "Adhesive bandages, wound dressings, and sports tapes",
+      "regex_pattern": "^[0-8]?4005800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Labello",
+      "gs1_prefix": "4005800",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Beiersdorf AG)",
+      "typical_usage_products": "Lip care balms and multipacks across Belgium and Europe",
+      "regex_pattern": "^[0-8]?4005800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "tesa",
+      "gs1_prefix": "4042448",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (tesa SE / Beiersdorf subsidiary)",
+      "typical_usage_products": "Consumer adhesive tapes, Powerstrips, and mounting solutions",
+      "regex_pattern": "^[0-8]?4042448\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "La Prairie",
+      "gs1_prefix": "7611773",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Laboratoires La Prairie SA)",
+      "typical_usage_products": "Luxury Swiss cellular skincare and prestige cosmetics",
+      "regex_pattern": "^[0-8]?7611773\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Coppertone",
+      "gs1_prefix": "075609",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Beiersdorf Inc.)",
+      "typical_usage_products": "North American sunscreen lotions and sprays",
+      "regex_pattern": "^(?:0{1,2})?075609\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Chantecaille",
+      "gs1_prefix": "656509",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Chantecaille Beauté / Beiersdorf)",
+      "typical_usage_products": "Botanical luxury skincare and cosmetics",
+      "regex_pattern": "^(?:0{1,2})?656509\\d{6}$"
+    }
+  ]
+}

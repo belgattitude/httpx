@@ -1,0 +1,704 @@
+{
+  "company": "Unilever",
+  "version": "1.0",
+  "regex_notes": {
+    "EAN-13": "Matches 13-digit EAN-13 or 14-digit GTIN-14 with leading indicator digit (0-8).",
+    "UPC-A": "Matches 12-digit UPC-A, 13-digit zero-padded EAN-13, or 14-digit zero-padded GTIN-14."
+  },
+  "combined_prefix_regex": "^(?:[0-8]?(?:3011360\\d{6}|3011362\\d{6}|4000400\\d{6}|4007801\\d{6}|5000118\\d{6}|5000184\\d{6}|5000186\\d{6}|505626\\d{7}|506020\\d{7}|5410076\\d{6}|8710447\\d{6}|8710908\\d{6}|8711327\\d{6}|8712100\\d{6}|8712561\\d{6}|8712566\\d{6}|8714100\\d{6}|8718114\\d{6}|8718692\\d{6}|8720181\\d{6})|(?:0{1,2})?(?:011111\\d{6}|022400\\d{6}|048001\\d{6}|068400\\d{6}|076840\\d{6}|077567\\d{6}|079400\\d{6}|186852\\d{6}|305210\\d{6}|655439\\d{6}|666151\\d{6}|732913\\d{6}|764302\\d{6}|767332\\d{6}|810025\\d{6}|815305\\d{6}|850004\\d{6}|850551\\d{6}|851396\\d{6}|851565\\d{6}|851801\\d{6}|856235\\d{6}|857183\\d{6}|858158\\d{6}|858511\\d{6}|859420\\d{6}|877231\\d{6}))$",
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8712100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Nederland B.V.)",
+      "typical_usage_products": "Primary European corporate prefix across Foods, Ice Cream, and Personal Care",
+      "regex_pattern": "^[0-8]?8712100\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Nederland B.V.)",
+      "typical_usage_products": "Primary European corporate prefix across Home Care & Personal Care",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Nederland B.V.)",
+      "typical_usage_products": "Primary European corporate prefix across Personal Care & Beauty",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8711327",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Europe B.V.)",
+      "typical_usage_products": "Pan-European distribution prefix across Ice Cream, Foods, and Care",
+      "regex_pattern": "^[0-8]?8711327\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8712561",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Europe B.V.)",
+      "typical_usage_products": "European Personal Care & Hair Care products",
+      "regex_pattern": "^[0-8]?8712561\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8718114",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Europe B.V.)",
+      "typical_usage_products": "European Foods & Condiments (Knorr, Hellmann's, Calvé)",
+      "regex_pattern": "^[0-8]?8718114\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8720181",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Europe B.V.)",
+      "typical_usage_products": "Newer European corporate prefix block across divisions",
+      "regex_pattern": "^[0-8]?8720181\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "8710447",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Unilever Nederland B.V.)",
+      "typical_usage_products": "Beverages (Lipton Ice Tea), Foods, and Food Solutions",
+      "regex_pattern": "^[0-8]?8710447\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "5000184",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Unilever UK)",
+      "typical_usage_products": "Primary UK corporate prefix across Foods & Condiments",
+      "regex_pattern": "^[0-8]?5000184\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "5000118",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Unilever UK)",
+      "typical_usage_products": "UK Personal Care & Home Care",
+      "regex_pattern": "^[0-8]?5000118\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "5000186",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Unilever UK)",
+      "typical_usage_products": "UK Ice Cream & Foods",
+      "regex_pattern": "^[0-8]?5000186\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "3011360",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Unilever France)",
+      "typical_usage_products": "French Foods & Condiments (Amora, Maille, Knorr)",
+      "regex_pattern": "^[0-8]?3011360\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "3011362",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Unilever France)",
+      "typical_usage_products": "French Food Solutions & Foods",
+      "regex_pattern": "^[0-8]?3011362\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "4000400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Unilever Deutschland)",
+      "typical_usage_products": "German Foods & Condiments (Knorr, Pfanni, Mondamin)",
+      "regex_pattern": "^[0-8]?4000400\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "4007801",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Unilever Deutschland)",
+      "typical_usage_products": "German Food Solutions & Culinary",
+      "regex_pattern": "^[0-8]?4007801\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "5410076",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (Unilever Belgium)",
+      "typical_usage_products": "Local Belgian/Benelux distribution",
+      "regex_pattern": "^[0-8]?5410076\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "011111",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Unilever US)",
+      "typical_usage_products": "Primary US Personal Care & Beauty UPC prefix (0011111 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?011111\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "048001",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Unilever US)",
+      "typical_usage_products": "Primary US Foods & Condiments UPC prefix (0048001 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?048001\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "079400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Unilever US)",
+      "typical_usage_products": "US Deodorants & Hair Care (0079400 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?079400\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "305210",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Unilever US)",
+      "typical_usage_products": "US Skin Care & Vaseline/Pond's (0305210 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?305210\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Unilever (Corporate)",
+      "gs1_prefix": "068400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada (Unilever Canada)",
+      "typical_usage_products": "Canadian corporate prefix across Foods & Personal Care",
+      "regex_pattern": "^(?:0{1,2})?068400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Knorr",
+      "gs1_prefix": "8712100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Soups, bouillons, sauces, meal kits across Europe",
+      "regex_pattern": "^[0-8]?8712100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Knorr",
+      "gs1_prefix": "8718114",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Dressings, sauces, and culinary aids",
+      "regex_pattern": "^[0-8]?8718114\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Knorr",
+      "gs1_prefix": "4000400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany",
+      "typical_usage_products": "German Knorr bouillons, Fix packets, and soups",
+      "regex_pattern": "^[0-8]?4000400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Knorr",
+      "gs1_prefix": "048001",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Knorr pasta/rice sides and bouillon",
+      "regex_pattern": "^(?:0{1,2})?048001\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Hellmann's / Best Foods",
+      "gs1_prefix": "8712566",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European mayonnaise, ketchup, and sauces",
+      "regex_pattern": "^[0-8]?8712566\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Hellmann's / Best Foods",
+      "gs1_prefix": "5000184",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom",
+      "typical_usage_products": "UK Hellmann's mayonnaise and dressings",
+      "regex_pattern": "^[0-8]?5000184\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Hellmann's / Best Foods",
+      "gs1_prefix": "048001",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Hellmann's (East) & Best Foods (West) mayonnaise",
+      "regex_pattern": "^(?:0{1,2})?048001\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Calvé",
+      "gs1_prefix": "8712566",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Belgium",
+      "typical_usage_products": "Peanut butter, mayonnaise, and sauces in Benelux/Italy",
+      "regex_pattern": "^[0-8]?8712566\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Amora & Maille",
+      "gs1_prefix": "3011360",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France",
+      "typical_usage_products": "French mustards, vinegars, cornichons, and dressings",
+      "regex_pattern": "^[0-8]?3011360\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Marmite & Bovril",
+      "gs1_prefix": "5000184",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom",
+      "typical_usage_products": "UK yeast and beef extract spreads",
+      "regex_pattern": "^[0-8]?5000184\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Magnum & Heartbrand (Ola / Wall's / Algida)",
+      "gs1_prefix": "8711327",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Magnum, Cornetto, Solero, Viennetta, Ola/Algida/Langnese ice creams",
+      "regex_pattern": "^[0-8]?8711327\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Magnum & Heartbrand (Ola / Wall's / Algida)",
+      "gs1_prefix": "8712100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Hertog, Carte D'Or, and multipack ice creams",
+      "regex_pattern": "^[0-8]?8712100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Magnum & Heartbrand (Ola / Wall's / Algida)",
+      "gs1_prefix": "077567",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Magnum, Popsicle, Klondike, and Good Humor",
+      "regex_pattern": "^(?:0{1,2})?077567\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lipton (Ice Tea / Bottled)",
+      "gs1_prefix": "8710447",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Belgium",
+      "typical_usage_products": "Ready-to-drink Lipton Ice Tea bottles and cans in Europe",
+      "regex_pattern": "^[0-8]?8710447\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Dove",
+      "gs1_prefix": "8712561",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Dove body wash, shampoo, lotion, and soap",
+      "regex_pattern": "^[0-8]?8712561\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Dove",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Dove deodorants and skin cleansing",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Dove",
+      "gs1_prefix": "011111",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Dove beauty bars, body wash, and hair care",
+      "regex_pattern": "^(?:0{1,2})?011111\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Axe / Lynx",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Axe/Lynx body sprays, shower gels, and deodorants",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Axe / Lynx",
+      "gs1_prefix": "079400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Axe body sprays, deodorants, and hair styling",
+      "regex_pattern": "^(?:0{1,2})?079400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Rexona / Degree / Sure",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Rexona / Sure antiperspirants and deodorants",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Rexona / Degree / Sure",
+      "gs1_prefix": "079400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Degree antiperspirants and deodorants",
+      "regex_pattern": "^(?:0{1,2})?079400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Vaseline",
+      "gs1_prefix": "8712561",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Vaseline lotions and lip therapy",
+      "regex_pattern": "^[0-8]?8712561\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Vaseline",
+      "gs1_prefix": "305210",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US Vaseline petroleum jelly and Intensive Care lotions",
+      "regex_pattern": "^(?:0{1,2})?305210\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "TRESemmé & Sunsilk",
+      "gs1_prefix": "8712561",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European TRESemmé and Sunsilk shampoos & conditioners",
+      "regex_pattern": "^[0-8]?8712561\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "TRESemmé & Sunsilk",
+      "gs1_prefix": "022400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States",
+      "typical_usage_products": "US TRESemmé hair care (legacy Alberto-Culver prefix)",
+      "regex_pattern": "^(?:0{1,2})?022400\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lifebuoy & LUX",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Global",
+      "typical_usage_products": "Global handwash, bar soaps, and body washes",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Signal / Pepsodent / Close-Up",
+      "gs1_prefix": "8710908",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Toothpaste and oral care products",
+      "regex_pattern": "^[0-8]?8710908\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Omo / Persil (UK/IE/FR) / Skip",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Laundry detergents, capsules, and powders",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Cif / Jif",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Cream cleansers and surface cleaning sprays",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Domestos",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Toilet cleaners and bleach products",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Comfort / Snuggle / Robijn",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Fabric conditioners and scent boosters",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sunlight / Sun",
+      "gs1_prefix": "8714100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "Dishwashing liquids and dishwasher tablets",
+      "regex_pattern": "^[0-8]?8714100\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ben & Jerry's",
+      "gs1_prefix": "076840",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ben & Jerry's Homemade)",
+      "typical_usage_products": "US ice cream pints and novelties (0076840 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?076840\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ben & Jerry's",
+      "gs1_prefix": "8711327",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe",
+      "typical_usage_products": "European Ben & Jerry's pints and tubs",
+      "regex_pattern": "^[0-8]?8711327\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Talenti",
+      "gs1_prefix": "186852",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Talenti Gelato)",
+      "typical_usage_products": "US gelato and sorbetto jars (0186852 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?186852\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Sir Kensington's",
+      "gs1_prefix": "850551",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Sir Kensington's)",
+      "typical_usage_products": "Gourmet mayonnaise, ketchup, and mustard (0850551 in EAN-13)",
+      "regex_pattern": "^(?:0{1,2})?850551\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Liquid I.V.",
+      "gs1_prefix": "850004",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Liquid I.V.)",
+      "typical_usage_products": "Hydration multiplier electrolyte drink mixes",
+      "regex_pattern": "^(?:0{1,2})?850004\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Liquid I.V.",
+      "gs1_prefix": "810025",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Liquid I.V.)",
+      "typical_usage_products": "Additional hydration product lines",
+      "regex_pattern": "^(?:0{1,2})?810025\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Seventh Generation",
+      "gs1_prefix": "732913",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Seventh Generation)",
+      "typical_usage_products": "Plant-based household cleaners, laundry, and paper goods",
+      "regex_pattern": "^(?:0{1,2})?732913\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "SheaMoisture & Nubian Heritage",
+      "gs1_prefix": "764302",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Sundial Brands)",
+      "typical_usage_products": "Natural hair care, skin care, and bath products",
+      "regex_pattern": "^(?:0{1,2})?764302\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Dermalogica",
+      "gs1_prefix": "666151",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Dermalogica)",
+      "typical_usage_products": "Professional-grade skin care cleansers, exfoliants, and moisturizers",
+      "regex_pattern": "^(?:0{1,2})?666151\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Paula's Choice",
+      "gs1_prefix": "655439",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Paula's Choice)",
+      "typical_usage_products": "BHA exfoliants, serums, and clinical skin care",
+      "regex_pattern": "^(?:0{1,2})?655439\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Murad",
+      "gs1_prefix": "767332",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Murad LLC)",
+      "typical_usage_products": "Clinical dermatological skin care products",
+      "regex_pattern": "^(?:0{1,2})?767332\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "REN Clean Skincare",
+      "gs1_prefix": "505626",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (REN Ltd)",
+      "typical_usage_products": "Clean beauty and sensitive skin care products",
+      "regex_pattern": "^[0-8]?505626\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Hourglass Cosmetics",
+      "gs1_prefix": "877231",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Hourglass)",
+      "typical_usage_products": "Luxury cruelty-free color cosmetics and primers",
+      "regex_pattern": "^(?:0{1,2})?877231\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Living Proof",
+      "gs1_prefix": "815305",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Living Proof Inc.)",
+      "typical_usage_products": "Science-backed hair care shampoos, conditioners, and styling",
+      "regex_pattern": "^(?:0{1,2})?815305\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "K18 Hair",
+      "gs1_prefix": "858511",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (K18)",
+      "typical_usage_products": "Molecular repair hair masks and treatments",
+      "regex_pattern": "^(?:0{1,2})?858511\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Schmidt's Naturals",
+      "gs1_prefix": "851565",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Schmidt's)",
+      "typical_usage_products": "Natural deodorants and bar soaps",
+      "regex_pattern": "^(?:0{1,2})?851565\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Dollar Shave Club",
+      "gs1_prefix": "851396",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Dollar Shave Club)",
+      "typical_usage_products": "Razors, blades, and men's grooming products",
+      "regex_pattern": "^(?:0{1,2})?851396\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "OLLY",
+      "gs1_prefix": "858158",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (OLLY PBC)",
+      "typical_usage_products": "Gummy vitamins and wellness supplements",
+      "regex_pattern": "^(?:0{1,2})?858158\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "SmartyPants Vitamins",
+      "gs1_prefix": "856235",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (SmartyPants)",
+      "typical_usage_products": "Multivitamin gummies and supplements",
+      "regex_pattern": "^(?:0{1,2})?856235\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Onnit",
+      "gs1_prefix": "859420",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Onnit Labs)",
+      "typical_usage_products": "Nootropics, supplements, and fitness nutrition",
+      "regex_pattern": "^(?:0{1,2})?859420\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Nutrafol",
+      "gs1_prefix": "851801",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nutraceutical Wellness)",
+      "typical_usage_products": "Hair growth nutraceutical supplements",
+      "regex_pattern": "^(?:0{1,2})?851801\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Graze",
+      "gs1_prefix": "506020",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Graze)",
+      "typical_usage_products": "Healthy snack punnets, flapjacks, and nut mixes",
+      "regex_pattern": "^[0-8]?506020\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Yasso",
+      "gs1_prefix": "857183",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Yasso)",
+      "typical_usage_products": "Frozen Greek yogurt bars and novelties",
+      "regex_pattern": "^(?:0{1,2})?857183\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "De Vegetarische Slager (The Vegetarian Butcher)",
+      "gs1_prefix": "8718692",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (The Vegetarian Butcher)",
+      "typical_usage_products": "Plant-based meat alternatives in Europe",
+      "regex_pattern": "^[0-8]?8718692\\d{6}$"
+    }
+  ]
+}

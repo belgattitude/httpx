@@ -1,0 +1,288 @@
+{
+  "metadata": {
+    "conglomerate": "Kellanova & General Mills",
+    "total_entries": 30,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:5053827\\d{6}|5050083\\d{6}|5053990\\d{6}|3159470\\d{6}|3415581\\d{6}|5010084\\d{6}|8410076\\d{6})|(?:0{1,2})?(?:038000\\d{6}|024100\\d{6}|028989\\d{6}|8577770\\d{5}|016000\\d{6}|018000\\d{6}|046000\\d{6}|074570\\d{6}|013562\\d{6}|8402431\\d{5}|8596100\\d{5}|070470\\d{6}))$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate (Kellanova)",
+      "brand_entity": "Kellanova / Kellogg Europe",
+      "gs1_prefix": "5053827",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Kellanova)",
+      "typical_usage_products": "Primary European Kellanova cereals and snacks (Pringles, Special K, Frosties)",
+      "regex_pattern": "^[0-8]?5053827\\d{6}$"
+    },
+    {
+      "category": "Core Corporate (Kellanova)",
+      "brand_entity": "Kellanova / Kellogg Europe",
+      "gs1_prefix": "5050083",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Kellanova)",
+      "typical_usage_products": "European breakfast cereals, Coco Pops, Rice Krispies, and snack bars",
+      "regex_pattern": "^[0-8]?5050083\\d{6}$"
+    },
+    {
+      "category": "Core Corporate (Kellanova)",
+      "brand_entity": "Kellanova North America",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "Primary US Kellanova snacks and frozen foods (Pringles, Cheez-It, Eggo, Pop-Tarts)",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Pringles",
+      "gs1_prefix": "5053990",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Belgium (Kellanova)",
+      "typical_usage_products": "European Pringles cans produced in Mechelen (Belgium) and Kutno",
+      "regex_pattern": "^[0-8]?5053990\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Pringles",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kellanova)",
+      "typical_usage_products": "US Pringles Original, Sour Cream & Onion, and multipack stacks",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Cheez-It",
+      "gs1_prefix": "024100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Sunshine Biscuits / Kellanova)",
+      "typical_usage_products": "US Cheez-It baked snack crackers, Grooves, and Snap'd",
+      "regex_pattern": "^(?:0{1,2})?024100\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Cheez-It",
+      "gs1_prefix": "5053827",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Kellanova)",
+      "typical_usage_products": "European Cheez-It baked cheese snacks",
+      "regex_pattern": "^[0-8]?5053827\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Pop-Tarts & Rice Krispies Treats",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kellanova)",
+      "typical_usage_products": "US Pop-Tarts toaster pastries and Rice Krispies Treats squares",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Eggo",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kellanova)",
+      "typical_usage_products": "US Eggo frozen waffles, pancakes, and French toast sticks",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Kellogg's International Cereals (Special K, Coco Pops, Corn Flakes)",
+      "gs1_prefix": "5053827",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Kellanova)",
+      "typical_usage_products": "International Kellogg's branded cereals outside North America",
+      "regex_pattern": "^[0-8]?5053827\\d{6}$"
+    },
+    {
+      "category": "Core Brand (Kellanova)",
+      "brand_entity": "Kellogg's International Cereals",
+      "gs1_prefix": "3159470",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Benelux (Kellogg's Produits Alimentaires)",
+      "typical_usage_products": "French & Belgian Trésor, Extra, Miel Pops, and Special K boxes",
+      "regex_pattern": "^[0-8]?3159470\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (Kellanova)",
+      "brand_entity": "MorningStar Farms",
+      "gs1_prefix": "028989",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kellanova)",
+      "typical_usage_products": "Plant-based veggie burgers, Chik'n nuggets, and breakfast sausages",
+      "regex_pattern": "^(?:0{1,2})?028989\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (Kellanova)",
+      "brand_entity": "RXBAR",
+      "gs1_prefix": "8577770",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Insurgent Brands / Kellanova)",
+      "typical_usage_products": "RXBAR whole-food protein bars and nut butter packs",
+      "regex_pattern": "^(?:0{1,2})?8577770\\d{5}$"
+    },
+    {
+      "category": "Core Corporate (WK Kellogg Co)",
+      "brand_entity": "WK Kellogg Co (North America Cereals)",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "North American Frosted Flakes, Froot Loops, Special K, and Raisin Bran",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate (General Mills)",
+      "brand_entity": "General Mills, Inc. (North America)",
+      "gs1_prefix": "016000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "Primary US General Mills cereals, baking mixes, and snacks",
+      "regex_pattern": "^(?:0{1,2})?016000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate (General Mills)",
+      "brand_entity": "General Mills Europe / France",
+      "gs1_prefix": "3415581",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (General Mills France)",
+      "typical_usage_products": "European Häagen-Dazs, Old El Paso, and Nature Valley",
+      "regex_pattern": "^[0-8]?3415581\\d{6}$"
+    },
+    {
+      "category": "Core Brand (General Mills)",
+      "brand_entity": "Cheerios / Lucky Charms / Cinnamon Toast Crunch",
+      "gs1_prefix": "016000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Big G breakfast cereals and family-size boxes",
+      "regex_pattern": "^(?:0{1,2})?016000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (General Mills)",
+      "brand_entity": "Betty Crocker & Pillsbury",
+      "gs1_prefix": "016000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Betty Crocker cake/brownie mixes, frostings, and Pillsbury dough",
+      "regex_pattern": "^(?:0{1,2})?016000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (General Mills)",
+      "brand_entity": "Pillsbury",
+      "gs1_prefix": "018000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Pillsbury refrigerated biscuits, cinnamon rolls, and pie crusts",
+      "regex_pattern": "^(?:0{1,2})?018000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (General Mills)",
+      "brand_entity": "Nature Valley & Fiber One",
+      "gs1_prefix": "016000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Nature Valley crunchy/sweet & salty granola bars and Fiber One",
+      "regex_pattern": "^(?:0{1,2})?016000\\d{6}$"
+    },
+    {
+      "category": "Core Brand (General Mills)",
+      "brand_entity": "Nature Valley",
+      "gs1_prefix": "5010084",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (General Mills UK)",
+      "typical_usage_products": "European Nature Valley Crunchy and Protein cereal bars",
+      "regex_pattern": "^[0-8]?5010084\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Old El Paso",
+      "gs1_prefix": "8410076",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain / Europe (General Mills Ibérica)",
+      "typical_usage_products": "European Old El Paso tortilla wraps, taco kits, salsas, and seasoning mixes",
+      "regex_pattern": "^[0-8]?8410076\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Old El Paso",
+      "gs1_prefix": "046000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Old El Paso taco shells, tortillas, and enchilada sauces",
+      "regex_pattern": "^(?:0{1,2})?046000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Häagen-Dazs (US/Canada)",
+      "gs1_prefix": "074570",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills / Froneri)",
+      "typical_usage_products": "North American Häagen-Dazs ice cream pints and bars",
+      "regex_pattern": "^(?:0{1,2})?074570\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Häagen-Dazs (Europe)",
+      "gs1_prefix": "3415581",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (General Mills / Froneri)",
+      "typical_usage_products": "European Häagen-Dazs pints and multipack bars",
+      "regex_pattern": "^[0-8]?3415581\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Annie's Homegrown",
+      "gs1_prefix": "013562",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "Organic mac & cheese, bunny fruit snacks, and crackers",
+      "regex_pattern": "^(?:0{1,2})?013562\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Blue Buffalo",
+      "gs1_prefix": "8402431",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Blue Buffalo / General Mills)",
+      "typical_usage_products": "Blue Buffalo Life Protection, Wilderness, and Tastefuls pet foods",
+      "regex_pattern": "^(?:0{1,2})?8402431\\d{5}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Blue Buffalo",
+      "gs1_prefix": "8596100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Blue Buffalo / General Mills)",
+      "typical_usage_products": "Blue Buffalo dog treats, dental chews, and wet cans",
+      "regex_pattern": "^(?:0{1,2})?8596100\\d{5}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Yoplait (North America)",
+      "gs1_prefix": "070470",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Mills)",
+      "typical_usage_products": "US Yoplait Original, Go-GURT, and Oui French-style yogurt",
+      "regex_pattern": "^(?:0{1,2})?070470\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand (General Mills)",
+      "brand_entity": "Green Giant (Europe)",
+      "gs1_prefix": "3415581",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (General Mills)",
+      "typical_usage_products": "European Géant Vert / Green Giant canned sweetcorn and vegetables",
+      "regex_pattern": "^[0-8]?3415581\\d{6}$"
+    }
+  ]
+}

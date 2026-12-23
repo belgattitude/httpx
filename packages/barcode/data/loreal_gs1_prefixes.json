@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "conglomerate": "L'Oréal",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:360052|360053|360054|360597|333787|360600|347463)\\d{7}|[0-8]?3012340\\d{6}|(?:0{1,2})?(?:071249|041554)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "L'Oréal S.A.",
+      "gs1_prefix": "360052",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (GS1 France)",
+      "typical_usage_products": "L'Oréal Paris skincare, haircare, hair color, and men's grooming across Europe",
+      "regex_pattern": "^[0-8]?360052\\d{7}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "L'Oréal S.A.",
+      "gs1_prefix": "360053",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (GS1 France)",
+      "typical_usage_products": "L'Oréal Paris makeup, foundations, lipsticks, and mascaras",
+      "regex_pattern": "^[0-8]?360053\\d{7}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "L'Oréal S.A.",
+      "gs1_prefix": "3012340",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (GS1 France)",
+      "typical_usage_products": "French & Benelux personal care, haircare, and salon lines",
+      "regex_pattern": "^[0-8]?3012340\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "L'Oréal USA",
+      "gs1_prefix": "071249",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US L'Oréal Paris cosmetics, hair color, and skincare",
+      "regex_pattern": "^(?:0{1,2})?071249\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Garnier",
+      "gs1_prefix": "360054",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (L'Oréal Consumer Products)",
+      "typical_usage_products": "Garnier Fructis, Ambre Solaire, and micellar cleansing water in Europe",
+      "regex_pattern": "^[0-8]?360054\\d{7}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Maybelline New York",
+      "gs1_prefix": "041554",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (L'Oréal USA)",
+      "typical_usage_products": "Maybelline mascaras, lip color, and face makeup",
+      "regex_pattern": "^(?:0{1,2})?041554\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "La Roche-Posay & Vichy",
+      "gs1_prefix": "333787",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (L'Oréal Dermatological Beauty)",
+      "typical_usage_products": "Dermatological skincare, sunscreens, and pharmacy/parapharmacy lines",
+      "regex_pattern": "^[0-8]?333787\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "CeraVe",
+      "gs1_prefix": "333787",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / International (L'Oréal)",
+      "typical_usage_products": "International CeraVe cleansers and moisturizers",
+      "regex_pattern": "^[0-8]?333787\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "CeraVe",
+      "gs1_prefix": "360600",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (L'Oréal)",
+      "typical_usage_products": "European CeraVe skincare SKUs",
+      "regex_pattern": "^[0-8]?360600\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Lancôme & Yves Saint Laurent Beauté",
+      "gs1_prefix": "360597",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (L'Oréal Luxe)",
+      "typical_usage_products": "Luxury fragrances, prestige skincare, and designer makeup",
+      "regex_pattern": "^[0-8]?360597\\d{7}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Kérastase & Redken",
+      "gs1_prefix": "347463",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (L'Oréal Professional Products)",
+      "typical_usage_products": "Salon haircare treatments, shampoos, and styling products",
+      "regex_pattern": "^[0-8]?347463\\d{7}$"
+    }
+  ]
+}

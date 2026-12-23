@@ -1,0 +1,368 @@
+{
+  "metadata": {
+    "conglomerate": "Mars, Incorporated",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:3068320|3182550|4008429|4009900|4011100|5000159|5053990|5060088|5060168|5410673|5900951|8710255)\\d{6}|(?:0{1,2})?(?:022000|023100|030111|038000|040000|054800|602652)\\d{6}|(?:0{5,6})?(?:5000159)\\d{1})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Wrigley Confectionery Europe",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars UK / Europe)",
+      "typical_usage_products": "Primary European corporate prefix for Mars, Snickers, Twix, Bounty, and M&M's",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Nederland / Continental Europe",
+      "gs1_prefix": "4011100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars GmbH)",
+      "typical_usage_products": "German & Continental European confectionery bars and multipacks",
+      "regex_pattern": "^[0-8]?4011100\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Chocolat France / Benelux",
+      "gs1_prefix": "3068320",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Benelux (Mars France)",
+      "typical_usage_products": "French & Benelux retail confectionery and ice cream bars",
+      "regex_pattern": "^[0-8]?3068320\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Wrigley US",
+      "gs1_prefix": "040000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US - Mars Inc.)",
+      "typical_usage_products": "Primary US corporate prefix for M&M's, Snickers, Twix, and Milky Way",
+      "regex_pattern": "^(?:0{1,2})?040000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Petcare Europe",
+      "gs1_prefix": "5900951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland / Europe (Mars Polska / Europe)",
+      "typical_usage_products": "European pet food production & distribution across Whiskas, Pedigree, and Sheba",
+      "regex_pattern": "^[0-8]?5900951\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mars Petcare US",
+      "gs1_prefix": "023100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US - Mars Petcare)",
+      "typical_usage_products": "US Pedigree, Cesar, and Nutro pet food lines",
+      "regex_pattern": "^(?:0{1,2})?023100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "M&M's",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars)",
+      "typical_usage_products": "European M&M's Peanut, Choco, and Crispy pouches",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "M&M's",
+      "gs1_prefix": "4011100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars GmbH)",
+      "typical_usage_products": "Continental European M&M's sharing bags and party packs",
+      "regex_pattern": "^[0-8]?4011100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "M&M's",
+      "gs1_prefix": "040000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Wrigley US)",
+      "typical_usage_products": "US M&M's Milk Chocolate, Peanut, Peanut Butter, and Caramel bags",
+      "regex_pattern": "^(?:0{1,2})?040000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Snickers, Mars & Twix",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars)",
+      "typical_usage_products": "Single bars, multipacks, Celebrations tubs, and ice cream bars in Europe",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Snickers, Mars & Twix",
+      "gs1_prefix": "4011100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars GmbH)",
+      "typical_usage_products": "German & Benelux Snickers, Twix, Mars, Milky Way, and Balisto multipacks",
+      "regex_pattern": "^[0-8]?4011100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Snickers, Mars & Twix",
+      "gs1_prefix": "5000159",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars)",
+      "typical_usage_products": "Single-bar impulse wrappers (e.g., 50001594... short codes where applicable)",
+      "regex_pattern": "^(?:0{5,6})?5000159\\d{1}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Snickers, Mars & Twix",
+      "gs1_prefix": "040000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Wrigley US)",
+      "typical_usage_products": "US Snickers, Twix, 3 Musketeers, and Milky Way bars",
+      "regex_pattern": "^(?:0{1,2})?040000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Bounty & Maltesers",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars)",
+      "typical_usage_products": "Bounty coconut bars and Maltesers boxes/pouches across Europe",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Galaxy / Dove Chocolate",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars)",
+      "typical_usage_products": "UK & European Galaxy chocolate bars and Minstrels",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Galaxy / Dove Chocolate",
+      "gs1_prefix": "040000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Wrigley US)",
+      "typical_usage_products": "US Dove Promises silky smooth chocolate bags",
+      "regex_pattern": "^(?:0{1,2})?040000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pedigree",
+      "gs1_prefix": "5900951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland / Europe (Mars Petcare)",
+      "typical_usage_products": "European Pedigree dry dog food, cans, and Dentastix treats",
+      "regex_pattern": "^[0-8]?5900951\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pedigree",
+      "gs1_prefix": "4008429",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars Petcare)",
+      "typical_usage_products": "German & Western European Pedigree dog food and snacks",
+      "regex_pattern": "^[0-8]?4008429\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pedigree",
+      "gs1_prefix": "023100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Petcare US)",
+      "typical_usage_products": "US Pedigree Adult Complete Nutrition and wet dog food cans",
+      "regex_pattern": "^(?:0{1,2})?023100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Whiskas",
+      "gs1_prefix": "5900951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland / Europe (Mars Petcare)",
+      "typical_usage_products": "European Whiskas cat food pouches, dry kibble, and Temptations/Dreamies",
+      "regex_pattern": "^[0-8]?5900951\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Whiskas",
+      "gs1_prefix": "4008429",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars Petcare)",
+      "typical_usage_products": "German & Western European Whiskas cat food ranges",
+      "regex_pattern": "^[0-8]?4008429\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Whiskas & Temptations",
+      "gs1_prefix": "023100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Petcare US)",
+      "typical_usage_products": "US Temptations cat treats and Whiskas products",
+      "regex_pattern": "^(?:0{1,2})?023100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sheba & Cesar",
+      "gs1_prefix": "4008429",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Mars Petcare)",
+      "typical_usage_products": "European Sheba cat trays/pouches and Cesar dog trays",
+      "regex_pattern": "^[0-8]?4008429\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sheba & Cesar",
+      "gs1_prefix": "5900951",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland / Europe (Mars Petcare)",
+      "typical_usage_products": "Multi-market European Sheba & Cesar multipacks",
+      "regex_pattern": "^[0-8]?5900951\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Wrigley's (Extra, Orbit, Airwaves, Freedent, Skittles, Starburst)",
+      "gs1_prefix": "4009900",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Wrigley GmbH / Mars)",
+      "typical_usage_products": "European Extra, Orbit, Airwaves, and Freedent chewing gum packs",
+      "regex_pattern": "^[0-8]?4009900\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Wrigley's (Skittles & Starburst)",
+      "gs1_prefix": "5000159",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Mars Wrigley)",
+      "typical_usage_products": "European Skittles fruit pouches and Starburst chews",
+      "regex_pattern": "^[0-8]?5000159\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Wrigley's (Extra, Orbit, Juicy Fruit, Doublemint)",
+      "gs1_prefix": "022000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Wm. Wrigley Jr. Company)",
+      "typical_usage_products": "US Wrigley chewing gums, Altoids, and Life Savers",
+      "regex_pattern": "^(?:0{1,2})?022000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Wrigley's (Skittles & Starburst US)",
+      "gs1_prefix": "040000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Wrigley US)",
+      "typical_usage_products": "US Skittles and Starburst bags",
+      "regex_pattern": "^(?:0{1,2})?040000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Royal Canin",
+      "gs1_prefix": "3182550",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Royal Canin SAS / Mars)",
+      "typical_usage_products": "Breed-specific and veterinary dry/wet cat and dog nutrition globally",
+      "regex_pattern": "^[0-8]?3182550\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Royal Canin",
+      "gs1_prefix": "030111",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Royal Canin USA)",
+      "typical_usage_products": "North American Royal Canin dry and canned pet formulas",
+      "regex_pattern": "^(?:0{1,2})?030111\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ben's Original (formerly Uncle Ben's)",
+      "gs1_prefix": "5410673",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (Mars Food Europe - Olen)",
+      "typical_usage_products": "Belgian-produced Ben's Original boil-in-bag rice, microwave pouches, and sauces",
+      "regex_pattern": "^[0-8]?5410673\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ben's Original (formerly Uncle Ben's)",
+      "gs1_prefix": "054800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mars Food US)",
+      "typical_usage_products": "US Ben's Original Ready Rice pouches and long-grain rice",
+      "regex_pattern": "^(?:0{1,2})?054800\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Dolmio & Suzi Wan",
+      "gs1_prefix": "5410673",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (Mars Food Europe)",
+      "typical_usage_products": "European Dolmio pasta sauces and Suzi Wan Asian cooking sauces/noodles",
+      "regex_pattern": "^[0-8]?5410673\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "KIND Snacks",
+      "gs1_prefix": "602652",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (KIND LLC / Mars)",
+      "typical_usage_products": "KIND nut bars, healthy grains bars, and breakfast bars",
+      "regex_pattern": "^(?:0{1,2})?602652\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "KIND Snacks",
+      "gs1_prefix": "5060168",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (KIND Snacks UK)",
+      "typical_usage_products": "European KIND nut bars sold in UK & Benelux",
+      "regex_pattern": "^[0-8]?5060168\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Eukanuba & Iams",
+      "gs1_prefix": "8710255",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe (Spectrum/Mars Petcare EU)",
+      "typical_usage_products": "European Eukanuba and Iams dry dog and cat food",
+      "regex_pattern": "^[0-8]?8710255\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Hotel Chocolat",
+      "gs1_prefix": "5060088",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Hotel Chocolat / Mars)",
+      "typical_usage_products": "UK luxury chocolate boxes, Velvetiser hot chocolate, and gifts",
+      "regex_pattern": "^[0-8]?5060088\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Pringles (Kellanova)",
+      "gs1_prefix": "5053990",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Kellanova / Mars)",
+      "typical_usage_products": "European Pringles potato crisps cans (acquired via Kellanova)",
+      "regex_pattern": "^[0-8]?5053990\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Pringles (Kellanova)",
+      "gs1_prefix": "038000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kellanova / Mars)",
+      "typical_usage_products": "US Pringles cans, Pop-Tarts, and Cheez-It snacks",
+      "regex_pattern": "^(?:0{1,2})?038000\\d{6}$"
+    }
+  ]
+}
