@@ -1,5 +1,13 @@
 # @httpx/json-api
 
+## 0.9.3
+
+### Patch Changes
+
+- [#3080](https://github.com/belgattitude/httpx/pull/3080) [`f2bd687`](https://github.com/belgattitude/httpx/commit/f2bd687a802b2fe01171b32e5b43f4aca13741c7) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix `title` being `undefined` in the errors created by `JsonApiErrorFactory` from any other error than an `HttpException`, i.e. `new Error("...")`.
+  
+  With a status below 500, the title is the message of the error. Otherwise it's `Server error`: the message of an unexpected error can contain internal details, i.e. the address of a database. The message of an `HttpException` is always used, as before.
+
 ## 0.9.2
 
 ### Patch Changes
