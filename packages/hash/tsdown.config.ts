@@ -8,6 +8,10 @@ export default defineConfig((_options) => {
     dts: { tsconfig: "./tsconfig.build.json" },
     entry: [
       "src/index.ts",
+      "src/rapidhash-purejs/index.ts",
+      "src/rapidhash/index.ts",
+      "src/rapidhash/index.bun.ts",
+      "src/rapidhash/index.workerd.ts",
       "src/xxhash-purejs/index.ts",
       "src/xxhash-wasm/index.ts",
       "src/xxhash/index.ts",
@@ -18,6 +22,10 @@ export default defineConfig((_options) => {
     // @httpx/hash/xxhash: resolved by the platform, from xxhash-wasm
     deps: { neverBundle: [/\.wasm$/, "@httpx/hash/xxhash"] },
     copy: [
+      {
+        from: "src/rapidhash/rapidhash-v1.wasm",
+        to: "dist/rapidhash",
+      },
       {
         from: "src/xxhash/xxh64.wasm",
         to: "dist/xxhash",

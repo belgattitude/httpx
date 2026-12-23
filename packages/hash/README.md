@@ -12,7 +12,7 @@ $ pnpm add @httpx/hash
 
 ## Features
 
-- 🚀&nbsp; Fast [xxHash64](#documentation), as a bigint, a signed 64-bit integer or a [safe integer](#tosafeintegerinput-options).
+- 🚀&nbsp; Fast [xxHash64](#documentation) and [rapidhash V1](#rapidhash), as a bigint, a signed 64-bit integer or a [safe integer](#tosafeintegerinput-options).
 - ⚡&nbsp; Chooses the [fastest implementation for each platform](#choose-an-implementation): wasm, native (bun) or pure js.
 - 🪶&nbsp; Synchronous and without dependencies.
 - 📐&nbsp; Lightweight (starts at [~1.1kB](#bundle-size))
@@ -182,6 +182,72 @@ Same as `@httpx/hash/xxhash`, but `createXXHash64()` is async. It's kept for com
 + const xxHash64 = createXXHash64();
 ```
 
+### rapidhash
+
+[Rapidhash](https://github.com/Nicoshev/rapidhash) is a more recent hash, based on wyhash. Its author reports that it passes all the SMHasher and SMHasher3 quality tests. Like xxHash, it isn't cryptographic: don't use it for anything related to security.
+
+```typescript
+import { createRapidHashV1 } from "@httpx/hash/rapidhash";
+
+const rapidHash = createRapidHashV1();
+
+rapidHash.toBigint("some input string"); // 64-bit unsigned integer
+rapidHash.toSigned64("some input string"); // 64-bit signed integer
+rapidHash.toSafeInteger("some input string"); // 53-bit number, more collisions
+```
+
+The [options and methods](#api) are the same as `createXXHash64()`, and so are the chances of collision.
+
+#### xxHash64 or rapidhash?
+
+| Use case | Recommended |
+| --- | --- |
+| Your code runs on Bun | `rapidhash`: up to 25% less time than the native xxHash64 |
+| Your code runs on Node, Deno, browsers or Workers | `xxhash`: same speed on short strings, about 1.5 times faster on long ones |
+| You compare hashes with another system | The one it uses |
+
+Rapidhash multiplies 64-bit integers to a 128-bit result. Native code does it with one or two instructions, but WebAssembly and javascript need several multiplications.
+
+#### Crafted collisions with rapidhash
+
+Like xxHash64, rapidhash isn't safe for a cache key with a part typed by a user. Knowing a string and the seed, someone can craft another string with the same hash in a few milliseconds:
+
+```typescript
+rapidHash.toBigint(
+  "user-001-this part is the same--this part is the same--this part is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+rapidHash.toBigint(
+  "7C4Cax74-this part is the same--this part is the same--t_<dW_NeN is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+```
+
+Before each multiplication, rapidhash mixes its internal state into the input with a xor. Change some bytes, then change 8 bytes of the next round by the difference of the state: the multiplication gets the same numbers, and the hash is the same.
+
+Such a pair only works for the seed it was crafted for. But the default seed (`0n`) is public, and rapidhash makes no security promise about a secret seed. If a part of a cache key comes from a user, compare the original string on a match, or use a cryptographic hash such as SHA-256.
+
+#### Implementations
+
+`@httpx/hash/rapidhash` chooses the implementation for your platform, as [`@httpx/hash/xxhash`](#choose-an-implementation) does. `@httpx/hash/rapidhash-purejs` never uses WebAssembly. They all give the same hashes.
+
+| Platform | Condition | Implementation | Size (brotli) |
+| --- | --- | --- | --: |
+| Node, Deno, browsers | `default` | Inlined wasm | ~ 1.9kB |
+| Bun >= 1.3.0 | `bun` | Native `Bun.hash.rapidhash` | ~ 2.0kB |
+| Bun < 1.3.0 | `bun` | Inlined wasm | ~ 2.0kB |
+| Cloudflare Workers | `workerd` | Wasm, from a `.wasm` file | ~ 0.9kB |
+| Where wasm is blocked | `default` | Pure js | ~ 1.9kB |
+
+#### Same hashes as other libraries
+
+- **Version**: V1 only. Rapidhash V2 and V3 give other hashes for the same string.
+- **Seed**: it's `0n` by default, as in `Bun.hash.rapidhash()`. The `rapidhash()` function in C and the `rapidhash-js` package have another default. To get the same hashes:
+
+```typescript
+const rapidHash = createRapidHashV1({
+  defaultSeed: 0xbdd89aa982704029n,
+});
+```
+
 ## Benchmarks
 
 Time per hash with `toBigint()`, lower is better.
@@ -213,9 +279,22 @@ The hash is computed on the utf-8 bytes of the string, whatever the way the js e
 | 1,000 characters, chinese | 345 ns | 395 / 354 ns | 414 / 362 ns | 1,100 / 1,100 ns |
 | 100,000 characters, chinese | 29,600 ns | 34,200 / 30,000 ns | 34,600 / 30,100 ns | 109,600 / 110,000 ns |
 
+#### Rapidhash compared to xxHash64
+
+| String length | Bun native: rapidhash / xxhash | Node, wasm: rapidhash / xxhash | Node, purejs: rapidhash / xxhash | Bun, purejs: rapidhash / xxhash |
+| --- | --: | --: | --: | --: |
+| 16 characters | 19 / 20 ns | 24 / 22 ns | 29 / 32 ns | 43 / 35 ns |
+| 128 characters | 22 / 26 ns | 39 / 35 ns | 95 / 87 ns | 77 / 85 ns |
+| 1,000 characters | 47 / 63 ns | 112 / 80 ns | 353 / 333 ns | 238 / 340 ns |
+| 100,000 characters | 3,200 / 4,300 ns | 8,500 / 5,500 ns | 29,300 / 30,600 ns | 20,100 / 30,500 ns |
+| 16 characters, chinese | 38 / 42 ns | 54 / 53 ns | 85 / 89 ns | 76 / 89 ns |
+| 128 characters, chinese | 71 / 77 ns | 102 / 88 ns | 196 / 197 ns | 153 / 197 ns |
+| 1,000 characters, chinese | 302 / 342 ns | 479 / 393 ns | 1,100 / 1,100 ns | 743 / 1,100 ns |
+| 100,000 characters, chinese | 26,300 / 29,700 ns | 42,600 / 34,400 ns | 109,200 / 108,400 ns | 78,000 / 111,000 ns |
+
 #### Cloudflare Workers
 
-In a local worker:
+xxHash64, in a local worker:
 
 | String length | ascii: xxhash (wasm) / purejs | accented: xxhash (wasm) / purejs | chinese: xxhash (wasm) / purejs |
 | --- | --: | --: | --: |
@@ -238,6 +317,8 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
+| `import { createRapidHashV1 } from '@httpx/hash/rapidhash-purejs'` | ~ 1.1kB |
+| `import { createRapidHashV1 } from '@httpx/hash/rapidhash'` | ~ 1.9kB |
 
 ## Upgrade
 
@@ -287,4 +368,6 @@ If my OSS work brightens your day, let's take it to new heights together! [Spons
 
 ## License
 
-MIT © [Sébastien Vanvelthem](https://github.com/belgattitude) and contributors.
+MIT AND BSD-2-Clause.
+
+MIT © [Sébastien Vanvelthem](https://github.com/belgattitude) and contributors, except the rapidhash implementations. They are based on [rapidhash](https://github.com/Nicoshev/rapidhash), Copyright (C) 2024 Nicolas De Carli, [BSD 2-Clause License](https://github.com/Nicoshev/rapidhash/blob/rapidhash_v1.0/rapidhash.h): see the full notice in [LICENSE](https://github.com/belgattitude/httpx/blob/main/packages/hash/LICENSE).

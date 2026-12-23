@@ -3,7 +3,7 @@
  * imported instead. Selected by the "workerd" export condition.
  */
 import type { XXHash64DefaultOptions } from "../types/xxhash.type";
-import { createXxh64, type Xxh64 } from "./create-xxh64";
+import { createWasmHash, type Hash64 } from "../utils/create-wasm-hash";
 import wasmModule from "./xxh64.wasm";
 import { XXHash64 } from "./xxhash64";
 
@@ -13,9 +13,9 @@ export type {
 } from "../types/xxhash.type";
 export type { XXHash64 } from "./xxhash64";
 
-let xxh64: Xxh64 | undefined;
+let xxh64: Hash64 | undefined;
 
 export const createXXHash64 = (options?: XXHash64DefaultOptions): XXHash64 => {
-  xxh64 ??= createXxh64(wasmModule);
+  xxh64 ??= createWasmHash(wasmModule);
   return new XXHash64(xxh64, options);
 };

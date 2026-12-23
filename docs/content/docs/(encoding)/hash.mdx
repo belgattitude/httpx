@@ -1,6 +1,6 @@
 ---
 title: "@httpx/hash"
-description: xxHash64 on WebAssembly or in pure JavaScript, as a bigint, a signed 64-bit integer or a safe integer.
+description: xxHash64 and rapidhash on WebAssembly or in pure JavaScript, as a bigint, a signed 64-bit integer or a safe integer.
 ---
 
 <PackageLinks name="hash" />
@@ -52,6 +52,49 @@ import { createXXHash64 } from "@httpx/hash/xxhash-purejs";
 const xxHash64 = createXXHash64();
 ```
 
+## Rapidhash
+
+[Rapidhash](https://github.com/Nicoshev/rapidhash) is a more recent hash, based on wyhash. The options and methods are the same as xxHash64, and it isn't cryptographic either:
+
+```typescript
+import { createRapidHashV1 } from "@httpx/hash/rapidhash";
+
+const rapidHash = createRapidHashV1();
+
+rapidHash.toBigint("some input string"); // unsigned 64-bit integer
+```
+
+Which one to choose:
+
+- **On Bun**, `rapidhash` is the fastest: up to 25% less time than xxHash64, both being native.
+- **On Node.js, Deno, browsers and Workers**, prefer `xxhash`. Both have the same speed on short strings, but xxHash64 is about 1.5 times faster on long ones.
+- **To compare hashes with another system**, use the same hash as this system.
+
+The implementation is chosen automatically: native `Bun.hash.rapidhash` on Bun 1.3.0 and later, WebAssembly elsewhere. `@httpx/hash/rapidhash-purejs` never uses WebAssembly. They all give the same hashes.
+
+### Crafted collisions with rapidhash
+
+Like xxHash64, rapidhash isn't safe for a cache key with a part typed by a user. Knowing a string and the seed, someone can craft another string with the same hash in a few milliseconds:
+
+```typescript
+rapidHash.toBigint(
+  "user-001-this part is the same--this part is the same--this part is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+rapidHash.toBigint(
+  "7C4Cax74-this part is the same--this part is the same--t_<dW_NeN is the same--abcdefgh-this-end"
+); // 13918736401210037402n
+```
+
+Before each multiplication, rapidhash mixes its internal state into the input with a xor. Change some bytes, then change 8 bytes of the next round by the difference of the state: the multiplication gets the same numbers, and the hash is the same.
+
+Such a pair only works for the seed it was crafted for. But the default seed (`0n`) is public, and rapidhash makes no security promise about a secret seed. If a part of a cache key comes from a user, compare the original string on a match, or use a cryptographic hash such as SHA-256.
+
+<Callout>
+
+Only V1 is available: V2 and V3 give other hashes for the same string. The default seed is `0n`, as in Bun. To get the hashes of the `rapidhash()` function in C or of the `rapidhash-js` package, set `defaultSeed` to `0xbdd89aa982704029n`.
+
+</Callout>
+
 ## Migrate from @httpx/hash/xxhash-wasm
 
 This export is deprecated. It still works, but it doesn't use the `xxhash-wasm` package anymore: you can uninstall it if nothing else needs it. Change the import and remove the `await`:
@@ -85,6 +128,15 @@ These are ASCII strings. The hash is computed on the UTF-8 bytes, so other chara
 | 1,000 characters, accented | 483 ns | 174 ns | 195 ns |
 | 16 characters, Chinese | 97 ns | 51 ns | 70 ns |
 | 1,000 characters, Chinese | 1,100 ns | 395 ns | 414 ns |
+
+Rapidhash compared to xxHash64, on ASCII strings:
+
+| String length | Bun native: rapidhash / xxHash64 | Node.js, WebAssembly: rapidhash / xxHash64 |
+| --- | --: | --: |
+| 16 characters | 19 / 20 ns | 24 / 22 ns |
+| 128 characters | 22 / 26 ns | 39 / 35 ns |
+| 1,000 characters | 47 / 63 ns | 112 / 80 ns |
+| 100,000 characters | 3,200 / 4,300 ns | 8,500 / 5,500 ns |
 
 In the accented strings, 1 letter in 8 has an accent. See the [README](https://github.com/belgattitude/httpx/blob/main/packages/hash/README.md#benchmarks) for Bun and Cloudflare Workers.
 
@@ -165,3 +217,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | --- | --: |
 | `import { createXXHash64 } from '@httpx/hash/xxhash-purejs'` | ~ 1.1kB |
 | `import { createXXHash64 } from '@httpx/hash/xxhash'` | ~ 1.8kB |
+| `import { createRapidHashV1 } from '@httpx/hash/rapidhash-purejs'` | ~ 1.1kB |
+| `import { createRapidHashV1 } from '@httpx/hash/rapidhash'` | ~ 1.9kB |

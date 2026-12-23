@@ -5,10 +5,14 @@
   "keywords": [
     "hash",
     "md5",
-    "spark"
+    "rapidhash",
+    "spark",
+    "wasm",
+    "xxhash",
+    "xxhash64"
   ],
   "homepage": "https://belgattitude.github.io/httpx/hash",
-  "license": "MIT",
+  "license": "MIT AND BSD-2-Clause",
   "author": {
     "name": "Vanvelthem Sébastien",
     "url": "https://github.com/belgattitude"
@@ -29,6 +33,26 @@
       "httpx-monorepo-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./rapidhash": {
+      "workerd": {
+        "httpx-monorepo-source": "./src/rapidhash/index.workerd.ts",
+        "types": "./dist/rapidhash/index.workerd.d.ts",
+        "default": "./dist/rapidhash/index.workerd.js"
+      },
+      "bun": {
+        "httpx-monorepo-source": "./src/rapidhash/index.bun.ts",
+        "types": "./dist/rapidhash/index.bun.d.ts",
+        "default": "./dist/rapidhash/index.bun.js"
+      },
+      "httpx-monorepo-source": "./src/rapidhash/index.ts",
+      "types": "./dist/rapidhash/index.d.ts",
+      "default": "./dist/rapidhash/index.js"
+    },
+    "./rapidhash-purejs": {
+      "httpx-monorepo-source": "./src/rapidhash-purejs/index.ts",
+      "types": "./dist/rapidhash-purejs/index.d.ts",
+      "default": "./dist/rapidhash-purejs/index.js"
     },
     "./xxhash-purejs": {
       "httpx-monorepo-source": "./src/xxhash-purejs/index.ts",

@@ -1,10 +1,10 @@
 /** Hash the utf-8 bytes of a string, as a signed or unsigned 64-bit integer */
-export type Xxh64 = (input: string, seed: bigint) => bigint;
+export type Hash64 = (input: string, seed: bigint) => bigint;
 
-type Xxh64Exports = {
+type WasmExports = {
   /** memory */
   m: WebAssembly.Memory;
-  /** xxh64 */
+  /** hash the first `length` bytes of the memory */
   h: (length: number, seed: bigint) => bigint;
 };
 
@@ -13,9 +13,10 @@ const PAGE_SIZE = 65_536;
 /** Up to this length, a js loop is faster than the native TextEncoder */
 const MAX_ASCII_LOOP = 32;
 
-export const createXxh64 = (module: WebAssembly.Module): Xxh64 => {
+/** Wrap a module compiled by scripts/build-wasm.ts */
+export const createWasmHash = (module: WebAssembly.Module): Hash64 => {
   const { m: memory, h: hash } = new WebAssembly.Instance(module)
-    .exports as Xxh64Exports;
+    .exports as WasmExports;
   const encoder = new TextEncoder();
   let bytes = new Uint8Array(memory.buffer);
 

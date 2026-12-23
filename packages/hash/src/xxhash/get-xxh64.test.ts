@@ -1,5 +1,5 @@
+import type { Hash64 } from "../utils/create-wasm-hash";
 import { xxh64 as xxh64PureJs } from "../xxhash-purejs/xxh64";
-import type { Xxh64 } from "./create-xxh64";
 import { compileXxh64, getXxh64 } from "./get-xxh64";
 
 const { Module, Instance } = WebAssembly;
@@ -16,7 +16,7 @@ const isWasmAllowed = (): boolean => {
 const inputs = ["", "abc", "é漢😀\uD83D", "long string".repeat(200)];
 const seeds = [0n, 2n ** 40n + 7n, -1n];
 
-const hashAll = (hash: Xxh64) =>
+const hashAll = (hash: Hash64) =>
   inputs.flatMap((input) =>
     seeds.map((seed) => BigInt.asUintN(64, hash(input, seed)))
   );
