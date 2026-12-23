@@ -237,7 +237,9 @@ expect(results).toStrictEqual([
 
 #### onEviction callback
 
-Can be useful to clean up resources or trigger side effects. onEviction callback is called right before an entry is evicted.
+Can be useful to clean up resources or trigger side effects. The onEviction callback is called when an entry is evicted, not by `delete()` and `clear()`.
+
+The entry is already removed when it's called, so the callback can use the cache, to add the entry again for example. If it throws, the error goes to the caller, and the cache stays valid.
 
 ```typescript
 const fn = vi.fn();
