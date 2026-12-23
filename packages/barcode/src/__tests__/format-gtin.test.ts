@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { formatGtin } from "../format-gtin";
 import { normalizeGtin } from "../normalize-gtin";
-import type { Ean8, Ean13, Gtin14, UpcA } from "../types";
+import type { Ean8, Ean13, Gtin14, GtinLength, UpcA } from "../types";
 
 describe("formatGtin", () => {
   it.each([
@@ -48,6 +48,14 @@ describe("formatGtin", () => {
 
     expect(formatGtin("2123456789010", 14, options)).toBe("02123456789010");
   });
+
+  it.each([9, 15, 13.5, "14", undefined])(
+    "should return null for unsupported target length %s",
+    (length) => {
+      // Exercise JavaScript inputs outside the TypeScript contract.
+      expect(formatGtin("96385074", length as GtinLength)).toBeNull();
+    }
+  );
 
   it("should trim by default", () => {
     expect(formatGtin(" 036000291452\n", 14)).toBe("00036000291452");

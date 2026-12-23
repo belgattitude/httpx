@@ -1,12 +1,12 @@
 import { toLength, trimGtinString } from "./gtin-digits";
-import { isGtin } from "./is-gtin";
+import { isGtin, isGtinLength } from "./is-gtin";
 import type { GtinByLength, GtinLength, GtinTrimOptions } from "./types";
 
 /**
  * Format a valid GTIN (8, 12, 13 or 14 digits) to another length, by adding
- * or removing leading zeros. Returns `null` when the input isn't a valid GTIN
- * (restricted circulation numbers, in-store codes, are valid GTINs) or when it can't be represented in the requested length (removing a
- * non-zero digit).
+ * or removing leading zeros. Returns `null` if the target length is
+ * unsupported, the input isn't a valid GTIN, or a non-zero digit would be
+ * removed. Restricted circulation numbers (in-store codes) are valid GTINs.
  *
  * Typical use: display or print a GTIN stored in its normalized form (see
  * `normalizeGtin`).
@@ -31,7 +31,7 @@ export const formatGtin = <TLength extends GtinLength>(
     typeof gtin === "string" && options?.trim !== false
       ? trimGtinString(gtin)
       : gtin;
-  if (!isGtin(value)) {
+  if (!isGtinLength(length) || !isGtin(value)) {
     return null;
   }
   // only leading zeros can be removed
