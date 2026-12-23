@@ -86,7 +86,7 @@ const persistRecord = async (uuid: UuidV7) => {
 
 const v = "xxx"; // unknown
 assertUuidV7(v, () => new HttpUnprocessableEntity());
-// 👉 v is known to be `string & WeakOpaqueContainer<'UuidV4'>`
+// 👉 v is known to be `string & WeakOpaqueContainer<'UuidV7'>`
 await persistRecord(v); // will work
 await persistRecord("a_string"); // won't
 ```
@@ -346,7 +346,7 @@ assertParsableStrictIsoDateZ("2023-02-29T23:37:31.653Z"); // 💥 throws cause n
 | isUuidV5 | `string` | `UuidV5` |  |
 | isUuidV7 | `string` | `UuidV7` |  |
 | assertUuid | `string` | `UuidV1 \| UuidV3 \| UuidV4 \| UuidV5 \| UuidV7` |  |
-| assertUuidV1 | `string` | `UuidV5` |  |
+| assertUuidV1 | `string` | `UuidV1` |  |
 | assertUuidV3 | `string` | `UuidV3` |  |
 | assertUuidV4 | `string` | `UuidV4` |  |
 | assertUuidV5 | `string` | `UuidV5` |  |
@@ -354,18 +354,26 @@ assertParsableStrictIsoDateZ("2023-02-29T23:37:31.653Z"); // 💥 throws cause n
 | getUuidVersion | `1 \| 3 \| 4 \| 5 \| 7` |  |  |
 
 ```typescript
-import { isUuid, isUuidV1, isUuidV3, isUuidV4, isUuidV5 } from "@httpx/assert";
+import {
+  isUuid,
+  isUuidV1,
+  isUuidV3,
+  isUuidV4,
+  isUuidV5,
+  isUuidV7,
+} from "@httpx/assert";
 import {
   assertUuid,
   assertUuidV1,
   assertUuidV3,
   assertUuidV4,
   assertUuidV5,
+  assertUuidV7,
 } from "@httpx/assert";
 import { getUuidVersion } from "@httpx/assert";
 
 // Without version
-isUuid("90123e1c-7512-523e-bb28-76fab9f2f73d"); // 👉 valid uuid v1, 3, 4 or 5
+isUuid("90123e1c-7512-523e-bb28-76fab9f2f73d"); // 👉 valid uuid v1, 3, 4, 5 or 7
 assertUuid("90123e1c-7512-523e-bb28-76fab9f2f73d");
 
 // With version

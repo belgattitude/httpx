@@ -11,7 +11,7 @@ import type {
 import { uuidRegexp, uuidSupportedVersions } from "./uuid.utils";
 
 /**
- * Check if a value is a valid uuid version: 1, 3, 4 or 5
+ * Check if a value is a valid uuid version: 1, 3, 4, 5 or 7
  */
 export const isUuidVersion = (v: unknown): v is UuidVersion =>
   typeof v === "number" && uuidSupportedVersions.has(v);

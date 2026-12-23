@@ -8,6 +8,7 @@ import type {
   UuidV3,
   UuidV4,
   UuidV5,
+  UuidV7,
   UuidVersion,
 } from "./uuid.types";
 
@@ -17,7 +18,7 @@ const errMsg = (version?: UuidVersion) =>
     .join(" ");
 
 /**
- * Asserts a value is a valid uuid v1, v3, v4 or v5
+ * Asserts a value is a valid uuid v1, v3, v4, v5 or v7
  * Accept optional version
  * @throws TypeError
  */
@@ -87,5 +88,18 @@ export function assertUuidV5(
 ): asserts v is UuidV5 {
   assertUuid(v, msgOrErrorFactory, {
     version: 5,
+  });
+}
+
+/**
+ * Assert a value is a valid uuid v7
+ * @throws TypeError
+ */
+export function assertUuidV7(
+  v: unknown,
+  msgOrErrorFactory?: MsgOrErrorFactory
+): asserts v is UuidV7 {
+  assertUuid(v, msgOrErrorFactory, {
+    version: 7,
   });
 }
