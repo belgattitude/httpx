@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uploads the coverage of each package that has a report (packages/*/coverage/clover.xml),
+# Uploads the coverage of each package that has a report (packages/*/coverage/coverage-final.json),
 # one upload per package, flagged httpx-<directory>-unit as declared in codecov.yml.
 # The packages without a report keep their last coverage on Codecov (carryforward).
 #
@@ -15,7 +15,7 @@ SHA256="d52b21992a19872bc3fb3f2561eb90957a79fe33580e8467b53a48838e5c87e1" # code
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
-reports=(packages/*/coverage/clover.xml)
+reports=(packages/*/coverage/coverage-final.json)
 if [ ${#reports[@]} -eq 0 ]; then
   echo "No coverage report: no package changed."
   exit 0
