@@ -30,21 +30,23 @@ import * as v from "valibot";
 const entraVerifier = new JwtVerifier({
   authorityHost: "https://login.microsoftonline.com",
   tenantId: "xxxxxx-xxx-xxxx-xxx-xxxxxxxx",
+  audience: "api://my-app", // without it, tokens issued for other applications are accepted
   clockToleranceSec: 60, // optional
 });
 
 const entraJwtToken = "..."; // The JWT token to verify
 
 // Verify, validate and return the parsed token
-const { value, error } = await entraVerifier.safeParse(entraJwtToken, {
+const { data, error } = await entraVerifier.safeParse(entraJwtToken, {
   /**
    * Optional standard schema to validate the payload
    * If provided, only the properties defined in the schema will be
-   * exposed in the `value.payload` object.
+   * exposed in the `data.payload` object.
+   * Can also be given to the constructor, as the default for all `safeParse` calls.
    */
   schema: v.object({
     // Add properties to validate, note that if you provide a schema, only
-    // the properties defined in the schema will be available in the value.payload.
+    // the properties defined in the schema will be available in the data.payload.
     oid: v.string(),
   }),
 });
@@ -55,7 +57,7 @@ if (error) {
   // > InvalidOidcConfigError
 }
 
-console.log("payload", value.payload);
+console.log("payload", data?.payload);
 ```
 
 ### OIDC Fetcher

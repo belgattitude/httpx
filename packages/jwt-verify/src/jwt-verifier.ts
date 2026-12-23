@@ -133,8 +133,8 @@ export type JwtVerifierOptions = {
   clockToleranceSec?: number;
 
   /**
-   * Optional standard-schema compatible vaildation schema used to validate
-   * the decoded JWT payload. Most li
+   * Optional standard-schema compatible validation schema used to validate
+   * the decoded JWT payload.
    *
    * When provided on the verifier instance it acts as the default for all `safeParse` calls.
    * Each `safeParse` call may also pass a `schema` to override the verifier default.
@@ -210,6 +210,7 @@ export class JwtVerifier {
    * const entraVerifier = new JwtVerifier({
    *   authorityHost: 'https://login.microsoftonline.com',
    *   tenantId: '8ca5b849-53e1-48cf-89fb-0103886af200',
+   *   audience: 'api://my-app', // without it, tokens issued for other applications are accepted
    *   clockToleranceSec: 60, // optional
    * });
    *
@@ -309,7 +310,7 @@ export class JwtVerifier {
       if (result.issues) {
         return fail(new SchemaValidationError());
       }
-      validatedPayload = (result.value ?? payload) as TValidatedPayload;
+      validatedPayload = result.value as TValidatedPayload;
     } else {
       validatedPayload = payload as TValidatedPayload;
     }

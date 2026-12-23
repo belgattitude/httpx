@@ -34,6 +34,61 @@ describe("JwtVerifier schema validation", () => {
     vi.unstubAllGlobals();
   });
 
+  describe("schema given to the constructor", () => {
+    const schema = v.object({ role: v.literal("admin") });
+
+    it("should be enforced by safeParse", async () => {
+      const verifier = new JwtVerifier({ ...provider.options, schema });
+
+      const rejected = await verifier.safeParse(
+        await provider.signToken({ role: "guest" })
+      );
+
+      expect(rejected.error).toBeInstanceOf(SchemaValidationError);
+      expect(rejected.data).toBeUndefined();
+
+      const accepted = await verifier.safeParse(
+        await provider.signToken({ role: "admin", other: 1 })
+      );
+
+      expect(accepted.error).toBeUndefined();
+      expect(accepted.data?.payload).toStrictEqual({ role: "admin" });
+    });
+
+    it("should be overridden by the schema given to safeParse", async () => {
+      const verifier = new JwtVerifier({ ...provider.options, schema });
+
+      const { data, error } = await verifier.safeParse(
+        await provider.signToken({ role: "guest" }),
+        { schema: v.object({ role: v.literal("guest") }) }
+      );
+
+      expect(error).toBeUndefined();
+      expect(data?.payload).toStrictEqual({ role: "guest" });
+    });
+  });
+
+  it.each([null, undefined])(
+    "should not return the unvalidated payload when the schema returns %s",
+    async (value) => {
+      const verifier = new JwtVerifier(provider.options);
+
+      const { data, error } = await verifier.safeParse(
+        await provider.signToken({ role: "guest" }),
+        {
+          schema: v.pipe(
+            v.looseObject({}),
+            v.transform(() => value)
+          ),
+        }
+      );
+
+      expect(error).toBeUndefined();
+      expect(data?.payload).toBe(value);
+      expect(data?.rawPayload).toMatchObject({ role: "guest" });
+    }
+  );
+
   describe("schema given to safeParse", () => {
     it.each([
       ["zod", z.object({ role: z.literal("admin") })],

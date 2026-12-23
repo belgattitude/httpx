@@ -65,7 +65,7 @@ The document is fetched on each call to `safeParse()`. If you verify many tokens
 
 ## Validate the payload
 
-Pass a `schema` to `safeParse()`. Any library supporting [Standard Schema](https://standardschema.dev) works, such as Zod or Valibot. The payload is typed from the schema, and only contains what the schema returns.
+Pass a `schema` to `safeParse()`, or to the constructor as the default for all calls. Any library supporting [Standard Schema](https://standardschema.dev) works, such as Zod or Valibot. The payload is typed from the schema, and only contains what the schema returns.
 
 The unmodified payload stays available:
 
