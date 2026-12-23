@@ -137,7 +137,9 @@ lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 
 ## onEviction
 
-Called right before an entry is evicted, to release a resource for example. It isn't called by `delete()` and `clear()`.
+Called when an entry is evicted, to release a resource for example. It isn't called by `delete()` and `clear()`.
+
+The entry is already removed when it's called, so the callback can use the cache, to add the entry again for example. If it throws, the error goes to the caller, and the cache stays valid.
 
 ```typescript
 import { LruCache } from "@httpx/lru";

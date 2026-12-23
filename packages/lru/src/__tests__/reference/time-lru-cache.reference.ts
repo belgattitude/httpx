@@ -135,11 +135,9 @@ export class ReferenceTimeLruCache<
     const hasExpired = hasEntry && value.expiry < Date.now();
 
     if (hasExpired) {
-      if (this.#onEviction) {
-        this.#onEviction(key, value.value);
-      }
       this.#removeNode(value.node);
       this.#cache.delete(key);
+      this.#onEviction?.(key, value.value);
       return false;
     }
 
@@ -188,11 +186,9 @@ export class ReferenceTimeLruCache<
       return undefined;
     }
     if (data.expiry < Date.now()) {
-      if (this.#onEviction) {
-        this.#onEviction(key, data.value);
-      }
       this.#removeNode(data.node);
       this.#cache.delete(key);
+      this.#onEviction?.(key, data.value);
       return undefined;
     }
 
@@ -332,9 +328,9 @@ export class ReferenceTimeLruCache<
     const tailKey = this.#tail.key;
     const tailData = this.#cache.get(tailKey);
     this.#removeNode(this.#tail);
-    if (this.#onEviction && tailData !== undefined) {
-      this.#onEviction(tailKey, tailData.value);
-    }
     this.#cache.delete(tailKey);
+    if (tailData !== undefined) {
+      this.#onEviction?.(tailKey, tailData.value);
+    }
   }
 }

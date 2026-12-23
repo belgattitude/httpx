@@ -178,7 +178,7 @@ export class TimeLruCache<
       return false;
     }
     if (!(this.#expiries[slot]! >= Date.now())) {
-      this.#expire(slot, key);
+      this.#evict(slot, key);
       return false;
     }
     if (options?.touch ?? this.#touchOnHas) {
@@ -206,7 +206,7 @@ export class TimeLruCache<
     this.#pushHead(slot);
 
     if (this.#cache.size > this.#maxSize) {
-      this.#removeTail();
+      this.#evict(this.#tail, this.#keys[this.#tail]!);
     }
     return true;
   }
@@ -231,7 +231,7 @@ export class TimeLruCache<
       return undefined;
     }
     if (!(this.#expiries[slot]! >= Date.now())) {
-      this.#expire(slot, key);
+      this.#evict(slot, key);
       return undefined;
     }
 
@@ -346,14 +346,11 @@ export class TimeLruCache<
     }
   }
 
-  /** Evict an expired entry: callback first, then removal (same order as before) */
-  #expire(slot: number, key: TKey): void {
-    const born = this.#born[slot];
-    this.#onEviction?.(key, this.#values[slot]!);
-    // The callback may have removed (or replaced) the entry: never release a slot twice
-    if (this.#cache.get(key) === slot && this.#born[slot] === born) {
-      this.#drop(slot, key);
-    }
+  /** Remove an entry, then call onEviction: the callback can use the cache, or throw */
+  #evict(slot: number, key: TKey): void {
+    const value = this.#values[slot]!;
+    this.#drop(slot, key);
+    this.#onEviction?.(key, value);
   }
 
   /** Unlink an entry, remove it from the map and free its slot */
@@ -377,13 +374,7 @@ export class TimeLruCache<
   }
 
   #grow(): void {
-    const { length } = this.#prev;
-    // Normally capped at maxSize + 1, but a re-entrant onEviction (a set() called
-    // from the callback, while the evicted slot is still in use) needs more slots
-    const capacity =
-      length > this.#maxSize
-        ? length * 2
-        : Math.min(length * 2, this.#maxSize + 1);
+    const capacity = Math.min(this.#prev.length * 2, this.#maxSize + 1);
     this.#expiries = resize(this.#expiries, capacity);
     this.#born = resize(this.#born, capacity);
     this.#prev = resize(this.#prev, capacity);
@@ -432,29 +423,6 @@ export class TimeLruCache<
     }
     if (slot === this.#tail) {
       this.#tail = prev;
-    }
-  }
-
-  /** Whether a slot is currently part of the recency list */
-  #isLinked(slot: number): boolean {
-    const next = this.#next[slot]!;
-    return next === NIL ? this.#tail === slot : this.#prev[next] === slot;
-  }
-
-  #removeTail(): void {
-    const slot = this.#tail;
-    const key = this.#keys[slot]!;
-    const value = this.#values[slot]!;
-    const born = this.#born[slot];
-    this.#unlink(slot);
-    this.#onEviction?.(key, value);
-    if (this.#cache.get(key) === slot && this.#born[slot] === born) {
-      if (this.#isLinked(slot)) {
-        // The callback relinked the victim (get, has with touch, set): detach it again
-        this.#unlink(slot);
-      }
-      this.#cache.delete(key);
-      this.#release(slot);
     }
   }
 }

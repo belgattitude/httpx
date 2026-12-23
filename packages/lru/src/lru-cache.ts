@@ -25,8 +25,11 @@ export type LruCacheParams<
    */
   touchOnHas?: boolean;
   /**
-   * Callback that will be called before an item is evicted from the cache.
+   * Callback that will be called when an item is evicted from the cache.
    * Useful for side effects or for items like object URLs that need explicit cleanup (revokeObjectURL).
+   *
+   * The item is already removed: the callback can use the cache, ie: `set` it again.
+   * Keeping some items this way needs others that can be evicted, otherwise it never ends.
    */
   onEviction?: (key: TKey, value: TValue) => void;
 };
@@ -245,12 +248,13 @@ export class LruCache<
     if (this.#tail === null) {
       return;
     }
-    const tailKey = this.#tail.key;
-    const tailData = this.#cache.get(tailKey);
+    const { key } = this.#tail;
+    const data = this.#cache.get(key);
+    // Removed before the callback: it can use the cache, or throw
     this.#removeNode(this.#tail);
-    if (this.#onEviction && tailData !== undefined) {
-      this.#onEviction(tailKey, tailData.value);
+    this.#cache.delete(key);
+    if (data !== undefined) {
+      this.#onEviction?.(key, data.value);
     }
-    this.#cache.delete(tailKey);
   }
 }
