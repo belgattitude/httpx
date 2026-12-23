@@ -36,7 +36,7 @@ const e = new OtherHttpNotFound();
 
 Exceptions of another major version aren't recognized, as their shape can differ. Remove the duplicates with `pnpm dedupe`, or use [isErrorWithErrorStatusCode](#iserrorwitherrorstatuscode).
 
-Exceptions created in another realm, such as an iframe or a `node:vm` context, pass `instanceof` too. Their `cause` is dropped when it comes from another realm.
+Exceptions created in another realm, such as an iframe or a `node:vm` context, pass `instanceof` too when they come from the same copy of the package. Their `cause` is dropped when it comes from another realm.
 
 ## Typeguards
 

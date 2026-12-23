@@ -7,7 +7,7 @@ gzip and deflate work everywhere. On a server you can also use zstd and brotli, 
 
 | Runtime | zstd | brotli |
 | --- | --- | --- |
-| Node.js | `node:zlib` | `CompressionStream` from 24.7, `node:zlib` before |
+| Node.js | `node:zlib`, from 22.15 and 23.8 | `CompressionStream` from 24.7, `node:zlib` before |
 | Bun | `CompressionStream` | `CompressionStream` |
 | Deno | `node:zlib` | `CompressionStream` |
 | Browsers, edge, Cloudflare Workers | not available | not available |

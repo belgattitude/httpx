@@ -73,7 +73,9 @@ e422.issues; // the array above
 
 ## Nested errors
 
-Keep the original error in `cause`, the native [Error.cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause) property. The logs then show what really happened, and the client only sees your message.
+Keep the original error in `cause`, the native [Error.cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause) property. The logs then show what really happened.
+
+The [serializer](/exception/serializer) keeps the causes and their messages. In your error handler, choose the fields you send to the client.
 
 ```typescript
 import { HttpBadRequest } from "@httpx/exception";
