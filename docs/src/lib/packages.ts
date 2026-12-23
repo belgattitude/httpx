@@ -27,23 +27,23 @@ export const packageGroups: PackageGroup[] = [
         slug: "xcache",
         summary:
           "Cache async functions: stable keys, deduplication, tags, compression and a Hono helper.",
-        size: { bytes: 4570, import: "XMemCache" },
+        size: { bytes: 4770, import: "XMemCache" },
       },
       {
         slug: "lru",
         summary: "LRU cache with O(1) operations and an optional TTL.",
-        size: { bytes: 580, import: "LruCache" },
+        size: { bytes: 590, import: "LruCache" },
       },
       {
         slug: "sieve",
         summary:
           "SIEVE cache: cheaper hits and a better hit ratio than LRU on skewed workloads.",
-        size: { bytes: 841, import: "SieveCache" },
+        size: { bytes: 830, import: "SieveCache" },
       },
       {
         slug: "memo-intl",
         summary: "Reuse Intl formatters instead of creating them on each call.",
-        size: { bytes: 1020, import: "MIntl" },
+        size: { bytes: 1040, import: "MIntl" },
       },
     ],
   },
@@ -56,18 +56,18 @@ export const packageGroups: PackageGroup[] = [
         slug: "exception",
         summary:
           "HTTP errors with default messages, causes, reliable instanceof and a serializer.",
-        size: { bytes: 480, import: "HttpNotFound" },
+        size: { bytes: 490, import: "HttpNotFound" },
       },
       {
         slug: "jwt-verify",
         summary:
           "Verify JWTs against an OIDC provider and validate their payload.",
-        size: { bytes: 12_300, import: "JwtVerifier" },
+        size: { bytes: 16_200, import: "JwtVerifier" },
       },
       {
         slug: "dsn-parser",
         summary: "Parse DSN and JDBC strings, without leaking passwords.",
-        size: { bytes: 750, import: "parseDsn" },
+        size: { bytes: 806, import: "parseDsn" },
       },
       {
         slug: "json-api",
@@ -83,22 +83,22 @@ export const packageGroups: PackageGroup[] = [
       {
         slug: "assert",
         summary: "Typeguards and assertions with a consistent style.",
-        size: { bytes: 117, import: "isEan13" },
+        size: { bytes: 128, import: "isEan13" },
       },
       {
         slug: "plain-object",
         summary: "Check that a value is a plain object, across realms.",
-        size: { bytes: 80, import: "isPlainObject" },
+        size: { bytes: 98, import: "isPlainObject" },
       },
       {
         slug: "barcode",
         summary: "Parse, validate and normalize EAN, UPC and GTIN barcodes.",
-        size: { bytes: 185, import: "isGtin" },
+        size: { bytes: 191, import: "isGtin" },
       },
       {
         slug: "treeu",
         summary: "Build trees from flat paths and search them.",
-        size: { bytes: 270, import: "DfsTreeSearch" },
+        size: { bytes: 285, import: "DfsTreeSearch" },
       },
     ],
   },
@@ -115,12 +115,12 @@ export const packageGroups: PackageGroup[] = [
       {
         slug: "compress",
         summary: "gzip and deflate everywhere, zstd and brotli on servers.",
-        size: { bytes: 1620, import: "Compressor" },
+        size: { bytes: 1600, import: "Compressor" },
       },
       {
         slug: "stable-hash",
         summary: "The same key or hash for the same data, whatever its order.",
-        size: { bytes: 480, import: "createStableKeyOrThrow" },
+        size: { bytes: 470, import: "createStableKeyOrThrow" },
       },
       {
         slug: "hash",
@@ -131,7 +131,7 @@ export const packageGroups: PackageGroup[] = [
       {
         slug: "md5",
         summary: "MD5 for small strings, native where available.",
-        size: { bytes: 1200, import: "md5" },
+        size: { bytes: 1290, import: "md5" },
       },
     ],
   },

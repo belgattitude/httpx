@@ -23,7 +23,7 @@ class ProductError extends Data.TaggedError("ProductError")<{
   cause: unknown;
 }> {}
 
-// Any effect without requirements (ie: an http request)
+// Any effect without requirements (e.g. an http request)
 const fetchProduct = (id: string) =>
   Effect.tryPromise({
     try: (signal) =>
@@ -56,7 +56,7 @@ const runtime = ManagedRuntime.make(XCache.Live);
 const product = await runtime.runPromise(getProduct("1"));
 ```
 
-- **One instance**: build the layer once (ie: `ManagedRuntime`, or provide it at the app entry point). Providing `XCache.Live` on each call would create a new, empty cache every time.
+- **One instance**: build the layer once (e.g. `ManagedRuntime`, or provide it at the app entry point). Providing `XCache.Live` on each call would create a new, empty cache every time.
 - **Errors are not cached**: a failed effect rejects the call, and the next call runs it again. The original error is available in `cause`.
-- **Interruption**: the `signal` given by `Effect.tryPromise` aborts the call when the fiber is interrupted (ie: `Effect.timeout`), and the result of an aborted execution is never stored.
+- **Interruption**: the `signal` given by `Effect.tryPromise` aborts the call when the fiber is interrupted (e.g. `Effect.timeout`), and the result of an aborted execution is never stored.
 - **Requirements**: `Effect.runPromise` needs an effect without requirements. For an effect using services, get the current runtime with `Effect.runtime<R>()` and use `Runtime.runPromise(runtime)(effect, { signal })` instead.

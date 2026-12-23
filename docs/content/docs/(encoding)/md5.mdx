@@ -28,7 +28,7 @@ MD5 isn't secure: two inputs with the same hash can be made on purpose. Use it t
 | Runtime             | Implementation             |
 | ------------------- | -------------------------- |
 | Node.js, Bun, Deno  | the native `crypto` module |
-| Browsers and others | JavaScript, about 1.2 kB   |
+| Browsers and others | JavaScript, about 1.3 kB   |
 
 The right one is selected by the exports of the package. To force one, import `@httpx/md5/nodejs` or `@httpx/md5/ecmascript`.
 
@@ -73,9 +73,9 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                     | Size (brotli) |
 | ---------------------------------- | ------------: |
-| `import { md5 } from '@httpx/md5'` |       ~ 1200B |
+| `import { md5 } from '@httpx/md5'` |       ~ 1.3kB |
 
 ## Credits
 
-- The [spark-md5](https://github.com/satazor/js-spark-md5) on which most functions have been ported from.
+- [spark-md5](https://github.com/satazor/js-spark-md5), from which most of the JavaScript version is ported.
 - Joseph Myers for the [underlying approach](http://www.myersdaily.org/joseph/javascript/md5-text.html).

@@ -86,7 +86,7 @@ const { data } = await cacheFn({
 
 ## Enable or disable
 
-The cache and the compression can be enabled or disabled globally, and overridden per call.
+Turn the cache or the compression on and off for the whole instance, or for a single call.
 
 | Option | Default | When disabled |
 | --- | --- | --- |
@@ -100,9 +100,9 @@ const xMemCache = new XMemCache({
     algorithm: "gzip",
     serializer: new SuperjsonSerializer(),
   }),
-  // Global: ie: disable the cache with an env variable
+  // Global, here to disable the cache with an env variable
   enabled: process.env.XCACHE_ENABLED !== "false",
-  // Global: ie: no compression in development
+  // Global, here to only compress in production
   compressionEnabled: process.env.NODE_ENV === "production",
 });
 
@@ -129,7 +129,9 @@ Disabling the cache for a call doesn't remove an existing entry, use `forceReval
 
 ## Limit the TTL
 
-`lru.maxTTL` caps the time to live of all the entries: `defaultTTL` and any `ttl` given to `runAsync()` (shorter ones are kept). Entries are still created as usual (function, serializer, compressor, dedupe, tags), they just expire sooner. Useful in development: unlike `enabled: false`, the whole cache pipeline keeps running while the cache stays very short lived.
+`lru.maxTTL` caps the time to live of every entry, whether it comes from `defaultTTL` or from the `ttl` of a call. Shorter ones are kept.
+
+It's useful in development. With `enabled: false` nothing is cached, while a very short `maxTTL` still runs the serializer, the compression and the tags as in production.
 
 ```typescript
 const xMemCache = new XMemCache({
@@ -144,7 +146,7 @@ const xMemCache = new XMemCache({
 await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 ```
 
-`expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header reflect the capped ttl.
+`expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header use the capped TTL.
 
 ## Read the configuration
 
@@ -187,5 +189,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                          | Size (compressed) |
 | ------------------------------------------------------- | ----------------: |
-| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.82kB |
-| `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 8.42kB |
+| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.77kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 8.38kB |

@@ -7,7 +7,7 @@ A TTL bounds how old an entry can be. When you know the data changed, remove the
 
 ## Tags
 
-Entries can be tagged with the `tags` option of `runAsync()`, and removed by tag with `invalidateTags()`. It's useful when a mutation affects several cached keys (ie: a user and the lists containing it):
+Tag the entries with the `tags` option of `runAsync()`, and remove them with `invalidateTags()`. It's useful when a change affects several keys, such as a user and the lists containing it:
 
 ```typescript
 await xMemCache.runAsync({
@@ -62,9 +62,9 @@ xMemCache.invalidateTags("usr:1"); // ❌ type error
 | `locale: (l: "fr" \| "en") => l` | `tags.locale("fr")` → `"locale:fr"` | `"locale:fr" \| "locale:en"` |
 | `org: (slug: string) => slug` | `tags.org("acme")` → `"org:acme"` | `` `org:${string}` `` |
 
-- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (ie: `"org:"`).
+- Tags are still plain strings, only checked by TypeScript: matching literals like `"user:1"` are accepted too, and anything can follow the prefix of a `string` value (e.g. `"org:"`).
 - When combining several strings in a tag, use a separator they can't contain: `("a/b", "c")` and `("a", "b/c")` would both give `a/b/c`.
-- There are no wildcards (ie: `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
+- There are no wildcards (e.g. `user:*`): add a common tag to the entries, like `tags.users` above, to invalidate them all.
 - `createCacheFn<AppTag>()` only returns `runAsync`: use an `XMemCache` instance to call `invalidateTags()`.
 
 ### Split the definitions
@@ -104,7 +104,7 @@ const report = (cache: Pick<XMemCache, "getStats" | "getTags">) =>
 
 ### Tags received from another process
 
-Tags received as strings (ie: a pub/sub message) can't be verified by TypeScript. Unknown tags are harmless, as they don't match any entry, so a cast is enough:
+TypeScript can't check the tags received as strings, from a pub/sub message for example. A cast is enough: an unknown tag doesn't match any entry, so it's harmless.
 
 ```typescript
 const onMessage = (message: string) => {
@@ -132,16 +132,16 @@ if (info) xcache.cache.delete(info.key);
 ```
 
 - Like `invalidateTags()`, a function executing for a deleted key returns its result but doesn't store it, and with [deduplication](/xcache/concurrency#deduplication), calls made after the deletion don't join that execution.
-- To remove related entries without tracking their keys, see [tags](/xcache/hono#tags).
+- To remove related entries without tracking their keys, use [tags](#tags).
 
 ## Clear expired entries
 
-Expired entries are never served, but they're only removed from the lru when accessed or evicted. `clearExpired()` removes them and returns the number of removed entries. `clear()` removes all the entries.
+Expired entries are never served, but they stay in memory until they're accessed or evicted. `clearExpired()` removes them and returns the number of removed entries. `clear()` removes all the entries.
 
 ```typescript
 const removed = xMemCache.clearExpired();
 
-// ie: periodically release the memory of expired entries
+// e.g. periodically release the memory of expired entries
 setInterval(() => xMemCache.clearExpired(), 60_000).unref();
 ```
 

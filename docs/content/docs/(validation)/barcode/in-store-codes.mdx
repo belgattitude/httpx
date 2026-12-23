@@ -7,9 +7,9 @@ The label of a piece of cheese weighed at the counter is a valid barcode, but it
 
 ## Restricted circulation numbers
 
-GS1 reserves some ranges for Restricted Circulation Numbers (RCN): codes only meaningful within a company or a geographic region (ie: in-store labels, variable measure items with an embedded weight or price), not globally unique product identifiers. They are valid GTINs (digits, length and check digit): every function **accepts** them, and it's up to the application to decide what to do with them:
+GS1 reserves some ranges for the codes used inside a company or a region, such as the labels with a weight or a price. They are valid GTINs, so every function **accepts** them. You decide what to do with them:
 
-- `parseGtin` (and `createGtinParser`) reports them with `category: "in_store"`, and refuses them with `categories`, ie: `categories: ["trade_item"]` (reason `invalid_category`).
+- `parseGtin` (and `createGtinParser`) returns them with `category: "in_store"`. To refuse them, set the accepted `categories`, such as `["trade_item"]`.
 - [isInStoreGtin](#isinstoregtin) tells them apart for the other functions (guards, assertions, `detectBarcodeType`, `normalizeGtin`, `formatGtin`).
 
 | Code | Restricted circulation ranges |
@@ -19,7 +19,7 @@ GS1 reserves some ranges for Restricted Circulation Numbers (RCN): codes only me
 | UPC-A | starting with `2` or `4` (same ranges, as an EAN-13 they start with `02` / `04`) |
 | GTIN-14 | containing one of the above (digits after the indicator) |
 
-The rule is applied on the 14 digits form, so a restricted code is recognized once padded or with its leading zeros lost:
+The rule is applied on the 14-digit form, so a restricted code is recognized once padded or with its leading zeros lost:
 
 ```typescript
 parseGtin("2123456789010"); // { success: true, ..., category: "in_store" }
@@ -34,11 +34,11 @@ detectBarcodeType("212345678992"); // "upca"
 const isProduct = (v: unknown) => isGtin(v) && !isInStoreGtin(v);
 ```
 
-An in-store code is not a product identifier: the same number can be another product in another store. Refuse them (or handle them apart) before a lookup in a product database.
+Refuse them, or handle them apart, before searching in a product database: you could find the product of another store.
 
 ## isInStoreGtin
 
-Tells if a GTIN is an in-store code, a GS1 Restricted Circulation Number (RCN, the `in_store` category of [parseGtin](/barcode/parse-gtin)): a code only meaningful within a company or a geographic region (ie: in-store labels, variable measure items with an embedded weight or price), not a globally unique product identifier. The other functions accept them as valid GTINs (see [restricted circulation numbers](#restricted-circulation-numbers)), this one tells them apart.
+Returns `true` for a valid GTIN in one of the ranges above, the `in_store` category of [parseGtin](/barcode/parse-gtin).
 
 ```typescript
 import { isInStoreGtin } from "@httpx/barcode";
@@ -53,4 +53,4 @@ isInStoreGtin("4006381333931"); // false
 isInStoreGtin("2123456789011"); // false (invalid check digit)
 ```
 
-It accepts the same values and options as [normalizeGtin](/barcode/convert#normalizegtin) (string, number or bigint, `minLength`), except `trim` that is off by default as it returns a boolean, not the value (opt-in with `{ trim: true }`) and returns `false` for anything that isn't a GTIN with a valid check digit.
+It accepts the same values and options as [normalizeGtin](/barcode/convert#normalizegtin). Only `trim` differs: it's off by default, as you don't get the cleaned value back.

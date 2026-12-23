@@ -35,7 +35,7 @@ const intl = getOrCreateMIntl("my-app", { lru: { maxSize: 200 } });
 
 ## Use it in a library
 
-If you publish a library (ie: a UI kit or a date utility) that depends on `@httpx/memo-intl`, don't use `MIntl` or `getOrCreateMIntl()` without a name. Those return the `"default"` instance stored on `globalThis`, which is also the one the app uses. Your formatters would share its LRU slots and evict the app's entries (and the reverse), and a `cache.clear()` on either side would empty both.
+If you publish a library that depends on `@httpx/memo-intl`, such as a UI kit, don't use `MIntl` or `getOrCreateMIntl()` without a name. Those return the `"default"` instance stored on `globalThis`, which is also the one the app uses. Your formatters would share its LRU slots and evict the app's entries (and the reverse), and a `cache.clear()` on either side would empty both.
 
 Create a private instance instead, sized for the formatters your library actually needs:
 

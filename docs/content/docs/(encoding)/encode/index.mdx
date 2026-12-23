@@ -55,8 +55,6 @@ See [all the options](/encode/options).
 
 ## Compared to btoa and atob
 
-Compared to a raw `btoa()` / `atob()`:
-
 | Input | `btoa()` / `atob()` | `Base64` |
 | --- | --- | --- |
 | `"🌸"` | throws `InvalidCharacterError` | `"8J+MuA=="` |
@@ -68,7 +66,7 @@ Compared to a raw `btoa()` / `atob()`:
 
 ## Invalid input
 
-Invalid input throws an `Error`, the original error (if any) is available in `error.cause`.
+Invalid input throws an `Error`. The original error is in `error.cause`, when there is one.
 
 | Message starts with | When |
 | --- | --- |

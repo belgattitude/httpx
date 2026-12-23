@@ -3,7 +3,9 @@ title: Status codes
 description: Every exception class, with its status and default message.
 ---
 
-Messages are inferred from the Http exception class name. They are [compatible](https://github.com/belgattitude/httpx/blob/main/packages/exception/test/specs/statuses-messages-compatibility.test.ts) with the popular [statuses](https://www.npmjs.com/package/statuses) package.
+There is a class for each status, and the default message comes from its name. The messages are [compatible](https://github.com/belgattitude/httpx/blob/main/packages/exception/test/specs/statuses-messages-compatibility.test.ts) with the popular [statuses](https://www.npmjs.com/package/statuses) package.
+
+## Client errors
 
 | Status | Class                           | Message                         |
 | ------ | ------------------------------- | ------------------------------- |
@@ -37,7 +39,7 @@ Messages are inferred from the Http exception class name. They are [compatible](
 | 431    | HttpRequestHeaderFieldsTooLarge | Request header fields too large |
 | 451    | HttpUnavailableForLegalReasons  | Unavailable for legal reasons   |
 
-Server http status error code
+## Server errors
 
 | Status | Class                             | Message                         |
 | ------ | --------------------------------- | ------------------------------- |
@@ -53,32 +55,20 @@ Server http status error code
 | 510    | HttpNotExtended                   | Not extended                    |
 | 511    | HttpNetworkAuthenticationRequired | Network authentication required |
 
-### Non-official status codes
+## Non-official status codes
 
-While their usage is not recommended, some status codes might be found in the wild (generally server status codes).
+Some services use their own codes, such as Cloudflare. Prefer the official ones in your API, but you can create an exception for any status from 400 to 599:
 
 ```typescript
 import { createHttpException, HttpServerException } from "@httpx/exception";
 
-const nonOfficialStatusCodes = [
-  [509, "Might refer to bandwidth limit"],
-  [525, "Might refer to SSL Handshake Failed (ie: cloudflare)"],
-  [526, "Might refer to Invalid SSL Certificate (ie: cloudflare)"],
-  ["...", "..."],
-];
+// 509 is sometimes used for a bandwidth limit
+const e = createHttpException(509, "Bandwidth limit exceeded");
 
-const e = createHttpException(509, {
-  message: "Bandwidth limit exceeded",
-  // ... others properties
-});
+e instanceof HttpServerException; // true
 
-// e instanceof HttpServerException
-
-// alternatively
-const alternate = new HttpServerException(509, {
-  message: "Bandwidth limit exceeded",
-  // ... others properties
-});
+// the same, with the base class
+new HttpServerException(509, "Bandwidth limit exceeded");
 ```
 
 ## Use a base class

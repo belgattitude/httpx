@@ -23,12 +23,12 @@ const cache = new XMemCache({
 
 `JsonSerializer` only supports what JSON supports. If your data has dates, bigints or maps, use one of the serializers below. They have their own entry point, and an optional peer dependency to install.
 
-| Serializer            | Import                    | Peer dependency |
-| --------------------- | ------------------------- | --------------- |
-| `JsonSerializer`      | `@httpx/xcache`           | none            |
-| `SuperjsonSerializer` | `@httpx/xcache/superjson` | `superjson`     |
-| `DevalueSerializer`   | `@httpx/xcache/devalue`   | `devalue`       |
-| `CborxSerializer`     | `@httpx/xcache/cbor-x`    | `cbor-x`        |
+| Serializer            | Import                    | Peer dependency  |
+| --------------------- | ------------------------- | ---------------- |
+| `JsonSerializer`      | `@httpx/xcache`           | none             |
+| `SuperjsonSerializer` | `@httpx/xcache/superjson` | `superjson`      |
+| `DevalueSerializer`   | `@httpx/xcache/devalue`   | `devalue` 5.9.3+ |
+| `CborxSerializer`     | `@httpx/xcache/cbor-x`    | `cbor-x`         |
 
 See [choosing a serializer](/xcache/serializers) for a comparison.
 

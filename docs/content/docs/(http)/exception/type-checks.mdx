@@ -5,7 +5,7 @@ description: Recognize an exception with instanceof or a typeguard, even across 
 
 ## instanceof
 
-Http exceptions extends the native [Error class](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error) through HttpException and either HttpServerException and HttpClientException.
+Every exception extends `HttpClientException` or `HttpServerException`, which extend `HttpException`, itself a native [Error](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error).
 
 ```typescript
 import { createHttpException } from "@httpx/exception";
@@ -20,13 +20,13 @@ const e404 = createHttpException(404);
 
 ### Multiple copies
 
-An app can end up with multiple copies of `@httpx/exception` (ie: duplicated installs in `node_modules`, a dependency bundling its own copy...). Each copy has its own classes, so a plain `instanceof` would fail and an `HttpNotFound` thrown by a dependency could end up handled as a generic error (500).
+An app can end up with several copies of `@httpx/exception`, when it's installed twice in `node_modules` or bundled by a dependency. Each copy has its own classes, so a plain `instanceof` would fail: an `HttpNotFound` thrown by the dependency would be handled as an unexpected error, with a 500.
 
-To prevent this, exceptions (classes and instances) are branded with a global symbol scoped to the major version (ie: `Symbol.for("@httpx/exception-v4")`) and `instanceof` (thus the [typeguards](#typeguards) and the [serializer](/exception/serializer)) also recognizes instances created by another copy of the same major version.
+To avoid it, the exceptions are marked with a global symbol, `Symbol.for("@httpx/exception-v4")`. `instanceof`, the [typeguards](#typeguards) and the [serializer](/exception/serializer) recognize the exceptions of any copy with the same major version.
 
 ```typescript
 import { HttpNotFound, isHttpException } from "@httpx/exception";
-// ie: another copy of @httpx/exception v4 used by a dependency
+// another copy of @httpx/exception v4 used by a dependency
 import { HttpNotFound as OtherHttpNotFound } from "some-dependency";
 
 const e = new OtherHttpNotFound();
@@ -34,18 +34,23 @@ const e = new OtherHttpNotFound();
 // isHttpException(e) === true
 ```
 
-Exceptions from a different major version are not recognized (their shape may differ). In that case, dedupe the package (ie: `pnpm dedupe`) or rely on duck-typing helpers such as [isErrorWithErrorStatusCode](#iserrorwitherrorstatuscode). Exceptions created in another realm (ie: iframe, `node:vm` context) from the same copy also pass `instanceof`, but a nested `cause` from another realm is discarded.
+Exceptions of another major version aren't recognized, as their shape can differ. Remove the duplicates with `pnpm dedupe`, or use [isErrorWithErrorStatusCode](#iserrorwitherrorstatuscode).
+
+Exceptions created in another realm, such as an iframe or a `node:vm` context, pass `instanceof` too when they come from the same copy of the package. Their `cause` is dropped when it comes from another realm.
 
 ## Typeguards
 
-### Instanceof alternatives
+### isHttpException, isHttpClientException, isHttpServerException
 
-While the usage of `instanceof` is preferred, the `isHttpException`, `isHttpClientException` and `isHttpServerException` can be used in place. They will check for instance and will also ensure that the associated `statusCode` is actually valid.
+They do the same as `instanceof`, and also check that the `statusCode` is valid for the class.
 
 ```typescript
 import {
-  isHttpException,
+  HttpInternalServerError,
+  HttpNotFound,
+  HttpServerException,
   isHttpClientException,
+  isHttpException,
   isHttpServerException,
 } from "@httpx/exception";
 
@@ -80,7 +85,7 @@ isHttpErrorStatusCode(200);
 
 ## Compare status codes
 
-All exceptions have a static `STATUS` readonly property.
+Each class has its status in the static property `STATUS`, so you don't have to write the number:
 
 ```typescript
 import { createHttpException, HttpMethodNotAllowed } from "@httpx/exception";
@@ -99,13 +104,12 @@ Many libraries put a `statusCode` on their errors, by convention. These two type
 
 ### isErrorWithErrorStatusCode
 
-This typeguard is based on a convention and might help to convert a native error to a specific HttpException.
+For an `Error` with a `statusCode` between 400 and 599:
 
 ```typescript
 import {
-  isErrorWithErrorStatusCode,
   createHttpException,
-  type ErrorWithErrorStatusCode,
+  isErrorWithErrorStatusCode,
 } from "@httpx/exception";
 
 try {
@@ -113,7 +117,6 @@ try {
     statusCode = 400; // <- by convention
   })();
 } catch (e) {
-  // will check if the value is an Error and that there's a statusCode is >=400 && <600
   if (isErrorWithErrorStatusCode(e)) {
     throw createHttpException(e.statusCode, e.message);
   }
@@ -122,7 +125,7 @@ try {
 
 ### isObjectWithErrorStatusCode
 
-This typeguard is based on a convention and might help to convert an object to a specific HttpException.
+For any object with such a `statusCode`:
 
 ```typescript
 import {
@@ -134,10 +137,6 @@ import {
 const noSuchUser = {
   statusCode: 404,
 } satisfies ObjectWithErrorStatusCode;
-
-class NoSuchItem extends DomainError implements ObjectWithErrorStatusCode {
-  statusCode = 404;
-}
 
 if (isObjectWithErrorStatusCode(noSuchUser)) {
   throw createHttpException(noSuchUser.statusCode, "Nothing");

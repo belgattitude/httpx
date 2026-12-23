@@ -104,7 +104,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm) | Size (compressed) |
 | --- | --: |
-| `import { JwtVerifier } from '@httpx/jwt-verify'` | ~ 12.30KB |
-| `import { OidcDiscoveryFetcher } from '@httpx/jwt-verify'` | ~ 5.20KB |
+| `import { JwtVerifier } from '@httpx/jwt-verify'` | ~ 16.2kB |
+| `import { OidcDiscoveryFetcher } from '@httpx/jwt-verify'` | ~ 10.2kB |
 
-The total size accounts for the dependency on [jose](https://github.com/panva/jose).
+Most of it comes from the dependencies: [ky](https://github.com/sindresorhus/ky) to fetch, in both imports, and [jose](https://github.com/panva/jose) to verify, in `JwtVerifier`.

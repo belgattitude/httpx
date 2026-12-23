@@ -75,13 +75,13 @@ const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
 // same shape as an entry above, or undefined when not cached
 ```
 
-`timings` holds the time spent creating the entry on the cache miss, in milliseconds. It's also returned by `runAsync` in `meta.timings` (on a cache hit: the timings of the execution that created the entry, ie: the time saved).
+`timings` holds the time spent creating the entry on the cache miss, in milliseconds. It's also returned by `runAsync` in `meta.timings` (on a cache hit, the timings of the execution that created the entry: the time you saved).
 
 | Timing | Description |
 | --- | --- |
 | `fn` | Time taken by the cached function (the last attempt when [retried](/xcache/retries)). |
 | `serialize` | Serialization time. Absent when not serialized (no compressor, strings, trivial values). |
-| `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (ie: ratio not met). |
+| `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (e.g. ratio not met). |
 
 On a cache hit of a compressed entry, `runAsync` also returns the time spent reading the entry for this call in `meta.readTimings` (`{ decompress, deserialize }`, `deserialize` being absent for strings). It's not set for native entries (nothing to read) and cache misses.
 
@@ -93,11 +93,11 @@ Each entry keeps its `usage` since its creation: `hits`, `deduped` calls (joined
 savedTime = (hits + deduped) × timings.fn − total read time − (timings.serialize + timings.compress)
 ```
 
-The usage is tied to the entry: it's dropped when the entry expires and starts over when it's replaced (ie: `forceRevalidate`), always measured against the timings of the current entry. A negative `savedTime` means the cache costs more than it saves for that key (ie: a fast function with a large payload to compress).
+The usage is tied to the entry: it's dropped when the entry expires and starts over when it's replaced (e.g. `forceRevalidate`), always measured against the timings of the current entry. A negative `savedTime` means the cache costs more than it saves for that key (e.g. a fast function with a large payload to compress).
 
 `totals` sums all the calls of the instance (`runAsync` and `runAsyncEntry`) and is kept when entries expire or the cache is cleared. Use `resetStats()` to reset it.
 
-`totals.peakSize` is the highest measured size of the entries (`compressedSize + nativeOriginalSize`) encountered. It's sampled when calling `getStats()`, `clear()` and `clearExpired()`, so peaks between those calls are not seen (ie: call `clearExpired()` on an interval).
+`totals.peakSize` is the highest measured size of the entries (`compressedSize + nativeOriginalSize`) encountered. It's sampled when calling `getStats()`, `clear()` and `clearExpired()`, so peaks between those calls are not seen (e.g. call `clearExpired()` on an interval).
 
 <Callout type="info">
 
@@ -109,7 +109,7 @@ The usage is tied to the entry: it's dropped when the entry expires and starts o
 const { totals } = xMemCache.getStats();
 const hitRatio = totals.hits / (totals.hits + totals.misses + totals.deduped);
 
-xMemCache.resetStats(); // ie: after a deployment warmup
+xMemCache.resetStats(); // e.g. after a deployment warmup
 ```
 
 <Callout type="info">

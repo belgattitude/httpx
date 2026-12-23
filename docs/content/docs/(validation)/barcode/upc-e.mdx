@@ -1,16 +1,18 @@
 ---
 title: UPC-E
-description: Read, expand and compress the 8 digits form of a UPC-A.
+description: Read, expand and compress the 8-digit form of a UPC-A.
 ---
 
-UPC-E is the zero-suppressed form of a UPC-A, printed on small packages: 8 digits (number system `0` or `1`, 6 digits and the check digit of the UPC-A). It's not a GTIN by itself: its GTIN is the expanded UPC-A, ie: `04252614` is the UPC-A `042100005264`.
+UPC-E is a shorter way to print a UPC-A on small packages, by removing some of its zeros. It has 8 digits: the number system (`0` or `1`), 6 digits, and the check digit of the UPC-A. The GTIN is the one of the UPC-A: `04252614` stands for `042100005264`.
 
-An 8 digit value can be both a valid UPC-E and a valid EAN-8 (ie: `10000168`): only the source (ie: the scanner symbology) tells which one it is. 8 digits are read as EAN-8 unless asked otherwise, with the `upce` option of `parseGtin`, `createGtinParser` and `detectBarcodeType`:
+## UPC-E or EAN-8
 
-- `upce: true`: always read as UPC-E, when the source is known to be UPC-E.
-- `upce: "prefer-ean8"` or `"prefer-upce"`: detected. Read as UPC-E when it starts with `0` and is a valid UPC-E, as EAN-8 otherwise. `0` is the UPC-E number system of the GS1 General Specifications, and an EAN-8 starting with `0` is [restricted circulation](/barcode/in-store-codes#restricted-circulation-numbers) (ie: an in-store code): a regular EAN-8 is never read as UPC-E.
+The same 8 digits can be a valid UPC-E and a valid EAN-8, such as `10000168`. Only the source can tell, as a scanner knows which kind of barcode it read. 8 digits are read as an EAN-8, unless you set the `upce` option of `parseGtin`, `createGtinParser` or `detectBarcodeType`:
 
-The same 8 digits starting with `0` can be both a valid UPC-E and an in-store EAN-8 with a valid check digit (58% of the UPC-E: always when it ends, before its check digit, with 5 to 9). The digits can't tell which one it is, the two modes differ on those:
+- `upce: true` always reads a UPC-E. Use it when you know the source.
+- `upce: "prefer-ean8"` and `"prefer-upce"` detect it: a valid UPC-E starting with `0` is read as such, and the rest as EAN-8. Regular products are safe, as an EAN-8 starting with `0` is always an [in-store code](/barcode/in-store-codes#restricted-circulation-numbers).
+
+58% of the UPC-E starting with `0` are also a valid in-store EAN-8, and nothing in the digits tells which one it is. The two modes differ on those:
 
 | Mode | UPC-E that is also a restricted EAN-8 | UPC-E detected | In-store EAN-8 expanded to a UPC-A |
 | --- | --- | --- | --- |
@@ -18,7 +20,15 @@ The same 8 digits starting with `0` can be both a valid UPC-E and an in-store EA
 | `"prefer-upce"` | Read as UPC-E | All | Possible: 58% of the ones starting with `0` (the UPC-A of another product) |
 | `true` | Read as UPC-E (as every 8 digits) | All, number system `1` included | Yes, when the source isn't UPC-E |
 
-Use `upce: true` / `false` from the scanner symbology when it's known, `"prefer-ean8"` when in-store codes can be mixed in (an 8 digit `in_store` EAN-8 starting with `0` can then be either), `"prefer-upce"` only for sources without in-store codes (ie: supplier catalogs). UPC-E with the number system `1` (a scanner extension, ie: `10000168`) are only read with `upce: true`.
+In short:
+
+- The scanner gives you the kind of barcode: use `true` or `false`.
+- The source can contain in-store codes: use `"prefer-ean8"`. An 8-digit `in_store` result starting with `0` can still be a UPC-E.
+- The source has no in-store codes, such as the catalog of a supplier: use `"prefer-upce"`.
+
+The number system `1` isn't standard, some scanners use it. These codes, such as `10000168`, are only read with `upce: true`.
+
+## Examples
 
 ```typescript
 import {
@@ -56,4 +66,10 @@ if (result.success && result.format === "upce") {
 }
 ```
 
-`expandUpcE` and `compressUpcA` return `null` for invalid values and trim strings unless `{ trim: false }`. A UPC-E is never a restricted circulation number. A UPC-A starting with `0000` is in the GTIN-8 range (the same GTIN as an EAN-8, ie: `000010000007` is the EAN-8 `10000007`): it has no UPC-E, and a UPC-E expanding to it is refused. With `parseGtin`, `minLength` counts a UPC-E as its 12 digit UPC-A. Numbers are never read as UPC-E (the number system digit would be lost), pass a string.
+Good to know:
+
+- `expandUpcE` and `compressUpcA` return `null` for invalid values, and trim strings unless you pass `{ trim: false }`.
+- Pass a string: a number is never read as UPC-E, as its first digit could be lost.
+- A UPC-E is never an in-store code.
+- `minLength` counts a UPC-E as the 12 digits of its UPC-A.
+- A UPC-A starting with `0000` has no UPC-E: it's the same GTIN as an EAN-8. `000010000007` is the EAN-8 `10000007`.

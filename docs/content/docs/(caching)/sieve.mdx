@@ -88,7 +88,7 @@ const cache = new TimeSieveCache<string>({
 });
 ```
 
-It has no effect on Cloudflare Workers, where the clock is always exact: it would need a timer, and they're lost at the end of a request.
+It has no effect on Cloudflare Workers, where the clock is always exact. Reusing the time needs a timer, and Workers cancels them at the end of the request.
 
 ## Performance
 
@@ -135,5 +135,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                  | Size (brotli) |
 | ----------------------------------------------- | ------------: |
-| `import { SieveCache } from '@httpx/sieve'`     |        ~ 841B |
-| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.14KB |
+| `import { SieveCache } from '@httpx/sieve'`     |        ~ 830B |
+| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.18KB |

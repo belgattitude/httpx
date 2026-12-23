@@ -87,21 +87,19 @@ The `HttpClientException` and `HttpServerException` classes make it easy to log 
 
 ## Bundle size
 
-Code and bundler have been tuned to target a minimal compressed footprint for the browser. Typical usage will add between 450b and 1750b compressed to your bundle (including default messages for the 40 status codes).
-
-ESM individual imports are tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/exception/.size-limit.ts).
+Expect between 450 and 1750 bytes in your bundle, default messages included. The size of each import is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/exception/.size-limit.ts).
 
 | Scenario                                           | Size (compressed) |
 | -------------------------------------------------- | ----------------: |
-| Import generic exception (`HttpClientException`)   |            ~ 445b |
-| Import 1 client exception                          |            ~ 480b |
-| Import 2 client exceptions                         |            ~ 500b |
-| Import 6 client exceptions                         |            ~ 555b |
-| Import `createHttpException` (all 43 exceptions)   |           ~ 1120b |
-| Import `fromJson` (incl all + createHttpException) |           ~ 1700b |
-| Import everything (exceptions + typeguards)        |           ~ 1730b |
-| All serializer functions + exceptions              |           ~ 2130b |
-| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2320b |
+| Import generic exception (`HttpClientException`)   |            ~ 454b |
+| Import 1 client exception                          |            ~ 491b |
+| Import 2 client exceptions                         |            ~ 504b |
+| Import 6 client exceptions                         |            ~ 563b |
+| Import `createHttpException` (all 43 exceptions)   |           ~ 1140b |
+| Import `fromJson` (incl all + createHttpException) |           ~ 1680b |
+| Import everything (exceptions + typeguards)        |           ~ 1750b |
+| All serializer functions + exceptions              |           ~ 2100b |
+| Import `cloneWithErrors` (incl all + serializer)   |           ~ 2310b |
 | All clone functions + exceptions                   |           ~ 2340b |
 
 Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/exception/UPGRADE.md).

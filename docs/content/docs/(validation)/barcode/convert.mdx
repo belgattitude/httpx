@@ -1,9 +1,9 @@
 ---
 title: Normalize and format
-description: Convert a barcode to its 14 digits form to store it, and back to display it.
+description: Convert a barcode to its 14-digit form to store it, and back to display it.
 ---
 
-Store the 14 digits form, and convert it when you display it. Two barcodes of the same product are then always equal in your database.
+Store the 14-digit form, and convert it when you display it. Two barcodes of the same product are then always equal in your database.
 
 ```typescript
 import { formatGtin, normalizeGtin } from "@httpx/barcode";
@@ -17,7 +17,9 @@ if (stored !== null) {
 
 ## normalizeGtin
 
-Lightweight alternative to [parseGtin](/barcode/parse-gtin) when only the canonical form is needed. GTINs are identifiers, not numbers: once stored as a number (JSON, spreadsheets, CSV, numeric database columns) the leading zeros are lost and `036000291452` (UPC-A) becomes `36000291452`. `normalizeGtin` accepts a string, a number or a bigint and returns the canonical 14 digits form (left-padded with zeros, as recommended by GS1 for storage and comparison), or `null` if invalid. The check digit isn't affected by the padding.
+Accepts a string, a number or a bigint, and returns the 14-digit form recommended by GS1, or `null` when the barcode is invalid. It's lighter than [parseGtin](/barcode/parse-gtin) when you don't need the type or the category.
+
+The leading zeros lost in a spreadsheet or a numeric column are restored: `36000291452` is the UPC-A `036000291452`.
 
 ```typescript
 import { normalizeGtin } from "@httpx/barcode";
@@ -28,15 +30,18 @@ normalizeGtin("0036000291452"); // "00036000291452" (same product, EAN-13)
 normalizeGtin(4006381333931n); // "04006381333931"
 normalizeGtin(" 4006381333931\n"); // "04006381333931" (trimmed)
 normalizeGtin(" 4006381333931", { trim: false }); // null
-normalizeGtin(4006380000000); // null (ie: excel "4.00638E+12", invalid check digit)
+normalizeGtin(4006380000000); // null ("4.00638E+12" in Excel, invalid check digit)
 normalizeGtin(-1); // null (only non-negative safe integers)
 ```
 
-The returned value is typed as `Gtin14`. Strings must contain only digits (no separators), leading and trailing whitespace is trimmed unless `{ trim: false }`. Numbers must be non-negative safe integers. [Restricted circulation numbers](/barcode/in-store-codes#restricted-circulation-numbers) (in-store codes) are valid GTINs, see [isInStoreGtin](/barcode/in-store-codes#isinstoregtin).
+- The result is typed as `Gtin14`.
+- Strings can only contain digits, without separators. Spaces around them are removed, unless you pass `{ trim: false }`.
+- Numbers must be non-negative safe integers.
+- [In-store codes](/barcode/in-store-codes) are valid and accepted.
 
 ### minLength
 
-`minLength` (default `8`, the shortest GTIN) is the minimum number of digits of the input as given (leading zeros of strings are counted). A value with less than 8 significant digits is an [EAN-8 starting with 0](/barcode/in-store-codes#restricted-circulation-numbers) (an in-store code): lowering `minLength` accepts the ones stored as numbers (leading zeros lost), but also 1 in 10 of any small number (the check digit is the only validation left). The option is mostly useful to raise the minimum, ie: to refuse EAN-8:
+The minimum number of digits of the input, 8 by default. The leading zeros of a string count. Raise it to refuse the EAN-8:
 
 ```typescript
 normalizeGtin(96385074); // "00000096385074"
@@ -45,9 +50,11 @@ normalizeGtin("0036000291452", { minLength: 13 }); // "00036000291452"
 normalizeGtin(36000291452, { minLength: 13 }); // null (11 digits)
 ```
 
+Avoid a lower value. It accepts the [EAN-8 starting with 0](/barcode/in-store-codes#restricted-circulation-numbers) that were stored as numbers, but also 1 small number in 10, as only the check digit is left to validate them.
+
 ### assertNormalizedGtin
 
-Same as `normalizeGtin` but throws instead of returning `null`. Accepts a message or an error factory (receiving the value), like the [assertions](/barcode/guards#assertions), and `normalizeGtin` options as third parameter.
+Same as `normalizeGtin`, but throws instead of returning `null`. It takes a message or a function returning your own error, as the [assertions](/barcode/guards#assertions), then the options of `normalizeGtin`.
 
 ```typescript
 import { assertNormalizedGtin } from "@httpx/barcode";
@@ -65,7 +72,7 @@ assertNormalizedGtin(input, undefined, { minLength: 12 });
 
 ## formatGtin
 
-Format a valid GTIN to another length (8, 12, 13 or 14) by adding or removing leading zeros, ie: to display a stored GTIN-14. Returns `null` if the input isn't a valid GTIN or if a non-zero digit would be removed. The result is typed according to the length (`Ean8`, `UpcA`, `Ean13` or `Gtin14`). Leading and trailing whitespace is trimmed unless `{ trim: false }`.
+Converts a GTIN to 8, 12, 13 or 14 digits by adding or removing leading zeros, to display a stored GTIN-14 for example. It returns `null` when the GTIN isn't valid, or when a digit other than zero would be removed. The type of the result follows the length.
 
 ```typescript
 import { formatGtin } from "@httpx/barcode";

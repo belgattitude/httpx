@@ -7,7 +7,9 @@ Use these on values that should already be clean. They don't trim, and don't res
 
 ## Typeguards
 
-`isEan13`, `isEan8`, `isUpcA`, `isGtin14` and `isUpcE` ([UPC-E](/barcode/upc-e)) accept any value (`unknown`) and narrow it to a branded string type (`Ean13`, `Ean8`, `UpcA`, `Gtin14`, `UpcE`) when it has the right length, only digits and a valid check digit. `isGtin` narrows to `Gtin` (any of them). [Restricted circulation numbers](/barcode/in-store-codes#restricted-circulation-numbers) (in-store codes) are valid: use [isInStoreGtin](/barcode/in-store-codes#isinstoregtin) to tell them apart.
+`isEan13`, `isEan8`, `isUpcA`, `isGtin14` and [`isUpcE`](/barcode/upc-e) accept any value. They check the length, the digits and the check digit, and narrow the value to a type of the same name, such as `Ean13`. `isGtin` accepts any of them, except UPC-E.
+
+[In-store codes](/barcode/in-store-codes) are valid too: use [isInStoreGtin](/barcode/in-store-codes#isinstoregtin) to tell them apart.
 
 ```typescript
 import { isEan13, isGtin, isGtin14, type Ean13 } from "@httpx/barcode";
@@ -33,15 +35,13 @@ isEan13("2123456789010"); // true (in-store code, see isInStoreGtin)
 ["4006381333931", "x"].filter(isEan13); // ["4006381333931"] (Ean13[])
 ```
 
-Typeguards and assertions never trim nor restore leading zeros: they narrow the value as is. Use [parseGtin](/barcode/parse-gtin) for untrusted input.
+They take a single argument, so you can give them to an array method: `codes.filter(isEan13)` returns an `Ean13[]`.
 
-They take a single argument: safe to pass to array methods, `codes.filter(isEan13)` gives an `Ean13[]`.
-
-Branded types are compile-time only. A branded value is still a `string` (assignable to `string`), but a plain `string` must go through a typeguard to become one.
+These types only exist for the compiler. An `Ean13` is still a `string`, but a plain `string` has to be checked to become an `Ean13`.
 
 ## Assertions
 
-`assertEan13`, `assertEan8`, `assertUpcA`, `assertGtin14`, `assertUpcE` and `assertGtin` narrow the value like their typeguard counterparts but throw when it's invalid. By default they throw a `TypeError` that describes the value without leaking its content.
+`assertEan13`, `assertEan8`, `assertUpcA`, `assertGtin14`, `assertUpcE` and `assertGtin` do the same check, and throw when it fails. The default error is a `TypeError` that describes the value without its content.
 
 ```typescript
 import { assertEan13 } from "@httpx/barcode";
@@ -55,7 +55,7 @@ assertEan13(ean, "Invalid EAN-13");
 // throws TypeError('Invalid EAN-13')
 
 assertEan13(ean, () => new HttpBadRequest("Invalid EAN-13"));
-// throws the error returned by the factory (ie: @httpx/exception)
+// throws the error returned by the factory (here from @httpx/exception)
 
 assertEan13(ean, (v) => new Error(`Invalid EAN-13 (${typeof v})`));
 // the factory receives the invalid value
@@ -74,7 +74,7 @@ assertEan13(ean, (v) => new Error(`Invalid EAN-13 (${typeof v})`));
 
 ## detectBarcodeType
 
-Detect the type of a barcode string: `ean8`, `upca`, `ean13` or `gtin14` (or `upce` with the `upce` option), based on its length (no leading zeros handling, see [parseGtin](/barcode/parse-gtin)). Returns `null` when the length isn't supported, the code contains anything other than digits, or the check digit is invalid. Like [parseGtin](/barcode/parse-gtin), [restricted circulation numbers](/barcode/in-store-codes#restricted-circulation-numbers) (in-store codes) are detected: use [isInStoreGtin](/barcode/in-store-codes#isinstoregtin) to tell them apart. Like the typeguards, it validates the value as is (never trimmed): use [parseGtin](/barcode/parse-gtin) for untrusted input.
+Returns the type of a valid barcode from its length: `ean8`, `upca`, `ean13` or `gtin14`, and `upce` with the `upce` option. It returns `null` for anything else. As with the typeguards, the value is checked as it is, without trimming.
 
 ```typescript
 import { detectBarcodeType, type BarcodeType } from "@httpx/barcode";
@@ -96,4 +96,4 @@ detectBarcodeType("01234565", { upce: "prefer-upce" }); // "upce"
 detectBarcodeType("10000168", { upce: true }); // "upce"
 ```
 
-A 13-digit code starting with `0` (an UPC-A expressed as EAN-13) is detected as `ean13`, [parseGtin](/barcode/parse-gtin) gives its GS1 type (`upca`). 8 digits are detected as `ean8` unless the `upce` option is set (see [UPC-E](/barcode/upc-e)).
+A 13-digit code starting with `0` is a UPC-A written as an EAN-13. It's detected as `ean13` here, and as `upca` by [parseGtin](/barcode/parse-gtin).

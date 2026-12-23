@@ -21,7 +21,7 @@ if (result.success) {
   result.type; // "upca"
   result.gtin; // "00036000291452"
 } else {
-  result.reason; // ie: "invalid_check_digit"
+  result.reason; // e.g. "invalid_check_digit"
 }
 ```
 
@@ -52,7 +52,9 @@ They are all **GTINs**. The last digit is computed from the others, which catche
 
 ## Performance
 
-Validation of 1000 generated codes (mostly ean13) with `isGtin(v)` compared to [zod](https://zod.dev) 4.6.7, on Node 26.13. Zod has no GTIN validator, `schema` is the equivalent a user would write (digits and length regexp, check digit refinement), `z.compile()` is its [ahead-of-time compiled](https://zod.dev/compile) version. Higher is better.
+Validation of 1000 generated codes, mostly EAN-13, compared to [zod](https://zod.dev) 4.6.7 on Node 26.13. Higher is better.
+
+Zod has no GTIN validator, so `schema` is the one you would write: a regexp for the digits and the length, then a refinement for the check digit. `z.compile()` is its [ahead-of-time compiled](https://zod.dev/compile) version.
 
 | Implementation | Mixed (~20% invalid) | Valid only |
 | --- | --: | --: |
@@ -61,9 +63,9 @@ Validation of 1000 generated codes (mostly ean13) with `isGtin(v)` compared to [
 | zod: `z.compile(schema).safeParse(v)` | ~4.3k ops/s | ~7.1k ops/s |
 | zod: `schema.safeParse(v)` | ~4.2k ops/s | ~6.0k ops/s |
 
-When using zod, `z.string().refine((v) => isGtin(v))` keeps most of the performance on valid values, invalid ones go through the zod error handling.
+With zod, `z.string().refine((v) => isGtin(v))` stays fast on valid values. Invalid ones are slower, as zod creates an error for them.
 
-See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/barcode/bench) for details.
+See the [benchmarks](https://github.com/belgattitude/httpx/blob/main/packages/barcode/bench) for details.
 
 ## Bundle size
 
@@ -71,23 +73,23 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm) | Size (brotli) |
 | --- | --: |
-| `import { parseGtin } from '@httpx/barcode'` | ~ 2.83KB |
-| `import { parseGtinOrThrow } from '@httpx/barcode'` | ~ 2.95KB |
-| `import { createGtinParser } from '@httpx/barcode'` | ~ 3.11KB |
-| `import { getGtinIssuer } from '@httpx/barcode'` | ~ 2.86KB |
+| `import { parseGtin } from '@httpx/barcode'` | ~ 2.82KB |
+| `import { parseGtinOrThrow } from '@httpx/barcode'` | ~ 2.92KB |
+| `import { createGtinParser } from '@httpx/barcode'` | ~ 3.07KB |
+| `import { getGtinIssuer } from '@httpx/barcode'` | ~ 2.85KB |
 | `import { detectBarcodeType } from '@httpx/barcode'` | ~ 460B |
-| `import { isGtin } from '@httpx/barcode'` | ~ 185B |
+| `import { isGtin } from '@httpx/barcode'` | ~ 191B |
 | `import { isEan13 } from '@httpx/barcode'` | ~ 175B |
-| `import { isEan8, isEan13, isGtin14, isUpcA } from '@httpx/barcode'` | ~ 190B |
+| `import { isEan8, isEan13, isGtin14, isUpcA } from '@httpx/barcode'` | ~ 184B |
 | `import { assertEan13 } from '@httpx/barcode'` | ~ 315B |
-| `import { assertEan8, assertEan13, assertGtin, assertGtin14, assertUpcA } from '@httpx/barcode'` | ~ 415B |
+| `import { assertEan8, assertEan13, assertGtin, assertGtin14, assertUpcA } from '@httpx/barcode'` | ~ 388B |
 | `import { isUpcE } from '@httpx/barcode'` | ~ 200B |
 | `import { assertUpcE } from '@httpx/barcode'` | ~ 340B |
 | `import { expandUpcE } from '@httpx/barcode'` | ~ 400B |
 | `import { compressUpcA } from '@httpx/barcode'` | ~ 500B |
 | `import { formatGtin } from '@httpx/barcode'` | ~ 325B |
-| `import { isInStoreGtin } from '@httpx/barcode'` | ~ 515B |
-| `import { normalizeGtin } from '@httpx/barcode'` | ~ 415B |
+| `import { isInStoreGtin } from '@httpx/barcode'` | ~ 502B |
+| `import { normalizeGtin } from '@httpx/barcode'` | ~ 420B |
 | `import { assertNormalizedGtin } from '@httpx/barcode'` | ~ 555B |
 
 Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/barcode/UPGRADE.md).
