@@ -11,7 +11,7 @@
       "typical_usage_products",
       "regex_pattern"
     ],
-    "combined_prefix_regex": "^(?:[0-8]?(?:3168930|3502110|4060800|5000328|5410126|7290011|8001160|8710398)\\d{6}|(?:0{1,2})?(?:012000|028400|030000|040822|048500|052000|8180940)\\d{6})$"
+    "combined_prefix_regex": "^(?:[0-8]?(?:3168930|3502110|4060800|5000328|5410126|7290011|8001160|8710398)\\d{6}|(?:0{1,2})?(?:012000|028400|030000|040822|048500|052000)\\d{6}|(?:0{1,2})?8180940\\d{5})$"
   },
   "prefixes": [
     {
@@ -273,7 +273,7 @@
       "format": "UPC-A",
       "issuing_country_subsidiary": "United States (Rockstar Inc. / PepsiCo)",
       "typical_usage_products": "North American Rockstar Energy Drink cans",
-      "regex_pattern": "^(?:0{1,2})?8180940\\d{6}$"
+      "regex_pattern": "^(?:0{1,2})?8180940\\d{5}$"
     },
     {
       "category": "Acquired Brand",
