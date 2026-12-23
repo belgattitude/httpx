@@ -52,6 +52,21 @@ JsonApiErrorFactory.fromHttpException(new HttpNotFound("Unknown user"));
 // { status: 404, title: "Unknown user" }
 ```
 
+`fromCatchVariable()` accepts anything caught by a `catch`. The message of an unexpected error isn't sent to the client, as it can contain internal details:
+
+```typescript
+import { JsonApiErrorFactory } from "@httpx/json-api";
+
+JsonApiErrorFactory.fromCatchVariable(
+  new Error("connect ECONNREFUSED 10.0.0.3:5432")
+);
+// { status: 500, title: "Server error" }
+
+// a status below 500: the message is for the client
+JsonApiErrorFactory.fromCatchVariable(new Error("Invalid email"), 422);
+// { status: 422, title: "Invalid email" }
+```
+
 ## Read a response
 
 On the client, the typeguards narrow the type of a response:
