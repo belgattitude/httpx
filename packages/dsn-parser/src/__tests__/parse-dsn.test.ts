@@ -172,6 +172,23 @@ describe("parseDsn", () => {
       }
     );
 
+    it.each(["host\n", " host", "ho st", "host\t:6379", "me?a@host\n"])(
+      "should refuse whitespaces in the host: %j",
+      (host) => {
+        expect(parseRedisDsn(host)).toMatchObject({
+          reason: "PARSE_ERROR",
+          success: false,
+        });
+      }
+    );
+
+    it("should refuse the port 0", () => {
+      expect(parseRedisDsn("host:0")).toMatchObject({
+        reason: "INVALID_PORT",
+        success: false,
+      });
+    });
+
     it("should fail rather than return a wrong host", () => {
       expect(
         parseRedisDsn("user:pass@host/invalid%20db?email=a@b.com")
@@ -420,6 +437,38 @@ describe("parseDsn", () => {
       });
     });
 
+    it("should set the values missing in the dsn", () => {
+      const overrides = { db: "db1", pass: "p@ss?a=1", port: 6379, user: "me" };
+
+      expect(parseDsn("redis://localhost?a=1", { overrides })).toStrictEqual({
+        success: true,
+        value: {
+          ...overrides,
+          driver: "redis",
+          host: "localhost",
+          params: { a: 1 },
+        },
+      });
+    });
+
+    it("should ignore the overrides of the params and the unknown ones", () => {
+      const overrides: object = { other: 1, params: { b: 1 } };
+
+      expect(parseDsn("redis://localhost?a=1", { overrides })).toStrictEqual({
+        success: true,
+        value: { driver: "redis", host: "localhost", params: { a: 1 } },
+      });
+    });
+
+    it.each([0, -1, 65_536, Number.NaN])(
+      "should refuse an invalid port: %s",
+      (port) => {
+        expect(
+          parseDsn("redis://localhost", { overrides: { port } })
+        ).toMatchObject({ reason: "INVALID_PORT", success: false });
+      }
+    );
+
     it("should set overrides as {} if undefined", () => {
       const dsn = "redis://localhost";
 
@@ -480,7 +529,7 @@ describe("parseDsn", () => {
   describe("when port is not a valid one", () => {
     it("should return an INVALID_PORT reason", () => {
       expect(parseDsn("pgsql://localhost:12345678")).toStrictEqual({
-        message: "Invalid port: 12345678",
+        message: "Invalid port",
         reason: "INVALID_PORT",
         success: false,
       });
