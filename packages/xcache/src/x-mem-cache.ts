@@ -15,6 +15,14 @@ import type {
   CacheDecompressTimings,
   ICacheCompressor,
 } from "./compress/types";
+import { omitUndefined } from "./omit-undefined";
+import { raceAbort } from "./race-abort";
+import {
+  type ResolvedRetry,
+  resolveRetry,
+  waitForRetry,
+  type XMemCacheRetryOptions,
+} from "./retry";
 import { elapsedSince, now, roundMs } from "./timing";
 import {
   createCompressedEntry,
@@ -114,6 +122,20 @@ export type XMemCacheOptions = {
    * @default true
    */
   dedupe?: boolean;
+  /**
+   * Retry the function when it fails. Can be overridden per call (runAsync
+   * `retry` param).
+   *
+   * @example
+   * ```typescript
+   * retry: {
+   *   maxAttempts: 3,
+   *   shouldRetry: (error) => error instanceof HttpServiceUnavailable,
+   * }
+   * ```
+   * @default false
+   */
+  retry?: false | XMemCacheRetryOptions;
 };
 
 /**
@@ -166,6 +188,12 @@ export type XMemCacheRunAsyncParams<
    * bypassed calls (cache disabled) are never deduplicated.
    */
   dedupe?: boolean;
+  /**
+   * Retry the function when it fails: false to never retry, or options
+   * overriding the global `retry` ones. Without global options, `shouldRetry`
+   * is required. With dedupe, the options of the first caller are used.
+   */
+  retry?: boolean | Partial<XMemCacheRetryOptions>;
   /**
    * Abort the call (ie: AbortController signal, AbortSignal.timeout()): the
    * call rejects with the signal reason as soon as it's aborted, even if the
@@ -248,6 +276,11 @@ type Result<TResult, TTag extends string = string> = {
      */
     timings: XMemCacheTimings;
     /**
+     * Number of retries of the function, when retried. On a cache hit, the
+     * ones of the execution that created the entry.
+     */
+    retries?: number;
+    /**
      * Set on cache hits of compressed entries: time spent decompressing and
      * deserializing the data for this call (milliseconds).
      */
@@ -306,36 +339,6 @@ const normalizeTags = <TTag extends string>(
     (tag) => typeof tag === "string" && tag !== ""
   );
   return unique.length === 0 ? undefined : unique;
-};
-
-/**
- * Return a promise rejecting with the signal reason as soon as it aborts,
- * without waiting for the provided promise.
- */
-const raceAbort = async <T>(
-  promise: Promise<T>,
-  signal: AbortSignal | undefined,
-  onAbort?: () => void
-): Promise<T> => {
-  if (signal === undefined) {
-    return await promise;
-  }
-  let rejectAborted: ((reason: unknown) => void) | undefined;
-  // oxlint-disable-next-line promise/avoid-new
-  const aborted = new Promise<never>((_resolve, reject) => {
-    rejectAborted = reject;
-  });
-  const listener = () => {
-    onAbort?.();
-    // the reason is kept as-is (ie: DOMException AbortError)
-    rejectAborted?.(signal.reason);
-  };
-  signal.addEventListener("abort", listener, { once: true });
-  try {
-    return await Promise.race([promise, aborted]);
-  } finally {
-    signal.removeEventListener("abort", listener);
-  }
 };
 
 /**
@@ -417,6 +420,8 @@ export type XMemCacheTotals = {
   bypassed: number;
   /** Entries removed by invalidateTags */
   invalidated: number;
+  /** Retries of the functions, including the ones that failed in the end */
+  retries: number;
   /**
    * Estimated time saved by the cache in milliseconds: function time of
    * hits and deduped calls, minus the read time of hits and the time spent
@@ -486,6 +491,8 @@ export type XMemCacheConfig = {
   compressionEnabled: boolean;
   /** Whether concurrent calls are deduplicated */
   dedupe: boolean;
+  /** Retry options (without shouldRetry), when set */
+  retry?: { maxAttempts: number; baseDelayMs: number; maxDelayMs: number };
   /**
    * The compressor, when set: its identifier and its configuration when
    * the compressor provides it (ie: CacheCompress).
@@ -538,19 +545,11 @@ const createTotals = (): XMemCacheTotals => {
     deduped: 0,
     bypassed: 0,
     invalidated: 0,
+    retries: 0,
     savedTime: 0,
     peakSize: 0,
   };
 };
-
-/**
- * Copy of an object without its undefined values (json serializable), ie:
- * meta or config reported by custom compressors.
- */
-const omitUndefined = <T extends object>(obj: T): T =>
-  Object.fromEntries(
-    Object.entries(obj).filter(([, v]) => v !== undefined)
-  ) as T;
 
 /**
  * Convert a stored entry into its public info.
@@ -636,6 +635,7 @@ export class XMemCache<TTag extends string = string> {
   readonly #enabled: boolean;
   readonly #compressionEnabled: boolean;
   readonly #dedupe: boolean;
+  readonly #retry: ResolvedRetry | undefined;
   #totals: XMemCacheTotals = createTotals();
   /**
    * In-flight executions by generated key (dedupe).
@@ -644,6 +644,7 @@ export class XMemCache<TTag extends string = string> {
 
   /**
    * @param options - lru, namespace, compressor and enabled options
+   * @throws TypeError if an option of the lru or retry is invalid
    */
   constructor(options: XMemCacheOptions) {
     const {
@@ -653,6 +654,7 @@ export class XMemCache<TTag extends string = string> {
       enabled = true,
       compressionEnabled = true,
       dedupe = true,
+      retry,
     } = options;
     const { maxSize, defaultTTL, maxTTL, onEviction } = lru;
     this.#lru = new TimeLruCache({
@@ -672,6 +674,7 @@ export class XMemCache<TTag extends string = string> {
     this.#enabled = enabled;
     this.#compressionEnabled = compressionEnabled;
     this.#dedupe = dedupe;
+    this.#retry = resolveRetry(retry);
   }
 
   /**
@@ -1076,10 +1079,24 @@ export class XMemCache<TTag extends string = string> {
     const compressionEnabled =
       params.compressionEnabled ?? this.#compressionEnabled;
     const seq = ++this.#executionSeq;
-    const start = now();
-    const data = await (signal === undefined
-      ? fn({ key })
-      : fn({ key, signal }));
+    const retry = resolveRetry(params.retry, this.#retry);
+    let retries = 0;
+    let start: number;
+    let data: TResult;
+    for (;;) {
+      start = now();
+      try {
+        // oxlint-disable-next-line no-await-in-loop -- one attempt at a time
+        data = await (signal === undefined ? fn({ key }) : fn({ key, signal }));
+        break;
+      } catch (error) {
+        // oxlint-disable-next-line no-await-in-loop -- one attempt at a time
+        await waitForRetry(error, retries, retry, signal);
+        retries++;
+        this.#totals.retries++;
+      }
+    }
+    // only the last attempt: closer to the time saved by a cache hit
     const timings: XMemCacheTimings = { fn: elapsedSince(start) };
     const tags = normalizeTags(
       typeof params.tags === "function" ? params.tags(data) : params.tags
@@ -1135,6 +1152,9 @@ export class XMemCache<TTag extends string = string> {
     }
     if (tags !== undefined) {
       entry.tags = tags;
+    }
+    if (retries > 0) {
+      entry.retries = retries;
     }
     // bypassed: the entry is not stored
     if (!enabled) {
@@ -1331,6 +1351,9 @@ export class XMemCache<TTag extends string = string> {
     if (entry.tags !== undefined) {
       meta.tags = entry.tags;
     }
+    if (entry.retries !== undefined) {
+      meta.retries = entry.retries;
+    }
     if (entry.format === "compressed") {
       meta.compression = entry.meta;
     }
@@ -1442,6 +1465,10 @@ export class XMemCache<TTag extends string = string> {
       compressionEnabled: this.compressionEnabled,
       dedupe: this.#dedupe,
     };
+    if (this.#retry !== undefined) {
+      const { shouldRetry: _, ...retry } = this.#retry;
+      config.retry = retry;
+    }
     if (this.#compressor !== undefined) {
       config.compressor = omitUndefined({
         id: this.#compressorId ?? this.#compressor.getIdentifier(),

@@ -33,6 +33,7 @@ Create the cache once, at the module level, and reuse it.
 <XcacheFlow />
 
 - **[One execution at a time](/xcache/concurrency)**: concurrent calls missing the same key share a single run of the function.
+- **[Retries](/xcache/retries)**: run the function again after a short outage.
 - **[Tags](/xcache/tags)**: remove every entry related to a user or a product at once, with types to catch typos.
 - **[Compression](/xcache/compression)**: keep large results in gzip or deflate, for a fraction of the memory.
 - **[Statistics](/xcache/statistics)**: hits, misses, and an estimate of the time each entry saved.
@@ -62,6 +63,7 @@ Entries are also separated by `namespace`, set on the cache or per call. The fin
 | `tags` | none | [Tags](/xcache/tags) of the entry, or a function of the result returning them. |
 | `signal` | none | Aborts the call, see [abort signal](/xcache/concurrency#abort-signal). |
 | `dedupe` | `true` | Share the execution with concurrent calls. |
+| `retry` | `false` | Run the function again when it fails, see [retries](/xcache/retries). |
 | `forceRevalidate` | `false` | Run the function and replace the entry, even if it's cached. |
 | `namespace` | `"default"` | Separates entries that have the same key. |
 | `enabled` | `true` | See [enable or disable](#enable-or-disable). |
@@ -158,6 +160,11 @@ xMemCache.getConfig();
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
 //   dedupe: true,
+//   retry: {                  // undefined when not set
+//     maxAttempts: 3,
+//     baseDelayMs: 250,
+//     maxDelayMs: 5000,
+//   },
 //   compressor: {             // undefined without compressor
 //     id: "cache-compress:superjson",
 //     algorithm: "gzip",
@@ -180,5 +187,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                          | Size (compressed) |
 | ------------------------------------------------------- | ----------------: |
-| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.57kB |
-| `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 7.96kB |
+| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.82kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 8.42kB |

@@ -20,9 +20,10 @@ $ pnpm add @httpx/xcache
 - 🐘&nbsp; [Deduplication](#deduplication) of concurrent calls (cache stampede protection).
 - 🏷️&nbsp; [Tags](#tags) to invalidate related entries at once, optionally [typed](#typed-tags).
 - 🛑&nbsp; [Abort signal](#abort-signal) support (AbortController, timeouts, client disconnects).
+- 🔁&nbsp; [Retries](#retries) with a random delay, off by default.
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
-- 📐&nbsp; Lightweight (starts at [~4.6kB](#bundle-size), lru included).
+- 📐&nbsp; Lightweight (starts at [~4.8kB](#bundle-size), lru included).
 - 🛡️&nbsp; Tested on [node 22-26, bun, browser and cloudflare workers](#compatibility).
 - 🗝️&nbsp; Available in ESM.
 
@@ -461,6 +462,48 @@ const { data } = await xMemCache.runAsync({
 - With [deduplication](#deduplication), the execution is shared: aborting a call only rejects that call, and the function's signal is aborted when **all** the waiting calls are aborted (an aborted execution is never joined). Calls without a signal keep the execution alive.
 - The function receives no signal when the call has none.
 
+## Retries
+
+When the function fails because of a short outage (a 503, a refused connection), it can be executed again. Retries are off by default.
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: { maxSize: 50, defaultTTL: 60_000 },
+  // Global, for all the calls
+  retry: {
+    maxAttempts: 3,
+    // only a failure worth retrying
+    shouldRetry: (error) => error instanceof HttpServiceUnavailable,
+  },
+});
+
+// Per call: the given fields win over the global ones
+await xMemCache.runAsync({ key: ["/api/data"], fn, retry: { maxAttempts: 5 } });
+
+// never retried
+await xMemCache.runAsync({ key: ["/api/data"], fn, retry: false });
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `shouldRetry` | none, required | Whether to retry after an error. |
+| `maxAttempts` | `4` | Maximum number of attempts, the first one included. |
+| `baseDelayMs` | `250` | Maximum delay before the first retry in milliseconds, doubled for each retry. |
+| `maxDelayMs` | `5000` | Upper limit of the delay in milliseconds. |
+
+The delay is random between 0 and its maximum: 0-250ms, 0-500ms, then 0-1s. Without the random part, all the instances of a service would retry at the same time.
+
+`shouldRetry` has no default: only you know if running the function again is safe. Invalid options, or enabling the retries without `shouldRetry`, throw a `TypeError`.
+
+- With [deduplication](#deduplication), the attempts and the waits are shared: all the waiting callers get the result of the last attempt, and the `retry` of the first caller is used.
+- The [abort signal](#abort-signal) covers all the attempts and the waits. `AbortSignal.timeout(5_000)` limits the total time, retries included.
+- When a tag is invalidated or the key deleted between two attempts, the result is returned but not stored.
+- The function is also retried when the cache is disabled (`enabled: false`).
+- `meta.retries` is the number of retries, when there are some, and `totals.retries` their sum in the [statistics](#statistics). `timings.fn` is the time of the last attempt, without the waits.
+
+> [!TIP]
+> With [hono](#hono), the client waits for the response: up to 1.75 seconds more with the default options. Prefer a shorter `baseDelayMs`, and a `signal` to limit the total time.
+
 ## Statistics
 
 `getStats()` returns statistics about the cached entries and the totals of the instance, and `getEntryInfo()` the info of a single entry. Expired entries are ignored and the lru order is not affected.
@@ -509,6 +552,7 @@ const stats = xMemCache.getStats();
 //     deduped: 12,
 //     bypassed: 5,
 //     invalidated: 3,        // entries removed by invalidateTags
+//     retries: 2,            // retries of the functions
 //     savedTime: 184320.12,  // estimated time saved in milliseconds
 //     peakSize: 245010,      // highest compressedSize + nativeOriginalSize seen
 //   },
@@ -522,7 +566,7 @@ const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
 
 | Timing | Description |
 | --- | --- |
-| `fn` | Time taken by the cached function. |
+| `fn` | Time taken by the cached function (the last attempt when retried). |
 | `serialize` | Serialization time. Absent when not serialized (no compressor, strings, trivial values). |
 | `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (ie: ratio not met). |
 
@@ -621,6 +665,11 @@ xMemCache.getConfig();
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
 //   dedupe: true,
+//   retry: {                  // undefined when not set
+//     maxAttempts: 3,
+//     baseDelayMs: 250,
+//     maxDelayMs: 5000,
+//   },
 //   compressor: {             // undefined without compressor
 //     id: "cache-compress:superjson",
 //     algorithm: "gzip",
@@ -695,6 +744,8 @@ createHonoXCache({
   enabled: true,
   // Share the in-flight execution of concurrent requests (see "Deduplication")
   dedupe: true,
+  // Run the function again when it fails (default: false), see "Retries"
+  retry: { baseDelayMs: 50, shouldRetry: (error) => isUnavailable(error) },
   compressionEnabled: process.env.NODE_ENV === "production",
 });
 ```
@@ -1174,8 +1225,8 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                         | Size (compressed) |
 | ------------------------------------------------------ | ----------------: |
-| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.57kB |
-| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 7.96kB |
+| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.82kB |
+| `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 8.42kB |
 
 ## Compatibility
 

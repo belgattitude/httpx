@@ -10,6 +10,7 @@ import {
   type CacheCompressOptions,
 } from "../compress/cache-compress";
 import type { CacheCompressAlgorithm } from "../compress/types";
+import type { XMemCacheRetryOptions } from "../retry";
 import { JsonSerializer } from "../serializer/json-serializer";
 import type { ICacheSerializer } from "../serializer/types";
 import {
@@ -127,6 +128,12 @@ export type HonoXCacheLruOptions = HonoXCacheBaseOptions & {
    * @default true
    */
   dedupe?: boolean;
+  /**
+   * Retry the function when it fails (overridable per call with the `retry`
+   * param). The client waits in the meantime: prefer short delays.
+   * @default false
+   */
+  retry?: false | XMemCacheRetryOptions;
 };
 
 /**
@@ -149,6 +156,8 @@ export type HonoXCacheInstanceOptions<TTag extends string = string> =
     compressionEnabled?: never;
     /** Not available, the instance option is used (or per call) */
     dedupe?: never;
+    /** Not available, the instance option is used (or per call) */
+    retry?: never;
   };
 
 /**
@@ -229,12 +238,14 @@ const createXMemCache = <TTag extends string>(
     enabled = true,
     compressionEnabled = true,
     dedupe = true,
+    retry = false,
   } = options;
   return new XMemCache<TTag>({
     lru,
     enabled,
     compressionEnabled,
     dedupe,
+    retry,
     ...(namespace === undefined ? {} : { namespace }),
     ...(compression === false
       ? {}

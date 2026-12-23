@@ -65,6 +65,7 @@ const stats = xMemCache.getStats();
 //     deduped: 12,
 //     bypassed: 5,
 //     invalidated: 3,        // entries removed by invalidateTags
+//     retries: 2,            // retries of the functions
 //     savedTime: 184320.12,  // estimated time saved in milliseconds
 //     peakSize: 245010,      // highest compressedSize + nativeOriginalSize seen
 //   },
@@ -78,7 +79,7 @@ const info = xMemCache.getEntryInfo({ key: ["/api/data", params] });
 
 | Timing | Description |
 | --- | --- |
-| `fn` | Time taken by the cached function. |
+| `fn` | Time taken by the cached function (the last attempt when [retried](/xcache/retries)). |
 | `serialize` | Serialization time. Absent when not serialized (no compressor, strings, trivial values). |
 | `compress` | Compression time. Absent when compression wasn't attempted, present when skipped afterwards (ie: ratio not met). |
 
