@@ -88,7 +88,7 @@ In-memory cache for async functions, with optional compression, statistics, dedu
 
 ### [@httpx/hash](https://github.com/belgattitude/httpx/tree/main/packages/hash#readme)
 
-Collection of hash functions, starting with a fast wasm-based xxhash64 implementation (~780B).
+Fast non-cryptographic hashes: xxHash64 and rapidhash. Uses the native version on Bun, wasm or pure js elsewhere (starts at ~1.1kB).
 
 [![npm](https://img.shields.io/npm/v/@httpx/hash?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/hash) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-hash-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Fhash) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/hash/.size-limit.ts) [![downloads](https://img.shields.io/npm/dm/@httpx/hash?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/hash)
 

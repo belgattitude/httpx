@@ -2,6 +2,18 @@ import type { SizeLimitConfig } from "size-limit";
 
 const config = [
   {
+    name: "import rapidhash-purejs (ESM)",
+    path: ["dist/rapidhash-purejs/index.js"],
+    import: "{ createRapidHashV1 }",
+    limit: "1150B",
+  },
+  {
+    name: "import rapidhash (ESM)",
+    path: ["dist/rapidhash/index.js"],
+    import: "{ createRapidHashV1 }",
+    limit: "2050B",
+  },
+  {
     name: "import xxhash-purejs (ESM)",
     path: ["dist/xxhash-purejs/index.js"],
     import: "{ createXXHash64 }",

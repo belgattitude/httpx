@@ -3,8 +3,8 @@ import type {
   XXHash64DefaultOptions,
   XXHash64Options,
 } from "../types/xxhash.type";
+import type { Hash64 } from "../utils/create-wasm-hash";
 import { readSafeInteger } from "../utils/read-safe-integer";
-import type { Xxh64 } from "./create-xxh64";
 
 /** Holds a hash to read it by parts, without creating other bigints */
 const view = new DataView(new ArrayBuffer(8));
@@ -15,9 +15,9 @@ const view = new DataView(new ArrayBuffer(8));
  * @see createXXHash64
  */
 export class XXHash64 {
-  readonly #xxh64: Xxh64;
+  readonly #xxh64: Hash64;
   readonly options: XXHash64DefaultOptions;
-  constructor(xxh64: Xxh64, options: XXHash64DefaultOptions = {}) {
+  constructor(xxh64: Hash64, options: XXHash64DefaultOptions = {}) {
     this.#xxh64 = xxh64;
     this.options = options;
   }

@@ -3,7 +3,7 @@
  * the inlined wasm. Selected by the "bun" export condition.
  */
 import type { XXHash64DefaultOptions } from "../types/xxhash.type";
-import type { Xxh64 } from "./create-xxh64";
+import type { Hash64 } from "../utils/create-wasm-hash";
 import { getXxh64 } from "./get-xxh64";
 import { XXHash64 } from "./xxhash64";
 
@@ -17,10 +17,10 @@ export type { XXHash64 } from "./xxhash64";
 declare const Bun: {
   version: string;
   semver?: { satisfies: (version: string, range: string) => boolean };
-  hash: { xxHash64: Xxh64 };
+  hash: { xxHash64: Hash64 };
 };
 
-let xxh64: Xxh64 | undefined;
+let xxh64: Hash64 | undefined;
 
 /**
  * Before 1.3.0 the native hash can't be used: depending on the version it's
