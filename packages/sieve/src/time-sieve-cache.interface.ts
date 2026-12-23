@@ -20,10 +20,14 @@ export interface ITimeSieveCache<
 
   /**
    * Set a value with an optional ttl (defaults to `defaultTTL`, capped by `maxTTL`).
+   * @throws TypeError if the supplied ttl is not a positive safe integer.
    * @returns true when a new entry was created, false when overwritten
    */
   set: (key: TKey, value: TValue, ttl?: Milliseconds) => boolean;
 
+  /**
+   * @throws TypeError if the supplied ttl is not a positive safe integer.
+   */
   getOrSet: <T extends TValue>(
     key: TKey,
     valueOrFn: T | (() => T),

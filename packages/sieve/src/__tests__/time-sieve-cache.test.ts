@@ -138,6 +138,63 @@ describe("TimeSieveCache", () => {
     );
   });
 
+  describe("invalid TTL overrides", () => {
+    it.each([0, -1, 1.5, Number.NaN, Infinity, -Infinity, Number.MAX_VALUE])(
+      "should reject %s before inserting, replacing, or selecting a victim",
+      (ttl) => {
+        const onEviction = vi.fn<(key: string, value: unknown) => void>();
+        const cache = new TimeSieveCache({
+          maxSize: 2,
+          defaultTTL: 200,
+          maxTTL: 100,
+          onEviction,
+        });
+
+        expect(() => cache.set("first", "invalid", ttl)).toThrow(TypeError);
+        expect(cache.size).toBe(0);
+
+        cache.set("first", "original");
+        cache.set("second", "original");
+
+        expect(() => cache.set("first", "invalid", ttl)).toThrow(TypeError);
+        expect(() => cache.set("third", "invalid", ttl)).toThrow(TypeError);
+        expect([...cache]).toStrictEqual([
+          ["first", "original"],
+          ["second", "original"],
+        ]);
+        expect(cache.expiresAt("first")).toBe(100);
+        expect(onEviction).not.toHaveBeenCalled();
+
+        cache.set("third", "valid");
+
+        expect(onEviction).toHaveBeenCalledExactlyOnceWith("first", "original");
+      }
+    );
+
+    it("should reject getOrSet overrides before reading or calling the factory", () => {
+      const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
+      const factory = vi.fn<() => string>(() => "new");
+      cache.set("existing", "original");
+
+      expect(() =>
+        cache.getOrSet("missing", factory, { ttl: Number.NaN })
+      ).toThrow(TypeError);
+      expect(() =>
+        cache.getOrSet("existing", factory, {
+          ttl: Number.NaN,
+          forceRevalidate: true,
+        })
+      ).toThrow(TypeError);
+      expect(factory).not.toHaveBeenCalled();
+      expect(cache.has("missing")).toBe(false);
+      expect(cache.peek("existing")).toBe("original");
+
+      vi.setSystemTime(101);
+
+      expect(cache.get("existing")).toBeUndefined();
+    });
+  });
+
   describe("expiresAt", () => {
     it("should return the expiry time, also for expired items", () => {
       const fn = vi.fn<(key: string, value: unknown) => void>();
