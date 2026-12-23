@@ -1,5 +1,15 @@
 # @httpx/assert
 
+## 0.19.0
+
+### Minor Changes
+
+- [#3078](https://github.com/belgattitude/httpx/pull/3078) [`31f79c6`](https://github.com/belgattitude/httpx/commit/31f79c6767eb99d8709a896360b832d3cc3d3b8d) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix valid uuid v7 being rejected by `isUuid`, `isUuidV7` and `assertUuid`.
+  
+  `assertUuidV7` is now available. It was in the documentation, but not exported.
+  
+  `isUuid(value)` and `assertUuid(value)`, without version, now accept a v7 as documented. Give a version to only accept this one, i.e. `isUuid(value, 4)`.
+
 ## 0.18.2
 
 ### Patch Changes

@@ -1,5 +1,32 @@
 # @httpx/dsn-parser
 
+## 1.13.0
+
+### Minor Changes
+
+- [#3071](https://github.com/belgattitude/httpx/pull/3071) [`a595ff0`](https://github.com/belgattitude/httpx/commit/a595ff08a1692b253e3270b09a2fe97ae99e2580) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix wrong host when the query contains an `@` and the name of its first param has other characters than letters, digits, `_`, `.` and `-`.
+  
+  With the query `?filter[email]=a@b.com`, the host was `b.com`. The fix of 1.12.0 only covered simple names, i.e. `?email=a@b.com`. A name containing an `@` is still ambiguous, encode it as `%40`.
+  
+  When the start of the dsn can be a username or a host, i.e. `u?x:y=1@host`, the result is a `PARSE_ERROR` rather than a guess.
+  
+  As a consequence, an unencoded `?` followed by a name and an `=` isn't supported anymore in the credentials, i.e. the password `p?s$s=word`, or a username such as `u?x` when the password contains an `=`. Put a placeholder in the dsn and set the real value with `overrides: { user, pass }`.
+  
+  Also, `parseDsn` and `isParsableDsn` don't throw a `URIError` anymore when a query param has a malformed encoding, i.e. `?name=%zz`. The result is a `PARSE_ERROR`.
+
+- [#3071](https://github.com/belgattitude/httpx/pull/3071) [`a595ff0`](https://github.com/belgattitude/httpx/commit/a595ff08a1692b253e3270b09a2fe97ae99e2580) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix values being lost or changed:
+  
+  - Query params are no longer cut at their second `=`: `?token=YWJjZA==` was parsed as `YWJjZA`.
+  - `overrides` also apply to the fields missing in the dsn, i.e. a password from another env variable. They were ignored.
+  - Query params are only converted to numbers when it doesn't change them. `007` was `7`, and the integers above `Number.MAX_SAFE_INTEGER` were rounded. They're now strings.
+  - `convertJdbcToDsn` encodes the special characters of the values. A password such as `a&b=c` was split in two params.
+  
+  Stricter validation:
+  
+  - The port `0`, in the dsn or in `overrides`, and an `overrides.port` set to `NaN` are now an `INVALID_PORT`.
+  - Whitespace in the host is now a `PARSE_ERROR`.
+  - The message of `INVALID_PORT` doesn't contain the port anymore. When the host is missing, i.e. `redis://user:12345678`, it was the password.
+
 ## 1.12.0
 
 ### Minor Changes

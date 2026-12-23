@@ -1,5 +1,16 @@
 # @httpx/sieve
 
+## 0.1.3
+
+### Patch Changes
+
+- [#3079](https://github.com/belgattitude/httpx/pull/3079) [`41d6783`](https://github.com/belgattitude/httpx/commit/41d6783c7db02a1855e9ff9cd46baff89a20e476) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix `TimeSieveCache` on Cloudflare Workers with the `ttlResolution` option:
+  
+  - Entries could never expire in a cache shared between requests. The time is reused until a timer clears it, but Workers cancels the timers at the end of the request that created them.
+  - Using the cache in the global scope, i.e. to fill it at startup, threw an error as timers aren't allowed there.
+  
+  The clock is now always exact on Workers. Nothing changes without `ttlResolution`, and on the other runtimes.
+
 ## 0.1.2
 
 ### Patch Changes

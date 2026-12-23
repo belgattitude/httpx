@@ -1,5 +1,17 @@
 # @httpx/lru
 
+## 0.20.0
+
+### Minor Changes
+
+- [#3076](https://github.com/belgattitude/httpx/pull/3076) [`7856762`](https://github.com/belgattitude/httpx/commit/785676205d1136054279c310be8057d6da26b0ee) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix `LruCache` and `TimeLruCache` when the `onEviction` callback uses the cache, or throws:
+  
+  - The size could grow without limit, above `maxSize`, when it called `get`, `has` or `set` for the evicted key, or when it threw an error.
+  - An entry added again by the callback was lost, i.e. to keep it in the cache or to refresh an expired one.
+  - `TimeLruCache` exceeded the call stack when it read an expired key, and iterating could never end in some rare cases.
+  
+  **The callback is now called after the entry is removed**, like the one of `@httpx/sieve`. It was called before. Inside the callback, `size` is one less, and `peek()` or `expiresAt()` of the evicted key return `undefined`. Use the `value` given to the callback.
+
 ## 0.19.1
 
 ### Patch Changes
