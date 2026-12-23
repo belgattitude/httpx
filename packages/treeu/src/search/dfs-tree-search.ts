@@ -39,7 +39,8 @@ export class DfsTreeSearch<
 
   /**
    * Find first matching node in the tree. The `reverse` parameter can be used
-   * to traverse the tree in reverse order.
+   * to traverse the tree in reverse order. Each node object is visited at most
+   * once per search.
    */
   findOne = (
     idOrConditionOrFn:
@@ -53,12 +54,7 @@ export class DfsTreeSearch<
       return undefined;
     }
     let result;
-
-    const isIdSearch =
-      typeof idOrConditionOrFn === "string" ||
-      typeof idOrConditionOrFn === "number";
-
-    const isFnSearch = !Array.isArray(idOrConditionOrFn);
+    const visited = new Set<TreeNode<TValue, TKey>>();
 
     for (const treeNode of this.treeNodes) {
       const stack = [treeNode] as TreeNodeOptionalChildren<TValue, TKey>[];
@@ -67,15 +63,20 @@ export class DfsTreeSearch<
         if (node === undefined) {
           break;
         }
+        if (visited.has(node)) {
+          continue;
+        }
+        visited.add(node);
+
         let isFound: boolean;
-        if (isIdSearch) {
-          isFound = node.id === idOrConditionOrFn;
-        } else if (isFnSearch) {
+        if (typeof idOrConditionOrFn === "function") {
           isFound = idOrConditionOrFn(node);
-        } else {
+        } else if (Array.isArray(idOrConditionOrFn)) {
           isFound =
             idOrConditionOrFn[0] in node &&
             node[idOrConditionOrFn[0]] === idOrConditionOrFn[2];
+        } else {
+          isFound = node.id === idOrConditionOrFn;
         }
         if (isFound) {
           result = node;
@@ -90,16 +91,14 @@ export class DfsTreeSearch<
           );
         }
       }
-      if (result !== undefined) {
+      if (result) {
         break;
       }
     }
-    if (includeChildren !== true) {
-      const { children: _children, ...rest } = result ?? {};
-      return {
-        ...rest,
-      } as TreeNodeOptionalChildren<TValue, TKey>;
+    if (includeChildren === true) {
+      return result;
     }
-    return result;
+    const { children: _children, ...rest } = result ?? {};
+    return rest as TreeNodeOptionalChildren<TValue, TKey>;
   };
 }
