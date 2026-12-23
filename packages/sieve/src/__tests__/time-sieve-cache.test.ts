@@ -138,6 +138,69 @@ describe("TimeSieveCache", () => {
     );
   });
 
+  describe("invalid TTL overrides", () => {
+    it.each([Number.NaN, "1 minute" as unknown as number])(
+      "should reject %s before inserting, replacing, or selecting a victim",
+      (ttl) => {
+        const onEviction = vi.fn<(key: string, value: unknown) => void>();
+        const cache = new TimeSieveCache({
+          maxSize: 2,
+          defaultTTL: 200,
+          maxTTL: 100,
+          onEviction,
+        });
+
+        expect(() => cache.set("first", "invalid", ttl)).toThrow(TypeError);
+        expect(cache.size).toBe(0);
+
+        cache.set("first", "original");
+        cache.set("second", "original");
+
+        expect(() => cache.set("first", "invalid", ttl)).toThrow(TypeError);
+        expect(() => cache.set("third", "invalid", ttl)).toThrow(TypeError);
+        expect([...cache]).toStrictEqual([
+          ["first", "original"],
+          ["second", "original"],
+        ]);
+        expect(cache.expiresAt("first")).toBe(100);
+        expect(onEviction).not.toHaveBeenCalled();
+
+        cache.set("third", "valid");
+
+        expect(onEviction).toHaveBeenCalledExactlyOnceWith("first", "original");
+      }
+    );
+
+    it("should leave the cache unchanged when rejected by getOrSet", () => {
+      const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
+      cache.set("existing", "original");
+
+      expect(() =>
+        cache.getOrSet("missing", "new", { ttl: Number.NaN })
+      ).toThrow(TypeError);
+      expect(() =>
+        cache.getOrSet("existing", "new", {
+          ttl: Number.NaN,
+          forceRevalidate: true,
+        })
+      ).toThrow(TypeError);
+      expect(cache.has("missing")).toBe(false);
+      expect(cache.peek("existing")).toBe("original");
+
+      vi.setSystemTime(101);
+
+      expect(cache.get("existing")).toBeUndefined();
+    });
+
+    it("should still accept Infinity", () => {
+      const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
+      cache.set("key", "value", Infinity);
+      vi.setSystemTime(1_000_000);
+
+      expect(cache.get("key")).toBe("value");
+    });
+  });
+
   describe("expiresAt", () => {
     it("should return the expiry time, also for expired items", () => {
       const fn = vi.fn<(key: string, value: unknown) => void>();

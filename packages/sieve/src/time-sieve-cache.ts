@@ -171,6 +171,10 @@ export class TimeSieveCache<
   }
 
   set(key: TKey, value: TValue, ttl?: Milliseconds): boolean {
+    // false for NaN: the entry would never expire
+    if (ttl !== undefined && !(ttl <= Infinity)) {
+      throw new TypeError("Invalid ttl");
+    }
     const map = this.#map;
     const existing = map.get(key);
     if (existing !== undefined) {
