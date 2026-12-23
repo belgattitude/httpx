@@ -37,6 +37,8 @@ xxHash64.toSafeInteger("some input string"); // 53-bit number, more collisions
 
 > [!WARNING]
 > xxHash isn't cryptographic: don't use it for passwords, signatures or anything related to security.
+>
+> Collisions can also be [crafted on purpose](#crafted-collisions). If a part of a cache key comes from a user, compare the original string on a match, or use a cryptographic hash such as SHA-256.
 
 It passes the [SMHasher](https://github.com/rurban/smhasher) quality tests, but not all the [SMHasher3](https://gitlab.com/fwojcik/smhasher3/-/blob/main/results/README.md#passing-hashes) ones.
 
@@ -107,14 +109,39 @@ What to use:
 | Use case | Recommended |
 | --- | --- |
 | Sharding, bucketing, sampling | `toSafeInteger()`: collisions are harmless |
-| Cache keys, change detection, up to a few million strings | `toSafeInteger()`. If a wrong match matters, also compare the original string |
+| Cache keys built from your own data, change detection, up to a few million strings | `toSafeInteger()`. If a wrong match matters, also compare the original string |
+| Cache keys with a part typed by a user | Any of them, but compare the original string on a match: collisions can be [crafted](#crafted-collisions). Or use SHA-256 |
 | Tens of millions of strings or more | `toBigint()` or `toSigned64()` |
 | Unique ids, deduplication: a collision would corrupt data | `toBigint()` or `toSigned64()`, and compare the original string on a match |
-| Passwords, signatures, untrusted input | None of them: xxHash isn't cryptographic, collisions can be crafted on purpose |
+| Passwords, signatures | None of them: use a dedicated algorithm, such as Argon2 for passwords or the Web Crypto API for signatures |
+
+#### Crafted collisions
+
+Knowing a string, someone can craft another one with the same hash in a fraction of a second. These two strings have the same hash:
+
+```typescript
+xxHash64.toBigint(
+  "user-001-this part is the same--abcdefgh-this part is the same--"
+); // 15455127398189580732n
+xxHash64.toBigint(
+  "000000t9-this part is the same--fPVbj?XL-this part is the same--"
+); // 15455127398189580732n
+```
+
+It isn't a bug: it's how xxHash64 works, in every implementation. From 32 bytes, it reads the string by blocks of 32 bytes, in 4 independent lanes of 8 bytes. Each step of a lane can be reversed: change 8 bytes in a block, then compute the 8 bytes of the next block that bring the lane back to the same state. `toSafeInteger()` has the same collisions, as it's a part of the same hash.
+
+It matters for a cache key with a part typed by a user, such as a search text. Another user can craft a text that gives the same key, and get the cached data of the first one. To prevent it:
+
+- **Compare the original string** on a match: store it with the cached value. It also protects from accidental collisions.
+- **Or use a cryptographic hash**, such as SHA-256 with `crypto.subtle.digest()`. It's slower and async, but nobody knows how to craft its collisions.
+
+A secret [seed](#seed) doesn't prevent it: the strings above still have the same hash with 1 seed in 4.
+
+Even without this weakness, 64 bits wouldn't be enough against someone determined: a collision can be found by chance in about 4 billion tries, which one computer can do. With the 53 bits of `toSafeInteger()`, about 100 million tries.
 
 #### Seed
 
-The same string gives another hash with another seed: use the same one everywhere you compare hashes. Spark uses `42` by default, for example.
+The same string gives another hash with another seed: use the same one everywhere you compare hashes. Spark uses `42` by default, for example. A seed isn't a secret key: it doesn't prevent [crafted collisions](#crafted-collisions).
 
 ```typescript
 const xxHash64 = createXXHash64({ defaultSeed: 42n });
