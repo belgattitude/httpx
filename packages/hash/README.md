@@ -343,4 +343,4 @@ If my OSS work brightens your day, let's take it to new heights together! [Spons
 
 MIT © [Sébastien Vanvelthem](https://github.com/belgattitude) and contributors.
 
-The rapidhash implementations are based on [rapidhash](https://github.com/Nicoshev/rapidhash), Copyright (C) 2024 Nicolas De Carli, [BSD 2-Clause License](https://github.com/Nicoshev/rapidhash/blob/rapidhash_v1.0/rapidhash.h).
+The rapidhash implementations are based on [rapidhash](https://github.com/Nicoshev/rapidhash), Copyright (C) 2024 Nicolas De Carli, [BSD 2-Clause License](https://github.com/Nicoshev/rapidhash/blob/rapidhash_v1.0/rapidhash.h): see the full notice in [LICENSE](https://github.com/belgattitude/httpx/blob/main/packages/hash/LICENSE).
