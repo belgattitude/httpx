@@ -1,5 +1,11 @@
 name: CD-pkg-pr-new
-on: [push]
+on:
+  push:
+    branches:
+      - "**"
+      # Temporary branches of the release action: they have the same commit as
+      # `changeset-release/main`, which can only be published once
+      - "!changesets-ghcommit-temp/**"
 
 permissions:
   contents: read
