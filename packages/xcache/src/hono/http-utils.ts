@@ -66,36 +66,23 @@ export const matchesIfNoneMatch = (
 };
 
 /**
- * Add a field to the Vary header of a headers record, preserving the
- * caller-provided values (whatever the header name casing). Nothing is added
- * when the field (or "*") is already present.
- *
- * @example
- * ```typescript
- * const headers = { vary: "Cookie" };
- * appendVary(headers, "Accept-Encoding");
- * // headers: { vary: "Cookie, Accept-Encoding" }
- * ```
+ * Combine Vary values, deduplicating field names and preserving a wildcard.
  */
-export const appendVary = (
-  headers: Record<string, string>,
-  field: string
-): void => {
-  const name =
-    Object.keys(headers).find((key) => key.toLowerCase() === "vary") ?? "Vary";
-  const current = headers[name]?.trim() ?? "";
-  if (current === "") {
-    headers[name] = field;
-    return;
+export const mergeVary = (...values: (string | null)[]): string => {
+  const fields = new Map<string, string>();
+  for (const value of values) {
+    for (const part of value?.split(",") ?? []) {
+      const field = part.trim();
+      if (field === "*") {
+        return "*";
+      }
+      const key = field.toLowerCase();
+      if (key !== "" && !fields.has(key)) {
+        fields.set(key, field);
+      }
+    }
   }
-  const lowerField = field.toLowerCase();
-  const isCovered = current.split(",").some((value) => {
-    const token = value.trim().toLowerCase();
-    return token === lowerField || token === "*";
-  });
-  if (!isCovered) {
-    headers[name] = `${current}, ${field}`;
-  }
+  return [...fields.values()].join(", ");
 };
 
 /**

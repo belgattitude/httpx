@@ -599,6 +599,85 @@ describe("createHonoXCache", () => {
     expect(res.headers.get("Vary")).toBe("Cookie, Accept-Encoding");
   });
 
+  it.each(
+    (
+      [
+        ["decompressed", {}, payload, false, true],
+        [
+          "compressed",
+          { "Accept-Encoding": "gzip" },
+          payload,
+          false,
+          canSetAcceptEncoding,
+        ],
+        ["native", {}, smallPayload, false, true],
+        ["304", {}, payload, true, true],
+      ] as const
+    ).filter((row) => row[4])
+  )(
+    "should preserve middleware and caller Vary on %s responses",
+    async (_branch, requestHeaders, data, conditional) => {
+      const xcache = createHonoXCache({
+        lru: { maxSize: 50, defaultTTL: 60_000 },
+      });
+      const app = new Hono();
+      app.use((c, next) => {
+        c.header("Vary", "Cookie, Accept-Language");
+        c.header("Cache-Control", "private");
+        return next();
+      });
+      app.get("/data", (c) =>
+        xcache.json(c, {
+          key: ["/data"],
+          fn: () => Promise.resolve(data),
+          headers: { vArY: "Origin, cookie", "Cache-Control": "no-store" },
+        })
+      );
+      const res = await app.request("/data", {
+        headers: conditional ? { "If-None-Match": "*" } : requestHeaders,
+      });
+
+      expect(res.status).toBe(conditional ? 304 : 200);
+      expect(res.headers.get("Content-Encoding")).toBe(
+        "Accept-Encoding" in requestHeaders ? "gzip" : null
+      );
+      expect(res.headers.get("Vary")).toBe(
+        "Cookie, Accept-Language, Origin, Accept-Encoding"
+      );
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+    }
+  );
+
+  it.each([
+    ["*", "Origin", true],
+    ["Cookie", "*", true],
+    ["*", "Origin", false],
+  ] as const)(
+    "should preserve wildcard Vary (%s, %s, compression: %s)",
+    async (contextVary, callVary, compressionEnabled) => {
+      const xcache = createHonoXCache({
+        lru: { maxSize: 50, defaultTTL: 60_000 },
+        compressionEnabled,
+      });
+      const app = new Hono();
+      app.use((c, next) => {
+        c.res.headers.set("Vary", contextVary);
+        return next();
+      });
+      app.get("/data", (c) =>
+        xcache.json(c, {
+          key: ["/data"],
+          fn: () => Promise.resolve(smallPayload),
+          headers: { vary: callVary },
+        })
+      );
+
+      const res = await app.request("/data");
+
+      expect(res.headers.get("Vary")).toBe("*");
+    }
+  );
+
   it("should change the ETag when revalidated in the same millisecond", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(1000);
