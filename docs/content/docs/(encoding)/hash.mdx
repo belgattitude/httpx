@@ -147,7 +147,7 @@ What to use:
 | Cache keys, change detection, up to a few million strings | `toSafeInteger()`. If a wrong match matters, also compare the original string |
 | Tens of millions of strings or more | `toBigint()` or `toSigned64()` |
 | Unique ids, deduplication: a collision would corrupt data | `toBigint()` or `toSigned64()`, and compare the original string on a match |
-| Passwords, signatures, untrusted input | None of them: these hashes aren't cryptographic, collisions can be crafted on purpose |
+| Passwords, signatures, untrusted input | None of them: xxHash isn't cryptographic, collisions can be crafted on purpose |
 
 ## Seed
 
