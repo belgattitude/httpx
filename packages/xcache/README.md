@@ -668,7 +668,7 @@ app.get("/api/products/:id", (c) =>
 - **Cache-Control**: none by default, the data is only cached on the server (see [Cache-Control](#cache-control)).
 - **Errors are not cached**: see [error handling](#error-handling).
 - **Abort**: see [client disconnects and timeouts](#client-disconnects-and-timeouts).
-- `Vary: Accept-Encoding` is sent when compression is enabled. Hono's `compress()` middleware skips responses already having a `Content-Encoding`.
+- `Vary: Accept-Encoding` is sent when compression is enabled, merged with the `Vary` set by the middlewares and by the `headers` option. Hono's `compress()` middleware skips responses already having a `Content-Encoding`.
 
 Options:
 
