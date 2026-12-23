@@ -1,10 +1,10 @@
 import {
   acceptsEncoding,
-  appendVary,
   buildCacheControl,
   createWeakEtag,
   fnv1a32,
   matchesIfNoneMatch,
+  mergeVary,
 } from "./http-utils";
 
 describe("acceptsEncoding", () => {
@@ -87,25 +87,16 @@ describe("buildCacheControl", () => {
   );
 });
 
-describe("appendVary", () => {
+describe("mergeVary", () => {
   it.each([
-    [{}, { Vary: "Accept-Encoding" }],
-    [{ Vary: "" }, { Vary: "Accept-Encoding" }],
-    [{ Vary: "Cookie" }, { Vary: "Cookie, Accept-Encoding" }],
-    [
-      { vary: "Cookie, Authorization" },
-      { vary: "Cookie, Authorization, Accept-Encoding" },
-    ],
-    [{ VARY: "accept-encoding" }, { VARY: "accept-encoding" }],
-    [{ Vary: "Cookie, Accept-Encoding" }, { Vary: "Cookie, Accept-Encoding" }],
-    [{ Vary: "*" }, { Vary: "*" }],
-  ] satisfies [Record<string, string>, Record<string, string>][])(
-    "appendVary(%j) should give %j",
-    (headers, expected) => {
-      const result = { ...headers };
-      appendVary(result, "Accept-Encoding");
-
-      expect(result).toStrictEqual(expected);
-    }
-  );
+    [null, "Accept-Encoding"],
+    ["", "Accept-Encoding"],
+    ["Cookie", "Cookie, Accept-Encoding"],
+    ["Cookie, Authorization", "Cookie, Authorization, Accept-Encoding"],
+    ["accept-encoding", "accept-encoding"],
+    ["Cookie, Accept-Encoding", "Cookie, Accept-Encoding"],
+    ["*", "*"],
+  ])("mergeVary(%j, Accept-Encoding) should give %j", (value, expected) => {
+    expect(mergeVary(value, "Accept-Encoding")).toBe(expected);
+  });
 });

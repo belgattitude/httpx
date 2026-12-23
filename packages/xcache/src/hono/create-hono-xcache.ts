@@ -20,11 +20,11 @@ import {
 } from "../x-mem-cache";
 import {
   acceptsEncoding,
-  appendVary,
   buildCacheControl,
   createWeakEtag,
   type HonoXCacheControl,
   matchesIfNoneMatch,
+  mergeVary,
 } from "./http-utils";
 
 /**
@@ -330,7 +330,16 @@ export const createHonoXCache = <TTag extends string = string>(
     const { entry, cached, bypassed, deduped, generatedKey, expiresIn } =
       result;
 
-    const headers: Record<string, string> = { ...extraHeaders };
+    const varyValues: string[] = [];
+    const headers = Object.fromEntries(
+      Object.entries(extraHeaders ?? {}).filter(([name, value]) => {
+        if (name.toLowerCase() === "vary") {
+          varyValues.push(value);
+          return false;
+        }
+        return true;
+      })
+    );
     const hasCacheControlHeader = Object.keys(headers).some(
       (name) => name.toLowerCase() === "cache-control"
     );
@@ -342,8 +351,23 @@ export const createHonoXCache = <TTag extends string = string>(
       }
     }
     if (cache.compressionEnabled || entry.format === "compressed") {
-      appendVary(headers, "Accept-Encoding");
+      varyValues.push("Accept-Encoding");
     }
+    const withVary = (response: Response) => {
+      if (varyValues.length > 0) {
+        const vary = mergeVary(response.headers.get("Vary"), ...varyValues);
+        // Read the inherited Vary from the built response. Accessing c.res
+        // before c.body() can change how Hono merges other prepared headers.
+        response.headers.set("Vary", vary);
+        // Hono can copy context headers over the returned response.
+        if (c.finalized) {
+          c.header("Vary", vary);
+        } else {
+          c.res.headers.set("Vary", vary);
+        }
+      }
+      return response;
+    };
     if (debugHeaders) {
       let status = cached ? "HIT" : "MISS";
       if (deduped) {
@@ -359,7 +383,7 @@ export const createHonoXCache = <TTag extends string = string>(
       const tag = createWeakEtag(generatedKey, entry.createdAt);
       headers.ETag = tag;
       if (matchesIfNoneMatch(c.req.header("If-None-Match"), tag)) {
-        return c.body(null, 304, headers);
+        return withVary(c.body(null, 304, headers));
       }
     }
     headers["Content-Type"] = contentType;
@@ -381,16 +405,16 @@ export const createHonoXCache = <TTag extends string = string>(
       if (acceptsEncoding(c.req.header("Accept-Encoding"), algorithm)) {
         headers["Content-Encoding"] = algorithm;
         headers["Content-Length"] = String(bytes.byteLength);
-        return c.body(bytes, 200, headers);
+        return withVary(c.body(bytes, 200, headers));
       }
       const body = textDecoder.decode(
         await getDecompressor(algorithm).fromUint8Array(bytes)
       );
-      return c.body(body, 200, headers);
+      return withVary(c.body(body, 200, headers));
     }
     // native entries, or compressed with another serializer
     const data = await cache.readEntry(entry);
-    return c.body(serializer.serialize(data), 200, headers);
+    return withVary(c.body(serializer.serialize(data), 200, headers));
   };
 
   const getEntryInfo: HonoXCache<TTag>["getEntryInfo"] = (params) =>
