@@ -45,7 +45,12 @@ const isCacheDirectory = (base, target) => {
   let current = base;
   for (const component of components) {
     current = path.join(current, component);
-    if (!lstatSync(current, { throwIfNoEntry: false })?.isDirectory()) {
+    try {
+      if (!lstatSync(current).isDirectory()) {
+        return false;
+      }
+    } catch {
+      // missing, or not readable
       return false;
     }
   }

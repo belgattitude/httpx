@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -18,6 +19,8 @@ const bin = fileURLToPath(new URL("../../bin/dx-cache.mjs", import.meta.url));
 describe("dx-cache", () => {
   it("only lists, measures, and removes caches reached through real directories", () => {
     const root = mkdtempSync(path.join(tmpdir(), "dx-cache-"));
+    const unreadable = path.join(root, "unreadable", "node_modules");
+    mkdirSync(unreadable, { recursive: true });
     try {
       const run = (...args: string[]) =>
         execFileSync(process.execPath, [bin, ...args], {
@@ -53,6 +56,7 @@ describe("dx-cache", () => {
       );
       symlinkSync(skipped, path.join(globalCache, "linked-tool"), "junction");
       symlinkSync(skipped, path.join(root, "node_modules"), "junction");
+      chmodSync(unreadable, 0o000);
 
       const stats = run("stats");
 
@@ -82,6 +86,7 @@ describe("dx-cache", () => {
       expect(existsSync(globalCache)).toBe(true);
       expect(existsSync(sentinel)).toBe(true);
     } finally {
+      chmodSync(unreadable, 0o755);
       rmSync(root, { recursive: true, force: true });
     }
   });
