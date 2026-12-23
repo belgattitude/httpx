@@ -65,7 +65,8 @@ export const parseDsn = (
   const val = removeUndefined(
     mergeDsnOverrides(parsed as ParsedDsn, overrides)
   ) as ParsedDsn;
-  if (Boolean(val.port) && !isValidNetworkPort(val.port as number)) {
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- not undefined after Boolean()
+  if (Boolean(val.port) && !isValidNetworkPort(val.port!)) {
     return createErrorResult(
       "INVALID_PORT",
       `Invalid port: ${val.port as unknown as number}`
