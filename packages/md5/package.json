@@ -53,7 +53,6 @@
     "check-dist": "es-check --config=.escheckrc.json",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
-    "ci-coverage-upload": "../../.github/scripts/download/codecov -F httpx-md5-unit --dir ./coverage",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
     "dev": "dx-build --watch",
     "docgen": "run-s docgen-typedoc",

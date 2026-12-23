@@ -8,6 +8,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - "**"
+  # Manual run: coverage of every package, e.g. to refresh all the Codecov flags
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -67,9 +69,24 @@ jobs:
         if: matrix.node-version == 26
         run: pnpm turbo run lint --filter='!@examples/*' --filter='!httpx-docs' --token="${{ secrets.CI_TURBO_SERVER_TOKEN }}"
 
-      - name: 🧪 Unit tests
+      # Coverage only for the packages changed since the base commit, and their dependents:
+      # the PR base branch, or the previous commit on a push (turbo reads the GitHub event).
+      # A manual run covers every package.
+      - name: 🧪 Unit tests with coverage (changed packages)
         if: matrix.node-version == 26
-        run: pnpm turbo run test-unit-coverage --filter='!@examples/*' --filter='!httpx-docs' --token="${{ secrets.CI_TURBO_SERVER_TOKEN }}"
+        env:
+          AFFECTED: ${{ github.event_name != 'workflow_dispatch' && 'true' || '' }}
+        run: pnpm turbo run test-unit-coverage ${AFFECTED:+--affected} --filter='!@examples/*' --filter='!httpx-docs' --token="${{ secrets.CI_TURBO_SERVER_TOKEN }}"
+
+      - name: ☂️ Codecov upload (one flag per package)
+        if: matrix.node-version == 26
+        run: bash .github/scripts/codecov-upload.sh
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+          CODECOV_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Codecov accepts pull requests from forks without a token when the branch is "owner:branch"
+          CODECOV_BRANCH: ${{ github.event.pull_request.head.repo.full_name != github.repository && github.event.pull_request.head.label || github.head_ref || github.ref_name }}
+          CODECOV_PR: ${{ github.event.pull_request.number }}
 
       - name: 🧪 Unit tests (edge-runtime)
         if: matrix.node-version == 22
