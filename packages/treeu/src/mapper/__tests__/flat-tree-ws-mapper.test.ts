@@ -275,20 +275,46 @@ describe("FlatTreeWsMapper", () => {
         expect(mapToObject(flattened)).toStrictEqual(selectedTreeNodes);
       });
 
-      it("should preserve parent IDs for implicit branches and later entries", () => {
-        const [root] = new FlatTreeWsMapper().toTreeNodesOrThrow(
-          { " root::branch::leaf ": null, "root::other": null },
+      it("should set the parent ids with a custom separator", () => {
+        const treeNodes = new FlatTreeWsMapper().toTreeNodesOrThrow(
+          {
+            root: null,
+            " root::branch ": null,
+            "root::branch::leaf": null,
+            "root::other": null,
+          },
           { separator: "::" }
         );
-        const [branch, other] = root?.children ?? [];
-        const [leaf] = branch?.children ?? [];
 
-        expect([
-          root?.parentId,
-          branch?.parentId,
-          leaf?.parentId,
-        ]).toStrictEqual(["root::branch", "root::branch", "root::branch"]);
-        expect(other?.parentId).toBe("root");
+        expect(treeNodes).toMatchObject([
+          {
+            id: "root",
+            parentId: null,
+            children: [
+              {
+                id: "root::branch",
+                parentId: "root",
+                children: [
+                  { id: "root::branch::leaf", parentId: "root::branch" },
+                ],
+              },
+              { id: "root::other", parentId: "root" },
+            ],
+          },
+        ]);
+      });
+
+      it("should not slow down on deeply nested paths", () => {
+        const path = Array.from({ length: 20_000 }, () => "a").join("/");
+        const start = performance.now();
+        const { success } = new FlatTreeWsMapper().toTreeNodes(
+          { [path]: null },
+          { separator: "/" }
+        );
+
+        expect(success).toBe(true);
+        // A few ms, more than a second when the parent id is computed per node
+        expect(performance.now() - start).toBeLessThan(500);
       });
 
       // oxlint-disable-next-line vitest/no-disabled-tests -- known limitation, kept as a reminder
