@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 
 import { formatBytes, packageGroups } from "@/lib/packages";
 
-// jwt-verify (12.3 kB with jose) would flatten the scale, it's in its own page
+// jwt-verify (16.2 kB with jose) would flatten the scale, it's in its own page
 const MAX_BYTES = 5000;
 
 const rows = packageGroups

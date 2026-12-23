@@ -32,7 +32,7 @@ connect(dsn); // a type error without the assertion
 
 ## Validate the environment with Zod
 
-The `isParsableDsn` can be easily plugged into zod custom validation. Example:
+Use `isParsableDsn` in a custom Zod type, to stop at startup when a variable is wrong:
 
 ```typescript
 import { isParsableDsn, type ParsableDsn } from "@httpx/dsn-parser";

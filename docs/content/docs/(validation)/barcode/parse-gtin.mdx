@@ -3,11 +3,11 @@ title: Parse a barcode
 description: parseGtin, its result, its options, and the reusable parser.
 ---
 
-`parseGtin` accepts a string, a number or a bigint, and never throws for an invalid value.
+`parseGtin` accepts a string, a number or a bigint, from a form, a CSV or a database column that lost the leading zeros. It never throws for an invalid value: see [parseGtinOrThrow](#parsegtinorthrow) if you prefer an exception.
 
 ## Result
 
-Parse a barcode from any source (form input, CSV, spreadsheet, JSON or a numeric database column where leading zeros were lost) and get back its `value` in the right length, its type and its canonical GTIN-14 form. Accepts a string, a number or a bigint and never throws for invalid values (see [parseGtinOrThrow](#parsegtinorthrow)).
+You get the barcode in the right length, its type, and its GTIN-14 form to store it:
 
 ```typescript
 import { parseGtin } from "@httpx/barcode";
@@ -19,30 +19,30 @@ if (result.success) {
   result.type; // "upca"
   result.gtin; // "00036000291452" (Gtin14), to store and compare
 } else {
-  result.reason; // ie: "invalid_check_digit"
+  result.reason; // e.g. "invalid_check_digit"
 }
 ```
 
-Returned values:
+More examples:
 
 ```typescript
 parseGtin("4006381333931");
 // { success: true, value: "4006381333931", type: "ean13", gtin: "04006381333931", format: "ean13", indicator: 0, category: "trade_item", issuer: "GS1 Germany" }
 
 parseGtin(36000291452);
-// { success: true, value: "036000291452", type: "upca", gtin: "00036000291452", format: null, indicator: 0, category: "trade_item" }
+// { success: true, value: "036000291452", type: "upca", gtin: "00036000291452", format: null, indicator: 0, category: "trade_item", issuer: "GS1 US" }
 
 parseGtin("0036000291452"); // a UPC-A given as an EAN-13
-// { success: true, value: "036000291452", type: "upca", gtin: "00036000291452", format: "ean13", indicator: 0, category: "trade_item" }
+// { success: true, value: "036000291452", type: "upca", gtin: "00036000291452", format: "ean13", indicator: 0, category: "trade_item", issuer: "GS1 US" }
 
 parseGtin(96385074n);
-// { success: true, value: "96385074", type: "ean8", gtin: "00000096385074", format: null, indicator: 0, category: "trade_item" }
+// { success: true, value: "96385074", type: "ean8", gtin: "00000096385074", format: null, indicator: 0, category: "trade_item", issuer: "Global Office - GTIN-8" }
 
 parseGtin("9781861972712"); // a book
-// { success: true, value: "9781861972712", type: "ean13", gtin: "09781861972712", format: "ean13", indicator: 0, category: "isbn" }
+// { success: true, value: "9781861972712", type: "ean13", gtin: "09781861972712", format: "ean13", indicator: 0, category: "isbn", issuer: "Bookland (ISBN)" }
 
 parseGtin("10012345678902");
-// { success: true, value: "10012345678902", type: "gtin14", gtin: "10012345678902", format: "gtin14", indicator: 1, category: "trade_item" }
+// { success: true, value: "10012345678902", type: "gtin14", gtin: "10012345678902", format: "gtin14", indicator: 1, category: "trade_item", issuer: "GS1 US" }
 
 parseGtin(" 4006381333931\r\n"); // trimmed by default
 // { success: true, value: "4006381333931", type: "ean13", ... }
@@ -50,19 +50,19 @@ parseGtin(" 4006381333931\r\n"); // trimmed by default
 parseGtin(4006380000000); // { success: false, reason: "invalid_check_digit" }
 parseGtin("4006-381333931"); // { success: false, reason: "invalid_format" }
 parseGtin("2123456789010"); // an in-store code (restricted circulation number)
-// { success: true, value: "2123456789010", type: "ean13", gtin: "02123456789010", format: "ean13", indicator: 0, category: "in_store" }
+// { success: true, value: "2123456789010", type: "ean13", gtin: "02123456789010", format: "ean13", indicator: 0, category: "in_store", issuer: "Restricted Circulation Numbers within a geographic region (MO defined)" }
 parseGtin(null); // { success: false, reason: "invalid_type" }
 ```
 
 | Field | Description |
 | --- | --- |
-| `value` | **The barcode in the length of its `type`** (8, 12, 13 or 14 digits), leading zeros restored or removed, typed accordingly (`Ean8`, `UpcA`, `Ean13` or `Gtin14`). ie: `"036000291452"` whether given as `36000291452`, `"036000291452"` or `"0036000291452"` |
+| `value` | **The barcode in the length of its `type`** (8, 12, 13 or 14 digits), leading zeros restored or removed, typed accordingly (`Ean8`, `UpcA`, `Ean13` or `Gtin14`). It's `"036000291452"` whether given as `36000291452`, `"036000291452"` or `"0036000291452"` |
 | `type` | GS1 type (`ean8`, `upca`, `ean13` or `gtin14`), from the significant digits: the same whatever the leading zeros |
 | `gtin` | Canonical GTIN-14 form (`Gtin14`, left-padded with zeros), as recommended by GS1 for storage and comparison |
 | `format` | Format as given, from the length of a string input (`"upce"` when read as a UPC-E, see the `upce` option). `null` for numbers, bigints and strings of other lengths (leading zeros lost) |
 | `indicator` | GTIN-14 indicator digit (packaging level), `0` for trade items |
 | `category` | GS1 classification from the prefix, see [categories](#categories) |
-| `issuer` | GS1 Member Organisation that issued the GS1 Prefix, ie: `"GS1 France"` for `325...` (or a special allocation: restricted distribution, coupons, ISBN...), `null` when unallocated. EAN-8 follow the GS1-8 rules (`000`-`099` and `200`-`299`: restricted circulation numbers within a company). Tells who allocated the company prefix, not where the product is made, see [getGtinIssuer](#getgtinissuer) |
+| `issuer` | GS1 Member Organisation that issued the GS1 Prefix, e.g. `"GS1 France"` for `325...` (or a special allocation: restricted distribution, coupons, ISBN...), `null` when unallocated. EAN-8 follow the GS1-8 rules (`000`-`099` and `200`-`299`: restricted circulation numbers within a company). Tells who allocated the company prefix, not where the product is made, see [getGtinIssuer](#getgtinissuer) |
 
 | Reason | Description |
 | --- | --- |
@@ -79,10 +79,10 @@ parseGtin(null); // { success: false, reason: "invalid_type" }
 | Option | Default | Description |
 | --- | --- | --- |
 | `types` | all | Accepted barcode types, matched on `type` (leading zeros don't matter) |
-| `formats` | all | Accepted formats as given, matched on `format` (`ean8`, `upca`, `ean13`, `gtin14`, `upce`), ie: to exclude [UPC-E](/barcode/upc-e). Unknown formats (numbers, bigints, other lengths) are refused when set. Listing `upce` reads UPC-E like `upce: "prefer-ean8"` (unless `upce` is set) |
+| `formats` | all | Accepted formats as given, matched on `format` (`ean8`, `upca`, `ean13`, `gtin14`, `upce`), e.g. to exclude [UPC-E](/barcode/upc-e). Unknown formats (numbers, bigints, other lengths) are refused when set. Listing `upce` reads UPC-E like `upce: "prefer-ean8"` (unless `upce` is set) |
 | `inputTypes` | all | Accepted JavaScript types of the value (`string`, `number`, `bigint`) |
 | `trim` | `true` | Remove leading and trailing whitespace of strings (`String.prototype.trim`) |
-| `categories` | all | Accepted [categories](#categories), ie: `["trade_item"]` to refuse books, coupons and refund receipts |
+| `categories` | all | Accepted [categories](#categories), e.g. `["trade_item"]` to refuse books, coupons and refund receipts |
 | `minLength` | `8` | Minimum number of digits of the input, as given (see [minLength](/barcode/convert#minlength)) |
 | `upce` | `false`, `"prefer-ean8"` when `formats` lists `upce` | Read 8 digit strings as [UPC-E](/barcode/upc-e) (expanded to their UPC-A) instead of EAN-8: `true` always, `"prefer-ean8"` (safest) or `"prefer-upce"` when starting with `0` and valid as UPC-E (see [UPC-E](/barcode/upc-e)) |
 
@@ -91,7 +91,7 @@ parseGtin(null); // { success: false, reason: "invalid_type" }
 parseGtin("96385074", { types: ["ean13", "upca"] });
 // { success: false, reason: "invalid_barcode_type" }
 
-// only formats as given, ie: UPC-E excluded (UPC-A still accepted)
+// refuse the UPC-E, and still accept the UPC-A
 parseGtin("04252614", { upce: "prefer-ean8", formats: ["upca", "ean13"] });
 // { success: false, reason: "format_not_accepted" }
 
@@ -99,7 +99,7 @@ parseGtin("04252614", { upce: "prefer-ean8", formats: ["upca", "ean13"] });
 parseGtin("9781861972712", { categories: ["trade_item"] });
 // { success: false, reason: "invalid_category" }
 
-// only strings, ie: refuse numbers and bigints (leading zeros lost)
+// only strings: refuse the numbers and bigints, that lose their leading zeros
 parseGtin(36000291452, { inputTypes: ["string"] });
 // { success: false, reason: "invalid_type" }
 
@@ -138,12 +138,12 @@ The `category` is read from the GS1 Prefix, on the GTIN-13 form (the digits afte
 | `ismn` | `9790` | Sheet music |
 | `issn` | `977` | Periodical (magazine, newspaper) |
 | `coupon` | `981`-`984`, `99`, `05` | Coupon (`05`: UPC-A number system 5, legacy coupons) |
-| `refund_receipt` | `980` | Refund receipt (ie: bottle deposit) |
+| `refund_receipt` | `980` | Refund receipt (e.g. bottle deposit) |
 | `in_store` | see [ranges](/barcode/in-store-codes#restricted-circulation-numbers) | [Restricted circulation number](/barcode/in-store-codes#restricted-circulation-numbers): in-store label, variable measure item. Not a globally unique product identifier, exclude it with `categories` when only real products are expected |
 
 ## parseGtinOrThrow
 
-Same as `parseGtin` but returns the parsed GTIN or throws. Accepts a message or an error factory receiving the value and the reason, and the `parseGtin` options as third parameter.
+Returns the parsed GTIN, or throws. It takes a message, or a function that receives the value and the reason and returns your own error, then the options of `parseGtin`.
 
 ```typescript
 import { parseGtinOrThrow } from "@httpx/barcode";
@@ -165,7 +165,7 @@ parseGtinOrThrow(input, undefined, { types: ["ean13", "upca"] });
 
 ## createGtinParser
 
-Create a parser with default options, reused by `parse` and `parseOrThrow`. Options are copied and validated once (a bad `minLength` throws at creation), and the result types are narrowed from `types`, `formats` and `categories`. It also takes an `errorFactory` used by `parseOrThrow`.
+Creates a parser with your default options, to define them once for the whole application. The options are checked at creation, and the types of the result follow `types`, `formats` and `categories`. `errorFactory` creates the errors of `parseOrThrow`.
 
 ```typescript
 import { createGtinParser } from "@httpx/barcode";
@@ -195,13 +195,17 @@ const withInStoreParser = gtinParser.extend({
 
 `types` matches the GS1 type (a UPC-E or a 13 digit `0036000291452` are `upca`), `formats` the format as given (`format`: `upce`, `ean13`).
 
-The result types (`type`, `value`, `format` and `category`) are narrowed from options given as literals. Options typed as `GtinParserOptions` (ie: loaded from a config) give the full types.
+The types are only narrowed from options written as literals. Options typed as `GtinParserOptions`, such as the ones loaded from a configuration, give the full types.
 
-Performance: on valid codes `parseGtin` is ~45-50% slower than [normalizeGtin](/barcode/convert#normalizegtin) (result object, type and category), on node. Throwing is costly (error and stack trace creation): with ~20% invalid codes, `parseGtinOrThrow` in a try/catch is ~25x slower than `parseGtin` on node (~3x on bun): prefer `parseGtin` when invalid values are expected, ie: bulk imports. See the [benchmark](https://github.com/belgattitude/httpx/blob/main/packages/barcode/bench/parse-gtin.bench.ts).
+## Performance
+
+When you expect invalid values, in a bulk import for example, use `parseGtin` rather than `parseGtinOrThrow`. Creating an error is slow: with about 20% of invalid codes, catching the exceptions is ~25x slower on Node.js, and ~3x on Bun.
+
+If you only need the GTIN-14, [normalizeGtin](/barcode/convert#normalizegtin) is faster: `parseGtin` is ~45-50% slower on valid codes, as it also finds the type and the category. See the [benchmark](https://github.com/belgattitude/httpx/blob/main/packages/barcode/bench/parse-gtin.bench.ts).
 
 ## getGtinIssuer
 
-Returns the GS1 Member Organisation (or special allocation) that issued the GS1 Prefix of a GTIN, the same as the `issuer` of [parseGtin](/barcode/parse-gtin). `null` when the value isn't a valid GTIN or its prefix isn't allocated. Accepts the same value and options as `parseGtin`.
+Returns the GS1 organisation that issued the prefix of a GTIN, as the `issuer` of `parseGtin`. It returns `null` when the GTIN isn't valid or its prefix isn't allocated, and takes the same options.
 
 ```typescript
 import { getGtinIssuer } from "@httpx/barcode";
@@ -212,4 +216,4 @@ getGtinIssuer("01234565"); // "Restricted Circulation Numbers within a company" 
 getGtinIssuer("3250390000007"); // null (invalid check digit)
 ```
 
-The issuer tells who allocated the company prefix, not where the product is made. The prefix table (about 1.3KB brotli, from the [GS1 company prefix list](https://www.gs1.org/standards/id-keys/company-prefix)) is part of `parseGtin`, `parseGtinOrThrow` and `createGtinParser`, and adds a small cost to `parseGtin` on valid codes.
+The issuer tells who allocated the company prefix, not where the product is made. The prefixes come from the [GS1 list](https://www.gs1.org/standards/id-keys/company-prefix). They're also used by `parseGtin`, `parseGtinOrThrow` and `createGtinParser`, and take about 1.3KB of their size.

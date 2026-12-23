@@ -5,7 +5,7 @@ description: Report validation issues, and convert domain errors to HTTP ones.
 
 ## Validation issues
 
-Although field validation issues aren't part of the specs, they are often used by frameworks or apis in combination with the 422 status code (HttpUnprocessableEntity). For convenience, it's possible to directly attach them to the exception. That allows to easily access them in an error handler (ie: [json-api errors](https://jsonapi.org/examples/#error-objects)...). Be aware that for simple request validation the 400 status code is more appropriate (one message).
+Many APIs answer with a 422 and the list of invalid fields. `HttpUnprocessableEntity` accepts them as `issues`, so your error handler can return them, as [json-api errors](https://jsonapi.org/examples/#error-objects) for example. When one message is enough, a 400 is simpler.
 
 ```typescript
 import { HttpUnprocessableEntity } from "@httpx/exception";
@@ -28,7 +28,7 @@ const e422 = new HttpUnprocessableEntity({
 console.log(e422.issues);
 ```
 
-For reference, see [github api](https://docs.github.com/en/rest/overview/resources-in-the-rest-api?apiVersion=2022-11-28#client-errors), rails or api-plaform.
+The [GitHub API](https://docs.github.com/en/rest/overview/resources-in-the-rest-api?apiVersion=2022-11-28#client-errors), Rails and API Platform do the same.
 
 ## Keep HTTP out of the domain
 

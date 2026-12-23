@@ -7,19 +7,15 @@ Every exception accepts a message, or an object with a message and some context.
 
 ## Parameters
 
-It's possible to attach informational context to an exception. This is particularly useful when used with centralized logging / error reporting.
-
-| HttpExceptionParams | Type | Description |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| message | `string?` | Message, defaults to the [default message](/exception/status-codes). |
-| url | `string?` | Origin url. |
-| method | `HttpMethod?` | Origin http method. |
-| code | `string?` | Custom error code (not to be confused with statusCode). |
-| errorId | `string?` | Unique custom error id. |
-| cause | `Error?` | @see [nested errors](#nested-errors) |
-| issues | `HttpValidationIssue[]?` | Only supported by HttpUnprocessableEntity (422) |
-
-Example:
+| message | `string?` | Defaults to the [default message](/exception/status-codes). |
+| url | `string?` | Url of the request. |
+| method | `HttpMethod?` | Method of the request. |
+| code | `string?` | Your own error code, not the HTTP status. |
+| errorId | `string?` | Unique id of this error, to find it in the logs. |
+| cause | `Error?` | The original error, see [nested errors](#nested-errors). |
+| issues | `HttpValidationIssue[]?` | Validation issues, only for `HttpUnprocessableEntity` (422). |
 
 ```typescript
 import { HttpGatewayTimeout, HttpInternalServerError } from "@httpx/exception";
@@ -39,19 +35,19 @@ const e500 = new HttpInternalServerError({
 
 ## Properties
 
-All parameters are exposed as properties.
+Every parameter is available as a property, with the status and the stack.
 
-| HttpException | Type | Description |
+| Property | Type | Description |
 | --- | --- | --- |
-| statusCode | `number` | Http error status code (400-599). |
-| message | `string` | Default or provided message. |
-| url | `string?` | Origin url. |
-| method | `HttpMethod?` | Origin http method. |
-| code | `string?` | Custom error code (not to be confused with statusCode). |
-| errorId | `string?` | Unique custom error id. |
-| stack | `string?` | @see [Error.prototype.stack](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/Stack) on MDN. |
-| cause | `Error?` | @see [about nested errors](#nested-errors) |
-| issues | `HttpValidationIssue[]?` | Only supported by HttpUnprocessableEntity (422) |
+| statusCode | `number` | HTTP status, from 400 to 599. |
+| message | `string` | Your message, or the default one. |
+| url | `string?` | Url of the request. |
+| method | `HttpMethod?` | Method of the request. |
+| code | `string?` | Your own error code, not the HTTP status. |
+| errorId | `string?` | Unique id of this error, to find it in the logs. |
+| stack | `string?` | The [stack trace](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/Stack). |
+| cause | `Error?` | See [nested errors](#nested-errors). |
+| issues | `HttpValidationIssue[]?` | Validation issues, only for `HttpUnprocessableEntity` (422). |
 
 ```typescript
 import { HttpUnprocessableEntity } from "@httpx/exception";
@@ -70,23 +66,23 @@ const e422 = new HttpUnprocessableEntity({
   ],
 });
 
-// e422.issues
-// e422.method === 'POST'
-// ...
+e422.statusCode; // 422
+e422.method; // "POST"
+e422.issues; // the array above
 ```
 
 ## Nested errors
 
-When creating a http exception, it's possible to attach the original error to the native [Error.cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause) property.
+Keep the original error in `cause`, the native [Error.cause](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause) property. The logs then show what really happened, and the client only sees your message.
 
 ```typescript
+import { HttpBadRequest } from "@httpx/exception";
+
 const e = new HttpBadRequest({
   // nesting
   cause: new TypeError("Param validation failed", {
-    // nesting: multiple levels are supported
+    // several levels are supported
     cause: new Error("User id is invalid"),
   }),
 });
 ```
-
-Error cause is supported by [>93% of browsers](https://caniuse.com/mdn-javascript_builtins_error_cause) as of 12/2023. NodeJs supports it since 16.17. Nested cause will simply be discarded if not supported (no runtime error). The [error-cause-polyfill](https://github.com/ehmicky/error-cause-polyfill) can be installed if not provided already by your framework.

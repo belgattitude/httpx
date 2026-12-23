@@ -94,7 +94,7 @@ const compressor = new CacheCompress({
 });
 ```
 
-By default it uses cbor-x record extensions (`useRecords: true`, object keys are stored once, only readable by cbor-x) and `structuredClone: true` (shared and cyclic references). Other [cbor-x options](https://github.com/kriszyp/cbor-x#options) can be passed to the constructor, ie: `new CborxSerializer({ structuredClone: false })` for a faster serialize when the data has no shared references.
+By default it uses cbor-x record extensions (`useRecords: true`, object keys are stored once, only readable by cbor-x) and `structuredClone: true` (shared and cyclic references). Other [cbor-x options](https://github.com/kriszyp/cbor-x#options) can be passed to the constructor, e.g. `new CborxSerializer({ structuredClone: false })` for a faster serialize when the data has no shared references.
 
 <Callout type="info">
 

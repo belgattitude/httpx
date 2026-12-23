@@ -3,19 +3,18 @@ title: zstd and brotli
 description: Two more algorithms for Node.js, Bun and Deno, in their own entry points.
 ---
 
-gzip and deflate work everywhere. On a server you can also use zstd and brotli. Each has its own entry point, so the main one stays safe for browsers.
+gzip and deflate work everywhere. On a server you can also use zstd and brotli, from their own entry points. They use the native `CompressionStream` when it supports the format, and `node:zlib` otherwise.
+
+| Runtime | zstd | brotli |
+| --- | --- | --- |
+| Node.js | `node:zlib` | `CompressionStream` from 24.7, `node:zlib` before |
+| Bun | `CompressionStream` | `CompressionStream` |
+| Deno | `node:zlib` | `CompressionStream` |
+| Browsers, edge, Cloudflare Workers | not available | not available |
+
+The entry points only exist for the `node`, `bun` and `deno` [conditions](https://nodejs.org/api/packages.html#conditional-exports). Importing them in code for a browser or a worker fails when you build, rather than in production. This applies even to the browsers that support these formats.
 
 ## zstd
-
-`zstd` is **not** part of the main entry, which stays browser-safe. It lives in a separate subpath, `@httpx/compress/zstd`, and uses `CompressionStream('zstd')` when the runtime supports it (bun), otherwise `node:zlib` (node). When neither is available it throws `zstd is not supported in this runtime`.
-
-The subpath is only exported for the `node`, `bun` and `deno` [conditions](https://nodejs.org/api/packages.html#conditional-exports), with no `default`. Bundling it for browsers, edge or workers therefore fails at resolve time instead of shipping code that breaks at runtime.
-
-| Runtime | zstd |
-| --- | --- |
-| Node (with `node:zlib` zstd) | ✅ via `node:zlib` |
-| Bun | ✅ via `CompressionStream` |
-| Browsers, edge, cloudflare | ❌ cannot import this subpath (no `default` export condition), even if the runtime exposes `CompressionStream('zstd')` |
 
 ```typescript
 import {
@@ -30,17 +29,17 @@ if (await isZstdSupported()) {
 }
 ```
 
-`ZstdCompressor` accepts an optional compression level (integer, zstd default is 3, up to 22; out-of-range values are clamped to -131072..22). Setting it uses `node:zlib`, since `CompressionStream` has no options.
+`ZstdCompressor` accepts a compression `level`, an integer from -131072 to 22 and 3 by default. Values out of this range are clamped. Setting it uses `node:zlib`, as `CompressionStream` has no options.
 
 ```typescript
+import { ZstdCompressor } from "@httpx/compress/zstd";
+
 const compressor = new ZstdCompressor({ level: 19 }); // smaller output, slower
 ```
 
-`ZstdCompressor` and `ZstdDecompressor` expose the same methods as `Compressor` and `Decompressor`. Zstd payloads can only be decoded where zstd is supported, so use `isZstdSupported()` to fall back to `gzip` when the data must be portable.
+The methods are the same as those of `Compressor` and `Decompressor`. Data compressed with zstd can only be read where zstd is available: use gzip if a browser has to read it. On a runtime without zstd, the methods throw `zstd is not supported in this runtime`.
 
 ## brotli
-
-`brotli` is **not** part of the main entry either. It lives in `@httpx/compress/brotli` and uses `CompressionStream('brotli')` when the runtime supports it (Node 24.7+, Bun, Deno), otherwise `node:zlib` (any supported Node version). Like zstd, the subpath is only exported for the `node`, `bun` and `deno` conditions, so bundling it for browsers, edge or workers fails at resolve time. Browsers other than Chromium-based ones support `CompressionStream('brotli')`, but cannot import this subpath.
 
 ```typescript
 import {
@@ -57,10 +56,10 @@ if (await isBrotliSupported()) {
 }
 ```
 
-`BrotliCompressor` accepts an optional `quality` (integer from 0 to 11, out-of-range values are clamped). Setting it uses `node:zlib`, since `CompressionStream` has no options.
+`BrotliCompressor` accepts a `quality`, an integer from 0 to 11. Values out of this range are clamped. Setting it uses `node:zlib`, as `CompressionStream` has no options.
 
 <Callout type="warn">
 
-Brotli's default quality is 11, which is very slow on Node (about 7 s for 9 MB, see the [benchmarks](https://github.com/belgattitude/httpx/blob/main/packages/compress/docs/benchmarks.md)). Set `quality` to 6 (a good general choice) unless the data is compressed once and read many times.
+The default quality is 11, which is very slow on Node.js: about 7 s for 9 MB (see the [benchmarks](https://github.com/belgattitude/httpx/blob/main/packages/compress/docs/benchmarks.md)). Set `quality` to 6, unless you compress once and read many times.
 
 </Callout>

@@ -47,7 +47,7 @@ Base64.decode("8J+MuA==", { alphabet: "base64url" }); // throws, "+" isn't allow
 // require the padding
 Base64.decode("Zm9vYg", { lastChunkHandling: "strict" }); // throws
 
-// ignore an incomplete end, ie: when reading a stream
+// ignore an incomplete end, e.g. when reading a stream
 Base64.decode("Zm9vYg", { lastChunkHandling: "stop-before-partial" }); // "foo"
 
 // refuse bytes that aren't text

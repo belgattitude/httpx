@@ -36,7 +36,7 @@ if (result.success) {
   result.value; // "036000291452"
   result.gtin; // "00036000291452", to store and compare
 } else {
-  result.reason; // ie: "invalid_check_digit"
+  result.reason; // e.g. "invalid_check_digit"
 }`;
 
 const dsnCode = `const parsed = parseDsn(process.env.REDIS_DSN ?? "");

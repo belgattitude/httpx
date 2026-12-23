@@ -8,22 +8,22 @@ An error loses its class when it crosses a boundary, such as server to client re
 ## JSON
 
 ```typescript
+import { HttpForbidden } from "@httpx/exception";
 import { fromJson, toJson } from "@httpx/exception/serializer";
 
-const e = new HttpForbidden();
+const json = toJson(new HttpForbidden()); // string
+const e = fromJson(json);
 
-const json = toJson(e); // string
-const deserialized = fromJson(json);
-
-// e === deserialized
+e instanceof HttpForbidden; // true
 ```
 
-See also how to integrate with [superjson](https://github.com/blitz-js/superjson#recipes)
+To use it with superjson or tupleson, see the [ecosystem](/exception/ecosystem).
 
 <Accordions>
-<Accordion title="Example for stack traces serialization.">
+<Accordion title="Include the stack traces">
 
 ```typescript
+import { HttpException } from "@httpx/exception";
 import { fromJson, toJson } from "@httpx/exception/serializer";
 
 // To include stack traces (not safe in production)
@@ -53,9 +53,10 @@ Stack traces are left out by default, as they can reveal details about your serv
 
 ## Other formats
 
-Same as JSON but before json.parse/stringify. Allows to use a different encoder.
+`convertToSerializable` returns a plain object instead of a string, so you can use another encoder than JSON:
 
 ```typescript
+import { HttpForbidden } from "@httpx/exception";
 import {
   convertToSerializable,
   createFromSerializable,
@@ -67,11 +68,12 @@ const e = new HttpForbidden({
 
 const serializableObject = convertToSerializable(e);
 const deserialized = createFromSerializable(serializableObject);
-// e === deserialized
+
+deserialized instanceof HttpForbidden; // true
 ```
 
 <Accordions>
-<Accordion title="Example for stack traces serialization.">
+<Accordion title="Include the stack traces">
 
 ```typescript
 import {

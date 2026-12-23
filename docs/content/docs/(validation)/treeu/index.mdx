@@ -47,7 +47,7 @@ if (result.success) {
   result.treeNodes;
 } else {
   result.message;
-  result.issues; // ie: [{ message: "Empty key given" }]
+  result.issues; // e.g. [{ message: "Empty key given" }]
 }
 ```
 
@@ -98,5 +98,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                    | Size (compressed) |
 | ------------------------------------------------- | ----------------: |
-| `import { DfsTreeSearch } from '@httpx/treeu'`    |            ~ 270B |
-| `import { FlatTreeWsMapper } from '@httpx/treeu'` |            ~ 802B |
+| `import { DfsTreeSearch } from '@httpx/treeu'`    |            ~ 285B |
+| `import { FlatTreeWsMapper } from '@httpx/treeu'` |            ~ 780B |

@@ -37,7 +37,7 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
 | Clock | `Date.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
-| Size | [~0.6 to 1.15 KB brotli](/lru#bundle-size) | [~5.7 KB gzip](https://bundlejs.com) | [~1.2 KB gzip](https://bundlejs.com) |
+| Size | [~0.6 to 1.1 KB brotli](/lru#bundle-size) | [~5.7 KB gzip](https://bundlejs.com) | [~1.2 KB gzip](https://bundlejs.com) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
 ## How exact is the TTL in lru-cache
