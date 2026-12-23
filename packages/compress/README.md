@@ -83,9 +83,25 @@ const compressedString = await compressor.toEncodedString(longString, {
 });
 ```
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b97cb8f48cda8b4ef5dcf77076ae148d5226fc1540ffc321292640288dac5e88 -->
+
 ### Decompressor
 
+All decompressors limit expanded output to **64 MiB per call** and reject results that exceed the limit. The limit counts bytes before text decoding, so it applies to both binary and encoded string inputs. Set a positive integer `maxOutputLength` (up to 2,147,483,647 bytes) in the constructor to use a different limit:
+
+```typescript
+const decompressor = new Decompressor("gzip", {
+  maxOutputLength: 8 * 1024 * 1024,
+});
+```
+
+`BrotliDecompressor` and `ZstdDecompressor` take the same options object as their first argument.
+
 #### fromUint8Array
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```typescript
 import { Decompressor } from "@httpx/compress";

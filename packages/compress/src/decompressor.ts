@@ -1,6 +1,11 @@
 import { Base64 } from "@httpx/encode";
 
 import type { SupportedCompressionAlgorithm } from "./compression-algorithm";
+import {
+  type DecompressorOptions,
+  getMaxOutputLength,
+  runDecompressionStream,
+} from "./decompression-limit";
 import { globalCache } from "./global-cache";
 import {
   type EncodeStringOptions,
@@ -10,8 +15,14 @@ import {
 export class Decompressor {
   readonly #algorithm: SupportedCompressionAlgorithm;
 
-  constructor(algorithm: SupportedCompressionAlgorithm) {
+  readonly #maxOutputLength: number;
+
+  constructor(
+    algorithm: SupportedCompressionAlgorithm,
+    options?: DecompressorOptions
+  ) {
     this.#algorithm = algorithm;
+    this.#maxOutputLength = getMaxOutputLength(options);
   }
 
   /**
@@ -25,21 +36,12 @@ export class Decompressor {
    *
    * @throws Error
    */
-  fromUint8Array = async (data: Uint8Array): Promise<Uint8Array> => {
-    const inputReadableStream = new ReadableStream({
-      start(controller) {
-        controller.enqueue(data);
-        controller.close();
-      },
-    });
-
-    const decompressedStream = inputReadableStream.pipeThrough(
-      new DecompressionStream(this.#algorithm)
+  fromUint8Array = async (data: Uint8Array): Promise<Uint8Array> =>
+    await runDecompressionStream(
+      new DecompressionStream(this.#algorithm),
+      data,
+      this.#maxOutputLength
     );
-
-    const buffer = await new Response(decompressedStream).arrayBuffer();
-    return new Uint8Array(buffer);
-  };
 
   /**
    * Decompress a compressed string and return it as a string

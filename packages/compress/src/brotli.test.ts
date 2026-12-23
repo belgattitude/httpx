@@ -3,16 +3,52 @@ import {
   BrotliDecompressor,
   isBrotliSupported,
 } from "./brotli";
+import { loadNodeZlib } from "./codec-utils";
 
 const supported = await isBrotliSupported();
+const zlib = await loadNodeZlib();
+const nativeSupported = typeof zlib?.brotliDecompress === "function";
 
 describe("brotli", () => {
   it("isBrotliSupported returns a boolean", () => {
     expect(supported).toBeTypeOf("boolean");
   });
 
+  describe.skipIf(!nativeSupported)("node:zlib fallback", () => {
+    it("limits output in the node:zlib fallback", async () => {
+      const input = new Uint8Array(32_768);
+      const bin = await new BrotliCompressor().toUint8Array(input);
+      vi.stubGlobal("DecompressionStream", undefined);
+      try {
+        await expect(
+          new BrotliDecompressor({
+            maxOutputLength: input.byteLength - 1,
+          }).fromUint8Array(bin)
+        ).rejects.toMatchObject({ code: "ERR_BUFFER_TOO_LARGE" });
+        await expect(
+          new BrotliDecompressor({
+            maxOutputLength: input.byteLength,
+          }).fromUint8Array(bin)
+        ).resolves.toStrictEqual(input);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+  });
+
   describe.skipIf(!supported)("when supported", () => {
     const longString = `😊-abcdef-éàù-012345/?=`.repeat(1000);
+
+    it("limits output with the runtime's preferred backend", async () => {
+      const input = new Uint8Array(32_768);
+      const bin = await new BrotliCompressor().toUint8Array(input);
+
+      await expect(
+        new BrotliDecompressor({
+          maxOutputLength: input.byteLength - 1,
+        }).fromUint8Array(bin)
+      ).rejects.toThrow(/Decompressed output exceeds|larger than/);
+    });
 
     it.each(["base64", "base64_urlsafe"] as const)(
       "roundtrips strings with %s",
