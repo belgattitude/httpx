@@ -39,7 +39,8 @@ export class DfsTreeSearch<
 
   /**
    * Find first matching node in the tree. The `reverse` parameter can be used
-   * to traverse the tree in reverse order.
+   * to traverse the tree in reverse order. The search ends even if the tree has
+   * a cycle.
    */
   findOne = (
     idOrConditionOrFn:
@@ -52,34 +53,40 @@ export class DfsTreeSearch<
     if (!Array.isArray(this.treeNodes) || this.treeNodes.length === 0) {
       return undefined;
     }
-    let result;
-
-    const isIdSearch =
-      typeof idOrConditionOrFn === "string" ||
-      typeof idOrConditionOrFn === "number";
-
-    const isFnSearch = !Array.isArray(idOrConditionOrFn);
+    let visits = 0;
+    const visited = new Set();
 
     for (const treeNode of this.treeNodes) {
       const stack = [treeNode] as TreeNodeOptionalChildren<TValue, TKey>[];
-      while (stack.length > 0) {
-        const node = reverse ? stack.pop() : stack.shift();
-        if (node === undefined) {
-          break;
+      // Moving an index rather than using shift(), slow on large arrays
+      let index = 0;
+      while (stack.length > index) {
+        const node = (
+          reverse ? stack.pop() : stack[index++]
+        ) as TreeNodeOptionalChildren<TValue, TKey>;
+        // Remembering the nodes makes the search almost twice slower: only done
+        // after many visits, which is enough to end when there's a cycle.
+        // The size is unchanged when the node was already there.
+        if (++visits > 10_000 && visited.size === visited.add(node).size) {
+          continue;
         }
+
         let isFound: boolean;
-        if (isIdSearch) {
-          isFound = node.id === idOrConditionOrFn;
-        } else if (isFnSearch) {
+        if (typeof idOrConditionOrFn === "function") {
           isFound = idOrConditionOrFn(node);
-        } else {
+        } else if (Array.isArray(idOrConditionOrFn)) {
           isFound =
             idOrConditionOrFn[0] in node &&
             node[idOrConditionOrFn[0]] === idOrConditionOrFn[2];
+        } else {
+          isFound = node.id === idOrConditionOrFn;
         }
         if (isFound) {
-          result = node;
-          break;
+          if (includeChildren) {
+            return node;
+          }
+          const { children: _children, ...rest } = node;
+          return rest as TreeNodeOptionalChildren<TValue, TKey>;
         }
         if (node.children !== undefined) {
           stack.push(
@@ -90,16 +97,9 @@ export class DfsTreeSearch<
           );
         }
       }
-      if (result !== undefined) {
-        break;
-      }
     }
-    if (includeChildren !== true) {
-      const { children: _children, ...rest } = result ?? {};
-      return {
-        ...rest,
-      } as TreeNodeOptionalChildren<TValue, TKey>;
-    }
-    return result;
+    return includeChildren
+      ? undefined
+      : ({} as TreeNodeOptionalChildren<TValue, TKey>);
   };
 }
