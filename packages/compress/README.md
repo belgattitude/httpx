@@ -83,25 +83,25 @@ const compressedString = await compressor.toEncodedString(longString, {
 });
 ```
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:b97cb8f48cda8b4ef5dcf77076ae148d5226fc1540ffc321292640288dac5e88 -->
-
 ### Decompressor
 
-All decompressors limit expanded output to **64 MiB per call** and reject results that exceed the limit. The limit counts bytes before text decoding, so it applies to both binary and encoded string inputs. Set a positive integer `maxOutputLength` (up to 2,147,483,647 bytes) in the constructor to use a different limit:
+The decompressed size is limited to **200 MiB** by default, to protect against decompression bombs (a few KB expanding to several GB). Above the limit, the decompression stops and the promise rejects. Use the `maxOutputLength` option to change it:
 
 ```typescript
+// In bytes
 const decompressor = new Decompressor("gzip", {
   maxOutputLength: 8 * 1024 * 1024,
 });
+
+// No limit, only for data you trust
+const unlimited = new Decompressor("gzip", { maxOutputLength: false });
 ```
 
-`BrotliDecompressor` and `ZstdDecompressor` take the same options object as their first argument.
+`BrotliDecompressor` and `ZstdDecompressor` take the same options as their first argument.
+
+> Set a lower limit when the memory is constrained, i.e. Cloudflare Workers have 128 MB.
 
 #### fromUint8Array
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ```typescript
 import { Decompressor } from "@httpx/compress";

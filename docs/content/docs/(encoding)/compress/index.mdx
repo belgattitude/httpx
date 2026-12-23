@@ -59,6 +59,26 @@ await new Decompressor("deflate").fromEncodedString(param, {
 });
 ```
 
+## Decompression bombs
+
+A few KB can expand to several GB. The decompressed size is limited to 200 MiB by default: above, the decompression stops and the promise rejects. Set a lower limit, in bytes, when you know what to expect:
+
+```typescript
+import { Decompressor } from "@httpx/compress";
+
+const decompressor = new Decompressor("gzip", {
+  maxOutputLength: 8 * 1024 * 1024,
+});
+```
+
+<Callout type="warn">
+
+Cloudflare Workers have 128 MB of memory: set a lower limit there when the data isn't trusted.
+
+</Callout>
+
+`maxOutputLength: false` disables the check, for data you trust. `ZstdDecompressor` and `BrotliDecompressor` take the same options.
+
 ## Is it worth it?
 
 Compression has a fixed cost, and very short strings can get larger. It pays off from a few hundred bytes of repetitive text, such as JSON or HTML. Images, videos and archives are already compressed.

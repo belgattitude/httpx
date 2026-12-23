@@ -9,6 +9,7 @@ import {
   type ZlibCallback,
 } from "./codec-utils";
 import {
+  createZlibDecompressor,
   type DecompressorOptions,
   getMaxOutputLength,
   runDecompressionStream,
@@ -27,7 +28,7 @@ type ZlibBrotli = {
   ) => void;
   brotliDecompress: (
     buf: Uint8Array,
-    options: { maxOutputLength: number },
+    options: { maxOutputLength?: number },
     cb: ZlibCallback
   ) => void;
   constants: { BROTLI_PARAM_QUALITY: number };
@@ -87,12 +88,7 @@ const resolveDecompressor = async (
   if (zlib === null) {
     throw new Error("brotli is not supported in this runtime");
   }
-  return (data) =>
-    runZlib(
-      // oxlint-disable-next-line promise/prefer-await-to-callbacks
-      (buf, cb) => zlib.brotliDecompress(buf, { maxOutputLength }, cb),
-      data
-    );
+  return createZlibDecompressor(zlib.brotliDecompress, maxOutputLength);
 };
 
 /**

@@ -30,6 +30,9 @@ describe("brotli", () => {
             maxOutputLength: input.byteLength,
           }).fromUint8Array(bin)
         ).resolves.toStrictEqual(input);
+        await expect(
+          new BrotliDecompressor({ maxOutputLength: false }).fromUint8Array(bin)
+        ).resolves.toStrictEqual(input);
       } finally {
         vi.unstubAllGlobals();
       }
@@ -48,6 +51,9 @@ describe("brotli", () => {
           maxOutputLength: input.byteLength - 1,
         }).fromUint8Array(bin)
       ).rejects.toThrow(/Decompressed output exceeds|larger than/);
+      await expect(
+        new BrotliDecompressor({ maxOutputLength: false }).fromUint8Array(bin)
+      ).resolves.toStrictEqual(input);
     });
 
     it.each(["base64", "base64_urlsafe"] as const)(
