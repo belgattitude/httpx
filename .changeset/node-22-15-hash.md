@@ -1,12 +1,24 @@
 ---
-"@httpx/hash": patch
+"@httpx/hash": minor
 ---
 
-Requires Node.js 22.15.0 or later, like the other packages (was 22.18.0, which no feature needed). The build now targets `node22.15`.
+New minimums: Node.js 22.15.0, down from 22.18.0, and browsers that run ES2023.
 
-Browsers: `.browserslistrc` is now `> 0.15%, last 2 versions, firefox > 121, not dead, not ios < 16.4, not chrome < 111`. It covers about 91% of users, from about 88%. The oldest versions supported are now Chrome 116, Edge 156, Firefox 121, Safari 17.6 and iOS 16.6, so older Firefox, Safari and iOS versions are supported. Chrome 109 and 110 no longer are: about 0.5% of users, Chrome 109 being the last version for Windows 7 and 8. Every supported browser runs ES2023, and es-check verifies the dist files only use ES2023 syntax.
+|                   | Before  | Now     |
+| ----------------- | ------- | ------- |
+| Node.js           | 22.18.0 | 22.15.0 |
+| Chrome            | 109     | 116     |
+| Edge              | 156     | 156     |
+| Firefox           | 153     | 121     |
+| Safari            | 26.6    | 17.6    |
+| Safari on iOS     | 18.5    | 16.6    |
+| JavaScript syntax | ES2022  | ES2023  |
 
-The README shows the new Node.js version and browser coverage.
+Chrome 109 and 110 are no longer supported. That's about 0.5% of users, Chrome 109 being the last version for Windows 7 and 8. Older Firefox, Safari and iOS versions are supported instead, and the browsers cover about 91% of users, from about 88%.
+
+The `.browserslistrc` is `> 0.15%, last 2 versions, firefox > 121, not dead, not ios < 16.4, not chrome < 111`. The build targets `node22.15` and the oldest version of each browser, and es-check verifies the published files only use ES2023 syntax. Apps that support older browsers can transpile the package, for example with `transpilePackages` in Next.js: see [Build and targets](https://belgattitude.github.io/httpx/build-targets).
+
+Node.js 22.18.0 was required only because Node.js 20 had reached its end of life: no feature needs it.
 
 Sizes, minified and brotlied (size-limit), mostly from the updated build tools. They change by -100 B over all the measured imports:
 
