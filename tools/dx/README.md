@@ -309,7 +309,7 @@ Every package has a `typecheck-bun` script next to `typecheck`: run them all wit
 `tsdownBrowserConfig` is the same config with the browsers of the package `.browserslistrc` added to the target (resolved from the current working directory, i.e. the package being built). The resolved target is logged when building:
 
 ```text
-[@httpx/dx] tsdown browserslist enabled, target: node22.15, chrome136, edge156, ...
+[@httpx/dx] tsdown browserslist enabled, target: node22.15, chrome116, edge156, ...
 ```
 
 `createTsdownConfig({ browserslist })` returns one or the other (`browserslist` defaults to `false`).
