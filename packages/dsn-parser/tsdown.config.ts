@@ -11,7 +11,7 @@ export default defineConfig({
   treeshake: true,
   format: {
     esm: {
-      target: ["node20", ...browserslistToEsbuild()],
+      target: ["node22.15", ...browserslistToEsbuild()],
       unbundle: false,
       sourcemap: true,
     },

@@ -1,7 +1,7 @@
 import browserslistToEsbuild from "browserslist-to-esbuild";
 import type { UserConfig } from "tsdown";
 
-const nodeTarget = "node22";
+const nodeTarget = "node22.15";
 
 export type CreateTsdownConfigOptions = {
   /**

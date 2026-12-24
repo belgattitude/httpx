@@ -89,7 +89,7 @@
     "build": "pnpm run check-wasm && pnpm run clean && dx-build",
     "build-release": "pnpm run build",
     "build-wasm": "node ./scripts/build-wasm.ts",
-    "check-dist": "es-check es2022 './dist/**/*.js' --not './dist/*.map.js' --module",
+    "check-dist": "es-check es2024 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
     "check-wasm": "node ./scripts/build-wasm.ts --check",
@@ -136,6 +136,6 @@
     "xxhash-wasm": "1.1.0"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.15.0"
   }
 }

@@ -22,7 +22,7 @@ export type EscheckConfig = {
 export type CreateEscheckConfigOptions = {
   /**
    * Check the files against the ES version supported by the browsers of the package
-   * `.browserslistrc` (resolved from the current working directory) instead of es2022.
+   * `.browserslistrc` (resolved from the current working directory) instead of es2024.
    * @default false
    */
   browserslist?: boolean;
@@ -36,7 +36,7 @@ export const createEscheckConfig = (
 ): EscheckConfig => {
   const { browserslist = false } = options;
   return {
-    ...(browserslist ? { checkBrowser: true } : { ecmaVersion: "es2022" }),
+    ...(browserslist ? { checkBrowser: true } : { ecmaVersion: "es2024" }),
     module: true,
     files: ["./dist/**/*.{js,mjs}"],
     not: ["./dist/**/*.map.js"],

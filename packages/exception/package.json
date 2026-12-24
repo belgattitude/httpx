@@ -59,7 +59,7 @@
     "bench-watch": "dx-bench --watch",
     "build": "pnpm run clean && dx-build",
     "build-release": "pnpm run build",
-    "check-dist": "es-check es2022 './dist/**/*.js' --not './dist/*.map.js' --module",
+    "check-dist": "es-check es2024 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit && pnpm run check-treeshake",
     "check-treeshake": "node ./scripts/check-treeshake.mjs",
@@ -110,6 +110,6 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=22.14.0"
+    "node": ">=22.15.0"
   }
 }
