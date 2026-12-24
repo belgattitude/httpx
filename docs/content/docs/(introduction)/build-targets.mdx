@@ -30,7 +30,7 @@ Bun, Deno and Cloudflare Workers run the test suites on their latest version.
 All the packages use the same [browserslist](https://browsersl.ist) query:
 
 ```text
-> 0.15%, last 2 versions, firefox > 121, not dead, not ios < 16, not chrome < 111
+> 0.15%, last 2 versions, firefox > 121, not dead, not ios < 16.4, not chrome < 111
 ```
 
 | Rule | Adds or removes |
@@ -39,7 +39,7 @@ All the packages use the same [browserslist](https://browsersl.ist) query:
 | `last 2 versions` | The two latest versions of each browser |
 | `firefox > 121` | Firefox 122 and later |
 | `not dead` | Removes the browsers without updates for 24 months |
-| `not ios < 16` | Removes iOS 15, which lacks `Array.prototype.toSorted()`. The build tools treat class fields as native from iOS 16 only: for iOS 15, they would rewrite every class, adding about 23 kB over the packages |
+| `not ios < 16.4` | Removes iOS 15 and 16.0 to 16.3. iOS 15 lacks `Array.prototype.toSorted()`, and the build tools treat class fields as native from iOS 16 only: for iOS 15, they would rewrite every class, adding about 23 kB over the packages. iOS 16.4 also adds class static blocks |
 | `not chrome < 111` | Removes Chrome 109, the last version for Windows 7 and 8, which lacks `toSorted()` |
 
 Together they cover about 91% of users ([browserslist](https://browsersl.ist), 12/2026). The build targets the oldest version of each browser in the list. Newer versions work too, even when the list doesn't name them.
