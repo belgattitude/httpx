@@ -8,6 +8,7 @@ export default defineConfig((_options) => {
     dts: { tsconfig: "./tsconfig.build.json" },
     entry: ["src/index.ts", "src/zstd.ts", "src/brotli.ts"],
     minify: "dce-only",
+    outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",
     treeshake: true,
     format: {

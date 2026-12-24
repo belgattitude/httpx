@@ -14,6 +14,7 @@ export default defineConfig((_options) => {
       "cbor-x": "src/cbor-x.ts",
     },
     minify: "dce-only",
+    outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",
     treeshake: true,
     format: {

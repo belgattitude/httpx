@@ -45,6 +45,8 @@ export const createTsdownConfig = (
     treeshake: true,
     exports: false,
     minify: "dce-only",
+    // The JSDoc is in the declarations. The legal and `@__PURE__` comments are kept
+    outputOptions: { comments: { jsdoc: false } },
     unbundle: false,
     ...(browserslist
       ? {
