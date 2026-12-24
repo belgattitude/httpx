@@ -32,6 +32,7 @@ export default defineConfig((_options) => {
       },
     ],
     minify: "dce-only",
+    outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",
     treeshake: true,
     format: {

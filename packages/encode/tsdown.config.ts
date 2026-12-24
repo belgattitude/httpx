@@ -19,6 +19,7 @@ export default defineConfig((_options) => {
       "src/base64/base64.uint8array.ts",
     ],
     minify: "dce-only",
+    outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",
     treeshake: true,
     format: {

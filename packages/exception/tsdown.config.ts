@@ -16,6 +16,7 @@ export default defineConfig({
     "serializer/index": "src/serializer/index.ts",
   },
   minify: "dce-only",
+  outputOptions: { comments: { jsdoc: false } },
   platform: "neutral",
   // targets must support class fields natively (safari >= 16): lowered class fields
   // become top-level defineProperty calls on `static STATUS` that break tree-shaking

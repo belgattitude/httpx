@@ -304,6 +304,7 @@ Every package has a `typecheck-bun` script next to `typecheck`: run them all wit
 - declarations from `./tsconfig.build.json` (src only)
 - the `attw` (`esm-only` profile) and `publint` checks, failing on errors
 - `platform: "neutral"`, treeshaking and `minify: "dce-only"`
+- no JSDoc in the JavaScript files (`outputOptions.comments`): it stays in the declarations (`.d.ts`), the ones read by the editors. Setting your own `outputOptions` replaces it
 - a `node22.15` esbuild target
 
 `tsdownBrowserConfig` is the same config with the browsers of the package `.browserslistrc` added to the target (resolved from the current working directory, i.e. the package being built). The resolved target is logged when building:
