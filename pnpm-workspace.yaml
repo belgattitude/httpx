@@ -97,6 +97,7 @@ minimumReleaseAgeExclude:
   - "@vitest/*"
   - "@typescript/*"
   - baseline-browser-mapping
+  - binaryen
   - es-check
   - esbuild
   - happy-dom
@@ -122,7 +123,6 @@ minimumReleaseAgeExclude:
   - vite
   - vitest
   - workerd
-  - lru-cache@11.6.3
 
 audit:
   ignore:
