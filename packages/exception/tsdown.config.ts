@@ -20,7 +20,7 @@ export default defineConfig({
   // targets must support class fields natively (safari >= 16): lowered class fields
   // become top-level defineProperty calls on `static STATUS` that break tree-shaking
   // (checked by scripts/check-treeshake.mjs)
-  target: ["node22", ...browserslistToEsbuild()],
+  target: ["node22.15", ...browserslistToEsbuild()],
   treeshake: true,
   format: ["esm"],
   exports: false,

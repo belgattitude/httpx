@@ -36,7 +36,7 @@ const config = [
     limit: "1300B",
   },
   {
-    name: "Only { Base64 } (node20)",
+    name: "Only { Base64 } (node22)",
     path: ["dist/base64/base64.node20.js"],
     import: "{ Base64Node20 }",
     limit: "1200B",

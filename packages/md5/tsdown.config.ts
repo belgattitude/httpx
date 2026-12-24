@@ -13,7 +13,7 @@ export default defineConfig((_options) => [
     treeshake: true,
     format: {
       esm: {
-        target: ["es2022", ...browserslistToEsbuild()],
+        target: ["es2023", ...browserslistToEsbuild()],
         unbundle: false,
         sourcemap: true,
       },
@@ -30,7 +30,7 @@ export default defineConfig((_options) => [
     treeshake: true,
     format: {
       esm: {
-        target: ["es2022", ...browserslistToEsbuild()],
+        target: ["es2023", ...browserslistToEsbuild()],
         unbundle: false,
         sourcemap: true,
       },
@@ -47,7 +47,7 @@ export default defineConfig((_options) => [
     treeshake: true,
     format: {
       esm: {
-        target: ["node20"],
+        target: ["node22.15"],
         unbundle: false,
         sourcemap: true,
       },

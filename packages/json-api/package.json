@@ -35,7 +35,7 @@
     "bench-watch": "dx-bench --watch",
     "build": "pnpm run clean && dx-build",
     "build-release": "pnpm run build",
-    "check-dist": "es-check es2022 './dist/**/*.js' --not './dist/*.map.js' --module",
+    "check-dist": "es-check es2023 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",
@@ -76,10 +76,10 @@
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.14.1",
     "typescript": "7.1.2",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=22.14"
+    "node": ">=22.15.0"
   }
 }

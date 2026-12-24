@@ -1,6 +1,6 @@
 ## "do one thing" collection.
 
-All packages are ESM only and built with tree-shaking in mind. CommonJS code can still load them with `require()` on Node 20.19+/22.12+ ([require(esm)](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)), bun and bundlers.
+All packages are ESM only and built with tree-shaking in mind. CommonJS code can still load them with `require()` ([require(esm)](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)), bun and bundlers.
 
 ### [@httpx/lru](https://github.com/belgattitude/httpx/tree/main/packages/lru#readme)
 
