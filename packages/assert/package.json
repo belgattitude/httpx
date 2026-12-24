@@ -39,7 +39,7 @@
     "build": "pnpm run clean && dx-build",
     "build-release": "pnpm run build",
     "check-dist": "run-s check-dist-esm",
-    "check-dist-esm": "es-check es2024 './dist/**/*.js' --not './dist/*.map.js' --module",
+    "check-dist-esm": "es-check es2023 './dist/**/*.js' --not './dist/*.map.js' --module",
     "check-pub": "attw --pack --profile esm-only && publint",
     "check-size": "size-limit",
     "clean": "rimraf --glob ./dist ./build ./coverage './tsconfig*.tsbuildinfo'",

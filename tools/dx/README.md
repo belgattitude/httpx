@@ -309,7 +309,7 @@ Every package has a `typecheck-bun` script next to `typecheck`: run them all wit
 `tsdownBrowserConfig` is the same config with the browsers of the package `.browserslistrc` added to the target (resolved from the current working directory, i.e. the package being built). The resolved target is logged when building:
 
 ```text
-[@httpx/dx] tsdown browserslist enabled, target: node22.15, chrome109, edge156, ...
+[@httpx/dx] tsdown browserslist enabled, target: node22.15, chrome136, edge156, ...
 ```
 
 `createTsdownConfig({ browserslist })` returns one or the other (`browserslist` defaults to `false`).
@@ -337,7 +337,7 @@ import { browserslistToEsbuild, defineConfig } from "@httpx/dx/tsdown";
 
 ## es-check
 
-`escheckDefaultConfig` checks the esm files of `dist` (`./dist/**/*.{js,mjs}`) only use es2024 syntax.
+`escheckDefaultConfig` checks the esm files of `dist` (`./dist/**/*.{js,mjs}`) only use es2023 syntax.
 
 `escheckBrowserConfig` checks them against the ES version supported by the browsers of the package `.browserslistrc` instead (es-check `checkBrowser`). `dx-escheck` logs `[@httpx/dx] es-check browserslist enabled` when it is used.
 

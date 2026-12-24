@@ -11,16 +11,11 @@ const collator = new Intl.Collator("en", {
  */
 export const sortArr = <T>(arr: T[]): T[] => {
   const type = typeof arr[0];
-  const sortable = [...arr];
-  if (
-    !supportedTypes.has(type) ||
-    sortable.some((value) => typeof value !== type)
-  ) {
+  if (!supportedTypes.has(type) || arr.some((value) => typeof value !== type)) {
     return arr;
   }
-  // sort in ascending order
-  // oxlint-disable-next-line unicorn/no-array-sort -- already a copy, toSorted() is ES2023 (dist targets es2022)
-  return sortable.sort((a, b) => {
+  // sort a copy in ascending order
+  return arr.toSorted((a, b) => {
     if (type === "string") {
       return collator.compare(a as string, b as string);
     }
