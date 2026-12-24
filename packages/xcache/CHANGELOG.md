@@ -1,5 +1,23 @@
 # @httpx/xcache
 
+## 0.24.1
+
+### Patch Changes
+
+- [#3103](https://github.com/belgattitude/httpx/pull/3103) [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the JSDoc from the JavaScript files. It stays in the types (`.d.ts`), so your editor still shows it.
+  
+  |                  | Before  | After   | Change |
+  | ---------------- | ------- | ------- | ------ |
+  | JavaScript files | 56.3 kB | 35.5 kB | -37%   |
+  | Download         | 86.9 kB | 80.6 kB | -7%    |
+  
+  The code is the same, and the size of your bundles doesn't change.
+- Updated dependencies [[`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7), [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7), [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7), [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7)]:
+  - @httpx/compress@0.8.1
+  - @httpx/encode@0.6.1
+  - @httpx/lru@0.21.1
+  - @httpx/stable-hash@0.8.1
+
 ## 0.24.0
 
 ### Minor Changes

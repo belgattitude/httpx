@@ -1,5 +1,21 @@
 # @httpx/jwt-verify
 
+## 0.6.1
+
+### Patch Changes
+
+- [#3103](https://github.com/belgattitude/httpx/pull/3103) [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the JSDoc from the JavaScript files. It stays in the types (`.d.ts`), so your editor still shows it.
+  
+  |                  | Before  | After   | Change |
+  | ---------------- | ------- | ------- | ------ |
+  | JavaScript files | 9.3 kB  | 6.8 kB  | -27%   |
+  | Download         | 15.5 kB | 15.2 kB | -2%    |
+  
+  The code is the same, and the size of your bundles doesn't change.
+- Updated dependencies [[`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7), [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7)]:
+  - @httpx/lru@0.21.1
+  - @httpx/plain-object@2.5.1
+
 ## 0.6.0
 
 ### Minor Changes

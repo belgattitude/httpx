@@ -1,5 +1,18 @@
 # @httpx/md5
 
+## 1.2.1
+
+### Patch Changes
+
+- [#3103](https://github.com/belgattitude/httpx/pull/3103) [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the JSDoc from the JavaScript files. It stays in the types (`.d.ts`), so your editor still shows it.
+  
+  |                  | Before  | After   | Change |
+  | ---------------- | ------- | ------- | ------ |
+  | JavaScript files | 15.9 kB | 14.7 kB | -8%    |
+  | Download         | 11.8 kB | 11.8 kB | -1%    |
+  
+  The code is the same, and the size of your bundles doesn't change.
+
 ## 1.2.0
 
 ### Minor Changes

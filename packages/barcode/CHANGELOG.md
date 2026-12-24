@@ -1,5 +1,18 @@
 # @httpx/barcode
 
+## 0.6.1
+
+### Patch Changes
+
+- [#3103](https://github.com/belgattitude/httpx/pull/3103) [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the JSDoc from the JavaScript files. It stays in the types (`.d.ts`), so your editor still shows it.
+  
+  |                  | Before  | After   | Change |
+  | ---------------- | ------- | ------- | ------ |
+  | JavaScript files | 47.9 kB | 21.2 kB | -56%   |
+  | Download         | 61.2 kB | 54.2 kB | -12%   |
+  
+  The code is the same, and the size of your bundles doesn't change.
+
 ## 0.6.0
 
 ### Minor Changes
