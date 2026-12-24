@@ -26,7 +26,7 @@ Sizes, minified and brotlied (size-limit), mostly from the updated build tools. 
 | Only { Base64 } (index.browser) | 1371 B | 1369 B | -2 B   |
 | Only { Base64 } (index.default) | 1371 B | 1369 B | -2 B   |
 | Only { Base64 } (purejs)        | 1239 B | 1233 B | -6 B   |
-| Only { Base64 } (node20)        | 1132 B | 1133 B | +1 B   |
+| Only { Base64 } (node22)        | 1132 B | 1133 B | +1 B   |
 | Only { Base64 } (atob)          | 930 B  | 926 B  | -4 B   |
 
 The other 2 measured imports keep their size.
