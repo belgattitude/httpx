@@ -1,0 +1,76 @@
+---
+title: Build and targets
+description: How the packages are bundled, the Node.js and browser versions they target, and how to support older browsers.
+---
+
+Every package is built the same way, for the same Node.js and browser versions. This page lists them, and explains how your app can go further back if it needs to.
+
+## How the packages are built
+
+The packages are compiled from TypeScript with [tsdown](https://tsdown.dev), which uses Rolldown and Oxc. They share the same settings:
+
+- **ES modules only**, with the type definitions (`.d.ts`) published next to the code.
+- **Not minified**: the build only removes dead code (`minify: "dce-only"`). Your bundler minifies your app, and the published code stays readable.
+- **Tree-shakable**: every package declares `"sideEffects": false`, and has an entry point per feature, such as `@httpx/exception/serializer`. An import only brings the code it uses.
+- **Source maps** are published, except for `@httpx/assert`, which publishes one file per module.
+- **One build for every runtime**, unless a runtime has a faster native API. The `node`, `bun` or `workerd` export conditions then select a dedicated file, as in `@httpx/hash`, `@httpx/encode` and `@httpx/md5`.
+
+## Targets
+
+|  | Minimum | Set by |
+| --- | --- | --- |
+| Node.js | 22.15.0 | `engines` in each `package.json`, and the `node22.15` build target |
+| Browsers | Chrome 116, Edge 156, Firefox 121, Safari 17.6, Safari on iOS 16.6, Opera 138 | The `.browserslistrc` of each package |
+| JavaScript syntax | ES2023 | Checked with [es-check](https://github.com/yowainwright/es-check) on every build |
+
+Bun, Deno and Cloudflare Workers run the test suites on their latest version.
+
+### Browsers
+
+All the packages use the same [browserslist](https://browsersl.ist) query:
+
+```text
+> 0.15%, last 2 versions, firefox > 121, not dead, not ios < 16, not chrome < 111
+```
+
+| Rule | Adds or removes |
+| --- | --- |
+| `> 0.15%` | Every browser version used by more than 0.15% of users worldwide |
+| `last 2 versions` | The two latest versions of each browser |
+| `firefox > 121` | Firefox 122 and later |
+| `not dead` | Removes the browsers without updates for 24 months |
+| `not ios < 16` | Removes iOS 15, which lacks `Array.prototype.toSorted()`. The build tools treat class fields as native from iOS 16 only: for iOS 15, they would rewrite every class, adding about 23 kB over the packages |
+| `not chrome < 111` | Removes Chrome 109, the last version for Windows 7 and 8, which lacks `toSorted()` |
+
+Together they cover about 91% of users ([browserslist](https://browsersl.ist), 12/2026). The build targets the oldest version of each browser in the list. Newer versions work too, even when the list doesn't name them.
+
+The list follows the usage data, so the oldest versions can change when it's updated. The two `not` rules keep them at browsers that run all of ES2023.
+
+### Checks
+
+Each build goes through the same checks in CI:
+
+- es-check verifies that the files of `dist` only use ES2023 syntax.
+- [publint](https://publint.dev) and [are-the-types-wrong](https://github.com/arethetypeswrong/arethetypeswrong.github.io) check the published `package.json` and types.
+- [size-limit](https://github.com/ai/size-limit) measures each entry point, minified and compressed with brotli, and fails above its limit. The sizes are shown on the [home page](/).
+
+## Supporting older browsers
+
+The packages include no polyfills, and their syntax goes no further back than the targets above. If your app supports older browsers, let its build transpile the packages along with your own code.
+
+With Next.js, list the packages in [transpilePackages](https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages). Next.js then compiles them for the browsers of your own browserslist:
+
+```typescript
+// next.config.ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@httpx/exception", "@httpx/xcache"],
+};
+
+export default nextConfig;
+```
+
+With Vite, [`build.target`](https://vite.dev/config/build-options#build-target) sets the syntax of the whole production bundle, dependencies included.
+
+Transpiling only rewrites the syntax. A missing built-in, such as `toSorted()` on Chrome 109, also needs a polyfill, for example from [core-js](https://github.com/zloirock/core-js).
