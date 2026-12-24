@@ -1,5 +1,11 @@
 # prisma-exception
 
+## 0.2.0
+
+### Minor Changes
+
+- [#3101](https://github.com/belgattitude/httpx/pull/3101) [`fb4bf28`](https://github.com/belgattitude/httpx/commit/fb4bf28a7836aa1c677ac0e83805078dc5cdaf6d) Thanks [@belgattitude](https://github.com/belgattitude)! - New minimum: Node.js 22.15.0, up from 22.14, like the `@httpx` packages.
+
 ## 0.1.0
 
 ### Minor Changes
