@@ -1,5 +1,20 @@
 # @httpx/json-api
 
+## 0.10.1
+
+### Patch Changes
+
+- [#3103](https://github.com/belgattitude/httpx/pull/3103) [`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7) Thanks [@belgattitude](https://github.com/belgattitude)! - Remove the JSDoc from the JavaScript files. It stays in the types (`.d.ts`), so your editor still shows it.
+  
+  |                  | Before | After  | Change |
+  | ---------------- | ------ | ------ | ------ |
+  | JavaScript files | 2.7 kB | 2.2 kB | -18%   |
+  | Download         | 6.5 kB | 6.5 kB | -1%    |
+  
+  The code is the same, and the size of your bundles doesn't change.
+- Updated dependencies [[`510d9a6`](https://github.com/belgattitude/httpx/commit/510d9a6d8eb6b0cd7313d68cd4014a599799f7f7)]:
+  - @httpx/exception@4.3.1
+
 ## 0.10.0
 
 ### Minor Changes
