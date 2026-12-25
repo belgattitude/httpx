@@ -83,9 +83,9 @@ const cache: ILruCache = isTest
       title: "Node.js 26.15",
       rows: [
         ["@httpx/lru with ttl", 127906.62],
-        ["lru-cache 11.6.6", 127689.65],
+        ["lru-cache 11.6.6 with ttl", 127689.65],
         ["@httpx/lru", 112449.02],
-        ["quick-lru 8.0.0", 23911.96],
+        ["quick-lru 8.0.0 with ttl", 23911.96],
       ],
     },
     {
@@ -93,8 +93,8 @@ const cache: ILruCache = isTest
       rows: [
         ["@httpx/lru", 128740.58],
         ["@httpx/lru with ttl", 126409.66],
-        ["lru-cache 11.6.6", 73373.48],
-        ["quick-lru 8.0.0", 31941.34],
+        ["lru-cache 11.6.6 with ttl", 73373.48],
+        ["quick-lru 8.0.0 with ttl", 31941.34],
       ],
     },
   ]}
@@ -107,18 +107,18 @@ const cache: ILruCache = isTest
     {
       title: "Node.js 26.15",
       rows: [
-        ["quick-lru 8.0.0", 32018.07],
+        ["quick-lru 8.0.0 with ttl", 32018.07],
         ["@httpx/lru", 22021.96],
-        ["lru-cache 11.6.6", 19340.82],
+        ["lru-cache 11.6.6 with ttl", 19340.82],
         ["@httpx/lru with ttl", 18703.19],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["quick-lru 8.0.0", 39616.03],
+        ["quick-lru 8.0.0 with ttl", 39616.03],
         ["@httpx/lru", 35948.52],
-        ["lru-cache 11.6.6", 22616.93],
+        ["lru-cache 11.6.6 with ttl", 22616.93],
         ["@httpx/lru with ttl", 21741.29],
       ],
     },
@@ -126,6 +126,13 @@ const cache: ILruCache = isTest
 />
 
 quick-lru is faster at evicting because it's only approximately LRU. The [comparison](/lru/comparison) explains the trade-offs.
+
+Without a TTL, `lru-cache` has no expiry to check either, and is faster on Node.js:
+
+| `get()`, no TTL | @httpx/lru | lru-cache 11.6.6 | quick-lru 8.0.0 |
+| --------------- | ---------: | ---------------: | --------------: |
+| Node 26.15      |    11.4 ns |           8.5 ns |         23.2 ns |
+| Bun 1.5.0       |     8.9 ns |           9.1 ns |         24.0 ns |
 
 ## Bundle size
 

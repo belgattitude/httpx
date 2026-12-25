@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@httpx/lru?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/lru) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-lru-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Flru) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=22.15%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browsers&message=%3E91%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/lru?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/lru) [![license](https://img.shields.io/npm/l/@httpx/lru?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
 
-LRU cache optimized for performance and low memory usage. 2x-4x times faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) without [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 6 times smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). TimeLru is about 1.1 KB. Lru less than 600b.
+LRU cache optimized for performance and low memory usage. 2x to 5x faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) without [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 5x to 9x smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). `LruCache` is about 600 B, `TimeLruCache` 1.2 KB.
 
 ## Install
 
@@ -308,7 +308,8 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
 | Clock | `performance.now()`, cached for `clockCacheMs` (1 ms) | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
-| Size | [~0.6 to 1.25 KB brotli](#bundle-size) | [~5.7 KB gzip](#comparison-with-other-libraries) | [~1.2 KB gzip](#comparison-with-other-libraries) |
+| Restart the ttl on read | no, [on purpose](#why-there-is-no-updateageonget) | `updateAgeOnGet` option | no |
+| Size (gzip) | ~0.7 KB, 1.3 KB for `TimeLruCache` | [~6.5 KB](#comparison-with-other-libraries) | [~1.3 KB](#comparison-with-other-libraries) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
 ### About the TTL accuracy
@@ -527,6 +528,15 @@ const getTemplate = (source: string): Template =>
        quick-lru@8.0.0 - forEach    34,426.38  0.0268  0.5775  0.0295  0.0294  0.0381  0.0411  0.0607  ±0.66%    16959   slowest
 ```
 
+### Without a ttl
+
+`lru-cache` always has a ttl in the benchmarks above, and `quick-lru` too except in the `set()` of 1000 items / maxSize 1000. Compare them with `@httpx/time-lru` when it's listed: `@httpx/lru` has no expiry to check. Without a ttl, a separate run gives:
+
+| `get()`, no ttl | @httpx/lru | lru-cache 11.6.6 | quick-lru 8.0.0 |
+| --------------- | ---------: | ---------------: | --------------: |
+| Node 26.15      |    11.4 ns |           8.5 ns |         23.2 ns |
+| Bun 1.5.0       |     8.9 ns |           9.1 ns |         24.0 ns |
+
 > See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/lru/bench) for details.
 
 ## Bundle size
@@ -535,7 +545,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                        | Size (brotli) |
 | ----------------------------------------------------- | ------------: |
-| `import { LruCache } from '@httpx/lru`                |        ~ 580B |
+| `import { LruCache } from '@httpx/lru`                |        ~ 590B |
 | `import { TimeLruCache } from '@httpx/lru`            |      ~ 1.18KB |
 | `import { getOrCreateLruCache } from '@httpx/lru`     |        ~ 660B |
 | `import { getOrCreateTimeLruCache } from '@httpx/lru` |      ~ 1.25KB |
@@ -565,10 +575,10 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Name | Import | Size | (gzip) | BundleJs |
 | --- | --- | --: | --: | --- |
-| @httpx/lru | `{ LruCache }` | 1.49 KB | 0.65 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru@0.12.5&treeshake=[{+LruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru%400.12.5&treeshake=%5B%7B+LruCache+%7D%5D) |
-| @httpx/lru | `{ TimeLruCache }` | 1.91 KB | 0.78 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru@0.12.5&treeshake=[{+TimeLruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru%400.12.5&treeshake=%5B%7B+TimeLruCache+%7D%5D) |
-| lru-cache | `{ LruCache }` | 17.30 KB | 5.71 KB | [![size](https://deno.bundlejs.com/badge?q=lru-cache@11.2.4&treeshake=[{+LRUCache+}])](https://bundlejs.com/?q=lru-cache%4011.2.4&treeshake=%5B%7B+LRUCache+%7D%5D) |
-| quick-lru | `{ default }` | 3.36 KB | 1.17 KB | [![size](https://deno.bundlejs.com/badge?q=quick-lru@7.3.0&treeshake=[{+default+}])](https://bundlejs.com/?q=quick-lru%407.3.0&treeshake=%5B%7B+default+%7D%5D) |
+| @httpx/lru | `{ LruCache }` | 1.55 KB | 0.68 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru&treeshake=[{+LruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru&treeshake=%5B%7B+LruCache+%7D%5D) |
+| @httpx/lru | `{ TimeLruCache }` | 3.17 KB | 1.34 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru&treeshake=[{+TimeLruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru&treeshake=%5B%7B+TimeLruCache+%7D%5D) |
+| lru-cache | `{ LRUCache }` | 20.84 KB | 6.47 KB | [![size](https://deno.bundlejs.com/badge?q=lru-cache@11.6.6&treeshake=[{+LRUCache+}])](https://bundlejs.com/?q=lru-cache%4011.6.6&treeshake=%5B%7B+LRUCache+%7D%5D) |
+| quick-lru | `{ default }` | 3.40 KB | 1.32 KB | [![size](https://deno.bundlejs.com/badge?q=quick-lru@8.0.0&treeshake=[{+default+}])](https://bundlejs.com/?q=quick-lru%408.0.0&treeshake=%5B%7B+default+%7D%5D) |
 
 ## Contributors
 
