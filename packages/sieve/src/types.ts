@@ -1,5 +1,7 @@
 export type BaseCacheKeyTypes = string | number;
 export type Milliseconds = number;
+/** How long the time is reused: whole milliseconds, from 1 to 10 */
+export type ClockCacheMs = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 type PositiveNumberGreaterThanZero = number;
 export type EpochTimeInMilliseconds = PositiveNumberGreaterThanZero;
 

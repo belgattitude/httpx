@@ -28,7 +28,7 @@ describe(`@httpx/sieve vs @httpx/lru: ${title}`, () => {
           caches.timeSieve.get(key);
         }
       }),
-      bench(`TimeSieveCache(ttlResolution: 1)`, () => {
+      bench(`TimeSieveCache(clockCacheMs: 1)`, () => {
         for (const { key } of seeds) {
           caches.timeSieveResolution.get(key);
         }

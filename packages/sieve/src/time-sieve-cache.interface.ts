@@ -1,6 +1,7 @@
 import type { ISieveCache } from "./sieve-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   Milliseconds,
   SupportedCacheValues,
@@ -14,8 +15,8 @@ export interface ITimeSieveCache<
     maxSize: number;
     defaultTTL: Milliseconds;
     maxTTL?: Milliseconds;
-    /** Only when a resolution is used */
-    ttlResolution?: Milliseconds;
+    /** Unless the clock is read on every access (false) */
+    clockCacheMs?: ClockCacheMs;
   };
 
   /**

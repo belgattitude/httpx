@@ -10,11 +10,14 @@ import {
 import type { ITimeSieveCache } from "./time-sieve-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   Milliseconds,
   SieveCacheHasOptions,
   SupportedCacheValues,
 } from "./types";
+
+const MAX_CLOCK_CACHE_MS = 10;
 
 export type TimeSieveCacheParams<
   TValue extends SupportedCacheValues = SupportedCacheValues,
@@ -29,19 +32,20 @@ export type TimeSieveCacheParams<
    */
   maxTTL?: Milliseconds | undefined;
   /**
-   * Resolution in ms of the clock used to check the expiry, or `false` for
-   * an exact clock (`Date.now()` on every call). Reading the clock costs
-   * about as much as the rest of a `get`: with a resolution it is read at
-   * most once per resolution (the cached value is dropped by an unref'd
-   * timer). Faster, but the expiry is only accurate to the resolution, and a
-   * synchronous block holds the clock until the timer can fire. `set` always
-   * reads the clock, an item keeps its whole ttl.
+   * How long the time is reused to check the expiry, in milliseconds (1 to
+   * 10), or `false` to read the clock on every access. Reading it costs about
+   * as much as the rest of a `get`.
+   *
+   * When reused, an expired item can be returned until the unref'd timer that
+   * drops the time runs: about that long, or longer when the event loop is
+   * blocked (synchronous code, chained promises). `set` always reads the clock,
+   * an item keeps its whole ttl.
    *
    * Always exact on Cloudflare Workers: a timer is lost at the end of the
    * request that created it, the clock would stop.
    * @default false
    */
-  ttlResolution?: Milliseconds | false | undefined;
+  clockCacheMs?: ClockCacheMs | false | undefined;
 };
 
 /**
@@ -71,7 +75,7 @@ export class TimeSieveCache<
   /** Infinity when not set */
   readonly #maxTTL: Milliseconds;
   /** 0 when exact */
-  readonly #resolution: Milliseconds;
+  readonly #clockCacheMs: ClockCacheMs | 0;
   #cachedNow = 0;
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
@@ -103,17 +107,21 @@ export class TimeSieveCache<
       onEviction,
       defaultTTL,
       maxTTL,
-      ttlResolution = false,
+      clockCacheMs = false,
     } = params;
     assertPositiveInteger(maxSize, "maxSize", MAX_SLOTS);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
-    if (ttlResolution !== false) {
-      assertPositiveInteger(ttlResolution, "ttlResolution");
+    if (clockCacheMs !== false) {
+      assertPositiveInteger(
+        clockCacheMs,
+        "clockCacheMs",
+        MAX_CLOCK_CACHE_MS + 1
+      );
     }
-    this.#resolution = ttlResolution === false ? 0 : ttlResolution;
+    this.#clockCacheMs = clockCacheMs === false ? 0 : clockCacheMs;
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
     this.#maxSize = maxSize;
@@ -135,8 +143,8 @@ export class TimeSieveCache<
     if (this.#maxTTL !== Infinity) {
       params.maxTTL = this.#maxTTL;
     }
-    if (this.#resolution > 0) {
-      params.ttlResolution = this.#resolution;
+    if (this.#clockCacheMs !== 0) {
+      params.clockCacheMs = this.#clockCacheMs;
     }
     return params;
   }
@@ -279,14 +287,14 @@ export class TimeSieveCache<
     }
     const now = Date.now();
     if (
-      this.#resolution > 0 &&
+      this.#clockCacheMs > 0 &&
       // only defined on Cloudflare Workers
       (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
     ) {
       this.#cachedNow = now;
       const timer = setTimeout(() => {
         this.#cachedNow = 0;
-      }, this.#resolution);
+      }, this.#clockCacheMs);
       // not available in browsers, where it is not needed either
       (timer as { unref?: () => void }).unref?.();
     }

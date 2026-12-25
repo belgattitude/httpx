@@ -1,4 +1,5 @@
 import { TimeSieveCache } from "../time-sieve-cache";
+import type { ClockCacheMs } from "../types";
 
 const HUNDRED_MILLIS = 100;
 const SIXTY_MILLIS = 60;
@@ -15,27 +16,40 @@ describe("TimeSieveCache", () => {
     vi.useRealTimers();
   });
 
-  describe("ttlResolution", () => {
+  describe("clockCacheMs", () => {
     it("should reject invalid values", () => {
-      for (const ttlResolution of [0, -1, 1.5, Number.NaN, true]) {
+      for (const clockCacheMs of [0, -1, 1.5, 11, Number.NaN, true]) {
         expect(
           () =>
             new TimeSieveCache({
               maxSize: 1,
               defaultTTL: 1,
-              ttlResolution: ttlResolution as number,
+              clockCacheMs: clockCacheMs as ClockCacheMs,
             })
-        ).toThrow("Invalid ttlResolution");
+        ).toThrow("Invalid clockCacheMs");
       }
     });
 
+    it("should only accept false or 1 to 10 in the types", () => {
+      const params = { maxSize: 1, defaultTTL: 1 };
+
+      expect(
+        // @ts-expect-error - above the maximum
+        () => new TimeSieveCache({ ...params, clockCacheMs: 11 })
+      ).toThrow("Invalid clockCacheMs");
+      expect(
+        // @ts-expect-error - 0 isn't accepted, use false
+        () => new TimeSieveCache({ ...params, clockCacheMs: 0 })
+      ).toThrow("Invalid clockCacheMs");
+    });
+
     it("should use an exact clock with false (the default)", () => {
-      for (const ttlResolution of [false, undefined] as const) {
+      for (const clockCacheMs of [false, undefined] as const) {
         vi.setSystemTime(1000);
         const cache = new TimeSieveCache({
           maxSize: 2,
           defaultTTL: 5,
-          ttlResolution,
+          clockCacheMs,
         });
 
         expect(cache.params).toStrictEqual({ maxSize: 2, defaultTTL: 5 });
@@ -55,10 +69,10 @@ describe("TimeSieveCache", () => {
       const cached = new TimeSieveCache({
         maxSize: 1,
         defaultTTL: 1,
-        ttlResolution: 5,
+        clockCacheMs: 5,
       });
 
-      expect(cached.params.ttlResolution).toBe(5);
+      expect(cached.params.clockCacheMs).toBe(5);
     });
 
     it("should check the expiry on every call by default", () => {
@@ -76,7 +90,7 @@ describe("TimeSieveCache", () => {
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 5,
-        ttlResolution: 10,
+        clockCacheMs: 10,
       });
       cache.set("a", "v");
 
@@ -95,7 +109,7 @@ describe("TimeSieveCache", () => {
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 5,
-        ttlResolution: 10,
+        clockCacheMs: 10,
       });
       cache.set("a", "v");
       // the time is cached from here
@@ -118,7 +132,7 @@ describe("TimeSieveCache", () => {
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       });
       cache.set("other", "v");
       // the time is cached from here
@@ -146,7 +160,7 @@ describe("TimeSieveCache", () => {
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       });
       cache.set("other", "v");
       // the time is cached from here
