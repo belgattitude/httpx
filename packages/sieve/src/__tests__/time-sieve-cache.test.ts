@@ -98,6 +98,8 @@ describe("TimeSieveCache", () => {
         ttlResolution: 10,
       });
       cache.set("a", "v");
+      // the time is cached from here
+      cache.get("a");
       // the clock moved but the cached value is still used
       vi.setSystemTime(1006);
 
@@ -105,6 +107,52 @@ describe("TimeSieveCache", () => {
 
       // the timer fires, the clock is read again
       vi.advanceTimersByTime(10);
+
+      expect(cache.get("a")).toBeUndefined();
+    });
+
+    it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
+      // defined when the tests run on Cloudflare Workers
+      vi.stubGlobal("WebSocketPair", undefined);
+      vi.setSystemTime(1000);
+      const cache = new TimeSieveCache({
+        maxSize: 2,
+        defaultTTL: 60,
+        ttlResolution: 1,
+      });
+      cache.set("other", "v");
+      // the time is cached from here
+      cache.get("other");
+      cache.getOrSet("a", () => {
+        // blocks the event loop: the timer can't run
+        vi.setSystemTime(1050);
+        return "v";
+      });
+
+      expect(cache.expiresIn("a")).toBe(60);
+
+      vi.advanceTimersByTime(60);
+
+      expect(cache.get("a")).toBe("v");
+
+      vi.advanceTimersByTime(1);
+
+      expect(cache.get("a")).toBeUndefined();
+    });
+
+    it("should not serve an entry set already expired", () => {
+      vi.stubGlobal("WebSocketPair", undefined);
+      vi.setSystemTime(1000);
+      const cache = new TimeSieveCache({
+        maxSize: 2,
+        defaultTTL: 60,
+        ttlResolution: 1,
+      });
+      cache.set("other", "v");
+      // the time is cached from here
+      cache.get("other");
+      vi.setSystemTime(1010);
+      cache.set("a", "v", -1);
 
       expect(cache.get("a")).toBeUndefined();
     });

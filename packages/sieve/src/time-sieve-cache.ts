@@ -34,7 +34,8 @@ export type TimeSieveCacheParams<
    * about as much as the rest of a `get`: with a resolution it is read at
    * most once per resolution (the cached value is dropped by an unref'd
    * timer). Faster, but the expiry is only accurate to the resolution, and a
-   * synchronous block holds the clock until the timer can fire.
+   * synchronous block holds the clock until the timer can fire. `set` always
+   * reads the clock, an item keeps its whole ttl.
    *
    * Always exact on Cloudflare Workers: a timer is lost at the end of the
    * request that created it, the clock would stop.
@@ -293,7 +294,13 @@ export class TimeSieveCache<
   }
 
   #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
-    return this.#now() + Math.min(ttl ?? this.#ttl, this.#maxTTL);
+    // Never the cached time: a late one would shorten the ttl, ie: getOrSet
+    // with a slow synchronous function
+    const now = Date.now();
+    if (this.#cachedNow !== 0) {
+      this.#cachedNow = now;
+    }
+    return now + Math.min(ttl ?? this.#ttl, this.#maxTTL);
   }
 
   #expire(slot: number): void {
