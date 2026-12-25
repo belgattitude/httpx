@@ -2,23 +2,23 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { XMemCache, type XMemCacheLruOptions } from "../x-mem-cache";
 
+// @httpx/lru has a build for Cloudflare Workers that always reads the clock
+const isWorkerd = globalThis.navigator?.userAgent === "Cloudflare-Workers";
+
 const createCache = (lru: Partial<XMemCacheLruOptions> = {}) =>
   new XMemCache({ lru: { maxSize: 50, defaultTTL: 50, ...lru } });
 
 describe("XMemCache lru clockCacheMs", () => {
   it.each([
-    { clockCacheMs: undefined, cached: true },
-    { clockCacheMs: 5, cached: true },
+    { clockCacheMs: undefined, cached: false },
+    { clockCacheMs: 5, cached: !isWorkerd },
     { clockCacheMs: false, cached: false },
   ] as const)(
     "should serve an entry expired while the event loop is blocked: $cached with $clockCacheMs",
     async ({ clockCacheMs, cached }) => {
       vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
-      // defined when the tests run on Cloudflare Workers
-      vi.stubGlobal("WebSocketPair", undefined);
       onTestFinished(() => {
         vi.restoreAllMocks();
-        vi.unstubAllGlobals();
         vi.useRealTimers();
       });
       const cache = createCache({ clockCacheMs });
@@ -42,11 +42,13 @@ describe("XMemCache lru clockCacheMs", () => {
     );
   });
 
-  it("should return clockCacheMs in the config, unless false", () => {
-    expect(createCache().getConfig().clockCacheMs).toBe(1);
-    expect(createCache({ clockCacheMs: 5 }).getConfig().clockCacheMs).toBe(5);
+  it("should return clockCacheMs in the config when used", () => {
+    expect(createCache().getConfig()).not.toHaveProperty("clockCacheMs");
     expect(createCache({ clockCacheMs: false }).getConfig()).not.toHaveProperty(
       "clockCacheMs"
+    );
+    expect(createCache({ clockCacheMs: 5 }).getConfig().clockCacheMs).toBe(
+      isWorkerd ? undefined : 5
     );
   });
 });

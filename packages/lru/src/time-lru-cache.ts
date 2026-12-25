@@ -45,10 +45,11 @@ export type TimeLruCacheParams<
    * the time runs: about that long, or longer when the event loop is
    * blocked (synchronous code, chained promises). `set()` always reads the clock.
    *
-   * No effect on Cloudflare Workers, where the clock is read on every access: a
-   * timer is lost at the end of the request that created it.
+   * No effect on Cloudflare Workers (`workerd` export condition), where the
+   * clock is read on every access: a timer is lost at the end of the request
+   * that created it.
    *
-   * @default 1
+   * @default false
    */
   clockCacheMs?: ClockCacheMs | false | undefined;
 };
@@ -70,6 +71,12 @@ const assertPositiveInteger = (
 ): void => {
   if (!Number.isSafeInteger(value) || value < 1 || value >= max) {
     throw new TypeError(`Invalid ${name}`);
+  }
+};
+
+export const assertClockCacheMs = (value: number | false): void => {
+  if (value !== false) {
+    assertPositiveInteger(value, "clockCacheMs", MAX_CLOCK_CACHE_MS + 1);
   }
 };
 
@@ -149,20 +156,14 @@ export class TimeLruCache<
       onEviction,
       defaultTTL,
       maxTTL,
-      clockCacheMs = 1,
+      clockCacheMs = false,
     } = params;
     assertPositiveInteger(maxSize, "maxSize", MAX_INT32);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
-    if (clockCacheMs !== false) {
-      assertPositiveInteger(
-        clockCacheMs,
-        "clockCacheMs",
-        MAX_CLOCK_CACHE_MS + 1
-      );
-    }
+    assertClockCacheMs(clockCacheMs);
 
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
@@ -275,11 +276,7 @@ export class TimeLruCache<
       return this.#cachedNow;
     }
     const now = getNow();
-    if (
-      this.#clockCacheMs > 0 &&
-      // only defined on Cloudflare Workers
-      (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
-    ) {
+    if (this.#clockCacheMs !== 0) {
       this.#cachedNow = now;
       const timer = setTimeout(this.#dropCachedNow, this.#clockCacheMs);
       // not available in browsers, where it is not needed either

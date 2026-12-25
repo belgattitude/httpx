@@ -452,7 +452,7 @@ describe("createHonoXCache", () => {
     });
 
     it("should use the remaining ttl as max-age", async () => {
-      vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       vi.setSystemTime(0);
       try {
         const lru = { maxSize: 50, defaultTTL: 60_000 };

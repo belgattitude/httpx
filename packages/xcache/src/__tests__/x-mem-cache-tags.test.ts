@@ -77,7 +77,7 @@ describe("XMemCache tags", () => {
   });
 
   it("should return the tags in the meta, entries and stats", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -219,7 +219,7 @@ describe("XMemCache tags", () => {
     });
 
     it("should be cleaned when an expired entry is accessed or cleared", async () => {
-      vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       vi.setSystemTime(0);
       onTestFinished(() => {
         vi.useRealTimers();

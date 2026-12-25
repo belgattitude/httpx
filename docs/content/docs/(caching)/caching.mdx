@@ -48,7 +48,7 @@ A hit is also cheaper with SIEVE, as nothing is reordered:
   ]}
 />
 
-With a TTL, reading the time costs more than the lookup. `TimeLruCache` reuses it for 1 ms by default, see its [clock cache](/lru/api#clockcachems). `TimeSieveCache` reads it on every access unless you set a [clock resolution](/sieve#clock-resolution).
+With a TTL, reading the time costs more than the lookup. `TimeLruCache` and `TimeSieveCache` read it on every access, unless you choose to reuse it for a few milliseconds: see the clock cache of [lru](/lru/api#clockcachems) and [sieve](/sieve#clock-resolution).
 
 ## What an in-memory cache can't do
 

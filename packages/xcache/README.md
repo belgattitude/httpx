@@ -653,17 +653,19 @@ await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 
 ### Clock cache
 
-The time is read once and reused for 1 ms to check the expiry. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set `lru.clockCacheMs` to `false` to read the clock on every access:
+The clock is read on every access: an expired entry is never returned. Set `lru.clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10), when the entries are read a lot. An expired entry can then be returned about that much too long, or longer while the event loop is blocked:
 
 ```typescript
 const xMemCache = new XMemCache({
   lru: {
     maxSize: 500,
     defaultTTL: 60_000,
-    clockCacheMs: false, // an expired entry is never returned
+    clockCacheMs: 1,
   },
 });
 ```
+
+It has no effect on [Cloudflare Workers](https://belgattitude.github.io/httpx/lru/api#clockcachems).
 
 ### Configuration
 
@@ -675,7 +677,7 @@ xMemCache.getConfig();
 //   namespace: "default",
 //   ttl: 120000,              // lru defaultTTL
 //   maxTTL: 50,               // lru maxTTL, when set
-//   clockCacheMs: 1,         // lru clockCacheMs, unless false
+//   clockCacheMs: 1,         // lru clockCacheMs, when set
 //   maxSize: 50,              // lru maxSize
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor

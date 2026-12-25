@@ -82,19 +82,21 @@ const cache: ILruCache = isTest
     {
       title: "Node.js 26.15",
       rows: [
-        ["@httpx/lru with ttl", 127906.62],
-        ["lru-cache 11.6.6 with ttl", 127689.65],
-        ["@httpx/lru", 112449.02],
-        ["quick-lru 8.0.0 with ttl", 23911.96],
+        ["@httpx/lru with ttl, clockCacheMs: 1", 121804.42],
+        ["@httpx/lru", 111515.65],
+        ["lru-cache 11.6.6 with ttl", 90392.98],
+        ["@httpx/lru with ttl", 41251.66],
+        ["quick-lru 8.0.0 with ttl", 23783.04],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["@httpx/lru", 128740.58],
-        ["@httpx/lru with ttl", 126409.66],
-        ["lru-cache 11.6.6 with ttl", 73373.48],
-        ["quick-lru 8.0.0 with ttl", 31941.34],
+        ["@httpx/lru", 128725.13],
+        ["@httpx/lru with ttl, clockCacheMs: 1", 121655.45],
+        ["lru-cache 11.6.6 with ttl", 72269.23],
+        ["@httpx/lru with ttl", 39333.46],
+        ["quick-lru 8.0.0 with ttl", 31273.4],
       ],
     },
   ]}
@@ -107,19 +109,21 @@ const cache: ILruCache = isTest
     {
       title: "Node.js 26.15",
       rows: [
-        ["quick-lru 8.0.0 with ttl", 32018.07],
-        ["@httpx/lru", 22021.96],
-        ["lru-cache 11.6.6 with ttl", 19340.82],
-        ["@httpx/lru with ttl", 18703.19],
+        ["quick-lru 8.0.0 with ttl", 33248.36],
+        ["@httpx/lru", 21924.88],
+        ["lru-cache 11.6.6 with ttl", 19304.09],
+        ["@httpx/lru with ttl", 18904.76],
+        ["@httpx/lru with ttl, clockCacheMs: 1", 18793.57],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["quick-lru 8.0.0 with ttl", 39616.03],
-        ["@httpx/lru", 35948.52],
-        ["lru-cache 11.6.6 with ttl", 22616.93],
-        ["@httpx/lru with ttl", 21741.29],
+        ["quick-lru 8.0.0 with ttl", 39655.77],
+        ["@httpx/lru", 36014.2],
+        ["lru-cache 11.6.6 with ttl", 22477.87],
+        ["@httpx/lru with ttl", 22394.38],
+        ["@httpx/lru with ttl, clockCacheMs: 1", 22264.45],
       ],
     },
   ]}
@@ -141,8 +145,8 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                         | Size (brotli) |
 | ------------------------------------------------------ | ------------: |
 | `import { LruCache } from '@httpx/lru'`                |        ~ 590B |
-| `import { TimeLruCache } from '@httpx/lru'`            |      ~ 1.18KB |
+| `import { TimeLruCache } from '@httpx/lru'`            |      ~ 1.16KB |
 | `import { getOrCreateLruCache } from '@httpx/lru'`     |        ~ 660B |
-| `import { getOrCreateTimeLruCache } from '@httpx/lru'` |      ~ 1.25KB |
+| `import { getOrCreateTimeLruCache } from '@httpx/lru'` |      ~ 1.26KB |
 
 Upgrading from an earlier version? See the [upgrade guide](https://github.com/belgattitude/httpx/blob/main/packages/lru/UPGRADE.md).

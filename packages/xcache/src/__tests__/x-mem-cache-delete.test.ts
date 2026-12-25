@@ -113,7 +113,7 @@ describe("XMemCache delete", () => {
   });
 
   it("should not count expired entries", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     onTestFinished(() => {
       vi.useRealTimers();
     });

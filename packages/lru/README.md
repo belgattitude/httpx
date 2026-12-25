@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@httpx/lru?style=for-the-badge&label=Npm&labelColor=444&color=informational)](https://www.npmjs.com/package/@httpx/lru) [![changelog](https://img.shields.io/static/v1?label=&message=changelog&logo=github&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/CHANGELOG.md) [![codecov](https://img.shields.io/codecov/c/github/belgattitude/httpx?logo=codecov&label=Unit&flag=httpx-lru-unit&style=for-the-badge&labelColor=444)](https://app.codecov.io/gh/belgattitude/httpx/tree/main/packages%2Flru) [![bundles](https://img.shields.io/static/v1?label=&message=esm@treeshake&logo=webpack&style=for-the-badge&labelColor=444&color=informational)](https://github.com/belgattitude/httpx/blob/main/packages/lru/.size-limit.ts) [![node](https://img.shields.io/static/v1?label=Node&message=22.15%2b&logo=node.js&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![browserslist](https://img.shields.io/static/v1?label=Browsers&message=%3E91%25&logo=googlechrome&style=for-the-badge&labelColor=444&color=informational)](#compatibility) [![downloads](https://img.shields.io/npm/dm/@httpx/lru?style=for-the-badge&labelColor=444)](https://www.npmjs.com/package/@httpx/lru) [![license](https://img.shields.io/npm/l/@httpx/lru?style=for-the-badge&labelColor=444)](https://github.com/belgattitude/httpx/blob/main/LICENSE)
 
-LRU cache optimized for performance and low memory usage. 2x to 5x faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) without [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 5x to 9x smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). `LruCache` is about 600 B, `TimeLruCache` 1.2 KB.
+LRU cache optimized for performance and low memory usage. At least 2x faster on `get()` than [quick-lru](https://github.com/sindresorhus/quick-lru) (without a TTL), with no [memory overhead](https://github.com/sindresorhus/quick-lru?tab=readme-ov-file#trade-offs) and 5x to 9x smaller than [lru-cache](https://github.com/isaacs/node-lru-cache). `LruCache` is about 600 B, `TimeLruCache` 1.2 KB.
 
 ## Install
 
@@ -51,12 +51,12 @@ const lru = new TimeLruCache({
 });
 
 lru.set("key1", "value1", 600_000); // 👈 expires after 50ms in development
-lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50, clockCacheMs: 1 }
+lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 ```
 
 ### TimeLruCache clockCacheMs
 
-The time is read once and reused for `clockCacheMs` milliseconds (`1` by default, `10` at most), as reading the clock costs more than the rest of a `get()`. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set it to `false` to read the clock on every access:
+The clock is read on every access by default: an expired entry is never returned. Reading it costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -64,11 +64,13 @@ import { TimeLruCache } from "@httpx/lru";
 const lru = new TimeLruCache({
   maxSize: 1000,
   defaultTTL: 60_000,
-  clockCacheMs: false, // an expired entry is never returned
+  clockCacheMs: 1, // get() is about 3x faster
 });
 ```
 
-`set()` always reads the clock. The option has no effect on Cloudflare Workers, where the clock is read on every access.
+An expired entry can then be returned about that much too long, or longer while the event loop is blocked. `set()` always reads the clock.
+
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
 
 ### TimeLruCache.getOrSet()
 
@@ -307,20 +309,22 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Eviction | exact LRU | exact LRU | approximate (two generations) |
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
-| Clock | `performance.now()`, cached for `clockCacheMs` (1 ms) | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Clock | `performance.now()` on every access, or cached for `clockCacheMs` | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
 | Restart the ttl on read | no, [on purpose](#why-there-is-no-updateageonget) | `updateAgeOnGet` option | no |
 | Size (gzip) | ~0.7 KB, 1.3 KB for `TimeLruCache` | [~6.5 KB](#comparison-with-other-libraries) | [~1.3 KB](#comparison-with-other-libraries) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
 ### About the TTL accuracy
 
-Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. Both `TimeLruCache` and `lru-cache` avoid most of that cost by reading it once and reusing the value until a 1 ms timer clears it (`clockCacheMs` here, `ttlResolution` in `lru-cache`). It leaves a small gap:
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access by default, so an expired entry is never returned.
 
-- an entry can still be served for up to about that time (1 ms by default) after its ttl has elapsed;
+`lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it (`ttlResolution`). `TimeLruCache` does the same when you set [`clockCacheMs`](#timelrucache-clockcachems). It leaves a small gap:
+
+- an entry can still be served for up to about that time after its ttl has elapsed;
 - the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) or chained promises, the clock can stay frozen and entries do not expire during it;
 - it relies on timers (`setTimeout`, unref'd when the platform supports it).
 
-For caches with ttls of seconds or minutes this is irrelevant. When strict expiry matters, set `clockCacheMs: false` in `TimeLruCache` (`ttlResolution: 0` in `lru-cache`): the clock is read on every access and an expired entry is never returned. `TimeLruCache` always does it on Cloudflare Workers, where a timer is lost at the end of the request.
+For caches with ttls of seconds or minutes this is irrelevant, and `clockCacheMs: 1` is a good choice when they are read a lot. To compare both libraries with the same accuracy, use it with the default `ttlResolution` of `lru-cache`, or set `ttlResolution: 0` in `lru-cache`.
 
 ### Which clock is used
 
@@ -443,44 +447,46 @@ const getTemplate = (source: string): Template =>
 ```
  RUN  v5.1.2 /Users/sebastien/github/httpx/packages/lru
 
- ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 3771ms
+ ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4527ms
    ✓ LruCache.set() 1000 items / maxSize: 500 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 500 3770ms
-       name                                     hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       quick-lru@8.0.0.set()             32,018.07  0.0287  0.2035  0.0317  0.0316  0.0438  0.0571  0.1378  ±0.33%    15782   fastest
-       lru-cache@11.6.6.set()            19,340.82  0.0461  1.1649  0.0523  0.0528  0.0681  0.0748  0.0886  ±0.78%     9553
-       lru-cache@11.6.6.set(/with ttl/)  19,213.17  0.0457  1.3600  0.0527  0.0534  0.0691  0.0771  0.2124  ±0.73%     9487
-       @httpx/time-lru.set()             18,703.19  0.0478  1.3350  0.0542  0.0547  0.0696  0.0772  0.0864  ±0.84%     9234
-       @httpx/lru.set()                  22,021.96  0.0377  3.1103  0.0580  0.0459  0.0932  1.5802  2.4955  ±5.96%     8620   slowest
- ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3043ms
+     ✓ LruCache.set() 1000 items / maxSize: 500 4526ms
+       name                                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       quick-lru@8.0.0.set()                   33,248.36  0.0278  0.2241  0.0304  0.0307  0.0376  0.0519  0.1042  ±0.26%    16465   fastest
+       lru-cache@11.6.6.set(/with ttl/)        19,330.08  0.0463  1.1525  0.0523  0.0531  0.0658  0.0733  0.1943  ±0.65%     9569
+       lru-cache@11.6.6.set()                  19,304.09  0.0464  1.2889  0.0524  0.0532  0.0652  0.0719  0.0803  ±0.81%     9544
+       @httpx/time-lru.set()                   18,904.76  0.0480  1.2199  0.0533  0.0542  0.0673  0.0723  0.0795  ±0.67%     9374
+       @httpx/time-lru(clockCacheMs: 1).set()  18,793.57  0.0482  1.1633  0.0538  0.0544  0.0684  0.0755  0.0822  ±0.77%     9292
+       @httpx/lru.set()                        21,924.88  0.0381  2.6322  0.0580  0.0462  0.0918  1.4846  2.4111  ±5.84%     8648   slowest
+ ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3792ms
    ✓ LruCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.get() - 1000 items / maxSize: 1000 3042ms
-       name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/time-lru.get()   127,906.62  0.0064  0.0484  0.0079  0.0080  0.0100  0.0103  0.0192  ±0.08%    63599   fastest
-       lru-cache@11.6.6.get()  127,689.65  0.0069  0.0859  0.0079  0.0080  0.0100  0.0118  0.0213  ±0.10%    63453
-       @httpx/lru.get()        112,449.02  0.0082  0.0796  0.0089  0.0091  0.0116  0.0144  0.0238  ±0.10%    55876
-       quick-lru@8.0.0.get()    23,911.96  0.0384  0.1911  0.0422  0.0426  0.0567  0.0703  0.1408  ±0.27%    11843   slowest
- ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2301ms
+     ✓ LruCache.get() - 1000 items / maxSize: 1000 3791ms
+       name                                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/time-lru(clockCacheMs: 1).get()  121,804.42  0.0067  0.1166  0.0083  0.0084  0.0105  0.0135  0.0238  ±0.11%    60409   fastest
+       @httpx/lru.get()                        111,515.65  0.0083  0.0370  0.0090  0.0092  0.0114  0.0134  0.0240  ±0.09%    55457
+       lru-cache@11.6.6.get()                   90,392.98  0.0099  0.0493  0.0111  0.0113  0.0140  0.0178  0.0276  ±0.09%    44960
+       @httpx/time-lru.get()                    41,251.66  0.0229  0.0831  0.0243  0.0248  0.0309  0.0353  0.0466  ±0.10%    20550
+       quick-lru@8.0.0.get()                    23,783.04  0.0387  0.1648  0.0424  0.0429  0.0565  0.0676  0.1237  ±0.24%    11795   slowest
+ ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2300ms
    ✓ LruCache.peek() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.peek() - 1000 items / maxSize: 1000 2300ms
+     ✓ LruCache.peek() - 1000 items / maxSize: 1000 2299ms
        name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru.peek()        325,164.68  0.0027  0.0280  0.0031  0.0032  0.0040  0.0041  0.0113  ±0.08%   161299   fastest
-       lru-cache@11.6.6.peek()  158,508.31  0.0058  0.0468  0.0063  0.0064  0.0079  0.0083  0.0203  ±0.10%    78752
-       quick-lru@8.0.0.peek()    39,851.51  0.0230  0.1448  0.0252  0.0253  0.0338  0.0363  0.0496  ±0.15%    19812   slowest
- ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2277ms
+       @httpx/lru.peek()        321,147.66  0.0028  0.0810  0.0031  0.0032  0.0036  0.0040  0.0118  ±0.10%   159235   fastest
+       lru-cache@11.6.6.peek()  160,903.77  0.0057  0.0375  0.0062  0.0063  0.0072  0.0080  0.0202  ±0.09%    80014
+       quick-lru@8.0.0.peek()    40,886.85  0.0228  0.1702  0.0246  0.0250  0.0342  0.0374  0.0491  ±0.17%    20303   slowest
+ ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2282ms
    ✓ LruCache.set() 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 1000 2277ms
+     ✓ LruCache.set() 1000 items / maxSize: 1000 2281ms
        name                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       quick-lru@8.0.0.set()   99,106.75  0.0090  0.1493  0.0103  0.0104  0.0136  0.0191  0.0758  ±0.31%    48527   fastest
-       @httpx/lru.set()        92,778.38  0.0100  0.1547  0.0109  0.0110  0.0147  0.0197  0.0296  ±0.13%    46025
-       lru-cache@11.6.6.set()  36,239.95  0.0250  0.1100  0.0277  0.0283  0.0358  0.0384  0.0487  ±0.11%    18043   slowest
+       @httpx/lru.set()        93,379.17  0.0100  0.0406  0.0108  0.0110  0.0138  0.0162  0.0282  ±0.09%    46454   fastest
+       quick-lru@8.0.0.set()   87,274.53  0.0095  1.6638  0.0127  0.0117  0.0372  0.0623  0.1270  ±1.69%    39334
+       lru-cache@11.6.6.set()  37,335.67  0.0246  0.0712  0.0269  0.0275  0.0348  0.0381  0.0496  ±0.10%    18600   slowest
  ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2269ms
    ✓ LruCache iterator - 1000 items (1)
-     ✓ LruCache iterator - 1000 items 2268ms
+     ✓ LruCache iterator - 1000 items 2269ms
        name                               hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru - forEach        63,241.48  0.0141  0.1083  0.0160  0.0162  0.0202  0.0356  0.0707  ±0.24%    31174   fastest
-       lru-cache@11.6.6 - forEach  23,880.05  0.0374  0.1544  0.0422  0.0428  0.0606  0.0904  0.1077  ±0.23%    11844
-       quick-lru@8.0.0 - forEach   20,973.47  0.0431  0.1613  0.0481  0.0487  0.0678  0.1008  0.1278  ±0.25%    10395   slowest
+       @httpx/lru - forEach        60,868.63  0.0143  0.1837  0.0168  0.0169  0.0255  0.0425  0.0827  ±0.30%    29784   fastest
+       lru-cache@11.6.6 - forEach  23,837.20  0.0365  0.1796  0.0423  0.0430  0.0614  0.0880  0.1022  ±0.22%    11816
+       quick-lru@8.0.0 - forEach   21,094.89  0.0436  0.1785  0.0478  0.0483  0.0693  0.0972  0.1084  ±0.22%    10466   slowest
 ```
 
 ### Bun 1.5.0
@@ -488,49 +494,51 @@ const getTemplate = (source: string): Template =>
 ```
  RUN  v5.1.2 /Users/sebastien/github/httpx/packages/lru
 
- ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 3772ms
+ ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4527ms
    ✓ LruCache.set() 1000 items / maxSize: 500 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 500 3771ms
-       name                                     hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       quick-lru@8.0.0.set()             39,616.03  0.0232  2.4790  0.0263  0.0260  0.0351  0.0391  0.1652  ±1.69%    19005   fastest
-       @httpx/lru.set()                  35,948.52  0.0219  2.9459  0.0332  0.0271  0.1158  0.1443  0.7353  ±2.89%    15082
-       lru-cache@11.6.6.set()            22,616.93  0.0384  2.3876  0.0458  0.0460  0.0612  0.0709  0.2221  ±1.67%    10922
-       lru-cache@11.6.6.set(/with ttl/)  22,034.70  0.0400  2.4750  0.0471  0.0463  0.0622  0.0698  0.5782  ±1.81%    10614
-       @httpx/time-lru.set()             21,741.29  0.0405  2.3174  0.0475  0.0472  0.0673  0.0760  0.4461  ±1.51%    10530   slowest
- ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3036ms
+     ✓ LruCache.set() 1000 items / maxSize: 500 4526ms
+       name                                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       quick-lru@8.0.0.set()                   39,655.77  0.0231  0.8957  0.0262  0.0257  0.0377  0.0415  0.1804  ±1.30%    19101   fastest
+       @httpx/lru.set()                        36,014.20  0.0222  2.3153  0.0326  0.0270  0.1087  0.1353  0.7112  ±2.71%    15318
+       lru-cache@11.6.6.set()                  22,477.87  0.0385  2.1677  0.0459  0.0460  0.0630  0.0734  0.1957  ±1.50%    10902
+       @httpx/time-lru.set()                   22,394.38  0.0388  2.5151  0.0461  0.0457  0.0687  0.0841  0.4824  ±1.52%    10839
+       @httpx/time-lru(clockCacheMs: 1).set()  22,264.45  0.0390  2.3675  0.0464  0.0462  0.0608  0.0718  0.5117  ±1.68%    10767
+       lru-cache@11.6.6.set(/with ttl/)        21,899.57  0.0398  2.5526  0.0477  0.0467  0.0668  0.0765  0.6228  ±2.08%    10475   slowest
+ ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3789ms
    ✓ LruCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.get() - 1000 items / maxSize: 1000 3035ms
-       name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru.get()        128,740.58  0.0071  0.0538  0.0078  0.0080  0.0100  0.0111  0.0200  ±0.09%    64002   fastest
-       @httpx/time-lru.get()   126,409.66  0.0073  0.0335  0.0080  0.0081  0.0102  0.0113  0.0198  ±0.08%    62851
-       lru-cache@11.6.6.get()   73,373.48  0.0125  0.0863  0.0137  0.0139  0.0202  0.0224  0.0343  ±0.12%    36440
-       quick-lru@8.0.0.get()    31,941.34  0.0287  1.5972  0.0322  0.0319  0.0420  0.0471  0.0724  ±1.30%    15550   slowest
- ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2287ms
+     ✓ LruCache.get() - 1000 items / maxSize: 1000 3788ms
+       name                                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/lru.get()                        128,725.13  0.0070  0.1212  0.0078  0.0080  0.0099  0.0115  0.0214  ±0.10%    63964   fastest
+       @httpx/time-lru(clockCacheMs: 1).get()  121,655.45  0.0076  0.0340  0.0083  0.0085  0.0105  0.0132  0.0226  ±0.09%    60466
+       lru-cache@11.6.6.get()                   72,269.23  0.0124  0.0412  0.0139  0.0141  0.0178  0.0225  0.0320  ±0.09%    35955
+       @httpx/time-lru.get()                    39,333.46  0.0241  0.0643  0.0255  0.0254  0.0341  0.0367  0.0480  ±0.11%    19587
+       quick-lru@8.0.0.get()                    31,273.40  0.0285  1.0804  0.0328  0.0329  0.0442  0.0501  0.1414  ±1.16%    15229   slowest
+ ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2286ms
    ✓ LruCache.peek() - 1000 items / maxSize: 1000 (1)
      ✓ LruCache.peek() - 1000 items / maxSize: 1000 2286ms
        name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru.peek()        322,099.53  0.0026  0.0274  0.0031  0.0032  0.0040  0.0042  0.0110  ±0.08%   159685   fastest
-       lru-cache@11.6.6.peek()   83,132.26  0.0108  0.6167  0.0123  0.0123  0.0166  0.0195  0.0341  ±0.80%    40623
-       quick-lru@8.0.0.peek()    53,749.43  0.0177  0.1682  0.0187  0.0187  0.0254  0.0270  0.0359  ±0.12%    26725   slowest
- ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2278ms
+       @httpx/lru.peek()        311,668.91  0.0026  0.0515  0.0032  0.0034  0.0041  0.0046  0.0126  ±0.10%   153856   fastest
+       lru-cache@11.6.6.peek()   84,265.28  0.0104  0.6760  0.0121  0.0122  0.0165  0.0190  0.0340  ±0.78%    41196
+       quick-lru@8.0.0.peek()    54,331.04  0.0178  0.1899  0.0185  0.0182  0.0259  0.0287  0.0388  ±0.13%    27018   slowest
+ ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2277ms
    ✓ LruCache.set() 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 1000 2277ms
+     ✓ LruCache.set() 1000 items / maxSize: 1000 2276ms
        name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru.set()        130,452.06  0.0069  0.0420  0.0077  0.0078  0.0098  0.0105  0.0197  ±0.08%    64854   fastest
-       quick-lru@8.0.0.set()    84,648.67  0.0105  0.9733  0.0123  0.0120  0.0180  0.0206  0.0399  ±1.34%    40513
-       lru-cache@11.6.6.set()   36,824.36  0.0259  0.0717  0.0273  0.0277  0.0353  0.0382  0.0516  ±0.10%    18345   slowest
+       @httpx/lru.set()        128,487.56  0.0070  0.1678  0.0078  0.0080  0.0097  0.0107  0.0230  ±0.11%    63865   fastest
+       quick-lru@8.0.0.set()    84,919.57  0.0104  0.9092  0.0123  0.0120  0.0178  0.0206  0.0386  ±1.34%    40665
+       lru-cache@11.6.6.set()   37,161.31  0.0255  0.0667  0.0270  0.0275  0.0348  0.0381  0.0514  ±0.10%    18515   slowest
  ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2274ms
    ✓ LruCache iterator - 1000 items (1)
      ✓ LruCache iterator - 1000 items 2273ms
        name                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/lru - forEach        114,352.41  0.0076  0.6480  0.0090  0.0090  0.0123  0.0150  0.0315  ±0.84%    55590   fastest
-       lru-cache@11.6.6 - forEach   45,630.77  0.0198  0.6197  0.0223  0.0223  0.0294  0.0321  0.0507  ±0.69%    22431
-       quick-lru@8.0.0 - forEach    34,426.38  0.0268  0.5775  0.0295  0.0294  0.0381  0.0411  0.0607  ±0.66%    16959   slowest
+       @httpx/lru - forEach        118,599.45  0.0072  0.5855  0.0087  0.0087  0.0108  0.0119  0.0282  ±0.94%    57568   fastest
+       lru-cache@11.6.6 - forEach   47,184.24  0.0192  0.5693  0.0215  0.0217  0.0250  0.0265  0.0452  ±0.71%    23234
+       quick-lru@8.0.0 - forEach    35,224.65  0.0260  0.5852  0.0288  0.0290  0.0355  0.0374  0.0553  ±0.64%    17373   slowest
 ```
 
 ### Without a ttl
 
-`lru-cache` always has a ttl in the benchmarks above, and `quick-lru` too except in the `set()` of 1000 items / maxSize 1000. Compare them with `@httpx/time-lru` when it's listed: `@httpx/lru` has no expiry to check. Without a ttl, a separate run gives:
+`lru-cache` always has a ttl in the benchmarks above, and `quick-lru` too except in the `set()` of 1000 items / maxSize 1000. Compare them with `@httpx/time-lru` when it's listed, as `@httpx/lru` has no expiry to check. `lru-cache` reuses the time for 1 ms, like `clockCacheMs: 1`, and `quick-lru` reads the clock every time, like the default. Without a ttl, a separate run gives:
 
 | `get()`, no ttl | @httpx/lru | lru-cache 11.6.6 | quick-lru 8.0.0 |
 | --------------- | ---------: | ---------------: | --------------: |
@@ -546,9 +554,9 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                        | Size (brotli) |
 | ----------------------------------------------------- | ------------: |
 | `import { LruCache } from '@httpx/lru`                |        ~ 590B |
-| `import { TimeLruCache } from '@httpx/lru`            |      ~ 1.18KB |
+| `import { TimeLruCache } from '@httpx/lru`            |      ~ 1.16KB |
 | `import { getOrCreateLruCache } from '@httpx/lru`     |        ~ 660B |
-| `import { getOrCreateTimeLruCache } from '@httpx/lru` |      ~ 1.25KB |
+| `import { getOrCreateTimeLruCache } from '@httpx/lru` |      ~ 1.26KB |
 
 ## Upgrade
 
@@ -576,7 +584,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Name | Import | Size | (gzip) | BundleJs |
 | --- | --- | --: | --: | --- |
 | @httpx/lru | `{ LruCache }` | 1.55 KB | 0.68 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru&treeshake=[{+LruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru&treeshake=%5B%7B+LruCache+%7D%5D) |
-| @httpx/lru | `{ TimeLruCache }` | 3.17 KB | 1.34 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru&treeshake=[{+TimeLruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru&treeshake=%5B%7B+TimeLruCache+%7D%5D) |
+| @httpx/lru | `{ TimeLruCache }` | 3.15 KB | 1.32 KB | [![size](https://deno.bundlejs.com/badge?q=@httpx/lru&treeshake=[{+TimeLruCache+}])](https://bundlejs.com/?q=%40httpx%2Flru&treeshake=%5B%7B+TimeLruCache+%7D%5D) |
 | lru-cache | `{ LRUCache }` | 20.84 KB | 6.47 KB | [![size](https://deno.bundlejs.com/badge?q=lru-cache@11.6.6&treeshake=[{+LRUCache+}])](https://bundlejs.com/?q=lru-cache%4011.6.6&treeshake=%5B%7B+LRUCache+%7D%5D) |
 | quick-lru | `{ default }` | 3.40 KB | 1.32 KB | [![size](https://deno.bundlejs.com/badge?q=quick-lru@8.0.0&treeshake=[{+default+}])](https://bundlejs.com/?q=quick-lru%408.0.0&treeshake=%5B%7B+default+%7D%5D) |
 

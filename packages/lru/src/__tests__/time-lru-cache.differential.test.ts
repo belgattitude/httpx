@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TimeLruCache } from "../time-lru-cache";
+import type { ClockCacheMs } from "../types";
 import { ReferenceTimeLruCache } from "./reference/time-lru-cache.reference";
 
 /** Deterministic PRNG (Park-Miller) so a failure is reproducible from its seed */
@@ -18,6 +19,7 @@ type Config = {
   defaultTTL: number;
   maxTTL?: number;
   keySpace: number;
+  clockCacheMs?: ClockCacheMs;
 };
 
 const configs: Config[] = [
@@ -39,7 +41,12 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
     vi.useRealTimers();
   });
 
-  it.each(configs)(
+  it.each([
+    ...configs,
+    ...configs.map((config) => {
+      return { ...config, clockCacheMs: 1 as const };
+    }),
+  ])(
     "behaves identically for %o",
     (config) => {
       const random = createRandom(1234 + config.maxSize);
@@ -65,6 +72,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
       });
       actual = new TimeLruCache({
         ...params,
+        clockCacheMs: config.clockCacheMs,
         onEviction: (k, v) => {
           newEvents.push(
             `${k}:${JSON.stringify(v)}@${actual.size}/${[...actual].length}`
@@ -145,7 +153,9 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
       expect(newEvents).toStrictEqual(refEvents);
       expect(actual.params).toStrictEqual({
         ...reference.params,
-        clockCacheMs: 1,
+        ...(config.clockCacheMs === undefined
+          ? {}
+          : { clockCacheMs: config.clockCacheMs }),
       });
       // the run must actually exercise evictions and expiries
       expect(refEvents.length).toBeGreaterThan(100);

@@ -26,6 +26,15 @@ describe(`LruCache.set() ${seeds.length} items / maxSize: ${lruMaxSizeHalf}`, ()
           lrus["@httpx/time-lru"].cache.set(key, value, benchTtl);
         }
       }),
+      bench(`@httpx/time-lru(clockCacheMs: 1).set()`, () => {
+        for (const { key, value } of seeds) {
+          lrus["@httpx/time-lru(clockCacheMs: 1)"].cache.set(
+            key,
+            value,
+            benchTtl
+          );
+        }
+      }),
       bench(`quick-lru@${lrus["quick-lru"].version}.set()`, () => {
         for (const { key, value } of seeds) {
           lrus["quick-lru"].cache.set(key, value, { maxAge: benchTtl });

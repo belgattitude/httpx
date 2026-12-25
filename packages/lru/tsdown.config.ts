@@ -6,7 +6,7 @@ export default defineConfig((_options) => {
   return {
     clean: true,
     dts: { tsconfig: "./tsconfig.build.json" },
-    entry: ["src/index.ts"],
+    entry: ["src/index.ts", "src/index.workerd.ts"],
     minify: "dce-only",
     outputOptions: { comments: { jsdoc: false } },
     platform: "neutral",

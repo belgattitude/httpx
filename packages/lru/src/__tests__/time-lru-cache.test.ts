@@ -51,12 +51,11 @@ describe("TimeLruCache", () => {
         maxSize: 2,
         defaultTTL: 1000,
         maxTTL: 50,
-        clockCacheMs: 1,
       });
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: undefined })
           .params
-      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, clockCacheMs: 1 });
+      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000 });
     });
 
     it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
@@ -138,13 +137,7 @@ describe("TimeLruCache", () => {
   });
 
   describe("clockCacheMs", () => {
-    beforeEach(() => {
-      // defined when the tests run on Cloudflare Workers
-      vi.stubGlobal("WebSocketPair", undefined);
-    });
-
     afterEach(() => {
-      vi.unstubAllGlobals();
       vi.restoreAllMocks();
     });
 
@@ -165,22 +158,26 @@ describe("TimeLruCache", () => {
       }
     );
 
-    it("should be 1 ms by default, and returned in params unless false", () => {
+    it("should be false by default, and returned in params when set", () => {
       const params = { maxSize: 1, defaultTTL: 1 };
 
-      expect(new TimeLruCache(params).params.clockCacheMs).toBe(1);
-      expect(
-        new TimeLruCache({ ...params, clockCacheMs: 10 }).params.clockCacheMs
-      ).toBe(10);
+      expect(new TimeLruCache(params).params).toStrictEqual(params);
       expect(
         new TimeLruCache({ ...params, clockCacheMs: false }).params
       ).toStrictEqual(params);
+      expect(
+        new TimeLruCache({ ...params, clockCacheMs: 10 }).params.clockCacheMs
+      ).toBe(10);
     });
 
     it.each(["get", "has", "peek"] as const)(
       "should reuse the time in %s() until the timer runs",
       (method) => {
-        const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 5 });
+        const lru = new TimeLruCache({
+          maxSize: 2,
+          defaultTTL: 5,
+          clockCacheMs: 1,
+        });
         lru.set("key", "value");
         const clock = vi.spyOn(performance, "now");
         lru[method]("key");
@@ -201,29 +198,11 @@ describe("TimeLruCache", () => {
       }
     );
 
-    it("should read the clock on every access with false", () => {
-      const lru = new TimeLruCache({
-        maxSize: 2,
-        defaultTTL: 5,
-        clockCacheMs: false,
-      });
-      lru.set("key", "value");
-
-      expect(lru.get("key")).toBe("value");
-      expect(vi.getTimerCount()).toBe(0);
-
-      block(6);
-
-      expect(lru.get("key")).toBeUndefined();
-    });
-
-    it("should read the clock on every access on Cloudflare Workers", () => {
-      vi.stubGlobal("WebSocketPair", () => {});
+    it("should read the clock on every access by default", () => {
       const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 5 });
       lru.set("key", "value");
 
       expect(lru.get("key")).toBe("value");
-      // a timer would be lost at the end of the request
       expect(vi.getTimerCount()).toBe(0);
 
       block(6);
@@ -232,7 +211,11 @@ describe("TimeLruCache", () => {
     });
 
     it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
-      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: SIXTY_MILLIS,
+        clockCacheMs: 1,
+      });
       lru.set("other", "value");
       // the time is cached from here
       lru.get("other");
@@ -257,7 +240,11 @@ describe("TimeLruCache", () => {
     });
 
     it("should not serve an entry set already expired", () => {
-      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: SIXTY_MILLIS,
+        clockCacheMs: 1,
+      });
       lru.set("other", "value");
       // the time is cached from here
       lru.get("other");

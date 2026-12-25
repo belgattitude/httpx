@@ -173,7 +173,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should ignore expired entries", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -231,7 +231,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should iterate over the expired entries without removing them", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -327,7 +327,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should return the remaining ttl of entries", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     try {
       const { cache } = createCache();
@@ -696,7 +696,7 @@ describe("XMemCache stats", () => {
     });
 
     it("should be sampled before clear and clearExpired", async () => {
-      vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       onTestFinished(() => {
         vi.useRealTimers();
       });

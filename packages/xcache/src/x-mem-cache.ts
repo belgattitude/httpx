@@ -60,7 +60,7 @@ export type XMemCacheLruOptions = {
    * 10), or `false` to read the clock on every access: an expired entry is then
    * never returned. Passed to the lru (TimeLruCache clockCacheMs).
    *
-   * @default 1
+   * @default false
    */
   clockCacheMs?: ClockCacheMs | false | undefined;
   /**
@@ -492,7 +492,7 @@ export type XMemCacheConfig = {
   ttl: number;
   /** Maximum time to live in milliseconds (lru maxTTL), when set */
   maxTTL?: number;
-  /** How long the time is reused in milliseconds (lru clockCacheMs), unless false */
+  /** How long the time is reused in milliseconds (lru clockCacheMs), when set */
   clockCacheMs?: ClockCacheMs;
   /** Maximum number of entries (lru maxSize) */
   maxSize: number;
