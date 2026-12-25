@@ -88,7 +88,11 @@ const cache = new TimeSieveCache<string>({
 });
 ```
 
-It has no effect on Cloudflare Workers, where the clock is always exact. Reusing the time needs a timer, and Workers cancels them at the end of the request.
+An item can be returned longer than that while the event loop is blocked. `set()` always reads the clock.
+
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
+
+The ttl relies on a monotonic clock, `performance.now()`: adjustments of the system clock neither expire items early nor keep them longer. `expiresAt()` is converted to a date when you call it, and can differ by a millisecond between calls.
 
 ## Performance
 
@@ -99,21 +103,21 @@ It has no effect on Cloudflare Workers, where the clock is always exact. Reusing
     {
       title: "Node.js 26.15",
       rows: [
-        ["@httpx/sieve", 278831.25],
-        ["@httpx/sieve, clockCacheMs: 1", 193811.51],
-        ["lru-cache 11.6.6", 128171.38],
-        ["@httpx/sieve, exact ttl", 39679.94],
-        ["quick-lru 8.0.0", 23736.35],
+        ["@httpx/sieve", 280732.73],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 215954.99],
+        ["lru-cache 11.6.6 with ttl", 130864.99],
+        ["@httpx/sieve with ttl", 42057.62],
+        ["quick-lru 8.0.0 with ttl", 24001.18],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["@httpx/sieve", 304424.38],
-        ["@httpx/sieve, clockCacheMs: 1", 184938.75],
-        ["lru-cache 11.6.6", 73842.73],
-        ["@httpx/sieve, exact ttl", 52885.27],
-        ["quick-lru 8.0.0", 31164.85],
+        ["@httpx/sieve", 307456.85],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 184873.76],
+        ["lru-cache 11.6.6 with ttl", 81120.79],
+        ["@httpx/sieve with ttl", 41553.31],
+        ["quick-lru 8.0.0 with ttl", 31532.67],
       ],
     },
   ]}
@@ -136,4 +140,4 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                  | Size (brotli) |
 | ----------------------------------------------- | ------------: |
 | `import { SieveCache } from '@httpx/sieve'`     |        ~ 830B |
-| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.18KB |
+| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.21KB |

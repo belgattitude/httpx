@@ -1,4 +1,5 @@
 /* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the map or the queue links */
+import { getNow } from "./get-now";
 import type { SieveCacheParams } from "./sieve-cache";
 import {
   assertPositiveInteger,
@@ -17,6 +18,8 @@ import type {
   SupportedCacheValues,
 } from "./types";
 
+/** No cached time: the monotonic clock is never negative */
+const NO_TIME = -1;
 const MAX_CLOCK_CACHE_MS = 10;
 
 export type TimeSieveCacheParams<
@@ -41,11 +44,19 @@ export type TimeSieveCacheParams<
    * blocked (synchronous code, chained promises). `set` always reads the clock,
    * an item keeps its whole ttl.
    *
-   * Always exact on Cloudflare Workers: a timer is lost at the end of the
-   * request that created it, the clock would stop.
+   * No effect on Cloudflare Workers (`workerd` export condition), where the
+   * clock is read on every access: a timer is lost at the end of the request
+   * that created it.
+   *
    * @default false
    */
   clockCacheMs?: ClockCacheMs | false | undefined;
+};
+
+export const assertClockCacheMs = (value: number | false): void => {
+  if (value !== false) {
+    assertPositiveInteger(value, "clockCacheMs", MAX_CLOCK_CACHE_MS + 1);
+  }
 };
 
 /**
@@ -76,13 +87,18 @@ export class TimeSieveCache<
   readonly #maxTTL: Milliseconds;
   /** 0 when exact */
   readonly #clockCacheMs: ClockCacheMs | 0;
-  #cachedNow = 0;
+  /** Time reused until the timer drops it, or NO_TIME */
+  #cachedNow = NO_TIME;
+  readonly #dropCachedNow = (): void => {
+    this.#cachedNow = NO_TIME;
+  };
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
   /** key -> slot. Its insertion order is the queue order (SIEVE never reorders). */
   readonly #map = new Map<TKey, number>();
   readonly #keys: TKey[] = [];
   readonly #values: TValue[] = [];
+  /** Expiry times on the monotonic clock (see getNow), not epoch times */
   #expiries: Float64Array;
   #visited: Uint8Array;
   /** Slot of the next newer entry */
@@ -114,13 +130,7 @@ export class TimeSieveCache<
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
-    if (clockCacheMs !== false) {
-      assertPositiveInteger(
-        clockCacheMs,
-        "clockCacheMs",
-        MAX_CLOCK_CACHE_MS + 1
-      );
-    }
+    assertClockCacheMs(clockCacheMs);
     this.#clockCacheMs = clockCacheMs === false ? 0 : clockCacheMs;
     this.#touchOnHas = touchOnHas;
     this.#onEviction = onEviction;
@@ -256,12 +266,14 @@ export class TimeSieveCache<
       return undefined;
     }
     const remaining = this.#expiries[slot]! - this.#now();
-    return remaining < 0 ? undefined : remaining;
+    return remaining < 0 ? undefined : Math.round(remaining);
   }
 
   expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
     const slot = this.#map.get(key);
-    return slot === undefined ? undefined : this.#expiries[slot];
+    return slot === undefined
+      ? undefined
+      : Math.round(Date.now() + (this.#expiries[slot]! - getNow()));
   }
 
   delete(key: TKey): boolean {
@@ -281,31 +293,27 @@ export class TimeSieveCache<
     }
   }
 
-  #now(): number {
-    if (this.#cachedNow !== 0) {
+  /** Time used to check the expiry, reused for clockCacheMs */
+  #now(): Milliseconds {
+    if (this.#cachedNow !== NO_TIME) {
       return this.#cachedNow;
     }
-    const now = Date.now();
-    if (
-      this.#clockCacheMs > 0 &&
-      // only defined on Cloudflare Workers
-      (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
-    ) {
+    const now = getNow();
+    if (this.#clockCacheMs !== 0) {
       this.#cachedNow = now;
-      const timer = setTimeout(() => {
-        this.#cachedNow = 0;
-      }, this.#clockCacheMs);
+      const timer = setTimeout(this.#dropCachedNow, this.#clockCacheMs);
       // not available in browsers, where it is not needed either
       (timer as { unref?: () => void }).unref?.();
     }
     return now;
   }
 
-  #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
+  /** Expiry time on the monotonic clock (see getNow) */
+  #getExpiry(ttl: Milliseconds | undefined): Milliseconds {
     // Never the cached time: a late one would shorten the ttl, ie: getOrSet
     // with a slow synchronous function
-    const now = Date.now();
-    if (this.#cachedNow !== 0) {
+    const now = getNow();
+    if (this.#cachedNow !== NO_TIME) {
       this.#cachedNow = now;
     }
     return now + Math.min(ttl ?? this.#ttl, this.#maxTTL);

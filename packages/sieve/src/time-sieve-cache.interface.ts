@@ -45,6 +45,9 @@ export interface ITimeSieveCache<
 
   /**
    * Expiry timestamp (epoch in ms), undefined when missing.
+   *
+   * It's computed from the current system time, as the ttl relies on a
+   * monotonic clock: it can differ by a millisecond between calls.
    */
   expiresAt: (key: TKey) => EpochTimeInMilliseconds | undefined;
 }
