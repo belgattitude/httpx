@@ -50,7 +50,115 @@ Reading the clock is not free: `performance.now()` costs about 20 ns here, more 
 
 For caches with ttls of seconds or minutes this is irrelevant. When strict expiry matters, set `clockCacheMs: false` in `TimeLruCache` (`ttlResolution: 0` in `lru-cache`): the clock is read on every access and an expired entry is never returned. `TimeLruCache` always does it on Cloudflare Workers, where a timer is lost at the end of the request.
 
-This clock is monotonic: adjustments of the system clock (ntp, manual changes) neither expire entries early nor keep them longer.
+## Which clock is used
+
+JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check the expiry:
+
+|  | `Date.now()` | `performance.now()` |
+| --- | --- | --- |
+| Returns | milliseconds since 1970 | milliseconds since the process or the page started |
+| Precision | whole milliseconds | fractions of a millisecond |
+| When the system clock is adjusted | jumps forward or backward | not affected |
+| Can be stored, or compared with another process | yes | no |
+| Cost of a read | about 20 ns here | about 20 ns here |
+
+`performance.now()` is **monotonic**: it only moves forward, at a steady pace. `Date.now()` follows the clock of the system, which can be corrected at any time by the network time (NTP) or by hand. A ttl is a duration, so a correction makes it wrong:
+
+| With a ttl of 60 s, 10 s after `set()` | `Date.now()` | `performance.now()` |
+| --- | --- | --- |
+| the clock is moved 2 minutes forward | expires now, 50 s too early | expires in 50 s |
+| the clock is moved 2 minutes backward | expires in 170 s, 2 minutes too late | expires in 50 s |
+
+Both cost the same to read: the choice is about correctness, not speed. Two consequences:
+
+- `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted from the monotonic clock when you call it.
+- On some platforms, i.e. Linux, the monotonic clock stops while the system is suspended: the time asleep doesn't count in the ttl.
+
+## Why there is no updateAgeOnGet
+
+`lru-cache` has an `updateAgeOnGet` option (off by default) that restarts the ttl every time an entry is read. The entry expires after a time **without use**, rather than a time after it was written.
+
+`TimeLruCache` doesn't have it on purpose. A ttl is mostly there to limit how old a value can be, and this option removes that limit: an entry read more often than its ttl never expires. The most used entries become the ones that are never refreshed, be it an API response, a database row, a feature flag or a revoked permission. It isn't needed to keep the popular entries either, as the LRU order already does it.
+
+When an idle time is what you want, call `set()` again after a `get()`. The intent is visible, and limited to the cache that needs it.
+
+### Sessions
+
+Expire after 30 minutes without use, but never live more than 12 hours:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+type Session = { userId: string; createdAt: number };
+
+const IDLE_TTL = 30 * 60_000; // 30 minutes without use
+const MAX_AGE = 12 * 3_600_000; // 12 hours at most
+
+const sessions = new TimeLruCache<Session>({
+  maxSize: 10_000,
+  defaultTTL: IDLE_TTL,
+});
+
+const getSession = (id: string): Session | undefined => {
+  const session = sessions.get(id);
+  if (session === undefined) {
+    return undefined;
+  }
+  const remaining = session.createdAt + MAX_AGE - Date.now();
+  if (remaining <= 0) {
+    sessions.delete(id);
+    return undefined;
+  }
+  sessions.set(id, session, Math.min(IDLE_TTL, remaining)); // restart the ttl
+  return session;
+};
+```
+
+### Clients or connections per tenant
+
+Close the ones that aren't used anymore. Expired entries are only removed when they are accessed, so a timer has to look for them:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const clients = new TimeLruCache<Client>({
+  maxSize: 100,
+  defaultTTL: 5 * 60_000, // 5 minutes without use
+  onEviction: (_tenantId, client) => {
+    void client.close();
+  },
+});
+
+const getClient = (tenantId: string): Client => {
+  const client = clients.get(tenantId) ?? createClient(tenantId);
+  clients.set(tenantId, client); // restart the ttl
+  return client;
+};
+
+// has() removes the expired entries and calls onEviction
+setInterval(() => {
+  for (const [tenantId] of clients) {
+    clients.has(tenantId);
+  }
+}, 60_000);
+```
+
+`onEviction` is also called when the cache is full: choose a `maxSize` above the number of clients used at the same time, or one still in use can be closed. It isn't called by `delete()` and `clear()`.
+
+### Results that never change
+
+Compiled templates or parsed schemas can't be out of date, so they don't need a ttl. Use `LruCache`, the least used ones are evicted when it's full:
+
+```typescript
+import { LruCache } from "@httpx/lru";
+
+type Template = (data: Record<string, string>) => string;
+
+const templates = new LruCache<Template>({ maxSize: 500 });
+
+const getTemplate = (source: string): Template =>
+  templates.getOrSet(source, () => compile(source));
+```
 
 ## When to use another one
 
