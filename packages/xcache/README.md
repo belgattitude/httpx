@@ -23,7 +23,7 @@ $ pnpm add @httpx/xcache
 - 🔁&nbsp; [Retries](#retries) with a random delay, off by default.
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
-- 📐&nbsp; Lightweight (starts at [~4.8kB](#bundle-size), lru included).
+- 📐&nbsp; Lightweight (starts at [~4.9kB](#bundle-size), lru included).
 - 🛡️&nbsp; Tested on [node 22-26, bun, browser and cloudflare workers](#compatibility).
 - 🗝️&nbsp; Available in ESM.
 
@@ -651,6 +651,20 @@ await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 
 `expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header reflect the capped ttl.
 
+### TTL resolution
+
+The time is read once and reused for 1 ms to check the expiry. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set `lru.ttlResolution` to `false` to read the clock on every access:
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: {
+    maxSize: 500,
+    defaultTTL: 60_000,
+    ttlResolution: false, // an expired entry is never returned
+  },
+});
+```
+
 ### Configuration
 
 `getConfig()` returns the configuration of the instance, including the compressor options when set.
@@ -661,6 +675,7 @@ xMemCache.getConfig();
 //   namespace: "default",
 //   ttl: 120000,              // lru defaultTTL
 //   maxTTL: 50,               // lru maxTTL, when set
+//   ttlResolution: 1,         // lru ttlResolution, unless false
 //   maxSize: 50,              // lru maxSize
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
@@ -1225,7 +1240,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                         | Size (compressed) |
 | ------------------------------------------------------ | ----------------: |
-| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.82kB |
+| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.93kB |
 | `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 8.42kB |
 
 ## Compatibility

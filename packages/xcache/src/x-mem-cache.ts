@@ -55,6 +55,14 @@ export type XMemCacheLruOptions = {
    */
   maxTTL?: number | undefined;
   /**
+   * How long the time is reused to check the expiry, in milliseconds, or
+   * `false` to read the clock on every access: an expired entry is then
+   * never returned. Passed to the lru (TimeLruCache ttlResolution).
+   *
+   * @default 1
+   */
+  ttlResolution?: number | false | undefined;
+  /**
    * Called when an entry is evicted by the lru: capacity reached (least
    * recently used entry) or expired entry found when accessed. Not called
    * for entries removed by clear, clearExpired, invalidateTags or delete.
@@ -483,6 +491,8 @@ export type XMemCacheConfig = {
   ttl: number;
   /** Maximum time to live in milliseconds (lru maxTTL), when set */
   maxTTL?: number;
+  /** How long the time is reused in milliseconds (lru ttlResolution), unless false */
+  ttlResolution?: number;
   /** Maximum number of entries (lru maxSize) */
   maxSize: number;
   /** Whether the cache is globally enabled */
@@ -656,11 +666,12 @@ export class XMemCache<TTag extends string = string> {
       dedupe = true,
       retry,
     } = options;
-    const { maxSize, defaultTTL, maxTTL, onEviction } = lru;
+    const { maxSize, defaultTTL, maxTTL, ttlResolution, onEviction } = lru;
     this.#lru = new TimeLruCache({
       maxSize,
       defaultTTL,
       maxTTL,
+      ttlResolution,
       onEviction: (key, value) => {
         this.#setKeyTags(key as CacheStringKey, undefined);
         if (onEviction !== undefined && isXMemCacheEntry(value)) {
@@ -1455,11 +1466,12 @@ export class XMemCache<TTag extends string = string> {
    * ```
    */
   getConfig = (): XMemCacheConfig => {
-    const { defaultTTL, maxTTL, maxSize } = this.#lru.params;
+    const { defaultTTL, maxTTL, ttlResolution, maxSize } = this.#lru.params;
     const config: XMemCacheConfig = {
       namespace: this.#defaultNs,
       ttl: defaultTTL,
       ...(maxTTL === undefined ? {} : { maxTTL }),
+      ...(ttlResolution === undefined ? {} : { ttlResolution }),
       maxSize,
       enabled: this.#enabled,
       compressionEnabled: this.compressionEnabled,

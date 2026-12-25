@@ -148,6 +148,20 @@ await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 
 `expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header use the capped TTL.
 
+## TTL resolution
+
+The time is read once and reused for 1 ms to check the expiry. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set `lru.ttlResolution` to `false` to read the clock on every access:
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: {
+    maxSize: 500,
+    defaultTTL: 60_000,
+    ttlResolution: false, // an expired entry is never returned
+  },
+});
+```
+
 ## Read the configuration
 
 `getConfig()` returns the configuration of the instance, including the compressor options when set.
@@ -158,6 +172,7 @@ xMemCache.getConfig();
 //   namespace: "default",
 //   ttl: 120000,              // lru defaultTTL
 //   maxTTL: 50,               // lru maxTTL, when set
+//   ttlResolution: 1,         // lru ttlResolution, unless false
 //   maxSize: 50,              // lru maxSize
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
@@ -189,5 +204,5 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                          | Size (compressed) |
 | ------------------------------------------------------- | ----------------: |
-| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.77kB |
+| `import { XMemCache } from '@httpx/xcache'`             |          ~ 4.93kB |
 | `import { createHonoXCache } from '@httpx/xcache/hono'` |          ~ 8.38kB |

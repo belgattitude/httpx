@@ -5,7 +5,7 @@ const config = [
     name: "import { XMemCache } (ESM)",
     path: ["dist/index.js"],
     import: "{ XMemCache }",
-    limit: "4900B",
+    limit: "5000B",
   },
   {
     name: "import { createHonoXCache } (ESM)",
