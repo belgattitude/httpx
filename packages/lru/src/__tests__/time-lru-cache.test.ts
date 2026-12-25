@@ -1,4 +1,5 @@
 import { TimeLruCache } from "../time-lru-cache";
+import type { ClockCacheMs } from "../types";
 
 const HUNDRED_MILLIS = 100;
 const SIXTY_MILLIS = 60;
@@ -50,12 +51,12 @@ describe("TimeLruCache", () => {
         maxSize: 2,
         defaultTTL: 1000,
         maxTTL: 50,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       });
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: undefined })
           .params
-      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, ttlResolution: 1 });
+      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, clockCacheMs: 1 });
     });
 
     it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
@@ -136,7 +137,7 @@ describe("TimeLruCache", () => {
     });
   });
 
-  describe("ttlResolution", () => {
+  describe("clockCacheMs", () => {
     beforeEach(() => {
       // defined when the tests run on Cloudflare Workers
       vi.stubGlobal("WebSocketPair", undefined);
@@ -153,24 +154,26 @@ describe("TimeLruCache", () => {
       vi.spyOn(performance, "now").mockReturnValue(now);
     };
 
-    it.each([0, -1, 1.5, Number.NaN, true as unknown as number])(
-      "should throw on invalid ttlResolution (%s)",
-      (ttlResolution) => {
+    it.each([0, -1, 1.5, 11, Number.NaN, true])(
+      "should throw on invalid clockCacheMs (%s)",
+      (invalid) => {
+        const clockCacheMs = invalid as ClockCacheMs;
+
         expect(
-          () => new TimeLruCache({ maxSize: 1, defaultTTL: 1, ttlResolution })
-        ).toThrow("Invalid ttlResolution");
+          () => new TimeLruCache({ maxSize: 1, defaultTTL: 1, clockCacheMs })
+        ).toThrow("Invalid clockCacheMs");
       }
     );
 
     it("should be 1 ms by default, and returned in params unless false", () => {
       const params = { maxSize: 1, defaultTTL: 1 };
 
-      expect(new TimeLruCache(params).params.ttlResolution).toBe(1);
+      expect(new TimeLruCache(params).params.clockCacheMs).toBe(1);
       expect(
-        new TimeLruCache({ ...params, ttlResolution: 5 }).params.ttlResolution
-      ).toBe(5);
+        new TimeLruCache({ ...params, clockCacheMs: 10 }).params.clockCacheMs
+      ).toBe(10);
       expect(
-        new TimeLruCache({ ...params, ttlResolution: false }).params
+        new TimeLruCache({ ...params, clockCacheMs: false }).params
       ).toStrictEqual(params);
     });
 
@@ -202,7 +205,7 @@ describe("TimeLruCache", () => {
       const lru = new TimeLruCache({
         maxSize: 2,
         defaultTTL: 5,
-        ttlResolution: false,
+        clockCacheMs: false,
       });
       lru.set("key", "value");
 

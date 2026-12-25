@@ -16,7 +16,7 @@ describe("XMemCache config", () => {
     expect(cache.getConfig()).toStrictEqual({
       namespace: "default",
       ttl: 10_000,
-      ttlResolution: 1,
+      clockCacheMs: 1,
       maxSize: 50,
       enabled: true,
       compressionEnabled: false,
@@ -40,7 +40,7 @@ describe("XMemCache config", () => {
     expect(cache.getConfig()).toStrictEqual({
       namespace: "shop",
       ttl: 5000,
-      ttlResolution: 1,
+      clockCacheMs: 1,
       maxSize: 10,
       enabled: false,
       compressionEnabled: true,

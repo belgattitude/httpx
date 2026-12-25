@@ -121,12 +121,12 @@ const lru = new TimeLruCache({
 });
 
 lru.set("key1", "value1", 600_000); // expires after 50ms in development
-lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50, ttlResolution: 1 }
+lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50, clockCacheMs: 1 }
 ```
 
-## ttlResolution
+## clockCacheMs
 
-The time is read once and reused for `ttlResolution` milliseconds (`1` by default), as reading the clock costs more than the rest of a `get()`. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set it to `false` to read the clock on every access:
+The time is read once and reused for `clockCacheMs` milliseconds (`1` by default, `10` at most), as reading the clock costs more than the rest of a `get()`. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set it to `false` to read the clock on every access:
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -134,7 +134,7 @@ import { TimeLruCache } from "@httpx/lru";
 const lru = new TimeLruCache({
   maxSize: 1000,
   defaultTTL: 60_000,
-  ttlResolution: false, // an expired entry is never returned
+  clockCacheMs: false, // an expired entry is never returned
 });
 ```
 

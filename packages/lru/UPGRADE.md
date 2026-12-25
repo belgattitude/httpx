@@ -18,13 +18,13 @@ vi.advanceTimersByTime(1000);
 
 #### TimeLruCache reuses the time for 1 ms
 
-The time is now read once and reused for 1 ms (`ttlResolution`). An expired entry can be returned about that much too long, or longer while the event loop is blocked. To read the clock on every access, as before:
+The time is now read once and reused for 1 ms (`clockCacheMs`). An expired entry can be returned about that much too long, or longer while the event loop is blocked. To read the clock on every access, as before:
 
 ```typescript
 const lru = new TimeLruCache({
   maxSize: 1000,
   defaultTTL: 60_000,
-  ttlResolution: false,
+  clockCacheMs: false,
 });
 ```
 

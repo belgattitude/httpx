@@ -4,6 +4,7 @@ import type { LruCacheParams } from "./lru-cache";
 import type { ITimeLruCache } from "./time-lru-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   LruCacheHasOptions,
   Milliseconds,
@@ -19,6 +20,7 @@ const MAX_INT32 = 2_147_483_647;
 const INITIAL_CAPACITY = 16;
 /** No cached time: the monotonic clock is never negative */
 const NO_TIME = -1;
+const MAX_CLOCK_CACHE_MS = 10;
 
 export type TimeLruCacheParams<
   TValue extends SupportedCacheValues = SupportedCacheValues,
@@ -35,12 +37,12 @@ export type TimeLruCacheParams<
    */
   maxTTL?: Milliseconds | undefined;
   /**
-   * How long the time is reused to check the expiry, in milliseconds, or
-   * `false` to read the clock on every access. Reading it costs more than the
+   * How long the time is reused to check the expiry, in milliseconds (1 to
+   * 10), or `false` to read the clock on every access. Reading it costs more than the
    * rest of a `get()`.
    *
-   * With a resolution, an expired entry can be returned until the timer that
-   * drops the time runs: about the resolution, or longer when the event loop is
+   * When reused, an expired entry can be returned until the timer that drops
+   * the time runs: about that long, or longer when the event loop is
    * blocked (synchronous code, chained promises). `set()` always reads the clock.
    *
    * No effect on Cloudflare Workers, where the clock is read on every access: a
@@ -48,7 +50,7 @@ export type TimeLruCacheParams<
    *
    * @default 1
    */
-  ttlResolution?: Milliseconds | false | undefined;
+  clockCacheMs?: ClockCacheMs | false | undefined;
 };
 
 const resize = <T extends Float64Array | Int32Array>(
@@ -87,7 +89,7 @@ export class TimeLruCache<
   readonly #ttl: Milliseconds;
   readonly #maxTTL: Milliseconds | undefined;
   /** 0 when the clock is read on every access */
-  readonly #resolution: Milliseconds;
+  readonly #clockCacheMs: ClockCacheMs | 0;
   /** Time reused until the timer drops it, or NO_TIME */
   #cachedNow = NO_TIME;
   readonly #dropCachedNow = (): void => {
@@ -147,15 +149,19 @@ export class TimeLruCache<
       onEviction,
       defaultTTL,
       maxTTL,
-      ttlResolution = 1,
+      clockCacheMs = 1,
     } = params;
     assertPositiveInteger(maxSize, "maxSize", MAX_INT32);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
     }
-    if (ttlResolution !== false) {
-      assertPositiveInteger(ttlResolution, "ttlResolution");
+    if (clockCacheMs !== false) {
+      assertPositiveInteger(
+        clockCacheMs,
+        "clockCacheMs",
+        MAX_CLOCK_CACHE_MS + 1
+      );
     }
 
     this.#touchOnHas = touchOnHas;
@@ -163,7 +169,7 @@ export class TimeLruCache<
     this.#maxSize = maxSize;
     this.#ttl = defaultTTL;
     this.#maxTTL = maxTTL;
-    this.#resolution = ttlResolution === false ? 0 : ttlResolution;
+    this.#clockCacheMs = clockCacheMs === false ? 0 : clockCacheMs;
     this.#cache = new Map();
     // Lazy allocation: the typed arrays grow (doubling, capped at maxSize + 1)
     const capacity = Math.min(INITIAL_CAPACITY, maxSize + 1);
@@ -181,7 +187,7 @@ export class TimeLruCache<
       maxSize: this.#maxSize,
       defaultTTL: this.#ttl,
       ...(this.#maxTTL === undefined ? {} : { maxTTL: this.#maxTTL }),
-      ...(this.#resolution === 0 ? {} : { ttlResolution: this.#resolution }),
+      ...(this.#clockCacheMs === 0 ? {} : { clockCacheMs: this.#clockCacheMs }),
     };
   }
 
@@ -263,19 +269,19 @@ export class TimeLruCache<
     return now + duration;
   }
 
-  /** Time used to check the expiry, reused for the ttlResolution */
+  /** Time used to check the expiry, reused for clockCacheMs */
   #now(): Milliseconds {
     if (this.#cachedNow !== NO_TIME) {
       return this.#cachedNow;
     }
     const now = getNow();
     if (
-      this.#resolution > 0 &&
+      this.#clockCacheMs > 0 &&
       // only defined on Cloudflare Workers
       (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
     ) {
       this.#cachedNow = now;
-      const timer = setTimeout(this.#dropCachedNow, this.#resolution);
+      const timer = setTimeout(this.#dropCachedNow, this.#clockCacheMs);
       // not available in browsers, where it is not needed either
       (timer as { unref?: () => void }).unref?.();
     }

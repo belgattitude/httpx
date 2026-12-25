@@ -1,6 +1,7 @@
 import type { ILruCache } from "./lru-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   LruCacheHasOptions,
   Milliseconds,
@@ -19,8 +20,8 @@ export interface ITimeLruCache<
     defaultTTL: Milliseconds;
     /** Maximum time to live, when set (caps defaultTTL and set ttl) */
     maxTTL?: Milliseconds;
-    /** Only when a resolution is used */
-    ttlResolution?: Milliseconds;
+    /** Unless the clock is read on every access (false) */
+    clockCacheMs?: ClockCacheMs;
   };
 
   /**

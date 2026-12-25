@@ -5,14 +5,14 @@ import { XMemCache, type XMemCacheLruOptions } from "../x-mem-cache";
 const createCache = (lru: Partial<XMemCacheLruOptions> = {}) =>
   new XMemCache({ lru: { maxSize: 50, defaultTTL: 50, ...lru } });
 
-describe("XMemCache lru ttlResolution", () => {
+describe("XMemCache lru clockCacheMs", () => {
   it.each([
-    { ttlResolution: undefined, cached: true },
-    { ttlResolution: 5, cached: true },
-    { ttlResolution: false, cached: false },
+    { clockCacheMs: undefined, cached: true },
+    { clockCacheMs: 5, cached: true },
+    { clockCacheMs: false, cached: false },
   ] as const)(
-    "should serve an entry expired while the event loop is blocked: $cached with $ttlResolution",
-    async ({ ttlResolution, cached }) => {
+    "should serve an entry expired while the event loop is blocked: $cached with $clockCacheMs",
+    async ({ clockCacheMs, cached }) => {
       vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
       // defined when the tests run on Cloudflare Workers
       vi.stubGlobal("WebSocketPair", undefined);
@@ -21,7 +21,7 @@ describe("XMemCache lru ttlResolution", () => {
         vi.unstubAllGlobals();
         vi.useRealTimers();
       });
-      const cache = createCache({ ttlResolution });
+      const cache = createCache({ clockCacheMs });
       const key: [string] = ["/a"];
       const params = { key, fn: () => Promise.resolve(1) };
       await cache.runAsync(params);
@@ -36,17 +36,17 @@ describe("XMemCache lru ttlResolution", () => {
     }
   );
 
-  it("should throw on an invalid ttlResolution", () => {
-    expect(() => createCache({ ttlResolution: 0 })).toThrow(
-      "Invalid ttlResolution"
+  it("should throw on an invalid clockCacheMs", () => {
+    expect(() => createCache({ clockCacheMs: 11 as 10 })).toThrow(
+      "Invalid clockCacheMs"
     );
   });
 
-  it("should return ttlResolution in the config, unless false", () => {
-    expect(createCache().getConfig().ttlResolution).toBe(1);
-    expect(createCache({ ttlResolution: 5 }).getConfig().ttlResolution).toBe(5);
-    expect(
-      createCache({ ttlResolution: false }).getConfig()
-    ).not.toHaveProperty("ttlResolution");
+  it("should return clockCacheMs in the config, unless false", () => {
+    expect(createCache().getConfig().clockCacheMs).toBe(1);
+    expect(createCache({ clockCacheMs: 5 }).getConfig().clockCacheMs).toBe(5);
+    expect(createCache({ clockCacheMs: false }).getConfig()).not.toHaveProperty(
+      "clockCacheMs"
+    );
   });
 });

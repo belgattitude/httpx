@@ -1,4 +1,5 @@
 import {
+  type ClockCacheMs,
   type ITimeLruCache,
   type SupportedCacheValues,
   TimeLruCache,
@@ -55,13 +56,13 @@ export type XMemCacheLruOptions = {
    */
   maxTTL?: number | undefined;
   /**
-   * How long the time is reused to check the expiry, in milliseconds, or
-   * `false` to read the clock on every access: an expired entry is then
-   * never returned. Passed to the lru (TimeLruCache ttlResolution).
+   * How long the time is reused to check the expiry, in milliseconds (1 to
+   * 10), or `false` to read the clock on every access: an expired entry is then
+   * never returned. Passed to the lru (TimeLruCache clockCacheMs).
    *
    * @default 1
    */
-  ttlResolution?: number | false | undefined;
+  clockCacheMs?: ClockCacheMs | false | undefined;
   /**
    * Called when an entry is evicted by the lru: capacity reached (least
    * recently used entry) or expired entry found when accessed. Not called
@@ -491,8 +492,8 @@ export type XMemCacheConfig = {
   ttl: number;
   /** Maximum time to live in milliseconds (lru maxTTL), when set */
   maxTTL?: number;
-  /** How long the time is reused in milliseconds (lru ttlResolution), unless false */
-  ttlResolution?: number;
+  /** How long the time is reused in milliseconds (lru clockCacheMs), unless false */
+  clockCacheMs?: ClockCacheMs;
   /** Maximum number of entries (lru maxSize) */
   maxSize: number;
   /** Whether the cache is globally enabled */
@@ -666,12 +667,12 @@ export class XMemCache<TTag extends string = string> {
       dedupe = true,
       retry,
     } = options;
-    const { maxSize, defaultTTL, maxTTL, ttlResolution, onEviction } = lru;
+    const { maxSize, defaultTTL, maxTTL, clockCacheMs, onEviction } = lru;
     this.#lru = new TimeLruCache({
       maxSize,
       defaultTTL,
       maxTTL,
-      ttlResolution,
+      clockCacheMs,
       onEviction: (key, value) => {
         this.#setKeyTags(key as CacheStringKey, undefined);
         if (onEviction !== undefined && isXMemCacheEntry(value)) {
@@ -1466,12 +1467,12 @@ export class XMemCache<TTag extends string = string> {
    * ```
    */
   getConfig = (): XMemCacheConfig => {
-    const { defaultTTL, maxTTL, ttlResolution, maxSize } = this.#lru.params;
+    const { defaultTTL, maxTTL, clockCacheMs, maxSize } = this.#lru.params;
     const config: XMemCacheConfig = {
       namespace: this.#defaultNs,
       ttl: defaultTTL,
       ...(maxTTL === undefined ? {} : { maxTTL }),
-      ...(ttlResolution === undefined ? {} : { ttlResolution }),
+      ...(clockCacheMs === undefined ? {} : { clockCacheMs }),
       maxSize,
       enabled: this.#enabled,
       compressionEnabled: this.compressionEnabled,
