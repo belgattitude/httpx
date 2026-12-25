@@ -1,4 +1,5 @@
 import { TimeLruCache } from "../time-lru-cache";
+import type { ClockCacheMs } from "../types";
 
 const HUNDRED_MILLIS = 100;
 const SIXTY_MILLIS = 60;
@@ -37,7 +38,7 @@ describe("TimeLruCache", () => {
 
       expect(lru.expiresAt("shorter")).toBe(HUNDRED_MILLIS);
 
-      vi.setSystemTime(HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
 
       expect(lru.has("longer")).toBe(false);
       expect(lru.get("getOrSet")).toBeUndefined();
@@ -46,7 +47,11 @@ describe("TimeLruCache", () => {
     it("should be returned in params when set", () => {
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: 50 }).params
-      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, maxTTL: 50 });
+      ).toStrictEqual({
+        maxSize: 2,
+        defaultTTL: 1000,
+        maxTTL: 50,
+      });
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: undefined })
           .params
@@ -102,11 +107,11 @@ describe("TimeLruCache", () => {
       capped.set("key", "value", Infinity);
       uncapped.set("key", "value", Infinity);
 
-      vi.setSystemTime(SIXTY_MILLIS);
+      vi.advanceTimersByTime(SIXTY_MILLIS);
 
       expect(capped.peek("key")).toBe("value");
 
-      vi.setSystemTime(SIXTY_MILLIS + 1);
+      vi.advanceTimersByTime(1);
 
       expect(capped.peek("key")).toBeUndefined();
       expect(uncapped.get("key")).toBe("value");
@@ -115,7 +120,7 @@ describe("TimeLruCache", () => {
 
     it("should treat an invalid deadline as expired", () => {
       const lru = new TimeLruCache({ maxSize: 2, defaultTTL: HUNDRED_MILLIS });
-      const clock = vi.spyOn(Date, "now").mockReturnValue(Number.NaN);
+      const clock = vi.spyOn(performance, "now").mockReturnValue(Number.NaN);
       try {
         lru.set("has", "value");
         lru.set("get", "value");
@@ -131,6 +136,172 @@ describe("TimeLruCache", () => {
     });
   });
 
+  describe("clockCacheMs", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /** Move the clock without running the timers, as a blocked event loop */
+    const block = (ms: number) => {
+      const now = performance.now() + ms;
+      vi.spyOn(performance, "now").mockReturnValue(now);
+    };
+
+    it.each([0, -1, 1.5, 11, Number.NaN, true])(
+      "should throw on invalid clockCacheMs (%s)",
+      (invalid) => {
+        const clockCacheMs = invalid as ClockCacheMs;
+
+        expect(
+          () => new TimeLruCache({ maxSize: 1, defaultTTL: 1, clockCacheMs })
+        ).toThrow("Invalid clockCacheMs");
+      }
+    );
+
+    it("should be false by default, and returned in params when set", () => {
+      const params = { maxSize: 1, defaultTTL: 1 };
+
+      expect(new TimeLruCache(params).params).toStrictEqual(params);
+      expect(
+        new TimeLruCache({ ...params, clockCacheMs: false }).params
+      ).toStrictEqual(params);
+      expect(
+        new TimeLruCache({ ...params, clockCacheMs: 10 }).params.clockCacheMs
+      ).toBe(10);
+    });
+
+    it.each(["get", "has", "peek"] as const)(
+      "should reuse the time in %s() until the timer runs",
+      (method) => {
+        const lru = new TimeLruCache({
+          maxSize: 2,
+          defaultTTL: 5,
+          clockCacheMs: 1,
+        });
+        lru.set("key", "value");
+        const clock = vi.spyOn(performance, "now");
+        lru[method]("key");
+        lru[method]("key");
+
+        expect(clock).toHaveBeenCalledOnce();
+        expect(vi.getTimerCount()).toBe(1);
+
+        clock.mockRestore();
+        block(6);
+
+        // expired, but the event loop is blocked
+        expect(lru[method]("key")).toBeTruthy();
+
+        vi.advanceTimersByTime(1);
+
+        expect(lru[method]("key")).toBeFalsy();
+      }
+    );
+
+    it("should read the clock on every access by default", () => {
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 5 });
+      lru.set("key", "value");
+
+      expect(lru.get("key")).toBe("value");
+      expect(vi.getTimerCount()).toBe(0);
+
+      block(6);
+
+      expect(lru.get("key")).toBeUndefined();
+    });
+
+    it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: SIXTY_MILLIS,
+        clockCacheMs: 1,
+      });
+      lru.set("other", "value");
+      // the time is cached from here
+      lru.get("other");
+      const start = performance.now();
+      lru.getOrSet("key", () => {
+        block(50);
+        return "value";
+      });
+      vi.restoreAllMocks();
+      vi.advanceTimersByTime(50);
+
+      expect(performance.now()).toBe(start + 50);
+      expect(lru.expiresAt("key")).toBe(Date.now() + SIXTY_MILLIS);
+
+      vi.advanceTimersByTime(SIXTY_MILLIS);
+
+      expect(lru.has("key")).toBe(true);
+
+      vi.advanceTimersByTime(1);
+
+      expect(lru.has("key")).toBe(false);
+    });
+
+    it("should not serve an entry set already expired", () => {
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: SIXTY_MILLIS,
+        clockCacheMs: 1,
+      });
+      lru.set("other", "value");
+      // the time is cached from here
+      lru.get("other");
+      block(10);
+      lru.set("key", "value", -1);
+
+      expect(lru.get("key")).toBeUndefined();
+    });
+  });
+
+  describe("system clock adjustments", () => {
+    const ONE_HOUR = 3_600_000;
+
+    it.each([HUNDRED_MILLIS, ONE_HOUR])(
+      "should not expire entries early when the clock jumps forward (%i ms)",
+      (jump) => {
+        const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+        lru.set("key", "value");
+        vi.setSystemTime(Date.now() + jump);
+
+        expect(lru.has("key")).toBe(true);
+        expect(lru.get("key")).toBe("value");
+        expect(lru.peek("key")).toBe("value");
+
+        vi.advanceTimersByTime(SIXTY_MILLIS + 1);
+
+        expect(lru.get("key")).toBeUndefined();
+      }
+    );
+
+    it("should not keep entries longer when the clock jumps backward", () => {
+      vi.setSystemTime(ONE_HOUR);
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      lru.set("key", "value");
+      vi.setSystemTime(0);
+      vi.advanceTimersByTime(SIXTY_MILLIS + 1);
+
+      expect(lru.peek("key")).toBeUndefined();
+      expect(lru.get("key")).toBeUndefined();
+    });
+
+    it("should return expiresAt on the adjusted clock, as an integer", () => {
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      const clock = vi.spyOn(performance, "now").mockReturnValue(10.7);
+      try {
+        lru.set("key", "value");
+        clock.mockReturnValue(20.4);
+        vi.setSystemTime(ONE_HOUR);
+
+        // 9.7 ms elapsed
+        expect(lru.expiresAt("key")).toBe(ONE_HOUR + 50);
+      } finally {
+        clock.mockRestore();
+      }
+    });
+  });
+
   describe("expiresAt", () => {
     it("should return the expiry time, also for expired items", () => {
       const fn = vi.fn<(key: string, value: unknown) => void>();
@@ -139,7 +310,7 @@ describe("TimeLruCache", () => {
         defaultTTL: HUNDRED_MILLIS,
         onEviction: fn,
       });
-      vi.setSystemTime(1000);
+      vi.advanceTimersByTime(1000);
       lru.set("key1", "value1");
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
 
@@ -148,7 +319,7 @@ describe("TimeLruCache", () => {
       expect(lru.expiresAt("unknown")).toBeUndefined();
 
       // expired: still returned, not evicted
-      vi.setSystemTime(1000 + HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
 
       expect(lru.peek("key1")).toBeUndefined();
       expect(lru.expiresAt("key1")).toBe(1000 + HUNDRED_MILLIS);
@@ -192,7 +363,7 @@ describe("TimeLruCache", () => {
       expect(lru.get("key2")).toBe("value2");
 
       // Advance fake time beyond key1's ttl
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
 
       expect(lru.get("key1")).toBeUndefined();
       expect(lru.get("key2")).toBe("value2");
@@ -211,7 +382,7 @@ describe("TimeLruCache", () => {
       lru.set("key1", "value1", HUNDRED_MILLIS);
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
       // Move time forward so key1 expires but key2 does not
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.get("key1");
       lru.get("key2");
 
@@ -229,7 +400,7 @@ describe("TimeLruCache", () => {
         },
       });
       lru.set("key1", "value1", HUNDRED_MILLIS);
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.has("key1");
 
       expect(fn).toHaveBeenCalledExactlyOnceWith("key1", "value1");
@@ -248,7 +419,7 @@ describe("TimeLruCache", () => {
         });
         lru.set("key1", "value1", HUNDRED_MILLIS);
         lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
-        vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+        vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
         lru[method]("key1");
 
         expect(lru.size).toBe(1);
@@ -304,7 +475,7 @@ describe("TimeLruCache", () => {
       });
       lru.set("key1", "value1", HUNDRED_MILLIS);
       // Advance fake time beyond key1's ttl
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       const val = lru.getOrSet("key1", () => "newValue", {
         ttl: HUNDRED_MILLIS,
       });

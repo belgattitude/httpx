@@ -92,7 +92,7 @@ describe("XMemCache enable / disable", () => {
     });
 
     it("should return expiresIn in runAsyncEntry", async () => {
-      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       vi.setSystemTime(0);
       try {
         const { cache, fn } = createCache();
@@ -104,7 +104,7 @@ describe("XMemCache enable / disable", () => {
 
         expect(miss.expiresIn).toBe(5000);
 
-        vi.setSystemTime(1000);
+        vi.advanceTimersByTime(1000);
         const hit = await cache.runAsyncEntry({ key: ["/data"], fn });
 
         expect(hit.cached).toBe(true);

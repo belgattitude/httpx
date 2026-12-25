@@ -36,21 +36,132 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Eviction | exact LRU | exact LRU | approximate (two generations) |
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
-| Clock | `Date.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
-| Size | [~0.6 to 1.1 KB brotli](/lru#bundle-size) | [~5.7 KB gzip](https://bundlejs.com) | [~1.2 KB gzip](https://bundlejs.com) |
+| Clock | `performance.now()` on every access, or cached for `clockCacheMs` | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Restart the ttl on read | no, [on purpose](#why-there-is-no-updateageonget) | `updateAgeOnGet` option | no |
+| Size (gzip) | ~0.7 KB, 1.3 KB for `TimeLruCache` | [~6.5 KB](https://bundlejs.com) | [~1.3 KB](https://bundlejs.com) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
-## How exact is the TTL in lru-cache
+## How exact is the TTL
 
-Reading the clock is not free: `Date.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access, so an expired entry is never returned.
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access by default, so an expired entry is never returned.
 
-`lru-cache` avoids most of that cost by reading `performance.now()` once and reusing the value until a 1 ms timer (`ttlResolution`) clears it. This makes `get()` with a ttl nearly as cheap as without, but it leaves a small gap:
+`lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it (`ttlResolution`). `TimeLruCache` does the same when you set [`clockCacheMs`](/lru/api#clockcachems). It leaves a small gap:
 
-- an entry can still be served for up to about `ttlResolution` (1 ms by default) after its ttl has elapsed;
-- the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) the clock can stay frozen and entries do not expire during it;
+- an entry can still be served for up to about that time after its ttl has elapsed;
+- the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) or chained promises, the clock can stay frozen and entries do not expire during it;
 - it relies on timers (`setTimeout`, unref'd when the platform supports it).
 
-For caches with ttls of seconds or minutes this is irrelevant, which is why the trade-off is reasonable for `lru-cache`. It is also why `lru-cache` ttl `get()` benchmarks are a bit more favorable than `TimeLruCache`: when strict expiry (or timer free code, tests with fake clocks...) matters, `TimeLruCache` trades about 20 ns per `get()` for exact expiry. Setting `ttlResolution: 0` in `lru-cache` gives the same exactness at a similar cost.
+For caches with ttls of seconds or minutes this is irrelevant, and `clockCacheMs: 1` is a good choice when they are read a lot. To compare both libraries with the same accuracy, use it with the default `ttlResolution` of `lru-cache`, or set `ttlResolution: 0` in `lru-cache`.
+
+## Which clock is used
+
+JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check the expiry:
+
+|  | `Date.now()` | `performance.now()` |
+| --- | --- | --- |
+| Returns | milliseconds since 1970 | milliseconds since the process or the page started |
+| Precision | whole milliseconds | fractions of a millisecond |
+| When the system clock is adjusted | jumps forward or backward | not affected |
+| Can be stored, or compared with another process | yes | no |
+| Cost of a read | about 20 ns on Node, 19 ns on Bun | about 20 ns on Node, 24 ns on Bun |
+
+`performance.now()` is **monotonic**: it only moves forward, at a steady pace. `Date.now()` follows the clock of the system, which can be corrected at any time by the network time (NTP) or by hand. A ttl is a duration, so a correction makes it wrong:
+
+| With a ttl of 60 s, 10 s after `set()` | `Date.now()` | `performance.now()` |
+| --- | --- | --- |
+| the clock is moved 2 minutes forward | expires now, 50 s too early | expires in 50 s |
+| the clock is moved 2 minutes backward | expires in 170 s, 2 minutes too late | expires in 50 s |
+
+The choice is about correctness, not speed: the cost is the same on Node, and slightly higher on Bun. Two consequences:
+
+- `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted from the monotonic clock when you call it.
+- On some platforms, i.e. Linux, the monotonic clock stops while the system is suspended: the time asleep doesn't count in the ttl.
+
+## Why there is no updateAgeOnGet
+
+`lru-cache` has an `updateAgeOnGet` option (off by default) that restarts the ttl every time an entry is read. The entry expires after a time **without use**, rather than a time after it was written.
+
+`TimeLruCache` doesn't have it on purpose. A ttl is mostly there to limit how old a value can be, and this option removes that limit: an entry read more often than its ttl never expires. The most used entries become the ones that are never refreshed, be it an API response, a database row, a feature flag or a revoked permission. It isn't needed to keep the popular entries either, as the LRU order already does it.
+
+When an idle time is what you want, call `set()` again after a `get()`. The intent is visible, and limited to the cache that needs it.
+
+### Sessions
+
+Expire after 30 minutes without use, but never live more than 12 hours:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+type Session = { userId: string; createdAt: number };
+
+const IDLE_TTL = 30 * 60_000; // 30 minutes without use
+const MAX_AGE = 12 * 3_600_000; // 12 hours at most
+
+const sessions = new TimeLruCache<Session>({
+  maxSize: 10_000,
+  defaultTTL: IDLE_TTL,
+});
+
+const getSession = (id: string): Session | undefined => {
+  const session = sessions.get(id);
+  if (session === undefined) {
+    return undefined;
+  }
+  const remaining = session.createdAt + MAX_AGE - Date.now();
+  if (remaining <= 0) {
+    sessions.delete(id);
+    return undefined;
+  }
+  sessions.set(id, session, Math.min(IDLE_TTL, remaining)); // restart the ttl
+  return session;
+};
+```
+
+### Clients or connections per tenant
+
+Close the ones that aren't used anymore. Expired entries are only removed when they are accessed, so a timer has to look for them:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const clients = new TimeLruCache<Client>({
+  maxSize: 100,
+  defaultTTL: 5 * 60_000, // 5 minutes without use
+  onEviction: (_tenantId, client) => {
+    void client.close();
+  },
+});
+
+const getClient = (tenantId: string): Client => {
+  const client = clients.get(tenantId) ?? createClient(tenantId);
+  clients.set(tenantId, client); // restart the ttl
+  return client;
+};
+
+// has() removes the expired entries and calls onEviction
+setInterval(() => {
+  for (const [tenantId] of clients) {
+    clients.has(tenantId);
+  }
+}, 60_000);
+```
+
+`onEviction` is also called when the cache is full: choose a `maxSize` above the number of clients used at the same time, or one still in use can be closed. It isn't called by `delete()` and `clear()`.
+
+### Results that never change
+
+Compiled templates or parsed schemas can't be out of date, so they don't need a ttl. Use `LruCache`, the least used ones are evicted when it's full:
+
+```typescript
+import { LruCache } from "@httpx/lru";
+
+type Template = (data: Record<string, string>) => string;
+
+const templates = new LruCache<Template>({ maxSize: 500 });
+
+const getTemplate = (source: string): Template =>
+  templates.getOrSet(source, () => compile(source));
+```
 
 ## When to use another one
 

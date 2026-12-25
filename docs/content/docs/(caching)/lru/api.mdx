@@ -90,7 +90,7 @@ lru.has("key1"); // false (expired, onEviction is called)
 
 ## expiresAt()
 
-Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed.
+Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed. It's computed from the current system time, as the ttl relies on a monotonic clock (`performance.now()`): it can differ by a millisecond between calls.
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -123,6 +123,24 @@ const lru = new TimeLruCache({
 lru.set("key1", "value1", 600_000); // expires after 50ms in development
 lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 ```
+
+## clockCacheMs
+
+The clock is read on every access by default: an expired entry is never returned. Reading it costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  clockCacheMs: 1, // get() is about 3x faster
+});
+```
+
+An expired entry can then be returned about that much too long, or longer while the event loop is blocked. `set()` always reads the clock.
+
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
 
 ## onEviction
 

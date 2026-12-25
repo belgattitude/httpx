@@ -34,21 +34,21 @@ A hit is also cheaper with SIEVE, as nothing is reordered:
     {
       title: "Node.js 26.15",
       rows: [
-        ["@httpx/sieve", 251466.94],
-        ["@httpx/lru", 97620.58],
+        ["@httpx/sieve", 250798.9],
+        ["@httpx/lru", 102678.66],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["@httpx/sieve", 321476.03],
-        ["@httpx/lru", 120872.86],
+        ["@httpx/sieve", 318450.89],
+        ["@httpx/lru", 136799.03],
       ],
     },
   ]}
 />
 
-With a TTL and an exact clock, reading the time costs more than the lookup and both end up close to each other. See [the clock resolution](/sieve#clock-resolution) to avoid that cost.
+With a TTL, reading the time costs more than the lookup. `TimeLruCache` and `TimeSieveCache` read it on every access, unless you choose to reuse it for a few milliseconds: see the clock cache of [lru](/lru/api#clockcachems) and [sieve](/sieve#clock-resolution).
 
 ## What an in-memory cache can't do
 
