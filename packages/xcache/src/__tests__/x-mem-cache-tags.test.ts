@@ -77,7 +77,7 @@ describe("XMemCache tags", () => {
   });
 
   it("should return the tags in the meta, entries and stats", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -103,7 +103,7 @@ describe("XMemCache tags", () => {
     await cache.runAsync({ key: ["/b"], fn, tags: ["users"] });
     await cache.runAsync({ key: ["/c"], fn });
     await cache.runAsync({ key: ["/expired"], fn, tags: ["old"], ttl: 1 });
-    vi.setSystemTime(5);
+    vi.advanceTimersByTime(5);
 
     expect(
       cache.getStats().entries.map(({ key, tags }) => [key, tags])
@@ -219,7 +219,7 @@ describe("XMemCache tags", () => {
     });
 
     it("should be cleaned when an expired entry is accessed or cleared", async () => {
-      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       vi.setSystemTime(0);
       onTestFinished(() => {
         vi.useRealTimers();
@@ -232,7 +232,7 @@ describe("XMemCache tags", () => {
       const fn = () => getUser(1);
       await cache.runAsync({ key: ["/a"], fn, tags: ["t"], ttl: 1 });
       await cache.runAsync({ key: ["/b"], fn, tags: ["t"], ttl: 1 });
-      vi.setSystemTime(5);
+      vi.advanceTimersByTime(5);
       // expired entry found by the lru (onEviction)
       const rerun = await cache.runAsync({ key: ["/a"], fn });
 

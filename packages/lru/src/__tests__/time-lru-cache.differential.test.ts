@@ -132,7 +132,7 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
 
       for (let i = 0; i < 20_000; i++) {
         if (random() < 0.3) {
-          vi.setSystemTime(Date.now() + Math.floor(random() * 15));
+          vi.advanceTimersByTime(Math.floor(random() * 15));
         }
         const [actualResult, referenceResult] = step(i);
 

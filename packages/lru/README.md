@@ -128,7 +128,7 @@ lru.has("key1"); // 👈 false (item is present but expired - 👋 onEviction wi
 
 ### TimeLruCache.expiresAt()
 
-Returns the expiry time of an entry (epoch milliseconds), or `undefined` if the entry doesn't exist. It's also returned for expired entries that are still present (ie: to know when an entry expired). It doesn't mark the entry as recently used and doesn't evict expired entries.
+Returns the expiry time of an entry (epoch milliseconds), or `undefined` if the entry doesn't exist. It's also returned for expired entries that are still present (ie: to know when an entry expired). It doesn't mark the entry as recently used and doesn't evict expired entries. It's computed from the current system time, as the ttl relies on a monotonic clock (`performance.now()`): it can differ by a millisecond between calls.
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -291,13 +291,13 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Eviction | exact LRU | exact LRU | approximate (two generations) |
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
-| Clock | `Date.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Clock | `performance.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
 | Size | [~0.6 to 1.15 KB brotli](#bundle-size) | [~5.7 KB gzip](#comparison-with-other-libraries) | [~1.2 KB gzip](#comparison-with-other-libraries) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
 ### About the TTL accuracy in lru-cache
 
-Reading the clock is not free: `Date.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access, so an expired entry is never returned.
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access, so an expired entry is never returned. This clock is monotonic: adjustments of the system clock (ntp, manual changes) neither expire entries early nor keep them longer.
 
 `lru-cache` avoids most of that cost by reading `performance.now()` once and reusing the value until a 1 ms timer (`ttlResolution`) clears it. This makes `get()` with a ttl nearly as cheap as without, but it leaves a small gap:
 

@@ -1,5 +1,21 @@
 ## Upgrade
 
+### Changes in v0.22
+
+#### TimeLruCache uses a monotonic clock
+
+The ttl now relies on `performance.now()` instead of `Date.now()`. If your tests use fake timers, mock `performance` and advance the time rather than setting the date:
+
+```typescript
+// before
+vi.useFakeTimers({ toFake: ["Date"] });
+vi.setSystemTime(Date.now() + 1000);
+
+// after
+vi.useFakeTimers({ toFake: ["performance", "Date"] });
+vi.advanceTimersByTime(1000);
+```
+
 ### Breaking changes in v0.19
 
 #### TimeLruCache.expiresIn() removed

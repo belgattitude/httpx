@@ -452,7 +452,7 @@ describe("createHonoXCache", () => {
     });
 
     it("should use the remaining ttl as max-age", async () => {
-      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date"] });
       vi.setSystemTime(0);
       try {
         const lru = { maxSize: 50, defaultTTL: 60_000 };
@@ -480,7 +480,7 @@ describe("createHonoXCache", () => {
           "private, max-age=60, stale-while-revalidate=30"
         );
 
-        vi.setSystemTime(10_500);
+        vi.advanceTimersByTime(10_500);
         const hit = await app.request("/data");
 
         expect(hit.headers.get("Cache-Control")).toBe(

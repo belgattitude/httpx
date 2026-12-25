@@ -1,4 +1,5 @@
 /* oxlint-disable typescript/no-non-null-assertion -- slots are always in range: every index read comes from the cache map or the linked lists */
+import { getNow } from "./get-now";
 import type { LruCacheParams } from "./lru-cache";
 import type { ITimeLruCache } from "./time-lru-cache.interface";
 import type {
@@ -75,6 +76,7 @@ export class TimeLruCache<
   readonly #cache: Map<TKey, number>;
   readonly #keys: TKey[] = [];
   readonly #values: TValue[] = [];
+  /** Expiry times on the monotonic clock (see getNow), not epoch times */
   #expiries: Float64Array;
   /** Unique id of the entry living in a slot (a reused slot gets a new one) */
   #born: Float64Array;
@@ -177,7 +179,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return false;
     }
-    if (!(this.#expiries[slot]! >= Date.now())) {
+    if (!(this.#expiries[slot]! >= getNow())) {
       this.#evict(slot, key);
       return false;
     }
@@ -212,17 +214,17 @@ export class TimeLruCache<
   }
 
   /**
-   * Expiry time of an entry set now with the ttl (or the defaultTTL),
-   * capped by maxTTL.
+   * Expiry time (monotonic clock, see getNow) of an entry set now with the
+   * ttl (or the defaultTTL), capped by maxTTL.
    *
    * @throws TypeError if the ttl isn't a number, the entry would never expire
    */
-  #getExpiry(ttl: Milliseconds | undefined): EpochTimeInMilliseconds {
+  #getExpiry(ttl: Milliseconds | undefined): Milliseconds {
     const duration = Math.min(ttl ?? this.#ttl, this.#maxTTL ?? Infinity);
     if (Number.isNaN(duration)) {
       throw new TypeError("Invalid ttl");
     }
-    return Date.now() + duration;
+    return getNow() + duration;
   }
 
   get(key: TKey): TValue | undefined {
@@ -230,7 +232,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    if (!(this.#expiries[slot]! >= Date.now())) {
+    if (!(this.#expiries[slot]! >= getNow())) {
       this.#evict(slot, key);
       return undefined;
     }
@@ -270,17 +272,22 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    return this.#expiries[slot]! >= Date.now() ? this.#values[slot] : undefined;
+    return this.#expiries[slot]! >= getNow() ? this.#values[slot] : undefined;
   }
 
   /**
    * Return the expiry time of an item (epoch milliseconds), or undefined if
    * the item doesn't exist. Returned for expired items not evicted yet.
    * Doesn't mark the item as recently used nor evict expired items.
+   *
+   * Computed from the current system time: it follows the clock adjustments,
+   * and can differ by a millisecond between calls.
    */
   expiresAt(key: TKey): EpochTimeInMilliseconds | undefined {
     const slot = this.#cache.get(key);
-    return slot === undefined ? undefined : this.#expiries[slot];
+    return slot === undefined
+      ? undefined
+      : Math.round(Date.now() + (this.#expiries[slot]! - getNow()));
   }
 
   delete(key: TKey): boolean {

@@ -90,7 +90,7 @@ lru.has("key1"); // false (expired, onEviction is called)
 
 ## expiresAt()
 
-Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed.
+Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed. It's computed from the current system time, as the ttl relies on a monotonic clock (`performance.now()`): it can differ by a millisecond between calls.
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";

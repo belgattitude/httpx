@@ -25,7 +25,7 @@ const createCache = (lru: Partial<XMemCacheLruOptions> = {}) =>
 
 describe("XMemCache lru maxTTL", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -61,13 +61,13 @@ describe("XMemCache lru maxTTL", () => {
     expect(miss.meta.cached).toBe(false);
     expect(miss.meta.compression?.algorithm).toBe("gzip");
 
-    vi.setSystemTime(40);
+    vi.advanceTimersByTime(40);
     const hit = await cache.runAsync({ key: ["/a"], fn, ttl: 10_000 });
 
     expect(hit.meta.cached).toBe(true);
     expect(hit.data).toStrictEqual(bigPayload);
 
-    vi.setSystemTime(51);
+    vi.advanceTimersByTime(11);
     const expired = await cache.runAsync({ key: ["/a"], fn, ttl: 10_000 });
 
     expect(expired.meta.cached).toBe(false);
@@ -96,7 +96,7 @@ describe("XMemCache lru maxTTL", () => {
       expect(hit.meta.cached).toBe(true);
       expect(hit.data).toBe("original");
 
-      vi.setSystemTime(51);
+      vi.advanceTimersByTime(51);
 
       expect(cache.clearExpired()).toBe(1);
       expect(cache.size).toBe(0);

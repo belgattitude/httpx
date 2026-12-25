@@ -195,6 +195,9 @@ export interface ITimeLruCache<
    * Like peek, it doesn't mark the item as recently used nor evict
    * expired items.
    *
+   * It's computed from the current system time, as the ttl relies on a
+   * monotonic clock: it can differ by a millisecond between calls.
+   *
    * @example
    * ```typescript
    * import { TimeLruCache } from '@httpx/lru';
