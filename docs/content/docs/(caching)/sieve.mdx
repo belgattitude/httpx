@@ -70,13 +70,13 @@ The price is a less predictable eviction. An entry you just read isn't guarantee
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `ttlResolution` | `TimeSieveCache` | Clock resolution in ms, or `false` (default) for an exact clock. With a resolution the clock is read once per resolution: much faster, but the expiry is only accurate to it. Ignored on Cloudflare Workers |
+| `clockCacheMs` | `TimeSieveCache` | How long the time is reused, in whole ms from 1 to 10, or `false` (default) to read the clock on every access. Much faster when reused, but the expiry is less exact. Ignored on Cloudflare Workers |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
 ## Clock resolution
 
-`TimeSieveCache` reads the clock on every access, which costs more than the lookup itself. Set `ttlResolution` to reuse the time for a few milliseconds:
+`TimeSieveCache` reads the clock on every access, which costs more than the lookup itself. Set `clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10):
 
 ```typescript
 import { TimeSieveCache } from "@httpx/sieve";
@@ -84,11 +84,15 @@ import { TimeSieveCache } from "@httpx/sieve";
 const cache = new TimeSieveCache<string>({
   maxSize: 1000,
   defaultTTL: 60_000,
-  ttlResolution: 1, // an entry can be served about 1 ms too long
+  clockCacheMs: 1, // an entry can be served about 1 ms too long
 });
 ```
 
-It has no effect on Cloudflare Workers, where the clock is always exact. Reusing the time needs a timer, and Workers cancels them at the end of the request.
+An item can be returned longer than that while the event loop is blocked. `set()` always reads the clock.
+
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
+
+The ttl relies on a monotonic clock, `performance.now()`: adjustments of the system clock neither expire items early nor keep them longer. `expiresAt()` is converted to a date when you call it, and can differ by a millisecond between calls.
 
 ## Performance
 
@@ -99,21 +103,21 @@ It has no effect on Cloudflare Workers, where the clock is always exact. Reusing
     {
       title: "Node.js 26.15",
       rows: [
-        ["@httpx/sieve", 276307.34],
-        ["@httpx/sieve, ttlResolution: 1", 219093.9],
-        ["lru-cache 11.6.3", 91083.52],
-        ["@httpx/sieve, exact ttl", 39737.39],
-        ["quick-lru 8.0.0", 22609.53],
+        ["@httpx/sieve", 280732.73],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 215954.99],
+        ["lru-cache 11.6.6 with ttl", 130864.99],
+        ["@httpx/sieve with ttl", 42057.62],
+        ["quick-lru 8.0.0 with ttl", 24001.18],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["@httpx/sieve", 292481.71],
-        ["@httpx/sieve, ttlResolution: 1", 183062.44],
-        ["lru-cache 11.6.3", 70338.32],
-        ["@httpx/sieve, exact ttl", 49303.29],
-        ["quick-lru 8.0.0", 30057.22],
+        ["@httpx/sieve", 307456.85],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 184873.76],
+        ["lru-cache 11.6.6 with ttl", 81120.79],
+        ["@httpx/sieve with ttl", 41553.31],
+        ["quick-lru 8.0.0 with ttl", 31532.67],
       ],
     },
   ]}
@@ -136,4 +140,4 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                  | Size (brotli) |
 | ----------------------------------------------- | ------------: |
 | `import { SieveCache } from '@httpx/sieve'`     |        ~ 830B |
-| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.18KB |
+| `import { TimeSieveCache } from '@httpx/sieve'` |      ~ 1.21KB |

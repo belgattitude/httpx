@@ -20,7 +20,7 @@ Some features depend on the runtime rather than on the package:
 - [zstd and brotli compression](/compress/zstd-brotli) are only available on Node.js, Bun and Deno.
 - [`Intl.DurationFormat`](/memo-intl/formatters#durationformat) needs a recent runtime.
 - [`@httpx/encode`](/encode/implementations), [`@httpx/hash`](/hash#create-the-hasher) and [`@httpx/md5`](/md5) pick a native implementation when there is one, with the same results.
-- The [`ttlResolution`](/sieve#clock-resolution) of `@httpx/sieve` has no effect on Cloudflare Workers.
+- The [`clockCacheMs`](/sieve#clock-resolution) of `@httpx/sieve` has no effect on Cloudflare Workers.
 
 ## Browsers
 

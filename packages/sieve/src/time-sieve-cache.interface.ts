@@ -1,6 +1,7 @@
 import type { ISieveCache } from "./sieve-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   Milliseconds,
   SupportedCacheValues,
@@ -14,8 +15,8 @@ export interface ITimeSieveCache<
     maxSize: number;
     defaultTTL: Milliseconds;
     maxTTL?: Milliseconds;
-    /** Only when a resolution is used */
-    ttlResolution?: Milliseconds;
+    /** Unless the clock is read on every access (false) */
+    clockCacheMs?: ClockCacheMs;
   };
 
   /**
@@ -44,6 +45,9 @@ export interface ITimeSieveCache<
 
   /**
    * Expiry timestamp (epoch in ms), undefined when missing.
+   *
+   * It's computed from the current system time, as the ttl relies on a
+   * monotonic clock: it can differ by a millisecond between calls.
    */
   expiresAt: (key: TKey) => EpochTimeInMilliseconds | undefined;
 }

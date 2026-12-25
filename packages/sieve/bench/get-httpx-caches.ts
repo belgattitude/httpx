@@ -44,7 +44,7 @@ export const getHttpxCaches = (params: {
     timeSieveResolution: new TimeSieveCache<string>({
       maxSize,
       defaultTTL: EIGHT_SECONDS,
-      ttlResolution: 1,
+      clockCacheMs: 1,
     }),
     timeLru: new TimeLruCache<string>({ maxSize, defaultTTL: EIGHT_SECONDS }),
   };

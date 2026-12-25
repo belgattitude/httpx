@@ -49,7 +49,7 @@ export const getSieveCaches = (params: {
       cache: new TimeSieveCache({
         maxSize,
         defaultTTL: EIGHT_SECONDS,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       }),
       version,
     },

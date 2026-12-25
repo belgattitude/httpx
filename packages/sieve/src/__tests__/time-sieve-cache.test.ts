@@ -1,7 +1,14 @@
 import { TimeSieveCache } from "../time-sieve-cache";
+import type { ClockCacheMs } from "../types";
 
 const HUNDRED_MILLIS = 100;
 const SIXTY_MILLIS = 60;
+
+/** Move the clock without running the timers, as a blocked event loop */
+const block = (ms: number) => {
+  const now = performance.now() + ms;
+  vi.spyOn(performance, "now").mockReturnValue(now);
+};
 
 describe("TimeSieveCache", () => {
   beforeEach(() => {
@@ -11,37 +18,49 @@ describe("TimeSieveCache", () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
-  describe("ttlResolution", () => {
+  describe("clockCacheMs", () => {
     it("should reject invalid values", () => {
-      for (const ttlResolution of [0, -1, 1.5, Number.NaN, true]) {
+      for (const clockCacheMs of [0, -1, 1.5, 11, Number.NaN, true]) {
         expect(
           () =>
             new TimeSieveCache({
               maxSize: 1,
               defaultTTL: 1,
-              ttlResolution: ttlResolution as number,
+              clockCacheMs: clockCacheMs as ClockCacheMs,
             })
-        ).toThrow("Invalid ttlResolution");
+        ).toThrow("Invalid clockCacheMs");
       }
     });
 
+    it("should only accept false or 1 to 10 in the types", () => {
+      const params = { maxSize: 1, defaultTTL: 1 };
+
+      expect(
+        // @ts-expect-error - above the maximum
+        () => new TimeSieveCache({ ...params, clockCacheMs: 11 })
+      ).toThrow("Invalid clockCacheMs");
+      expect(
+        // @ts-expect-error - 0 isn't accepted, use false
+        () => new TimeSieveCache({ ...params, clockCacheMs: 0 })
+      ).toThrow("Invalid clockCacheMs");
+    });
+
     it("should use an exact clock with false (the default)", () => {
-      for (const ttlResolution of [false, undefined] as const) {
-        vi.setSystemTime(1000);
+      for (const clockCacheMs of [false, undefined] as const) {
         const cache = new TimeSieveCache({
           maxSize: 2,
           defaultTTL: 5,
-          ttlResolution,
+          clockCacheMs,
         });
 
         expect(cache.params).toStrictEqual({ maxSize: 2, defaultTTL: 5 });
 
         cache.set("a", "v");
-        vi.setSystemTime(1006);
+        vi.advanceTimersByTime(6);
 
         expect(cache.get("a")).toBeUndefined();
       }
@@ -55,53 +74,31 @@ describe("TimeSieveCache", () => {
       const cached = new TimeSieveCache({
         maxSize: 1,
         defaultTTL: 1,
-        ttlResolution: 5,
+        clockCacheMs: 5,
       });
 
-      expect(cached.params.ttlResolution).toBe(5);
+      expect(cached.params.clockCacheMs).toBe(5);
     });
 
     it("should check the expiry on every call by default", () => {
-      vi.setSystemTime(1000);
       const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 5 });
       cache.set("a", "v");
-      vi.setSystemTime(1006);
-
-      expect(cache.get("a")).toBeUndefined();
-    });
-
-    it("should use an exact clock on Cloudflare Workers", () => {
-      vi.stubGlobal("WebSocketPair", () => {});
-      vi.setSystemTime(1000);
-      const cache = new TimeSieveCache({
-        maxSize: 2,
-        defaultTTL: 5,
-        ttlResolution: 10,
-      });
-      cache.set("a", "v");
-
-      // a timer would be lost at the end of the request
-      expect(vi.getTimerCount()).toBe(0);
-
-      vi.setSystemTime(1006);
+      vi.advanceTimersByTime(6);
 
       expect(cache.get("a")).toBeUndefined();
     });
 
     it("should reuse the clock until the resolution elapsed", () => {
-      // defined when the tests run on Cloudflare Workers
-      vi.stubGlobal("WebSocketPair", undefined);
-      vi.setSystemTime(1000);
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 5,
-        ttlResolution: 10,
+        clockCacheMs: 10,
       });
       cache.set("a", "v");
       // the time is cached from here
       cache.get("a");
       // the clock moved but the cached value is still used
-      vi.setSystemTime(1006);
+      block(6);
 
       expect(cache.get("a")).toBe("v");
 
@@ -112,22 +109,22 @@ describe("TimeSieveCache", () => {
     });
 
     it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
-      // defined when the tests run on Cloudflare Workers
-      vi.stubGlobal("WebSocketPair", undefined);
-      vi.setSystemTime(1000);
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       });
       cache.set("other", "v");
       // the time is cached from here
       cache.get("other");
       cache.getOrSet("a", () => {
         // blocks the event loop: the timer can't run
-        vi.setSystemTime(1050);
+        block(50);
         return "v";
       });
+
+      vi.restoreAllMocks();
+      vi.advanceTimersByTime(50);
 
       expect(cache.expiresIn("a")).toBe(60);
 
@@ -141,20 +138,58 @@ describe("TimeSieveCache", () => {
     });
 
     it("should not serve an entry set already expired", () => {
-      vi.stubGlobal("WebSocketPair", undefined);
-      vi.setSystemTime(1000);
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,
-        ttlResolution: 1,
+        clockCacheMs: 1,
       });
       cache.set("other", "v");
       // the time is cached from here
       cache.get("other");
-      vi.setSystemTime(1010);
+      block(10);
       cache.set("a", "v", -1);
 
       expect(cache.get("a")).toBeUndefined();
+    });
+  });
+
+  describe("system clock adjustments", () => {
+    const ONE_HOUR = 3_600_000;
+
+    it.each([ONE_HOUR, -ONE_HOUR])(
+      "should not change the ttl when the clock jumps by %i ms",
+      (jump) => {
+        vi.setSystemTime(2 * ONE_HOUR);
+        const cache = new TimeSieveCache({
+          maxSize: 2,
+          defaultTTL: SIXTY_MILLIS,
+        });
+        cache.set("key", "value");
+        vi.setSystemTime(Date.now() + jump);
+        vi.advanceTimersByTime(SIXTY_MILLIS);
+
+        expect(cache.has("key")).toBe(true);
+        // on the adjusted clock
+        expect(cache.expiresAt("key")).toBe(Date.now());
+
+        vi.advanceTimersByTime(1);
+
+        expect(cache.get("key")).toBeUndefined();
+      }
+    );
+
+    it("should return whole milliseconds", () => {
+      const cache = new TimeSieveCache({
+        maxSize: 2,
+        defaultTTL: SIXTY_MILLIS,
+      });
+      const clock = vi.spyOn(performance, "now").mockReturnValue(10.7);
+      cache.set("key", "value");
+      clock.mockReturnValue(20.4);
+
+      // 9.7 ms elapsed
+      expect(cache.expiresAt("key")).toBe(50);
+      expect(cache.expiresIn("key")).toBe(50);
     });
   });
 
@@ -181,7 +216,7 @@ describe("TimeSieveCache", () => {
 
       expect(lru.expiresAt("shorter")).toBe(HUNDRED_MILLIS);
 
-      vi.setSystemTime(HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
 
       expect(lru.has("longer")).toBe(false);
       expect(lru.get("getOrSet")).toBeUndefined();
@@ -256,7 +291,7 @@ describe("TimeSieveCache", () => {
       expect(cache.has("missing")).toBe(false);
       expect(cache.peek("existing")).toBe("original");
 
-      vi.setSystemTime(101);
+      vi.advanceTimersByTime(101);
 
       expect(cache.get("existing")).toBeUndefined();
     });
@@ -264,7 +299,7 @@ describe("TimeSieveCache", () => {
     it("should still accept Infinity", () => {
       const cache = new TimeSieveCache({ maxSize: 2, defaultTTL: 100 });
       cache.set("key", "value", Infinity);
-      vi.setSystemTime(1_000_000);
+      vi.advanceTimersByTime(1_000_000);
 
       expect(cache.get("key")).toBe("value");
     });
@@ -278,7 +313,7 @@ describe("TimeSieveCache", () => {
         defaultTTL: HUNDRED_MILLIS,
         onEviction: fn,
       });
-      vi.setSystemTime(1000);
+      vi.advanceTimersByTime(1000);
       lru.set("key1", "value1");
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
 
@@ -287,7 +322,7 @@ describe("TimeSieveCache", () => {
       expect(lru.expiresAt("unknown")).toBeUndefined();
 
       // expired: still returned, not evicted
-      vi.setSystemTime(1000 + HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
 
       expect(lru.peek("key1")).toBeUndefined();
       expect(lru.expiresAt("key1")).toBe(1000 + HUNDRED_MILLIS);
@@ -331,7 +366,7 @@ describe("TimeSieveCache", () => {
       expect(lru.expiresIn("key1")).toBe(HUNDRED_MILLIS);
       expect(lru.expiresIn("key2")).toBe(4 * HUNDRED_MILLIS);
 
-      vi.setSystemTime(Date.now() + SIXTY_MILLIS);
+      vi.advanceTimersByTime(SIXTY_MILLIS);
 
       expect(lru.expiresIn("key1")).toBe(HUNDRED_MILLIS - SIXTY_MILLIS);
       expect(lru.expiresIn("unknown")).toBeUndefined();
@@ -345,7 +380,7 @@ describe("TimeSieveCache", () => {
         onEviction: fn,
       });
       lru.set("key1", "value1");
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
 
       expect(lru.expiresIn("key1")).toBeUndefined();
       expect(lru.size).toBe(1);
@@ -371,7 +406,7 @@ describe("TimeSieveCache", () => {
         defaultTTL: HUNDRED_MILLIS,
       });
       lru.set("key1", "value1");
-      vi.setSystemTime(Date.now() + SIXTY_MILLIS);
+      vi.advanceTimersByTime(SIXTY_MILLIS);
       lru.set("key1", "value1", 2 * HUNDRED_MILLIS);
 
       expect(lru.expiresIn("key1")).toBe(2 * HUNDRED_MILLIS);
@@ -392,7 +427,7 @@ describe("TimeSieveCache", () => {
       expect(lru.get("key2")).toBe("value2");
 
       // Advance fake time beyond key1's ttl
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
 
       expect(lru.get("key1")).toBeUndefined();
       expect(lru.get("key2")).toBe("value2");
@@ -406,7 +441,7 @@ describe("TimeSieveCache", () => {
       lru.set("a", 1);
       lru.set("b", 2);
       lru.set("c", 3);
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + 1);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + 1);
       const visited: string[] = [];
       for (const [key] of lru) {
         visited.push(key);
@@ -431,7 +466,7 @@ describe("TimeSieveCache", () => {
       lru.set("key1", "value1", HUNDRED_MILLIS);
       lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
       // Move time forward so key1 expires but key2 does not
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.get("key1");
       lru.get("key2");
 
@@ -449,7 +484,7 @@ describe("TimeSieveCache", () => {
         },
       });
       lru.set("key1", "value1", HUNDRED_MILLIS);
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       lru.has("key1");
 
       expect(fn).toHaveBeenCalledExactlyOnceWith("key1", "value1");
@@ -468,7 +503,7 @@ describe("TimeSieveCache", () => {
         });
         lru.set("key1", "value1", HUNDRED_MILLIS);
         lru.set("key2", "value2", 4 * HUNDRED_MILLIS);
-        vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+        vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
         lru[method]("key1");
 
         expect(lru.size).toBe(1);
@@ -524,7 +559,7 @@ describe("TimeSieveCache", () => {
       });
       lru.set("key1", "value1", HUNDRED_MILLIS);
       // Advance fake time beyond key1's ttl
-      vi.setSystemTime(Date.now() + HUNDRED_MILLIS + SIXTY_MILLIS);
+      vi.advanceTimersByTime(HUNDRED_MILLIS + SIXTY_MILLIS);
       const val = lru.getOrSet("key1", () => "newValue", {
         ttl: HUNDRED_MILLIS,
       });
