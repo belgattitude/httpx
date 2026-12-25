@@ -92,7 +92,7 @@ describe("XMemCache enable / disable", () => {
     });
 
     it("should return expiresIn in runAsyncEntry", async () => {
-      vi.useFakeTimers({ toFake: ["performance", "Date"] });
+      vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
       vi.setSystemTime(0);
       try {
         const { cache, fn } = createCache();

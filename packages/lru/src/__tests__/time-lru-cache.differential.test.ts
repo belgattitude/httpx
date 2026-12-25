@@ -143,7 +143,10 @@ describe("TimeLruCache (index based) vs reference (linked nodes)", () => {
 
       expect([...actual]).toStrictEqual([...reference]);
       expect(newEvents).toStrictEqual(refEvents);
-      expect(actual.params).toStrictEqual(reference.params);
+      expect(actual.params).toStrictEqual({
+        ...reference.params,
+        ttlResolution: 1,
+      });
       // the run must actually exercise evictions and expiries
       expect(refEvents.length).toBeGreaterThan(100);
     },

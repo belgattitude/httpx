@@ -19,6 +19,8 @@ export interface ITimeLruCache<
     defaultTTL: Milliseconds;
     /** Maximum time to live, when set (caps defaultTTL and set ttl) */
     maxTTL?: Milliseconds;
+    /** Only when a resolution is used */
+    ttlResolution?: Milliseconds;
   };
 
   /**

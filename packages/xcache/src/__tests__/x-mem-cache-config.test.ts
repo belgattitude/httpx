@@ -97,7 +97,7 @@ describe("XMemCache config", () => {
 
 describe("XMemCache clearExpired", () => {
   it("should remove expired entries only", async () => {
-    vi.useFakeTimers({ toFake: ["performance", "Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();

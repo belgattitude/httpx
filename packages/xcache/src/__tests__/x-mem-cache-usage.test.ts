@@ -15,7 +15,7 @@ const bigPayload = {
  * deserialization 3ms (compression is not faked: 0ms).
  */
 const setup = (options: { compressor: boolean }) => {
-  vi.useFakeTimers({ toFake: ["performance", "Date"] });
+  vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
   onTestFinished(() => {
     vi.useRealTimers();
   });

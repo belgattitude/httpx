@@ -46,11 +46,16 @@ describe("TimeLruCache", () => {
     it("should be returned in params when set", () => {
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: 50 }).params
-      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, maxTTL: 50 });
+      ).toStrictEqual({
+        maxSize: 2,
+        defaultTTL: 1000,
+        maxTTL: 50,
+        ttlResolution: 1,
+      });
       expect(
         new TimeLruCache({ maxSize: 2, defaultTTL: 1000, maxTTL: undefined })
           .params
-      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000 });
+      ).toStrictEqual({ maxSize: 2, defaultTTL: 1000, ttlResolution: 1 });
     });
 
     it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
@@ -128,6 +133,135 @@ describe("TimeLruCache", () => {
       expect(lru.has("has")).toBe(false);
       expect(lru.get("get")).toBeUndefined();
       expect(lru.size).toBe(0);
+    });
+  });
+
+  describe("ttlResolution", () => {
+    beforeEach(() => {
+      // defined when the tests run on Cloudflare Workers
+      vi.stubGlobal("WebSocketPair", undefined);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    /** Move the clock without running the timers, as a blocked event loop */
+    const block = (ms: number) => {
+      const now = performance.now() + ms;
+      vi.spyOn(performance, "now").mockReturnValue(now);
+    };
+
+    it.each([0, -1, 1.5, Number.NaN, true as unknown as number])(
+      "should throw on invalid ttlResolution (%s)",
+      (ttlResolution) => {
+        expect(
+          () => new TimeLruCache({ maxSize: 1, defaultTTL: 1, ttlResolution })
+        ).toThrow("Invalid ttlResolution");
+      }
+    );
+
+    it("should be 1 ms by default, and returned in params unless false", () => {
+      const params = { maxSize: 1, defaultTTL: 1 };
+
+      expect(new TimeLruCache(params).params.ttlResolution).toBe(1);
+      expect(
+        new TimeLruCache({ ...params, ttlResolution: 5 }).params.ttlResolution
+      ).toBe(5);
+      expect(
+        new TimeLruCache({ ...params, ttlResolution: false }).params
+      ).toStrictEqual(params);
+    });
+
+    it.each(["get", "has", "peek"] as const)(
+      "should reuse the time in %s() until the timer runs",
+      (method) => {
+        const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 5 });
+        lru.set("key", "value");
+        const clock = vi.spyOn(performance, "now");
+        lru[method]("key");
+        lru[method]("key");
+
+        expect(clock).toHaveBeenCalledOnce();
+        expect(vi.getTimerCount()).toBe(1);
+
+        clock.mockRestore();
+        block(6);
+
+        // expired, but the event loop is blocked
+        expect(lru[method]("key")).toBeTruthy();
+
+        vi.advanceTimersByTime(1);
+
+        expect(lru[method]("key")).toBeFalsy();
+      }
+    );
+
+    it("should read the clock on every access with false", () => {
+      const lru = new TimeLruCache({
+        maxSize: 2,
+        defaultTTL: 5,
+        ttlResolution: false,
+      });
+      lru.set("key", "value");
+
+      expect(lru.get("key")).toBe("value");
+      expect(vi.getTimerCount()).toBe(0);
+
+      block(6);
+
+      expect(lru.get("key")).toBeUndefined();
+    });
+
+    it("should read the clock on every access on Cloudflare Workers", () => {
+      vi.stubGlobal("WebSocketPair", () => {});
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: 5 });
+      lru.set("key", "value");
+
+      expect(lru.get("key")).toBe("value");
+      // a timer would be lost at the end of the request
+      expect(vi.getTimerCount()).toBe(0);
+
+      block(6);
+
+      expect(lru.get("key")).toBeUndefined();
+    });
+
+    it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      lru.set("other", "value");
+      // the time is cached from here
+      lru.get("other");
+      const start = performance.now();
+      lru.getOrSet("key", () => {
+        block(50);
+        return "value";
+      });
+      vi.restoreAllMocks();
+      vi.advanceTimersByTime(50);
+
+      expect(performance.now()).toBe(start + 50);
+      expect(lru.expiresAt("key")).toBe(Date.now() + SIXTY_MILLIS);
+
+      vi.advanceTimersByTime(SIXTY_MILLIS);
+
+      expect(lru.has("key")).toBe(true);
+
+      vi.advanceTimersByTime(1);
+
+      expect(lru.has("key")).toBe(false);
+    });
+
+    it("should not serve an entry set already expired", () => {
+      const lru = new TimeLruCache({ maxSize: 2, defaultTTL: SIXTY_MILLIS });
+      lru.set("other", "value");
+      // the time is cached from here
+      lru.get("other");
+      block(10);
+      lru.set("key", "value", -1);
+
+      expect(lru.get("key")).toBeUndefined();
     });
   });
 

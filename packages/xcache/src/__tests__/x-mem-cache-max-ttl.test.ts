@@ -25,7 +25,7 @@ const createCache = (lru: Partial<XMemCacheLruOptions> = {}) =>
 
 describe("XMemCache lru maxTTL", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["performance", "Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();

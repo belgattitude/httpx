@@ -121,8 +121,24 @@ const lru = new TimeLruCache({
 });
 
 lru.set("key1", "value1", 600_000); // expires after 50ms in development
-lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
+lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50, ttlResolution: 1 }
 ```
+
+## ttlResolution
+
+The time is read once and reused for `ttlResolution` milliseconds (`1` by default), as reading the clock costs more than the rest of a `get()`. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set it to `false` to read the clock on every access:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  ttlResolution: false, // an expired entry is never returned
+});
+```
+
+`set()` always reads the clock. The option has no effect on Cloudflare Workers, where the clock is read on every access.
 
 ## onEviction
 

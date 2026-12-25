@@ -17,6 +17,8 @@ import type {
 const NIL = -1;
 const MAX_INT32 = 2_147_483_647;
 const INITIAL_CAPACITY = 16;
+/** No cached time: the monotonic clock is never negative */
+const NO_TIME = -1;
 
 export type TimeLruCacheParams<
   TValue extends SupportedCacheValues = SupportedCacheValues,
@@ -32,6 +34,21 @@ export type TimeLruCacheParams<
    * short lived cache in development.
    */
   maxTTL?: Milliseconds | undefined;
+  /**
+   * How long the time is reused to check the expiry, in milliseconds, or
+   * `false` to read the clock on every access. Reading it costs more than the
+   * rest of a `get()`.
+   *
+   * With a resolution, an expired entry can be returned until the timer that
+   * drops the time runs: about the resolution, or longer when the event loop is
+   * blocked (synchronous code, chained promises). `set()` always reads the clock.
+   *
+   * No effect on Cloudflare Workers, where the clock is read on every access: a
+   * timer is lost at the end of the request that created it.
+   *
+   * @default 1
+   */
+  ttlResolution?: Milliseconds | false | undefined;
 };
 
 const resize = <T extends Float64Array | Int32Array>(
@@ -69,6 +86,13 @@ export class TimeLruCache<
 
   readonly #ttl: Milliseconds;
   readonly #maxTTL: Milliseconds | undefined;
+  /** 0 when the clock is read on every access */
+  readonly #resolution: Milliseconds;
+  /** Time reused until the timer drops it, or NO_TIME */
+  #cachedNow = NO_TIME;
+  readonly #dropCachedNow = (): void => {
+    this.#cachedNow = NO_TIME;
+  };
 
   readonly #onEviction?: ((key: TKey, value: TValue) => void) | undefined;
 
@@ -123,11 +147,15 @@ export class TimeLruCache<
       onEviction,
       defaultTTL,
       maxTTL,
+      ttlResolution = 1,
     } = params;
     assertPositiveInteger(maxSize, "maxSize", MAX_INT32);
     assertPositiveInteger(defaultTTL, "ttl");
     if (maxTTL !== undefined) {
       assertPositiveInteger(maxTTL, "maxTTL");
+    }
+    if (ttlResolution !== false) {
+      assertPositiveInteger(ttlResolution, "ttlResolution");
     }
 
     this.#touchOnHas = touchOnHas;
@@ -135,6 +163,7 @@ export class TimeLruCache<
     this.#maxSize = maxSize;
     this.#ttl = defaultTTL;
     this.#maxTTL = maxTTL;
+    this.#resolution = ttlResolution === false ? 0 : ttlResolution;
     this.#cache = new Map();
     // Lazy allocation: the typed arrays grow (doubling, capped at maxSize + 1)
     const capacity = Math.min(INITIAL_CAPACITY, maxSize + 1);
@@ -152,6 +181,7 @@ export class TimeLruCache<
       maxSize: this.#maxSize,
       defaultTTL: this.#ttl,
       ...(this.#maxTTL === undefined ? {} : { maxTTL: this.#maxTTL }),
+      ...(this.#resolution === 0 ? {} : { ttlResolution: this.#resolution }),
     };
   }
 
@@ -179,7 +209,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return false;
     }
-    if (!(this.#expiries[slot]! >= getNow())) {
+    if (!(this.#expiries[slot]! >= this.#now())) {
       this.#evict(slot, key);
       return false;
     }
@@ -224,7 +254,32 @@ export class TimeLruCache<
     if (Number.isNaN(duration)) {
       throw new TypeError("Invalid ttl");
     }
-    return getNow() + duration;
+    // Never the cached time: a late one would shorten the ttl, ie: getOrSet
+    // with a slow synchronous function
+    const now = getNow();
+    if (this.#cachedNow !== NO_TIME) {
+      this.#cachedNow = now;
+    }
+    return now + duration;
+  }
+
+  /** Time used to check the expiry, reused for the ttlResolution */
+  #now(): Milliseconds {
+    if (this.#cachedNow !== NO_TIME) {
+      return this.#cachedNow;
+    }
+    const now = getNow();
+    if (
+      this.#resolution > 0 &&
+      // only defined on Cloudflare Workers
+      (globalThis as { WebSocketPair?: unknown }).WebSocketPair === undefined
+    ) {
+      this.#cachedNow = now;
+      const timer = setTimeout(this.#dropCachedNow, this.#resolution);
+      // not available in browsers, where it is not needed either
+      (timer as { unref?: () => void }).unref?.();
+    }
+    return now;
   }
 
   get(key: TKey): TValue | undefined {
@@ -232,7 +287,7 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    if (!(this.#expiries[slot]! >= getNow())) {
+    if (!(this.#expiries[slot]! >= this.#now())) {
       this.#evict(slot, key);
       return undefined;
     }
@@ -272,7 +327,9 @@ export class TimeLruCache<
     if (slot === undefined) {
       return undefined;
     }
-    return this.#expiries[slot]! >= getNow() ? this.#values[slot] : undefined;
+    return this.#expiries[slot]! >= this.#now()
+      ? this.#values[slot]
+      : undefined;
   }
 
   /**

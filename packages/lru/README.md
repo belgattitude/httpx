@@ -51,8 +51,24 @@ const lru = new TimeLruCache({
 });
 
 lru.set("key1", "value1", 600_000); // 👈 expires after 50ms in development
-lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
+lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50, ttlResolution: 1 }
 ```
+
+### TimeLruCache ttlResolution
+
+The time is read once and reused for `ttlResolution` milliseconds (`1` by default), as reading the clock costs more than the rest of a `get()`. An expired entry can be returned about that much too long, or longer while the event loop is blocked. Set it to `false` to read the clock on every access:
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  ttlResolution: false, // an expired entry is never returned
+});
+```
+
+`set()` always reads the clock. The option has no effect on Cloudflare Workers, where the clock is read on every access.
 
 ### TimeLruCache.getOrSet()
 
@@ -291,21 +307,21 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Eviction | exact LRU | exact LRU | approximate (two generations) |
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
-| Clock | `performance.now()` on every access | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
-| Size | [~0.6 to 1.15 KB brotli](#bundle-size) | [~5.7 KB gzip](#comparison-with-other-libraries) | [~1.2 KB gzip](#comparison-with-other-libraries) |
+| Clock | `performance.now()`, cached for `ttlResolution` (1 ms) | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Size | [~0.6 to 1.25 KB brotli](#bundle-size) | [~5.7 KB gzip](#comparison-with-other-libraries) | [~1.2 KB gzip](#comparison-with-other-libraries) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
 
-### About the TTL accuracy in lru-cache
+### About the TTL accuracy
 
-Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access, so an expired entry is never returned. This clock is monotonic: adjustments of the system clock (ntp, manual changes) neither expire entries early nor keep them longer.
-
-`lru-cache` avoids most of that cost by reading `performance.now()` once and reusing the value until a 1 ms timer (`ttlResolution`) clears it. This makes `get()` with a ttl nearly as cheap as without, but it leaves a small gap:
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. Both `TimeLruCache` and `lru-cache` avoid most of that cost by reading it once and reusing the value until a 1 ms timer (`ttlResolution`) clears it. It leaves a small gap:
 
 - an entry can still be served for up to about `ttlResolution` (1 ms by default) after its ttl has elapsed;
-- the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) the clock can stay frozen and entries do not expire during it;
+- the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) or chained promises, the clock can stay frozen and entries do not expire during it;
 - it relies on timers (`setTimeout`, unref'd when the platform supports it).
 
-For caches with ttls of seconds or minutes this is irrelevant, which is why the trade-off is reasonable for `lru-cache`. It is also why `lru-cache` ttl `get()` benchmarks are a bit more favorable than `TimeLruCache`: when strict expiry (or timer free code, tests with fake clocks...) matters, `TimeLruCache` trades about 20 ns per `get()` for exact expiry. Setting `ttlResolution: 0` in `lru-cache` gives the same exactness at a similar cost.
+For caches with ttls of seconds or minutes this is irrelevant. When strict expiry matters, set `ttlResolution: false` in `TimeLruCache` (`0` in `lru-cache`): the clock is read on every access and an expired entry is never returned. `TimeLruCache` always does it on Cloudflare Workers, where a timer is lost at the end of the request.
+
+This clock is monotonic: adjustments of the system clock (ntp, manual changes) neither expire entries early nor keep them longer.
 
 ## Benchmarks
 
@@ -413,9 +429,9 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | Scenario (esm)                                        | Size (brotli) |
 | ----------------------------------------------------- | ------------: |
 | `import { LruCache } from '@httpx/lru`                |        ~ 580B |
-| `import { TimeLruCache } from '@httpx/lru`            |      ~ 1.07KB |
+| `import { TimeLruCache } from '@httpx/lru`            |      ~ 1.18KB |
 | `import { getOrCreateLruCache } from '@httpx/lru`     |        ~ 660B |
-| `import { getOrCreateTimeLruCache } from '@httpx/lru` |      ~ 1.15KB |
+| `import { getOrCreateTimeLruCache } from '@httpx/lru` |      ~ 1.25KB |
 
 ## Upgrade
 
