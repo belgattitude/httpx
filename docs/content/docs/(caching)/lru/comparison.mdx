@@ -63,7 +63,7 @@ JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check 
 | Precision | whole milliseconds | fractions of a millisecond |
 | When the system clock is adjusted | jumps forward or backward | not affected |
 | Can be stored, or compared with another process | yes | no |
-| Cost of a read | about 20 ns here | about 20 ns here |
+| Cost of a read | about 20 ns on Node, 19 ns on Bun | about 20 ns on Node, 24 ns on Bun |
 
 `performance.now()` is **monotonic**: it only moves forward, at a steady pace. `Date.now()` follows the clock of the system, which can be corrected at any time by the network time (NTP) or by hand. A ttl is a duration, so a correction makes it wrong:
 
@@ -72,7 +72,7 @@ JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check 
 | the clock is moved 2 minutes forward | expires now, 50 s too early | expires in 50 s |
 | the clock is moved 2 minutes backward | expires in 170 s, 2 minutes too late | expires in 50 s |
 
-Both cost the same to read: the choice is about correctness, not speed. Two consequences:
+The choice is about correctness, not speed: the cost is the same on Node, and slightly higher on Bun. Two consequences:
 
 - `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted from the monotonic clock when you call it.
 - On some platforms, i.e. Linux, the monotonic clock stops while the system is suspended: the time asleep doesn't count in the ttl.
