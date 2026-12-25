@@ -1875,8 +1875,8 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       ultracite:
-        specifier: 8.4.0
-        version: 8.4.0(eslint@10.17.0)(oxfmt@0.84.0)(oxlint@1.99.0)
+        specifier: 8.4.1
+        version: 8.4.1(eslint@10.17.0)(oxfmt@0.84.0)(oxlint@1.99.0)
       vite:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
@@ -8396,8 +8396,8 @@ packages:
     resolution: {integrity: sha512-RimJD8qVpWJz9iDr8ngo4QAse5nrcu7EocDw7z/niQLatwk/tQmjZslaC6lgAC6hMSuk0+ShAw1YeuRwarnk/w==}
     engines: {node: '>=18'}
 
-  ultracite@8.4.0:
-    resolution: {integrity: sha512-4YKeEBewdHNOz/377xKcTswkZplw77T9OCzBTvUV3yrT8LUKdIoKeuhS+/fyHhXQ57hW/0lhpbE5EFUwjxnMzQ==}
+  ultracite@8.4.1:
+    resolution: {integrity: sha512-Pi0riihAZ+XZ2qWILeslz2THunjm8zYk5GO/kGHq61sFdn5saoKgEJLTIoykWZ6IGZXls4wLRjAzGAg9YzVNnQ==}
     engines: {node: ^22.22.2 || >=24.15.0}
     hasBin: true
     peerDependencies:
@@ -15318,7 +15318,7 @@ snapshots:
 
   uint8array-extras@1.6.0: {}
 
-  ultracite@8.4.0(eslint@10.17.0)(oxfmt@0.84.0)(oxlint@1.99.0):
+  ultracite@8.4.1(eslint@10.17.0)(oxfmt@0.84.0)(oxlint@1.99.0):
     dependencies:
       '@clack/prompts': 1.9.0
       cli-truncate: 6.2.1
