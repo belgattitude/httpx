@@ -353,8 +353,8 @@ importers:
         specifier: 16.1.6
         version: 16.1.6(@oxc-project/types@0.164.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react@19.3.1)(rolldown@1.6.0)(supports-color@10.2.2)(vite@8.4.6)
       fumadocs-ui:
-        specifier: npm:@fumadocs/base-ui@17.0.3
-        version: '@fumadocs/base-ui@17.0.3(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)'
+        specifier: npm:@fumadocs/base-ui@17.0.5
+        version: '@fumadocs/base-ui@17.0.5(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)'
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
@@ -2796,8 +2796,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  '@fumadocs/base-ui@17.0.3':
-    resolution: {integrity: sha512-EIFeAb1x56vbyv2YrLvkiG7BLdnVBYdaq4jM4JZOeYbrGyJM542UoYhRtww2UGC8ksGfwS1IYYuS/Td3dQaZcA==}
+  '@fumadocs/base-ui@17.0.5':
+    resolution: {integrity: sha512-wHJo4zCqQGVdS39dPC5lyXeOA6YpwpRgeRJA63ZEdIHE6a4A0YWSftegTw8+USkKH0GxytaGUplig7fnpTEXQA==}
 
   '@fumadocs/tailwind@0.1.5':
     resolution: {integrity: sha512-7q4Y4qsMKeQAAaHUv1Cz0bjADiEJkvm4yTaCoRrPPcwDA/ILS2/1r7RAoY8g/+TyS5fqQelx9l9w9M1CoINXig==}
@@ -6307,8 +6307,8 @@ packages:
       vite:
         optional: true
 
-  fumadocs-ui@17.0.3:
-    resolution: {integrity: sha512-W40Lym79itsT/HYXq4ZdHNVC1YrYfEB2kAtdXKtigI59GRD5I+sKfgsoOIHyj0uPAKTdZZlG0ysTPZtJEBY6LQ==}
+  fumadocs-ui@17.0.5:
+    resolution: {integrity: sha512-jqGWNptloMkavobQmeREkOMY9+cOhHlKtN3UyiD2xK4ebPnt+iI1YPIsUxBg/Zsx3EXI8DZ19D8d/EMr2WBb3w==}
     peerDependencies:
       '@types/fumadocs-core': '*'
       '@types/mdx': '*'
@@ -6316,7 +6316,7 @@ packages:
       '@types/react': '*'
       '@types/react-dom': '*'
       '@types/takumi-js': '*'
-      fumadocs-core: 17.0.3
+      fumadocs-core: 17.0.5
       next: 16.x.x
       react: ^19.2.0
       react-dom: ^19.2.0
@@ -10182,9 +10182,9 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@fumadocs/base-ui@17.0.3(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)':
+  '@fumadocs/base-ui@17.0.5(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
-      '@fumadocs/ui': fumadocs-ui@17.0.3(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)
+      '@fumadocs/ui': fumadocs-ui@17.0.5(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5)
     transitivePeerDependencies:
       - '@date-fns/tz'
       - '@types/date-fns'
@@ -12980,7 +12980,7 @@ snapshots:
       - '@types/picomatch'
       - supports-color
 
-  fumadocs-ui@17.0.3(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5):
+  fumadocs-ui@17.0.5(@types/mdx@2.0.14)(@types/react-dom@19.3.0)(@types/react@19.3.4)(fumadocs-core@17.0.3)(next@16.5.3)(react-dom@19.3.1)(react@19.3.1)(tailwindcss@4.3.5):
     dependencies:
       '@base-ui/react': 1.10.0(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
       '@fuma-translate/react': 1.0.2(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
