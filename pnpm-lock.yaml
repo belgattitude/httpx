@@ -199,7 +199,7 @@ overrides:
   minimatch@<11.0.1: 11.0.20
   undici@>=7.0.0 <7.30.1: 8.14.1
   zod@<4.6.7: 4.6.7
-  cross-spawn@>=7.0.0 <7.1.1: 7.1.2
+  cross-spawn@>=7.0.0 <7.1.1: 8.0.0
   minimatch@>=11.0.6 <=11.0.9: 11.0.22
   terser@>=5.0.0 <5.51.3: 5.51.4
 
@@ -5559,9 +5559,9 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  cross-spawn@7.1.2:
-    resolution: {integrity: sha512-ZvqtT/Ytz9QDZNGiWYcGKVkkRddBbR+RTTonN9/BQ+3iOklnQqXUTtmU8QKZDuxjFH7XMS7XmJwK0a0XMKhCCQ==}
-    engines: {node: '>= 8'}
+  cross-spawn@8.0.0:
+    resolution: {integrity: sha512-CoDIsH/ZrjMTUVSw7wjJopQW/JAjej2FIX3MUUwPHbhvCezGoxwagVQRiZKOXzmEL5WT2cEdn8Mv8H55drAwWQ==}
+    engines: {node: '>=22.13.0'}
 
   crypt@0.0.2:
     resolution: {integrity: sha512-g8X0ZAkixAYyZRKjUT1Bmv7r+h9DWDDtGiYksT5g8rpVyukn5fJS71wr3hq0SH9162NsMJl1y7Ckt+4vnqrtVg==}
@@ -6639,9 +6639,6 @@ packages:
     resolution: {integrity: sha512-gfn7pHt0DpbMs1MEN/d198PiQpSM669CjIxV8AVieMnm8Z+ASBN5AUerZW+ej4J4XX/XgICJCJHELURhlwqd3A==}
     engines: {node: '>=16'}
 
-  isexe@2.0.0:
-    resolution: {integrity: sha512-pT/1DaECRfhlMm65Ea0siekIpvXHRMwY75FYDQTRt0BYWf4hmfQGmiDfDZHvRJmbDw2EJyQgT8bCAN1YzrJHrQ==}
-
   isexe@4.0.0:
     resolution: {integrity: sha512-4aXtEU0bc4ubmzMwRtqosa+g/dqlUfPZ2RUTtVDhG1hS0I4C6vF3rmwrRnocX4eV68Pm/c8So24XC9BceymU2g==}
     engines: {node: '>=20'}
@@ -7520,10 +7517,6 @@ packages:
 
   path-exists@4.0.0:
     resolution: {integrity: sha512-dJdjQoYgH6hhdC1hh3P9s4aNMBwYBTWk+MJGlsZTnvKm4NA0+21PVCMw8Powg3NOTaNvLD4R/8ZiqNZ78hJowA==}
-    engines: {node: '>=8'}
-
-  path-key@3.1.1:
-    resolution: {integrity: sha512-oJVmR5I7dGF9DzMV5lyT2a7A4GUATdjHgVlxoXS1nSxUDDBqJyxabSRGxpLDWK/k2ckyYnBuJA116lLKANLN5g==}
     engines: {node: '>=8'}
 
   path-key@4.0.0:
@@ -8779,11 +8772,6 @@ packages:
   which-command@0.1.0:
     resolution: {integrity: sha512-8wqvKt/Q6XwqgYTjwzamDjzhq5jHpjnUFNuQdyLKxDjaHHxqTaswxbUHCA425jLKuTu3EW5JNn71Zu0tKLyYTg==}
     engines: {node: '>=22'}
-    hasBin: true
-
-  which@2.0.2:
-    resolution: {integrity: sha512-thCw3mVA2mxmSijMLtnV38DPExKuw5UMdxDnVdNk6cM/6tQkvmEBUh6ElLvboPqplmXNsTqHjojEQi8ELRJWYA==}
-    engines: {node: '>= 8'}
     hasBin: true
 
   which@7.0.0:
@@ -12278,13 +12266,12 @@ snapshots:
   cross-env@10.1.0:
     dependencies:
       '@epic-web/invariant': 1.0.0
-      cross-spawn: 7.1.2
+      cross-spawn: 8.0.0
 
-  cross-spawn@7.1.2:
+  cross-spawn@8.0.0:
     dependencies:
-      path-key: 3.1.1
+      path-key: 4.0.0
       shebang-command: 2.0.0
-      which: 2.0.2
 
   crypt@0.0.2: {}
 
@@ -12636,7 +12623,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.11
       ajv: 6.15.0
-      cross-spawn: 7.1.2
+      cross-spawn: 8.0.0
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.3
@@ -13327,8 +13314,6 @@ snapshots:
   is-wsl@3.1.1:
     dependencies:
       is-inside-container: 1.0.0
-
-  isexe@2.0.0: {}
 
   isexe@4.0.0: {}
 
@@ -14231,7 +14216,7 @@ snapshots:
   npm-run-all2@9.1.0:
     dependencies:
       argsclopts: 1.1.1
-      cross-spawn: 7.1.2
+      cross-spawn: 8.0.0
       picomatch: 4.0.7
       pidtree: 1.0.0
       read-package-json-fast: 6.0.0
@@ -14447,8 +14432,6 @@ snapshots:
   parseurl@1.3.3: {}
 
   path-exists@4.0.0: {}
-
-  path-key@3.1.1: {}
 
   path-key@4.0.0: {}
 
@@ -15555,10 +15538,6 @@ snapshots:
       webidl-conversions: 3.0.1
 
   which-command@0.1.0: {}
-
-  which@2.0.2:
-    dependencies:
-      isexe: 2.0.0
 
   which@7.0.0:
     dependencies:
