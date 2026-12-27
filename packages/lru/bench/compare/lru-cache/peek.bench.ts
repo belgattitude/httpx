@@ -5,8 +5,8 @@ import { getLruCaches } from "../../get-lru-caches";
 
 const seeds = benchSeeds.getSeeds();
 
-describe(`LruCache.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, () => {
-  test(`LruCache.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, async ({
+describe(`@httpx/lru.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, () => {
+  test(`@httpx/lru.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, async ({
     bench,
   }) => {
     const lrus = getLruCaches({

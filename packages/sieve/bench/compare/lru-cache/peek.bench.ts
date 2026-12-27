@@ -5,8 +5,8 @@ import { getSieveCaches } from "../../get-sieve-caches";
 
 const seeds = benchSeeds.getSeeds();
 
-describe(`SieveCache.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, () => {
-  test(`SieveCache.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, async ({
+describe(`@httpx/sieve.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, () => {
+  test(`@httpx/sieve.peek() - ${seeds.length} items / maxSize: ${seeds.length}`, async ({
     bench,
   }) => {
     const caches = getSieveCaches({

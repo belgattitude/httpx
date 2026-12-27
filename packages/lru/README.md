@@ -460,8 +460,8 @@ const getTemplate = (source: string): Template =>
  RUN  v5.1.2 /Users/sebastien/github/httpx/packages/lru
 
  ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4527ms
-   ✓ LruCache.set() 1000 items / maxSize: 500 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 500 4526ms
+   ✓ @httpx/lru.set() 1000 items / maxSize: 500 (1)
+     ✓ @httpx/lru.set() 1000 items / maxSize: 500 4526ms
        name                                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
        quick-lru@8.0.0.set()                   33,248.36  0.0278  0.2241  0.0304  0.0307  0.0376  0.0519  0.1042  ±0.26%    16465   fastest
        lru-cache@11.6.6.set(/with ttl/)        19,330.08  0.0463  1.1525  0.0523  0.0531  0.0658  0.0733  0.1943  ±0.65%     9569
@@ -470,8 +470,8 @@ const getTemplate = (source: string): Template =>
        @httpx/time-lru(clockCacheMs: 1).set()  18,793.57  0.0482  1.1633  0.0538  0.0544  0.0684  0.0755  0.0822  ±0.77%     9292
        @httpx/lru.set()                        21,924.88  0.0381  2.6322  0.0580  0.0462  0.0918  1.4846  2.4111  ±5.84%     8648   slowest
  ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3792ms
-   ✓ LruCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.get() - 1000 items / maxSize: 1000 3791ms
+   ✓ @httpx/lru.get() - 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.get() - 1000 items / maxSize: 1000 3791ms
        name                                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/time-lru(clockCacheMs: 1).get()  121,804.42  0.0067  0.1166  0.0083  0.0084  0.0105  0.0135  0.0238  ±0.11%    60409   fastest
        @httpx/lru.get()                        111,515.65  0.0083  0.0370  0.0090  0.0092  0.0114  0.0134  0.0240  ±0.09%    55457
@@ -479,22 +479,22 @@ const getTemplate = (source: string): Template =>
        @httpx/time-lru.get()                    41,251.66  0.0229  0.0831  0.0243  0.0248  0.0309  0.0353  0.0466  ±0.10%    20550
        quick-lru@8.0.0.get()                    23,783.04  0.0387  0.1648  0.0424  0.0429  0.0565  0.0676  0.1237  ±0.24%    11795   slowest
  ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2300ms
-   ✓ LruCache.peek() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.peek() - 1000 items / maxSize: 1000 2299ms
+   ✓ @httpx/lru.peek() - 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.peek() - 1000 items / maxSize: 1000 2299ms
        name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru.peek()        321,147.66  0.0028  0.0810  0.0031  0.0032  0.0036  0.0040  0.0118  ±0.10%   159235   fastest
        lru-cache@11.6.6.peek()  160,903.77  0.0057  0.0375  0.0062  0.0063  0.0072  0.0080  0.0202  ±0.09%    80014
        quick-lru@8.0.0.peek()    40,886.85  0.0228  0.1702  0.0246  0.0250  0.0342  0.0374  0.0491  ±0.17%    20303   slowest
  ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2282ms
-   ✓ LruCache.set() 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 1000 2281ms
+   ✓ @httpx/lru.set() 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.set() 1000 items / maxSize: 1000 2281ms
        name                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru.set()        93,379.17  0.0100  0.0406  0.0108  0.0110  0.0138  0.0162  0.0282  ±0.09%    46454   fastest
        quick-lru@8.0.0.set()   87,274.53  0.0095  1.6638  0.0127  0.0117  0.0372  0.0623  0.1270  ±1.69%    39334
        lru-cache@11.6.6.set()  37,335.67  0.0246  0.0712  0.0269  0.0275  0.0348  0.0381  0.0496  ±0.10%    18600   slowest
  ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2269ms
-   ✓ LruCache iterator - 1000 items (1)
-     ✓ LruCache iterator - 1000 items 2269ms
+   ✓ @httpx/lru iterator - 1000 items (1)
+     ✓ @httpx/lru iterator - 1000 items 2269ms
        name                               hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru - forEach        60,868.63  0.0143  0.1837  0.0168  0.0169  0.0255  0.0425  0.0827  ±0.30%    29784   fastest
        lru-cache@11.6.6 - forEach  23,837.20  0.0365  0.1796  0.0423  0.0430  0.0614  0.0880  0.1022  ±0.22%    11816
@@ -507,8 +507,8 @@ const getTemplate = (source: string): Template =>
  RUN  v5.1.2 /Users/sebastien/github/httpx/packages/lru
 
  ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4527ms
-   ✓ LruCache.set() 1000 items / maxSize: 500 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 500 4526ms
+   ✓ @httpx/lru.set() 1000 items / maxSize: 500 (1)
+     ✓ @httpx/lru.set() 1000 items / maxSize: 500 4526ms
        name                                           hz     min     max    mean     p75     p99    p995    p999     rme  samples
        quick-lru@8.0.0.set()                   39,655.77  0.0231  0.8957  0.0262  0.0257  0.0377  0.0415  0.1804  ±1.30%    19101   fastest
        @httpx/lru.set()                        36,014.20  0.0222  2.3153  0.0326  0.0270  0.1087  0.1353  0.7112  ±2.71%    15318
@@ -517,8 +517,8 @@ const getTemplate = (source: string): Template =>
        @httpx/time-lru(clockCacheMs: 1).set()  22,264.45  0.0390  2.3675  0.0464  0.0462  0.0608  0.0718  0.5117  ±1.68%    10767
        lru-cache@11.6.6.set(/with ttl/)        21,899.57  0.0398  2.5526  0.0477  0.0467  0.0668  0.0765  0.6228  ±2.08%    10475   slowest
  ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3789ms
-   ✓ LruCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.get() - 1000 items / maxSize: 1000 3788ms
+   ✓ @httpx/lru.get() - 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.get() - 1000 items / maxSize: 1000 3788ms
        name                                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru.get()                        128,725.13  0.0070  0.1212  0.0078  0.0080  0.0099  0.0115  0.0214  ±0.10%    63964   fastest
        @httpx/time-lru(clockCacheMs: 1).get()  121,655.45  0.0076  0.0340  0.0083  0.0085  0.0105  0.0132  0.0226  ±0.09%    60466
@@ -526,22 +526,22 @@ const getTemplate = (source: string): Template =>
        @httpx/time-lru.get()                    39,333.46  0.0241  0.0643  0.0255  0.0254  0.0341  0.0367  0.0480  ±0.11%    19587
        quick-lru@8.0.0.get()                    31,273.40  0.0285  1.0804  0.0328  0.0329  0.0442  0.0501  0.1414  ±1.16%    15229   slowest
  ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2286ms
-   ✓ LruCache.peek() - 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.peek() - 1000 items / maxSize: 1000 2286ms
+   ✓ @httpx/lru.peek() - 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.peek() - 1000 items / maxSize: 1000 2286ms
        name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru.peek()        311,668.91  0.0026  0.0515  0.0032  0.0034  0.0041  0.0046  0.0126  ±0.10%   153856   fastest
        lru-cache@11.6.6.peek()   84,265.28  0.0104  0.6760  0.0121  0.0122  0.0165  0.0190  0.0340  ±0.78%    41196
        quick-lru@8.0.0.peek()    54,331.04  0.0178  0.1899  0.0185  0.0182  0.0259  0.0287  0.0388  ±0.13%    27018   slowest
  ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2277ms
-   ✓ LruCache.set() 1000 items / maxSize: 1000 (1)
-     ✓ LruCache.set() 1000 items / maxSize: 1000 2276ms
+   ✓ @httpx/lru.set() 1000 items / maxSize: 1000 (1)
+     ✓ @httpx/lru.set() 1000 items / maxSize: 1000 2276ms
        name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru.set()        128,487.56  0.0070  0.1678  0.0078  0.0080  0.0097  0.0107  0.0230  ±0.11%    63865   fastest
        quick-lru@8.0.0.set()    84,919.57  0.0104  0.9092  0.0123  0.0120  0.0178  0.0206  0.0386  ±1.34%    40665
        lru-cache@11.6.6.set()   37,161.31  0.0255  0.0667  0.0270  0.0275  0.0348  0.0381  0.0514  ±0.10%    18515   slowest
  ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2274ms
-   ✓ LruCache iterator - 1000 items (1)
-     ✓ LruCache iterator - 1000 items 2273ms
+   ✓ @httpx/lru iterator - 1000 items (1)
+     ✓ @httpx/lru iterator - 1000 items 2273ms
        name                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
        @httpx/lru - forEach        118,599.45  0.0072  0.5855  0.0087  0.0087  0.0108  0.0119  0.0282  ±0.94%    57568   fastest
        lru-cache@11.6.6 - forEach   47,184.24  0.0192  0.5693  0.0215  0.0217  0.0250  0.0265  0.0452  ±0.71%    23234

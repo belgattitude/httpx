@@ -7,8 +7,8 @@ const { maxSizeHalf } = benchSeeds;
 
 const seeds = benchSeeds.getSeeds();
 const benchTtl = 6000; // 6 seconds
-describe(`SieveCache.set() ${seeds.length} items / maxSize: ${maxSizeHalf}`, () => {
-  test(`SieveCache.set() ${seeds.length} items / maxSize: ${maxSizeHalf}`, async ({
+describe(`@httpx/sieve.set() ${seeds.length} items / maxSize: ${maxSizeHalf}`, () => {
+  test(`@httpx/sieve.set() ${seeds.length} items / maxSize: ${maxSizeHalf}`, async ({
     bench,
   }) => {
     const caches = getSieveCaches({
