@@ -56,7 +56,7 @@ lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 
 ### TimeLruCache clockCacheMs
 
-By default, the clock is read on every expiry check, so `get()`, `has()` and `peek()` don't return expired entries. Iteration doesn't check expiry and may still yield expired entries until a lookup evicts them. Reading the clock costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
+With the default `false`, the clock is read on every expiry check: `get()`, `has()` and `peek()` don't return expired values. `get()` and `has()` remove an expired entry and call `onEviction`; `peek()` returns `undefined` but leaves the entry in the cache. With `clockCacheMs` enabled, these methods can treat an expired entry as live until the cached time is refreshed, or longer while the event loop is blocked. Iteration doesn't check expiry and may still yield expired entries until a lookup evicts them. Reading the clock costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -316,7 +316,7 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 
 ### About the TTL accuracy
 
-Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every expiry check by default, so `get()`, `has()` and `peek()` don't return expired entries; iteration doesn't check expiry.
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. With the default `clockCacheMs: false`, `get()`, `has()` and `peek()` check expiry on every call; only `get()` and `has()` remove expired entries, while `peek()` returns `undefined` without removing the entry. Iteration doesn't check expiry. With clock caching enabled, an expiry check can use a stale clock until its timer runs.
 
 `lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it by default ([clock configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html)). `TimeLruCache` does the same when you set [`clockCacheMs`](#timelrucache-clockcachems). It leaves a small gap:
 

@@ -111,7 +111,7 @@ const createEtagNamespace = (): string => {
     .slice(2)}`;
 };
 
-const etagNamespace = createEtagNamespace();
+let etagNamespace: string | undefined;
 const etagRevisions = new WeakMap<object, number>();
 let nextEtagRevision = 0;
 
@@ -125,6 +125,7 @@ export const createWeakEtag = (cacheKey: string, entry: object): string => {
     revision = ++nextEtagRevision;
     etagRevisions.set(entry, revision);
   }
+  etagNamespace ??= createEtagNamespace();
   return `W/"${fnv1a32(cacheKey).toString(36)}-${etagNamespace}-${revision.toString(36)}"`;
 };
 

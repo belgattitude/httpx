@@ -43,7 +43,7 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 
 ## How exact is the TTL
 
-Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every expiry check by default, so `get()`, `has()` and `peek()` don't return expired entries; iteration doesn't check expiry.
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. With the default `clockCacheMs: false`, `get()`, `has()` and `peek()` check expiry on each call and don't return expired values; `get()` and `has()` remove expired entries, while `peek()` returns `undefined` without removing them. Iteration doesn't check expiry. With clock caching enabled, these methods can treat an expired entry as live until the cached time is refreshed.
 
 `lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it by default ([clock configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html)). `TimeLruCache` does the same when you set [`clockCacheMs`](/lru/api#clockcachems). It leaves a small gap:
 

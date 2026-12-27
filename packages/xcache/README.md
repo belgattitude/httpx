@@ -653,7 +653,7 @@ await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 
 ### Clock cache
 
-The clock is read on every access: an expired entry is never returned. Set `lru.clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10), when the entries are read a lot. An expired entry can then be returned about that much too long, or longer while the event loop is blocked:
+The underlying `TimeLruCache` reads the clock on every expiry check by default (`lru.clockCacheMs: false`). Its `get()` and `has()` don't return expired entries and remove them; `peek()` returns `undefined` for an expired entry but doesn't remove it or call `onEviction`. Iteration can still yield expired entries. Set `lru.clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10), when the entries are read a lot; a stale cached time can then let expiry-checking methods treat an expired entry as live until the timer refreshes it, or longer while the event loop is blocked:
 
 ```typescript
 const xMemCache = new XMemCache({
