@@ -15,7 +15,7 @@ export interface ITimeSieveCache<
     maxSize: number;
     defaultTTL: Milliseconds;
     maxTTL?: Milliseconds;
-    /** Unless the clock is read on every access (false) */
+    /** Unless the clock is read on every expiry check (false) */
     clockCacheMs?: ClockCacheMs;
   };
 
@@ -46,8 +46,8 @@ export interface ITimeSieveCache<
   /**
    * Expiry timestamp (epoch in ms), undefined when missing.
    *
-   * It's computed from the current system time, as the ttl relies on a
-   * monotonic clock: it can differ by a millisecond between calls.
+   * It's computed from the current system time and remaining time on the ttl
+   * clock, so it can differ by a millisecond between calls.
    */
   expiresAt: (key: TKey) => EpochTimeInMilliseconds | undefined;
 }

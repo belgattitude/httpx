@@ -1,5 +1,5 @@
 /**
- * Cloudflare Workers build: TimeSieveCache reads the clock on every access, as a
+ * Cloudflare Workers build: TimeSieveCache reads the clock on every expiry check, as a
  * timer is lost at the end of the request. Selected by the "workerd" export
  * condition.
  */

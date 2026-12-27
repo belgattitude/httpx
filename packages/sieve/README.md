@@ -60,7 +60,7 @@ cache.getOrSet("key2", () => "v", { ttl: 5000 });
 cache.expiresAt("short"); // epoch ms
 ```
 
-Expired items are removed lazily on `get` / `has`, or when evicted.
+With the default `clockCacheMs: false`, `get()` and `has()` remove expired items and call `onEviction`; `peek()` returns `undefined` but leaves an expired item in the cache. `expiresIn()` also returns `undefined` without removing it. Iteration doesn't check expiry and may still yield expired items. With clock caching enabled, expiry checks can use a stale time until the timer runs, or longer while the event loop is blocked.
 
 ### Options
 
@@ -71,9 +71,11 @@ Expired items are removed lazily on `get` / `has`, or when evicted.
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `clockCacheMs` | `TimeSieveCache` | How long the time is reused, in whole ms from 1 to 10, or `false` (default) to read the clock on every access. Much faster when reused, but the expiry is less exact. Ignored on Cloudflare Workers |
+| `clockCacheMs` | `TimeSieveCache` | How long the time is reused, in whole ms from 1 to 10, or `false` (default) to read the clock on every expiry check. Faster when reused, but expired items can be returned until the timer runs. Ignored in the Cloudflare Workers build |
 
-The ttl relies on a monotonic clock, `performance.now()`: adjustments of the system clock neither expire items early nor keep them longer. `expiresAt()` is converted to a date when you call it, and can differ by a millisecond between calls.
+The ttl clock is `performance.now()` when available, otherwise `Date.now()`. System clock adjustments don't change expiry when the runtime provides an independent performance clock; the `Date.now()` fallback follows those adjustments, which can expire items early or keep them longer. Some performance clocks, including Node's on Linux, stop while the system is suspended, so suspended time may not count toward the ttl. `expiresAt()` converts the stored expiry to epoch time when called, so it can differ by a millisecond between calls and is subject to wall-clock adjustments.
+
+The Cloudflare Workers build reads the clock on every expiry check because a timer is lost at the end of the request that created it. Wrangler selects this build through the `workerd` export condition; if another tool bundles your Worker, configure that condition too. In deployed Workers, `performance.now()` is not independent of `Date.now()`, so system clock adjustments can affect ttl expiry. See [Cloudflare's documentation](https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow).
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
@@ -85,81 +87,7 @@ Iterating a cache (`for (const [key, value] of cache)`) yields items from the ol
 
 Same scenarios as [@httpx/lru](https://github.com/belgattitude/httpx/tree/main/packages/lru#benchmarks) (`compare/lru-cache`), plus a direct comparison with `@httpx/lru` (`compare/httpx-lru`).
 
-### Node 26.15
-
-```
- RUN  v5.1.2 /Users/sebastien/github/httpx/packages/sieve
-
- ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4524ms
-   ✓ SieveCache.set() 1000 items / maxSize: 500 (1)
-     ✓ SieveCache.set() 1000 items / maxSize: 500 4523ms
-       name                                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.set()                        37,453.56  0.0224  1.3710  0.0274  0.0273  0.0456  0.0471  0.0590  ±1.10%    18239   fastest
-       quick-lru@8.0.0.set()                     32,905.59  0.0282  0.2066  0.0308  0.0309  0.0418  0.0541  0.1229  ±0.29%    16254
-       lru-cache@11.6.6.set(/with ttl/)          19,980.77  0.0444  1.1721  0.0507  0.0513  0.0646  0.0732  0.1897  ±0.79%     9860
-       lru-cache@11.6.6.set()                    19,916.03  0.0447  1.1585  0.0508  0.0513  0.0645  0.0722  0.0823  ±0.78%     9843
-       @httpx/time-sieve(clockCacheMs: 1).set()  16,650.72  0.0540  1.2108  0.0608  0.0612  0.0845  0.0920  0.1524  ±0.68%     8226
-       @httpx/time-sieve.set()                   16,570.93  0.0538  1.2486  0.0614  0.0617  0.0858  0.0939  0.1747  ±0.83%     8148   slowest
- ✓ |bench| bench/compare/httpx-lru/get.bench.ts (1 test) 3815ms
-   ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 (1)
-     ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 3815ms
-       name                                     hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       295,857.83  0.0030  0.0953  0.0034  0.0035  0.0041  0.0043  0.0129  ±0.09%   146850   fastest
-       TimeSieveCache(clockCacheMs: 1)  217,891.96  0.0042  0.0564  0.0046  0.0047  0.0058  0.0060  0.0167  ±0.10%   108094
-       LruCache                         114,075.56  0.0082  0.1486  0.0088  0.0090  0.0113  0.0123  0.0255  ±0.10%    56726
-       TimeSieveCache                    43,077.00  0.0220  0.0578  0.0233  0.0240  0.0294  0.0322  0.0455  ±0.09%    21466
-       TimeLruCache                      41,854.03  0.0227  0.0613  0.0240  0.0245  0.0322  0.0364  0.0461  ±0.10%    20846   slowest
- ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3814ms
-   ✓ SieveCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ SieveCache.get() - 1000 items / maxSize: 1000 3813ms
-       name                                              hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.get()                        280,732.73  0.0032  0.0585  0.0036  0.0037  0.0044  0.0046  0.0122  ±0.08%   139303   fastest
-       @httpx/time-sieve(clockCacheMs: 1).get()  215,954.99  0.0043  0.0463  0.0047  0.0047  0.0058  0.0060  0.0158  ±0.09%   107224
-       lru-cache@11.6.6.get()                    130,864.99  0.0068  0.0373  0.0077  0.0079  0.0089  0.0099  0.0223  ±0.08%    65123
-       @httpx/time-sieve.get()                    42,057.62  0.0220  0.0526  0.0239  0.0242  0.0330  0.0363  0.0456  ±0.12%    20910
-       quick-lru@8.0.0.get()                      24,001.18  0.0385  0.1454  0.0420  0.0424  0.0544  0.0678  0.1178  ±0.21%    11918   slowest
- ✓ |bench| bench/compare/httpx-lru/eviction.bench.ts (1 test) 3773ms
-   ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) (1)
-     ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) 3772ms
-       name                                    hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       34,594.03  0.0241  1.4286  0.0296  0.0296  0.0491  0.0512  0.0609  ±1.11%    16872   fastest
-       TimeLruCache                     18,681.90  0.0485  1.1444  0.0540  0.0548  0.0671  0.0743  0.0791  ±0.63%     9268
-       TimeSieveCache(clockCacheMs: 1)  18,305.18  0.0489  1.1612  0.0552  0.0558  0.0696  0.0759  0.0857  ±0.77%     9053
-       TimeSieveCache                   17,669.53  0.0495  1.4111  0.0573  0.0580  0.0752  0.0869  0.1136  ±0.86%     8719
-       LruCache                         21,496.47  0.0387  3.1395  0.0587  0.0471  0.0916  1.4411  2.3319  ±5.79%     8515   slowest
- ✓ |bench| bench/compare/httpx-lru/mixed.bench.ts (1 test) 3778ms
-   ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 (1)
-     ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 3778ms
-       name                                   hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       7,746.86  0.1091  1.5016  0.1307  0.1337  0.1735  0.1843  0.2937  ±0.82%     3825   fastest
-       TimeSieveCache(clockCacheMs: 1)  5,280.85  0.1642  1.4400  0.1910  0.1943  0.2477  0.2813  0.3668  ±0.60%     2619
-       TimeSieveCache                   3,302.39  0.2810  1.4645  0.3039  0.3084  0.3386  0.3449  0.4304  ±0.50%     1646
-       LruCache                         3,593.37  0.2435  3.9390  0.3172  0.2774  3.2133  3.3477  3.4927  ±5.37%     1577
-       TimeLruCache                     2,546.69  0.3520  1.6133  0.3952  0.4006  0.5327  0.5679  0.6799  ±0.63%     1266   slowest
- ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2301ms
-   ✓ SieveCache.peek() - 1000 items / maxSize: 1000 (1)
-     ✓ SieveCache.peek() - 1000 items / maxSize: 1000 2301ms
-       name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.peek()      318,422.49  0.0028  0.0968  0.0032  0.0032  0.0040  0.0059  0.0186  ±0.15%   156667   fastest
-       lru-cache@11.6.6.peek()  153,116.24  0.0060  0.0687  0.0066  0.0066  0.0083  0.0100  0.0198  ±0.09%    76070
-       quick-lru@8.0.0.peek()    39,996.79  0.0232  0.1781  0.0252  0.0256  0.0349  0.0376  0.0505  ±0.18%    19856   slowest
- ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2282ms
-   ✓ SieveCache.set() 1000 items / maxSize: 1000 (1)
-     ✓ SieveCache.set() 1000 items / maxSize: 1000 2281ms
-       name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.set()      147,514.65  0.0057  0.0950  0.0068  0.0070  0.0089  0.0133  0.0218  ±0.13%    73011   fastest
-       quick-lru@8.0.0.set()   100,336.83  0.0090  0.1635  0.0102  0.0102  0.0157  0.0212  0.0762  ±0.32%    49048
-       lru-cache@11.6.6.set()   37,010.76  0.0245  0.0943  0.0271  0.0277  0.0365  0.0395  0.0499  ±0.11%    18425   slowest
- ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2268ms
-   ✓ SieveCache iterator - 1000 items (1)
-     ✓ SieveCache iterator - 1000 items 2267ms
-       name                               hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve - forEach      57,464.78  0.0155  0.2529  0.0179  0.0176  0.0346  0.0629  0.0773  ±0.37%    27981   fastest
-       lru-cache@11.6.6 - forEach  23,362.07  0.0375  0.1412  0.0431  0.0439  0.0629  0.0903  0.0997  ±0.21%    11593
-       quick-lru@8.0.0 - forEach   20,509.73  0.0437  0.1292  0.0491  0.0498  0.0720  0.0987  0.1101  ±0.21%    10185   slowest
-```
-
-### Bun 1.5.0
+### Node 26.15.1
 
 ```
  RUN  v5.1.2 /Users/sebastien/github/httpx/packages/sieve
@@ -168,69 +96,143 @@ Same scenarios as [@httpx/lru](https://github.com/belgattitude/httpx/tree/main/p
    ✓ SieveCache.set() 1000 items / maxSize: 500 (1)
      ✓ SieveCache.set() 1000 items / maxSize: 500 4524ms
        name                                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.set()                        41,585.41  0.0195  2.3377  0.0254  0.0248  0.0355  0.0394  0.4801  ±2.18%    19698   fastest
-       quick-lru@8.0.0.set()                     39,714.09  0.0234  2.3239  0.0261  0.0255  0.0347  0.0413  0.1750  ±1.52%    19126
-       @httpx/time-sieve.set()                   24,142.77  0.0359  2.2742  0.0427  0.0426  0.0559  0.0666  0.1917  ±1.55%    11697
-       @httpx/time-sieve(clockCacheMs: 1).set()  24,227.05  0.0359  2.3251  0.0428  0.0424  0.0568  0.0666  0.5077  ±1.73%    11692
-       lru-cache@11.6.6.set()                    22,403.16  0.0393  3.6729  0.0461  0.0458  0.0610  0.0693  0.1995  ±1.84%    10853
-       lru-cache@11.6.6.set(/with ttl/)          21,591.21  0.0412  2.1910  0.0482  0.0475  0.0647  0.0723  0.5889  ±1.87%    10381   slowest
- ✓ |bench| bench/compare/httpx-lru/get.bench.ts (1 test) 3803ms
+       @httpx/sieve.set()                        35,026.24  0.0230  1.6105  0.0295  0.0291  0.0515  0.0613  0.1079  ±1.31%    16923   fastest
+       quick-lru@8.0.0.set()                     30,688.91  0.0286  0.2026  0.0330  0.0330  0.0426  0.0502  0.1291  ±0.31%    15152
+       lru-cache@11.6.6.set(/with ttl/)          17,815.86  0.0490  1.2733  0.0569  0.0569  0.0711  0.0777  0.2309  ±0.86%     8787
+       lru-cache@11.6.6.set()                    17,603.11  0.0476  1.1990  0.0574  0.0587  0.0717  0.0768  0.1093  ±0.67%     8710
+       @httpx/time-sieve.set()                   12,084.35  0.0680  1.3804  0.0837  0.0860  0.1032  0.1094  0.1353  ±0.73%     5977
+       @httpx/time-sieve(clockCacheMs: 1).set()  11,879.14  0.0733  1.2924  0.0848  0.0856  0.1007  0.1048  0.1190  ±0.68%     5894   slowest
+ ✓ |bench| bench/compare/httpx-lru/get.bench.ts (1 test) 3814ms
    ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 (1)
-     ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 3802ms
+     ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 3813ms
        name                                     hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       321,455.93  0.0026  0.0716  0.0032  0.0032  0.0042  0.0065  0.0120  ±0.11%   158405   fastest
-       TimeSieveCache(clockCacheMs: 1)  197,830.72  0.0046  0.0319  0.0051  0.0052  0.0062  0.0066  0.0140  ±0.08%    98395
-       LruCache                         128,390.48  0.0070  0.0591  0.0078  0.0080  0.0099  0.0113  0.0212  ±0.09%    63788
-       TimeSieveCache                    41,345.43  0.0229  0.0505  0.0243  0.0243  0.0341  0.0378  0.0449  ±0.11%    20579
-       TimeLruCache                      39,739.84  0.0242  0.0711  0.0252  0.0252  0.0330  0.0346  0.0479  ±0.10%    19808   slowest
- ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3802ms
+       SieveCache                       254,781.26  0.0035  0.1218  0.0040  0.0040  0.0054  0.0086  0.0098  ±0.10%   126116   fastest
+       TimeSieveCache(clockCacheMs: 1)  183,427.22  0.0047  3.4153  0.0058  0.0054  0.0133  0.0194  0.0447  ±1.53%    86195
+       LruCache                         100,702.57  0.0090  0.0468  0.0100  0.0101  0.0144  0.0153  0.0248  ±0.09%    50059
+       TimeSieveCache                    28,143.11  0.0325  0.0850  0.0356  0.0364  0.0429  0.0461  0.0558  ±0.10%    14028
+       TimeLruCache                      27,264.58  0.0325  0.1661  0.0369  0.0373  0.0473  0.0519  0.0661  ±0.16%    13553   slowest
+ ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3809ms
    ✓ SieveCache.get() - 1000 items / maxSize: 1000 (1)
-     ✓ SieveCache.get() - 1000 items / maxSize: 1000 3801ms
+     ✓ SieveCache.get() - 1000 items / maxSize: 1000 3809ms
        name                                              hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.get()                        307,456.85  0.0027  0.1240  0.0033  0.0034  0.0040  0.0043  0.0102  ±0.09%   152451   fastest
-       @httpx/time-sieve(clockCacheMs: 1).get()  184,873.76  0.0050  0.0901  0.0054  0.0055  0.0067  0.0070  0.0159  ±0.09%    91924
-       lru-cache@11.6.6.get()                     81,120.79  0.0114  0.0392  0.0124  0.0127  0.0147  0.0174  0.0302  ±0.08%    40405
-       @httpx/time-sieve.get()                    41,553.31  0.0229  0.0708  0.0242  0.0242  0.0318  0.0341  0.0457  ±0.10%    20702
-       quick-lru@8.0.0.get()                      31,532.67  0.0287  1.0285  0.0325  0.0325  0.0429  0.0488  0.1518  ±1.13%    15374   slowest
- ✓ |bench| bench/compare/httpx-lru/mixed.bench.ts (1 test) 3767ms
-   ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 (1)
-     ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 3766ms
-       name                                   hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       6,747.89  0.1330  2.5898  0.1505  0.1510  0.2635  0.2756  0.7140  ±1.16%     3323   fastest
-       TimeSieveCache(clockCacheMs: 1)  5,358.51  0.1736  1.1896  0.1880  0.1900  0.2746  0.3227  0.3445  ±0.56%     2660
-       LruCache                         4,595.59  0.1853  2.5565  0.2330  0.2237  0.5132  0.7908  2.2994  ±2.18%     2146
-       TimeSieveCache                   3,304.66  0.2829  2.6098  0.3065  0.3036  0.4296  0.4569  1.2996  ±1.16%     1632
-       TimeLruCache                     2,800.46  0.3308  3.0108  0.3622  0.3608  0.4982  0.5122  1.8363  ±1.41%     1381   slowest
- ✓ |bench| bench/compare/httpx-lru/eviction.bench.ts (1 test) 3774ms
+       @httpx/sieve.get()                        269,063.14  0.0032  0.0671  0.0038  0.0039  0.0049  0.0080  0.0098  ±0.09%   132978   fastest
+       @httpx/time-sieve(clockCacheMs: 1).get()  211,782.17  0.0042  0.0464  0.0048  0.0048  0.0086  0.0096  0.0113  ±0.08%   104952
+       lru-cache@11.6.6.get()                     92,753.33  0.0096  0.0695  0.0108  0.0110  0.0134  0.0139  0.0241  ±0.07%    46225
+       @httpx/time-sieve.get()                    28,199.68  0.0322  0.0681  0.0356  0.0360  0.0448  0.0478  0.0549  ±0.11%   14044
+       quick-lru@8.0.0.get()                      23,661.17  0.0385  0.1833  0.0426  0.0430  0.0541  0.0640  0.1490  ±0.26%    11736   slowest
+ ✓ |bench| bench/compare/httpx-lru/eviction.bench.ts (1 test) 3778ms
    ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) (1)
-     ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) 3773ms
+     ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) 3777ms
        name                                    hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       SieveCache                       42,883.62  0.0191  2.5035  0.0247  0.0238  0.0339  0.0388  0.1763  ±2.47%    20217   fastest
-       LruCache                         36,211.66  0.0218  2.5210  0.0328  0.0266  0.1133  0.1411  0.7208  ±2.74%    15223
-       TimeSieveCache(clockCacheMs: 1)  24,623.12  0.0350  2.5253  0.0421  0.0418  0.0554  0.0659  0.5148  ±1.74%    11866
-       TimeSieveCache                   24,300.12  0.0347  3.1060  0.0428  0.0426  0.0644  0.0959  0.1982  ±1.93%    11677
-       TimeLruCache                     21,242.45  0.0403  2.9210  0.0493  0.0485  0.0756  0.0998  0.2684  ±2.10%    10174   slowest
- ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2287ms
+       SieveCache                       32,688.16  0.0253  1.5164  0.0313  0.0313  0.0497  0.0530  0.0744  ±1.02%    15994   fastest
+       LruCache                         20,469.35  0.0408  2.7031  0.0608  0.0491  0.0924  1.3800  2.4726  ±5.73%     8221
+       TimeLruCache                     14,981.03  0.0589  1.2033  0.0673  0.0682  0.0801  0.0865  0.0930  ±0.66%     7434
+       TimeSieveCache(clockCacheMs: 1)  13,233.60  0.0644  1.3031  0.0764  0.0802  0.0953  0.0992  0.1240  ±0.71%     6542
+       TimeSieveCache                   13,094.58  0.0640  1.4288  0.0774  0.0804  0.0968  0.1054  0.2233  ±0.75%     6462   slowest
+ ✓ |bench| bench/compare/httpx-lru/mixed.bench.ts (1 test) 3766ms
+   ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 (1)
+     ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 3765ms
+       name                                   hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       SieveCache                       6,716.09  0.1257  1.4343  0.1503  0.1549  0.1981  0.2084  0.3070  ±0.60%     3327   fastest
+       TimeSieveCache(clockCacheMs: 1)  4,467.48  0.1958  1.4505  0.2258  0.2305  0.2863  0.3062  0.5356  ±0.63%     2215
+       LruCache                         2,935.40  0.2825  4.5706  0.3901  0.3465  3.5967  3.7952  4.2426  ±5.76%     1285
+       TimeSieveCache                   2,105.04  0.4183  1.8828  0.4829  0.4823  0.9903  1.2216  1.7354  ±1.23%     1036
+       TimeLruCache                     1,837.53  0.4977  1.7946  0.5460  0.5555  0.5996  0.6270  0.9433  ±0.56%      916   slowest
+ ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2298ms
    ✓ SieveCache.peek() - 1000 items / maxSize: 1000 (1)
-     ✓ SieveCache.peek() - 1000 items / maxSize: 1000 2286ms
+     ✓ SieveCache.peek() - 1000 items / maxSize: 1000 2298ms
        name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.peek()      334,473.43  0.0025  0.0855  0.0030  0.0031  0.0042  0.0057  0.0139  ±0.13%   164692   fastest
-       lru-cache@11.6.6.peek()   82,394.46  0.0105  0.7406  0.0124  0.0124  0.0157  0.0182  0.0341  ±0.73%    40404
-       quick-lru@8.0.0.peek()    54,536.77  0.0178  0.0441  0.0184  0.0181  0.0244  0.0265  0.0388  ±0.09%    27158   slowest
+       @httpx/sieve.peek()      316,178.04  0.0027  0.0643  0.0032  0.0033  0.0042  0.0073  0.0087  ±0.08%   156356   fastest
+       lru-cache@11.6.6.peek()  153,028.11  0.0059  0.0597  0.0066  0.0066  0.0114  0.0119  0.0158  ±0.10%    75708
+       quick-lru@8.0.0.peek()    39,135.09  0.0229  0.1833  0.0258  0.0259  0.0333  0.0356  0.0479  ±0.19%    19406   slowest
+ ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2280ms
+   ✓ SieveCache.set() 1000 items / maxSize: 1000 (1)
+     ✓ SieveCache.set() 1000 items / maxSize: 1000 2280ms
+       name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/sieve.set()      141,882.63  0.0059  0.0668  0.0071  0.0071  0.0118  0.0123  0.0155  ±0.10%    70257   fastest
+       quick-lru@8.0.0.set()    94,680.18  0.0092  0.2150  0.0108  0.0107  0.0159  0.0182  0.0845  ±0.34%    46235
+       lru-cache@11.6.6.set()   36,030.74  0.0248  0.0679  0.0279  0.0283  0.0348  0.0364  0.0479  ±0.11%    17931   slowest
+ ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2269ms
+   ✓ SieveCache iterator - 1000 items (1)
+     ✓ SieveCache iterator - 1000 items 2268ms
+       name                               hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/sieve - forEach      56,695.05  0.0157  0.1156  0.0180  0.0177  0.0263  0.0624  0.0733  ±0.29%    27784   fastest
+       lru-cache@11.6.6 - forEach  23,577.89  0.0362  0.1730  0.0428  0.0439  0.0611  0.0946  0.1211  ±0.24%    11687
+       quick-lru@8.0.0 - forEach   20,332.66  0.0443  0.1701  0.0496  0.0498  0.0696  0.1044  0.1288  ±0.25%    10082   slowest
+```
+
+### Bun 1.5.0
+
+```
+ RUN  v5.1.2 /Users/sebastien/github/httpx/packages/sieve
+
+ ✓ |bench| bench/compare/lru-cache/eviction.bench.ts (1 test) 4527ms
+   ✓ SieveCache.set() 1000 items / maxSize: 500 (1)
+     ✓ SieveCache.set() 1000 items / maxSize: 500 4525ms
+       name                                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/sieve.set()                        39,974.22  0.0201  2.4662  0.0266  0.0267  0.0371  0.0435  0.4173  ±2.42%    18789   fastest
+       quick-lru@8.0.0.set()                     38,386.42  0.0234  2.4645  0.0272  0.0270  0.0370  0.0435  0.1801  ±1.69%    18370
+       @httpx/time-sieve.set()                   21,184.72  0.0395  2.8042  0.0490  0.0495  0.0644  0.0750  0.1990  ±1.79%    10213
+       @httpx/time-sieve(clockCacheMs: 1).set()  21,061.81  0.0399  2.4125  0.0491  0.0497  0.0642  0.0753  0.4600  ±1.54%    10189
+       lru-cache@11.6.6.set()                    21,450.60  0.0384  4.1824  0.0486  0.0494  0.0681  0.0871  0.4048  ±2.05%    10296
+       lru-cache@11.6.6.set(/with ttl/)          20,905.89  0.0396  2.4662  0.0498  0.0502  0.0668  0.0784  0.6035  ±1.86%    10035   slowest
+ ✓ |bench| bench/compare/httpx-lru/get.bench.ts (1 test) 3805ms
+   ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 (1)
+     ✓ @httpx/sieve vs @httpx/lru: get() 1000 hits / maxSize 1000 3804ms
+       name                                     hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       SieveCache                       328,819.50  0.0026  0.0409  0.0031  0.0031  0.0041  0.0071  0.0087  ±0.09%   162281   fastest
+       TimeSieveCache(clockCacheMs: 1)  194,560.92  0.0045  0.0714  0.0052  0.0052  0.0085  0.0093  0.0116  ±0.08%    96555
+       LruCache                         128,123.49  0.0068  0.1570  0.0079  0.0079  0.0116  0.0120  0.0167  ±0.11%    63594
+       TimeSieveCache                    38,345.40  0.0231  0.0754  0.0262  0.0265  0.0329  0.0350  0.0409  ±0.11%    19089
+       TimeLruCache                      36,348.76  0.0245  0.0848  0.0276  0.0278  0.0344  0.0366  0.0435  ±0.11%    18092   slowest
+ ✓ |bench| bench/compare/lru-cache/get.bench.ts (1 test) 3803ms
+   ✓ SieveCache.get() - 1000 items / maxSize: 1000 (1)
+     ✓ SieveCache.get() - 1000 items / maxSize: 1000 3802ms
+       name                                              hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/sieve.get()                        275,421.38  0.0030  0.1350  0.0037  0.0038  0.0048  0.0049  0.0079  ±0.09%   136572   fastest
+       @httpx/time-sieve(clockCacheMs: 1).get()  188,004.51  0.0047  0.0490  0.0053  0.0055  0.0068  0.0071  0.0109  ±0.07%    93507
+       lru-cache@11.6.6.get()                     79,836.94  0.0115  0.0343  0.0126  0.0126  0.0156  0.0164  0.0265  ±0.07%    39804
+       @httpx/time-sieve.get()                    40,800.61  0.0229  0.0581  0.0246  0.0250  0.0314  0.0327  0.0434  ±0.10%   20316
+       quick-lru@8.0.0.get()                      31,107.26  0.0286  1.2871  0.0330  0.0327  0.0425  0.0493  0.1338  ±1.21%    15157   slowest
+ ✓ |bench| bench/compare/httpx-lru/mixed.bench.ts (1 test) 3769ms
+   ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 (1)
+     ✓ @httpx/sieve vs @httpx/lru: get(), set() on miss: 10000 skewed accesses over 2000 keys / maxSize 500 3768ms
+       name                                   hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       SieveCache                       6,610.14  0.1329  3.3863  0.1555  0.1546  0.2548  0.2831  1.4043  ±2.02%     3215   fastest
+       TimeSieveCache(clockCacheMs: 1)  5,146.46  0.1716  2.3535  0.1969  0.1976  0.3024  0.3265  0.9188  ±1.06%     2540
+       LruCache                         4,343.07  0.1848  2.9142  0.2482  0.2406  0.6082  0.8583  2.7017  ±2.36%     2015
+       TimeSieveCache                   3,123.65  0.2860  1.4633  0.3225  0.3256  0.4494  0.4672  0.8264  ±0.68%     1551
+       TimeLruCache                     2,682.08  0.3342  2.9840  0.3773  0.3782  0.5095  0.5357  1.3199  ±1.23%     1326   slowest
+ ✓ |bench| bench/compare/httpx-lru/eviction.bench.ts (1 test) 3773ms
+   ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) (1)
+     ✓ @httpx/sieve vs @httpx/lru: set() 1000 items / maxSize 500 (evicting) 3772ms
+       name                                    hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       SieveCache                       41,118.22  0.0192  3.8877  0.0258  0.0251  0.0348  0.0408  0.1736  ±2.54%    19412   fastest
+       LruCache                         35,608.25  0.0219  2.7537  0.0335  0.0275  0.1172  0.1505  0.8698  ±3.01%    14943
+       TimeSieveCache                   23,915.84  0.0350  2.4534  0.0433  0.0440  0.0581  0.0667  0.1966  ±1.62%    11558
+       TimeSieveCache(clockCacheMs: 1)  23,905.45  0.0350  2.7238  0.0435  0.0440  0.0570  0.0646  0.4933  ±1.90%    11501
+       TimeLruCache                     21,679.93  0.0384  2.3320  0.0476  0.0483  0.0626  0.0900  0.2080  ±1.50%    10496   slowest
+ ✓ |bench| bench/compare/lru-cache/peek.bench.ts (1 test) 2288ms
+   ✓ SieveCache.peek() - 1000 items / maxSize: 1000 (1)
+     ✓ SieveCache.peek() - 1000 items / maxSize: 1000 2287ms
+       name                             hz     min     max    mean     p75     p99    p995    p999     rme  samples
+       @httpx/sieve.peek()      330,439.50  0.0025  0.0242  0.0030  0.0031  0.0038  0.0039  0.0069  ±0.06%   164401   fastest
+       lru-cache@11.6.6.peek()   81,489.76  0.0108  0.7151  0.0126  0.0125  0.0168  0.0180  0.0322  ±0.83%    39777
+       quick-lru@8.0.0.peek()    53,247.68  0.0179  0.0550  0.0189  0.0195  0.0249  0.0262  0.0357  ±0.10%    26472   slowest
  ✓ |bench| bench/compare/lru-cache/set.bench.ts (1 test) 2279ms
    ✓ SieveCache.set() 1000 items / maxSize: 1000 (1)
      ✓ SieveCache.set() 1000 items / maxSize: 1000 2278ms
        name                            hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve.set()      163,776.42  0.0054  0.0563  0.0061  0.0063  0.0071  0.0079  0.0152  ±0.08%    81481   fastest
-       quick-lru@8.0.0.set()    84,073.72  0.0104  0.9660  0.0125  0.0121  0.0190  0.0230  0.0602  ±1.36%    40151
-       lru-cache@11.6.6.set()   35,713.02  0.0262  0.2173  0.0282  0.0287  0.0399  0.0470  0.0706  ±0.18%    17721   slowest
+       @httpx/sieve.set()      165,925.49  0.0053  0.0515  0.0061  0.0062  0.0077  0.0097  0.0134  ±0.07%    82516   fastest
+       quick-lru@8.0.0.set()    83,160.66  0.0106  1.0891  0.0125  0.0122  0.0161  0.0179  0.0366  ±1.43%    39904
+       lru-cache@11.6.6.set()   35,690.64  0.0251  0.1055  0.0281  0.0285  0.0351  0.0365  0.0483  ±0.11%    17773   slowest
  ✓ |bench| bench/compare/lru-cache/iterate.bench.ts (1 test) 2275ms
    ✓ SieveCache iterator - 1000 items (1)
      ✓ SieveCache iterator - 1000 items 2274ms
        name                                hz     min     max    mean     p75     p99    p995    p999     rme  samples
-       @httpx/sieve - forEach      124,468.43  0.0068  0.7165  0.0083  0.0083  0.0115  0.0138  0.0230  ±0.98%    60221   fastest
-       lru-cache@11.6.6 - forEach   46,642.26  0.0193  0.5465  0.0218  0.0219  0.0273  0.0306  0.0478  ±0.64%    22982
-       quick-lru@8.0.0 - forEach    34,901.17  0.0265  0.6395  0.0291  0.0291  0.0384  0.0423  0.0586  ±0.66%    17186   slowest
+       @httpx/sieve - forEach      122,665.85  0.0068  0.6370  0.0085  0.0084  0.0130  0.0138  0.0225  ±1.03%    59002   fastest
+       lru-cache@11.6.6 - forEach   46,286.11  0.0190  0.7354  0.0220  0.0219  0.0273  0.0295  0.0458  ±0.78%    22729
+       quick-lru@8.0.0 - forEach    33,740.30  0.0263  0.6085  0.0301  0.0303  0.0378  0.0408  0.0603  ±0.67%    16607   slowest
 ```
 
 > See [benchmark file](https://github.com/belgattitude/httpx/blob/main/packages/sieve/bench) for details.

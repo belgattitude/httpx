@@ -21,7 +21,7 @@ describe("Cloudflare Workers build (workerd export condition)", () => {
   });
 
   it.each([undefined, false, 10] as const)(
-    "should read the clock on every access with clockCacheMs: %s",
+    "should read the clock on every expiry check with clockCacheMs: %s",
     (clockCacheMs) => {
       const cache = new workerdBuild.TimeSieveCache({
         ...params,

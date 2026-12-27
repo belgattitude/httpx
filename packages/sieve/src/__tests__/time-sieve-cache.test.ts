@@ -1,3 +1,4 @@
+import { getNow } from "../get-now";
 import { TimeSieveCache } from "../time-sieve-cache";
 import type { ClockCacheMs } from "../types";
 
@@ -156,6 +157,57 @@ describe("TimeSieveCache", () => {
 
       expect(cache.get("a")).toBeUndefined();
     });
+  });
+
+  describe("getNow fallback", () => {
+    it.each([
+      ["missing", undefined],
+      ["null", null],
+      ["without now", {}],
+      ["non-callable now", { now: 1 }],
+    ] as const)(
+      "should use Date.now when performance is %s",
+      (_name, value) => {
+        vi.stubGlobal("performance", value);
+        const dateNow = vi.spyOn(Date, "now").mockReturnValue(123);
+
+        expect(getNow()).toBe(123);
+        expect(dateNow).toHaveBeenCalledOnce();
+      }
+    );
+
+    it("should call performance.now with its receiver", () => {
+      const performanceClock = {
+        value: 123,
+        now() {
+          expect(this).toBe(performanceClock);
+
+          return this.value;
+        },
+      };
+      vi.stubGlobal("performance", performanceClock);
+
+      expect(getNow()).toBe(123);
+    });
+
+    it.each([false, 1] as const)(
+      "should expire with the Date.now fallback and clockCacheMs=%s",
+      (clockCacheMs) => {
+        vi.stubGlobal("performance", undefined);
+        const cache = new TimeSieveCache({
+          maxSize: 1,
+          defaultTTL: 5,
+          clockCacheMs,
+        });
+        cache.set("key", "value");
+
+        expect(cache.get("key")).toBe("value");
+
+        vi.advanceTimersByTime(6);
+
+        expect(cache.get("key")).toBeUndefined();
+      }
+    );
   });
 
   describe("system clock adjustments", () => {

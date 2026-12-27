@@ -6,7 +6,7 @@ import {
 import type { BaseCacheKeyTypes, SupportedCacheValues } from "./types";
 
 /**
- * TimeSieveCache for Cloudflare Workers: the clock is read on every access,
+ * TimeSieveCache for Cloudflare Workers: the clock is read on every expiry check,
  * whatever the `clockCacheMs`. Reusing the time needs a timer, and it's lost at
  * the end of the request that created it: the time would never be read again.
  */

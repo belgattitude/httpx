@@ -45,7 +45,7 @@ cache.getOrSet("key2", () => "v", { ttl: 5000 });
 cache.expiresAt("short"); // epoch ms
 ```
 
-Expired items are removed lazily on `get` / `has`, or when evicted.
+With the default `clockCacheMs: false`, `get()` and `has()` remove expired items and call `onEviction`; `peek()` returns `undefined` but leaves an expired item in the cache. `expiresIn()` also returns `undefined` without removing it. Iteration doesn't check expiry and may still yield expired items. With clock caching enabled, expiry checks can use a stale time until the timer runs, or longer while the event loop is blocked.
 
 ## How it works
 
@@ -70,13 +70,13 @@ The price is a less predictable eviction. An entry you just read isn't guarantee
 | `onEviction` | both | `(key, value) => void`, evicted or expired items |
 | `defaultTTL` | `TimeSieveCache` | Default time to live in ms |
 | `maxTTL` | `TimeSieveCache` | Upper bound for any ttl |
-| `clockCacheMs` | `TimeSieveCache` | How long the time is reused, in whole ms from 1 to 10, or `false` (default) to read the clock on every access. Much faster when reused, but the expiry is less exact. Ignored on Cloudflare Workers |
+| `clockCacheMs` | `TimeSieveCache` | How long the time is reused, in whole ms from 1 to 10, or `false` (default) to read the clock on every expiry check. Faster when reused, but expired items can be returned until the timer runs. Ignored in the Cloudflare Workers build |
 
 Iterating a cache (`for (const [key, value] of cache)`) yields items from the oldest to the newest.
 
-## Clock resolution
+## Clock cache
 
-`TimeSieveCache` reads the clock on every access, which costs more than the lookup itself. Set `clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10):
+By default, `TimeSieveCache` reads the clock on every expiry check, which costs more than the lookup itself. Set `clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10):
 
 ```typescript
 import { TimeSieveCache } from "@httpx/sieve";
@@ -88,11 +88,13 @@ const cache = new TimeSieveCache<string>({
 });
 ```
 
-An item can be returned longer than that while the event loop is blocked. `set()` always reads the clock.
+An item can be returned longer than that while the event loop is blocked. `set()` always reads a fresh clock value, so a slow `getOrSet()` function doesn't shorten the new item's ttl.
 
-The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before deployment, configure that condition too; without it, don't set `clockCacheMs`.
 
-The ttl relies on a monotonic clock, `performance.now()`: adjustments of the system clock neither expire items early nor keep them longer. `expiresAt()` is converted to a date when you call it, and can differ by a millisecond between calls.
+The ttl clock is `performance.now()` when available, otherwise `Date.now()`. System clock adjustments don't change expiry when the runtime provides an independent performance clock; the `Date.now()` fallback follows those adjustments, which can expire items early or keep them longer. Some performance clocks, including Node's on Linux, stop while the system is suspended, so suspended time may not count toward the ttl. `expiresAt()` converts the stored expiry to epoch time when called, so it can differ by a millisecond between calls and is subject to wall-clock adjustments.
+
+In deployed Cloudflare Workers, `performance.now()` is not independent of `Date.now()`, so system clock adjustments can affect ttl expiry. This is distinct from the `workerd` build's clock-cache behavior above. See [Cloudflare's documentation](https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow).
 
 ## Performance
 
@@ -101,23 +103,23 @@ The ttl relies on a monotonic clock, `performance.now()`: adjustments of the sys
   unit="iterations/s, higher is better"
   panels={[
     {
-      title: "Node.js 26.15",
+      title: "Node.js 26.15.1",
       rows: [
-        ["@httpx/sieve", 280732.73],
-        ["@httpx/sieve with ttl, clockCacheMs: 1", 215954.99],
-        ["lru-cache 11.6.6 with ttl", 130864.99],
-        ["@httpx/sieve with ttl", 42057.62],
-        ["quick-lru 8.0.0 with ttl", 24001.18],
+        ["@httpx/sieve", 269063.14],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 211782.17],
+        ["lru-cache 11.6.6 with ttl", 92753.33],
+        ["@httpx/sieve with ttl", 28199.68],
+        ["quick-lru 8.0.0 with ttl", 23661.17],
       ],
     },
     {
       title: "Bun 1.5.0",
       rows: [
-        ["@httpx/sieve", 307456.85],
-        ["@httpx/sieve with ttl, clockCacheMs: 1", 184873.76],
-        ["lru-cache 11.6.6 with ttl", 81120.79],
-        ["@httpx/sieve with ttl", 41553.31],
-        ["quick-lru 8.0.0 with ttl", 31532.67],
+        ["@httpx/sieve", 275421.38],
+        ["@httpx/sieve with ttl, clockCacheMs: 1", 188004.51],
+        ["lru-cache 11.6.6 with ttl", 79836.94],
+        ["@httpx/sieve with ttl", 40800.61],
+        ["quick-lru 8.0.0 with ttl", 31107.26],
       ],
     },
   ]}

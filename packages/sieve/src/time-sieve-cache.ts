@@ -18,7 +18,7 @@ import type {
   SupportedCacheValues,
 } from "./types";
 
-/** No cached time: the monotonic clock is never negative */
+/** Sentinel for no cached time */
 const NO_TIME = -1;
 const MAX_CLOCK_CACHE_MS = 10;
 
@@ -36,7 +36,7 @@ export type TimeSieveCacheParams<
   maxTTL?: Milliseconds | undefined;
   /**
    * How long the time is reused to check the expiry, in milliseconds (1 to
-   * 10), or `false` to read the clock on every access. Reading it costs about
+   * 10), or `false` to read the clock on every expiry check. Reading it costs about
    * as much as the rest of a `get`.
    *
    * When reused, an expired item can be returned until the unref'd timer that
@@ -45,7 +45,7 @@ export type TimeSieveCacheParams<
    * an item keeps its whole ttl.
    *
    * No effect on Cloudflare Workers (`workerd` export condition), where the
-   * clock is read on every access: a timer is lost at the end of the request
+   * clock is read on every expiry check: a timer is lost at the end of the request
    * that created it.
    *
    * @default false
@@ -98,7 +98,7 @@ export class TimeSieveCache<
   readonly #map = new Map<TKey, number>();
   readonly #keys: TKey[] = [];
   readonly #values: TValue[] = [];
-  /** Expiry times on the monotonic clock (see getNow), not epoch times */
+  /** Expiry times on the clock returned by getNow */
   #expiries: Float64Array;
   #visited: Uint8Array;
   /** Slot of the next newer entry */
