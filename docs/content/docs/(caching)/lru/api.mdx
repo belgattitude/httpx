@@ -9,7 +9,7 @@ description: Methods, options and callbacks of LruCache and TimeLruCache.
 | --- | --- |
 | `set(key, value)` | Add or replace an entry. Returns `true` when it was added, `false` when replaced. |
 | `get(key)` | The value, or `undefined`. Marks the entry as the most recently used. |
-| `peek(key)` | Same as `get()`, without changing the order. |
+| `peek(key)` | Same as `get()`, without changing the order; for an expired entry, returns `undefined` without removing it or calling `onEviction`. |
 | `has(key, options?)` | Whether the entry exists. |
 | `getOrSet(key, valueOrFn)` | The value, created first when missing. |
 | `delete(key)` | Remove an entry. Returns whether it existed. |
@@ -90,7 +90,7 @@ lru.has("key1"); // false (expired, onEviction is called)
 
 ## expiresAt()
 
-Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed.
+Returns when an entry expires, in epoch milliseconds, or `undefined` when it doesn't exist. An expired entry that wasn't removed yet still has its expiry time. The order of the entries doesn't change, and nothing is removed. When the runtime provides an independent monotonic `performance.now()`, the deadline is translated to epoch time using the current system time and can differ by a millisecond between calls. Runtimes without a usable `performance.now()` fall back to `Date.now()`; deployed Cloudflare Workers don't provide an independent performance clock (see [the clock edge case](/xcache#cloudflare)).
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -123,6 +123,24 @@ const lru = new TimeLruCache({
 lru.set("key1", "value1", 600_000); // expires after 50ms in development
 lru.params; // { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 ```
+
+## clockCacheMs
+
+With the default `false`, the clock is read on every expiry check: `get()`, `has()` and `peek()` don't return expired values. `get()` and `has()` remove expired entries and call `onEviction`; `peek()` returns `undefined` but leaves the expired entry in the cache. Iteration doesn't check expiry and may still yield expired entries until a lookup removes them. With `clockCacheMs` enabled, the cached time can make these methods treat an expired entry as live until the timer refreshes it, or longer while the event loop is blocked. Reading the clock costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
+
+```typescript
+import { TimeLruCache } from "@httpx/lru";
+
+const lru = new TimeLruCache({
+  maxSize: 1000,
+  defaultTTL: 60_000,
+  clockCacheMs: 1, // get() is about 3x faster
+});
+```
+
+An expired entry can then be returned about that much too long, or longer while the event loop is blocked. `set()` always reads the clock.
+
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before deployment, configure the `workerd` export condition too; without it, the timer can be lost and the cached clock can stay stale, so don't set `clockCacheMs`.
 
 ## onEviction
 

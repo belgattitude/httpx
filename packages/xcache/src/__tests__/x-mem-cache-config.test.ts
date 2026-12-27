@@ -97,7 +97,7 @@ describe("XMemCache config", () => {
 
 describe("XMemCache clearExpired", () => {
   it("should remove expired entries only", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -113,7 +113,7 @@ describe("XMemCache clearExpired", () => {
     await cache.runAsync({ key: ["/expired", 1], fn, ttl: 1 });
     await cache.runAsync({ key: ["/expired", 2], fn, ttl: 1 });
     await cache.runAsync({ key: ["/alive"], fn });
-    vi.setSystemTime(5);
+    vi.advanceTimersByTime(5);
 
     expect(cache.size).toBe(3);
 

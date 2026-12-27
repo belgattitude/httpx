@@ -173,7 +173,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should ignore expired entries", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -188,7 +188,7 @@ describe("XMemCache stats", () => {
       key: ["/alive"],
       fn: () => Promise.resolve(smallPayload),
     });
-    vi.setSystemTime(5);
+    vi.advanceTimersByTime(5);
     const stats = cache.getStats();
 
     expect(stats.items).toBe(1);
@@ -231,7 +231,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should iterate over the expired entries without removing them", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     onTestFinished(() => {
       vi.useRealTimers();
@@ -255,7 +255,7 @@ describe("XMemCache stats", () => {
 
     expect([...cache.expiredEntries()]).toStrictEqual([]);
 
-    vi.setSystemTime(15);
+    vi.advanceTimersByTime(15);
     const expired = [...cache.expiredEntries()];
 
     expect(expired.map(([key]) => key)).toStrictEqual([a.meta.generatedKey]);
@@ -264,7 +264,7 @@ describe("XMemCache stats", () => {
     expect(cache.expiresAt(a.meta.generatedKey)).toBe(10);
     expect(cache.expiresAt(c.meta.generatedKey)).toBe(10_000);
 
-    vi.setSystemTime(25);
+    vi.advanceTimersByTime(10);
 
     // least recently used first, the non-expired entries are excluded
     expect([...cache.expiredEntries()].map(([key]) => key)).toStrictEqual([
@@ -327,7 +327,7 @@ describe("XMemCache stats", () => {
   });
 
   it("should return the remaining ttl of entries", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["performance", "Date"] });
     vi.setSystemTime(0);
     try {
       const { cache } = createCache();
@@ -340,7 +340,7 @@ describe("XMemCache stats", () => {
         key: ["/default-ttl"],
         fn: () => Promise.resolve(smallPayload),
       });
-      vi.setSystemTime(1000);
+      vi.advanceTimersByTime(1000);
 
       expect(cache.getEntryInfo({ key: ["/ttl"] })?.expiresIn).toBe(4000);
       expect(cache.getStats().entries.map((e) => e.expiresIn)).toStrictEqual([

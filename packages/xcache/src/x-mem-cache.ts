@@ -1,4 +1,5 @@
 import {
+  type ClockCacheMs,
   type ITimeLruCache,
   type SupportedCacheValues,
   TimeLruCache,
@@ -54,6 +55,14 @@ export type XMemCacheLruOptions = {
    * ```
    */
   maxTTL?: number | undefined;
+  /**
+   * How long the time is reused to check the expiry, in milliseconds (1 to
+   * 10), or `false` to read the clock on every access: an expired entry is then
+   * never returned. Passed to the lru (TimeLruCache clockCacheMs).
+   *
+   * @default false
+   */
+  clockCacheMs?: ClockCacheMs | false | undefined;
   /**
    * Called when an entry is evicted by the lru: capacity reached (least
    * recently used entry) or expired entry found when accessed. Not called
@@ -483,6 +492,8 @@ export type XMemCacheConfig = {
   ttl: number;
   /** Maximum time to live in milliseconds (lru maxTTL), when set */
   maxTTL?: number;
+  /** How long the time is reused in milliseconds (lru clockCacheMs), when set */
+  clockCacheMs?: ClockCacheMs;
   /** Maximum number of entries (lru maxSize) */
   maxSize: number;
   /** Whether the cache is globally enabled */
@@ -656,11 +667,12 @@ export class XMemCache<TTag extends string = string> {
       dedupe = true,
       retry,
     } = options;
-    const { maxSize, defaultTTL, maxTTL, onEviction } = lru;
+    const { maxSize, defaultTTL, maxTTL, clockCacheMs, onEviction } = lru;
     this.#lru = new TimeLruCache({
       maxSize,
       defaultTTL,
       maxTTL,
+      clockCacheMs,
       onEviction: (key, value) => {
         this.#setKeyTags(key as CacheStringKey, undefined);
         if (onEviction !== undefined && isXMemCacheEntry(value)) {
@@ -1455,11 +1467,12 @@ export class XMemCache<TTag extends string = string> {
    * ```
    */
   getConfig = (): XMemCacheConfig => {
-    const { defaultTTL, maxTTL, maxSize } = this.#lru.params;
+    const { defaultTTL, maxTTL, clockCacheMs, maxSize } = this.#lru.params;
     const config: XMemCacheConfig = {
       namespace: this.#defaultNs,
       ttl: defaultTTL,
       ...(maxTTL === undefined ? {} : { maxTTL }),
+      ...(clockCacheMs === undefined ? {} : { clockCacheMs }),
       maxSize,
       enabled: this.#enabled,
       compressionEnabled: this.compressionEnabled,
@@ -1576,9 +1589,12 @@ export class XMemCache<TTag extends string = string> {
    * missing or expired (same expiry rule as the lru).
    */
   readonly #expiresIn = (key: string): number | undefined => {
-    // -1: missing entries are handled as expired
-    const remaining = (this.#lru.expiresAt(key) ?? -1) - Date.now();
-    return remaining >= 0 ? remaining : undefined;
+    // The lru decides if it expired: expiresAt is rounded to the millisecond
+    const expiresAt =
+      this.#lru.peek(key) === undefined ? undefined : this.#lru.expiresAt(key);
+    return expiresAt === undefined
+      ? undefined
+      : Math.max(0, expiresAt - Date.now());
   };
 
   /**

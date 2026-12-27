@@ -1,8 +1,8 @@
 import { expectTypeOf } from "vitest";
 
 import { LruCache } from "../lru-cache";
-import { TimeLruCache } from "../time-lru-cache";
-import type { SupportedCacheValues } from "../types";
+import { TimeLruCache, type TimeLruCacheParams } from "../time-lru-cache";
+import type { ClockCacheMs, SupportedCacheValues } from "../types";
 
 describe("Types tests", () => {
   describe("LruCache: when typing values", () => {
@@ -61,6 +61,31 @@ describe("Types tests", () => {
       const _undefined: SupportedCacheValues = undefined;
       // @ts-expect-error - should not allow promises
       const _async: SupportedCacheValues = Promise.resolve();
+    });
+  });
+
+  describe("TimeLruCache: clockCacheMs", () => {
+    const params = { maxSize: 10, defaultTTL: 1000 };
+
+    it("should accept false or whole milliseconds from 1 to 10", () => {
+      expectTypeOf<TimeLruCacheParams["clockCacheMs"]>().toEqualTypeOf<
+        ClockCacheMs | false | undefined
+      >();
+
+      expect(
+        new TimeLruCache({ ...params, clockCacheMs: 10 }).params.clockCacheMs
+      ).toBe(10);
+    });
+
+    it("should error with other numbers", () => {
+      expect(
+        // @ts-expect-error - above the maximum
+        () => new TimeLruCache({ ...params, clockCacheMs: 11 })
+      ).toThrow("Invalid clockCacheMs");
+      expect(
+        // @ts-expect-error - 0 isn't accepted, use false
+        () => new TimeLruCache({ ...params, clockCacheMs: 0 })
+      ).toThrow("Invalid clockCacheMs");
     });
   });
 });

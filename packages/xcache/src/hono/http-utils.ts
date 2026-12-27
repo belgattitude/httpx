@@ -97,12 +97,37 @@ export const fnv1a32 = (str: string): number => {
   return hash >>> 0;
 };
 
+const createEtagNamespace = (): string => {
+  const values = new Uint32Array(2);
+  if (
+    typeof crypto === "object" &&
+    typeof crypto?.getRandomValues === "function"
+  ) {
+    crypto.getRandomValues(values);
+    return Array.from(values, (value) => value.toString(36)).join("");
+  }
+  return `${Math.random().toString(36).slice(2)}${Math.random()
+    .toString(36)
+    .slice(2)}`;
+};
+
+let etagNamespace: string | undefined;
+const etagRevisions = new WeakMap<object, number>();
+let nextEtagRevision = 0;
+
 /**
- * Create a weak ETag from the cache key and the entry creation time. Weak,
- * as the same tag is used for the compressed and uncompressed responses.
+ * Create a weak ETag from the cache key and the entry identity. Weak, as the
+ * same tag is used for the compressed and uncompressed responses.
  */
-export const createWeakEtag = (cacheKey: string, createdAt: number): string =>
-  `W/"${fnv1a32(cacheKey).toString(36)}-${createdAt.toString(36)}"`;
+export const createWeakEtag = (cacheKey: string, entry: object): string => {
+  let revision = etagRevisions.get(entry);
+  if (revision === undefined) {
+    revision = ++nextEtagRevision;
+    etagRevisions.set(entry, revision);
+  }
+  etagNamespace ??= createEtagNamespace();
+  return `W/"${fnv1a32(cacheKey).toString(36)}-${etagNamespace}-${revision.toString(36)}"`;
+};
 
 /**
  * Cache-Control option of the hono helper.
@@ -119,8 +144,8 @@ export type HonoXCacheControl = false | string | HonoXCacheControlOptions;
 export type HonoXCacheControlOptions = {
   /**
    * max-age in seconds, or "ttl" to use the remaining time to live of the
-   * server cache entry (clients never keep the response longer than the
-   * server cache).
+   * server cache entry (the client cache lifetime normally follows the
+   * server entry's remaining lifetime).
    */
   maxAge: "ttl" | number;
   /**

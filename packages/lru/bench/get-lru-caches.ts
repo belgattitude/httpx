@@ -45,6 +45,14 @@ export const getLruCaches = (params: {
       cache: new TimeLruCache({ maxSize, defaultTTL: EIGHT_SECONDS }),
       version,
     },
+    "@httpx/time-lru(clockCacheMs: 1)": {
+      cache: new TimeLruCache({
+        maxSize,
+        defaultTTL: EIGHT_SECONDS,
+        clockCacheMs: 1,
+      }),
+      version,
+    },
     "quick-lru": {
       cache: new QuickLRU({ maxSize }),
       version: versions["quick-lru"],
@@ -58,6 +66,11 @@ export const getLruCaches = (params: {
     for (const { key, value } of prepopulate) {
       caches["@httpx/lru"].cache.set(key, value);
       caches["@httpx/time-lru"].cache.set(key, value, EIGHT_SECONDS);
+      caches["@httpx/time-lru(clockCacheMs: 1)"].cache.set(
+        key,
+        value,
+        EIGHT_SECONDS
+      );
       caches["quick-lru"].cache.set(key, value, {
         maxAge: EIGHT_SECONDS,
       });

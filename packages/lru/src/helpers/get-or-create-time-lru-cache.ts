@@ -19,6 +19,31 @@ export type GetOrCreateTimeLruCacheOptions = {
   ) => void;
 };
 
+/** The class depends on the platform (see index.workerd.ts) */
+export const getOrCreateInstance = <
+  TValue extends SupportedCacheValues,
+  TKey extends BaseCacheKeyTypes,
+>(
+  Cache: typeof TimeLruCache,
+  name: TimeLruCacheSingleInstanceName,
+  lruCacheParams: TimeLruCacheParams<TValue, TKey>,
+  options?: GetOrCreateTimeLruCacheOptions
+): TimeLruCache<TValue, TKey> => {
+  globalThis.__httpx_time_lru_cache_instances ??= new Map<
+    TimeLruCacheSingleInstanceName,
+    TimeLruCache
+  >();
+  let cache = globalThis.__httpx_time_lru_cache_instances.get(name);
+  if (cache === undefined) {
+    if (typeof options?.onCreate === "function") {
+      options.onCreate(name, lruCacheParams);
+    }
+    cache = new Cache<TValue, TKey>(lruCacheParams);
+    globalThis.__httpx_time_lru_cache_instances.set(name, cache);
+  }
+  return cache as TimeLruCache<TValue, TKey>;
+};
+
 /**
  * Creates or retrieves a singleton TimeLruCache instance by name
  * ensuring that only one instance exists for each unique name.
@@ -41,21 +66,8 @@ export const getOrCreateTimeLruCache = <
   TValue extends SupportedCacheValues = SupportedCacheValues,
   TKey extends BaseCacheKeyTypes = string,
 >(
-  name: TimeLruCacheSingleInstanceName,
+  name: string,
   lruCacheParams: TimeLruCacheParams<TValue, TKey>,
   options?: GetOrCreateTimeLruCacheOptions
-): TimeLruCache<TValue, TKey> => {
-  globalThis.__httpx_time_lru_cache_instances ??= new Map<
-    TimeLruCacheSingleInstanceName,
-    TimeLruCache
-  >();
-  let cache = globalThis.__httpx_time_lru_cache_instances.get(name);
-  if (cache === undefined) {
-    if (typeof options?.onCreate === "function") {
-      options.onCreate(name, lruCacheParams);
-    }
-    cache = new TimeLruCache<TValue, TKey>(lruCacheParams);
-    globalThis.__httpx_time_lru_cache_instances.set(name, cache);
-  }
-  return cache as TimeLruCache<TValue, TKey>;
-};
+): TimeLruCache<TValue, TKey> =>
+  getOrCreateInstance(TimeLruCache, name, lruCacheParams, options);
