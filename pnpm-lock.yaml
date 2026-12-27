@@ -342,7 +342,7 @@ importers:
     dependencies:
       '@opennextjs/cloudflare':
         specifier: 1.21.2
-        version: 1.21.2(next@16.5.3)(supports-color@10.2.2)(wrangler@4.176.2)
+        version: 1.21.2(next@16.5.3)(supports-color@10.2.2)(wrangler@4.177.0)
       cn:
         specifier: 0.5.2
         version: 0.5.2
@@ -396,8 +396,8 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       wrangler:
-        specifier: 4.176.2
-        version: 4.176.2(@types/node@26.6.12)(vitest@5.1.2)
+        specifier: 4.177.0
+        version: 4.177.0(@types/node@26.6.12)(vitest@5.1.2)
 
   examples/nextjs-app:
     dependencies:
@@ -4744,12 +4744,6 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-vqdv2Z9B2dqFNWxUZEvYbWOFV0gqgAvtXXl59Pl05z4f3IeUnRdGi+ALq7bqb2ODn+3opGmCQv24UCnKevA08Q==}
 
-  '@types/node-fetch@2.6.13':
-    resolution: {integrity: sha512-U1aH6kaFaBN0bsau5i8O8epSAQ0KJRvpbik6QavQBMly9odCLRhK+e2DNT6PAuXMCMuXJgOepbU7qgCZP/s8tQ==}
-
-  '@types/node@18.19.130':
-    resolution: {integrity: sha512-KRN8y7qQy0S6XA4yZ1UITSztAtV5vqfAHT1VbdlBg/Bh1qOkTzq0G8g0s/H/sTA6voC5O3k2nE3WqmQyrWgeOg==}
-
   '@types/node@26.6.12':
     resolution: {integrity: sha512-/+8LsEegmEIVtAI2bcA5YEYbDadsODOw+jbzx/6zVJPoanbQ+SU4/kuYvxJFnSYRF6sS2eYti9pZf/qHKB8cfA==}
 
@@ -5145,10 +5139,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  abort-controller@3.0.0:
-    resolution: {integrity: sha512-YcqqEowXBHOZ63asvaTD075+wg3MPRXjO22jbfyk0dvsQwVfWhvuU5JwRVSpqm5XNtXDTeiWznY32i1dal52fw==}
-    engines: {node: '>=6.5'}
-
   accepts@2.0.0:
     resolution: {integrity: sha512-BzngsANU697cBX0PZT2U39QJrEGZuO2BnGedqZ3c/Q3NwZfiM7gh8SOsHA9Nf5BqWznWAvG6s7JMBjkGQvYOEg==}
     engines: {node: '>= 0.6'}
@@ -5179,10 +5169,6 @@ packages:
   agent-base@7.1.4:
     resolution: {integrity: sha512-A1DNDzrURNerooLqN1kdVl+JeEO+QMKODCd0DkdLT79ueSGes0sGMaS1QBVorBdgrhuXHNa1NWX8mjpZuL6b+Q==}
     engines: {node: '>= 14'}
-
-  agentkeepalive@4.6.0:
-    resolution: {integrity: sha512-X9B94jVAAe6QN5Pfj1PNJKI7YEhCsvGoDI/QrrrH2Lpp3lbOZY9EH4/64JGfHeK22DZB5jjbu6iI34JuBwCuzw==}
-    engines: {node: '>= 8.0.0'}
 
   ajv@6.15.0:
     resolution: {integrity: sha512-87vSw/Bc2ZAlsjlXNkmaFBbtKVL5aGT6rQ5CbDMdkrPYbjB7xxOSuvmDXuO0M5eRi/MJGIvUV3K6w/Jb//WbwA==}
@@ -5457,9 +5443,6 @@ packages:
   cliui@9.0.1:
     resolution: {integrity: sha512-Yj0BfpGBfIldR9n4oiqvNYMNKn9Qo22BtD9+w8MdPK6+kWABCiVe6d3Izd/SpSDxMY8ZQVaTYDq1GD/ShxTO6Q==}
     engines: {node: '>=20'}
-
-  cloudflare@5.2.0:
-    resolution: {integrity: sha512-bwIPsbliEVMCYmUU6MPR+xQRkY83bHNkgT3kWMG0rzIU797arMZZw2FmOoc49qyMdAFLSxxBbf7Zs77qEATTGw==}
 
   clsx@2.1.1:
     resolution: {integrity: sha512-Dz3sUlQSdboB+VsJe0UU+J7fPU5dKIQV6H8xCo3WoJfxVVDYBxQVA70TQK6Br8yxDcdrv5vGjqonYdILKXtKxQ==}
@@ -5981,10 +5964,6 @@ packages:
     resolution: {integrity: sha512-q1+LPID1ENGXR6F8b8Q20O8ksgn+kqgQD0OeomNa0VsOT44F9yRHGGk2irlXMIMGHdqgMqTf2D5sJY/yZgoniw==}
     engines: {node: '>= 0.6'}
 
-  event-target-shim@5.0.1:
-    resolution: {integrity: sha512-itICguc+ovtx/5EAR9uhx8n+hjLBJ6Knmdv+j9K8QRVoBmSmKUaDf83FCaizjbJB+qoZdvwaefXt7cwOsvvLlg==}
-    engines: {node: '>=6'}
-
   execa@10.2.1:
     resolution: {integrity: sha512-pW3tTtSZOc/jvyHo9pMdNLcpf2yx+hpiSERKi048pcq1UDDpfhwJHB5Ti8jydgaFIfKvoc43THmJFDLuHccOCg==}
     engines: {node: '>=22'}
@@ -6093,16 +6072,9 @@ packages:
       debug:
         optional: true
 
-  form-data-encoder@1.7.2:
-    resolution: {integrity: sha512-wiWrSQh1uOaK1//4l7gKzV+ohcY+3RxTzYs8dD8qOX4OOlyB5/oQrAZSnINKD7NrLSdHe8C4x+HeEUtBvHfHzQ==}
-
   form-data@4.0.7:
     resolution: {integrity: sha512-6Vr6j9wC3lomPnGKSQ+Ptn6LAgsF03pATB/6QQzpfW4xtwKuU/oXSQSL7fGfrfk62CG9CSq6XxBvD3muUpgwzw==}
     engines: {node: '>= 6'}
-
-  formdata-node@4.4.1:
-    resolution: {integrity: sha512-V9aIGE7nVhkNQMX2nVcv/+TinHiwX6hy/445e5oom3SuQvV8G8UKVXNmf5lrgzvGJYFUbXj40UYjS0TjB6EoYg==}
-    engines: {node: '>= 12.20'}
 
   forwarded@0.2.0:
     resolution: {integrity: sha512-eBeJMj2Q0FaUIdzq+NKaZQXEApmyoIJrIc17gTitKqCsthyISaQqdaVn9/C/K5Oo+mholOs2RCkyL47CzwmR9g==}
@@ -6506,9 +6478,6 @@ packages:
   human-signals@8.0.1:
     resolution: {integrity: sha512-RWr/IITmY509Zt9qadzwbfdntFtrIA8mu9eXvtlUh6QSjSPoRUEc2D6+Kw/12ddv/JdTgtOtBF31Ar2k4W3ggw==}
     engines: {node: '>=18.18.0'}
-
-  humanize-ms@1.2.1:
-    resolution: {integrity: sha512-L/TRMleU+K5RXq50reSWvP/Xm5LDTaBIX2AHLIwoLFL4nS9aA6FB8Ir5XZ5f+nWbabkjYEemmpPuIyadSoEcEg==}
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-CK6VcCt5qzHAg2LHY1FXyPkXpflImezqS9UTK9cRXG7kf2cREVfrwEQ+qABXVNb6a5xPz3U9JtFBzziLwPOD7A==}
@@ -7299,26 +7268,9 @@ packages:
     resolution: {integrity: sha512-o7z8hfKGbjY/5xfdvMbdLYEJD2tX59u6eyZyLHtiyitry9IwZFZ5YYW1tCv8LZ7TvEWQFp1cvZDldMtFWlDwsA==}
     engines: {node: '>=22.20.0'}
 
-  node-domexception@1.0.0:
-    resolution: {integrity: sha512-ilO2ncBncEOW3BRSDU3FCyRQh2UL44dZ41xZJAfolhPpwcJnET3EB6CeP7FmJ4ldriq6T1o16vCVZ8drdhye3g==}
-    engines: {node: '>=10.5.0'}
-    deprecated: Use your platform's native DOMException instead
-
   node-emoji@2.2.0:
     resolution: {integrity: sha512-J7wIUYBpKPA35szFVX6ZA8N8ZpEIv/KkPXw/xthJ9tHSf4U12i7BPvrtxAux3YVjnHVHE81Ut3PL1VYPGcTloQ==}
     engines: {node: '>=18'}
-
-  node-fetch@2.7.0:
-    resolution: {integrity: sha512-QgUdwY9ApCuuDkuyB9nvZdI144HyA1OxBk/+1yK8euMPDRuKNbuP/vxKRgn8hxKTzCEb1PnGO2qBeQasbNKbfg==}
-    engines: {node: 4.x || >=6.0.0}
-    peerDependencies:
-      '@types/encoding': '*'
-      encoding: ^0.1.0
-    peerDependenciesMeta:
-      '@types/encoding':
-        optional: true
-      encoding:
-        optional: true
 
   node-gyp-build-optional-packages@5.1.1:
     resolution: {integrity: sha512-tNuOuzSOjBsK0QY/p4h4z6+3ZMPZzzb0JTHW6IUg4Sdaqe01dK+1ZPySWgm4ctH0XePmhEbkwBUaaYFHFBkNZA==}
@@ -8240,9 +8192,6 @@ packages:
     resolution: {integrity: sha512-QZ155iYDjCd3+UR744eiydbDkxBPNvR2c7agCsY9iXZSO6ZsCm+Qio3zHN42Rv9IzNhn/vpC5z8hSCpNnt/WQQ==}
     engines: {node: '>=6'}
 
-  tr46@0.0.3:
-    resolution: {integrity: sha512-pnsWKyjeDs5ctFAd7yckllRe5UlgnBrRuRtl/QDLCG+2RWl831dBvSvvcal+ufjhupJJJmhGQbbKs206s2QyaQ==}
-
   trim-lines@3.0.1:
     resolution: {integrity: sha512-rafJDCsV9AgBxrtqlppqaYrzEWsFGVNH4E670PxS/pi9gFnvt1PfRMFSt3oxZdW4IX+wYhxfYYvL2EUf0Jf6CQ==}
 
@@ -8441,9 +8390,6 @@ packages:
 
   unconfig-core@7.5.0:
     resolution: {integrity: sha512-vnk3oxMOwY/oZqsshNsnETmwvDVhefuETnfG9JopQmlHGX+zvBNvAddg5fndZOyNVnv4vQ6Fb1YmmejxeKZmdw==}
-
-  undici-types@5.26.5:
-    resolution: {integrity: sha512-UDOv73BmMb+QakG13NGBGptvnBGf2fEoVWo+L8hP5Qxiq3rGJAbZr9OhcbPaJDUfbGc+iuQ6MlNwaC41Ad4dGw==}
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-xmGypLYFdORRPlFkzUxj/kUBS+8/3ysVTdG+TMCDPHkR+FuZvwiz45eFNeDPTLFZDzI0HDpncgLg5M9toC4m7Q==}
@@ -8762,19 +8708,9 @@ packages:
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-PXcnbUsuiLwel6HG9P/Z6qAbmUn3GGh49y7Hd1xRDY6B4+LBetoCmoUZNcOIQ7+Alisyt3oW/FL1KhQCAzduwQ==}
 
-  web-streams-polyfill@4.0.0-beta.3:
-    resolution: {integrity: sha512-KVz+daWZ8LGxgDdJZ3PLjP+9GJRInIupeSp2eAV9j/gcS2KgFbIZjea+1N80rD6wgc8t5pgmBjvaQwK0MAJxBg==}
-    engines: {node: '>= 14'}
-
-  webidl-conversions@3.0.1:
-    resolution: {integrity: sha512-SOIvNM7DUbER6xsDplcPUz939qAMYoKkiE+B6RbRjOtRlBhBBZt7cnWGZSTfVZJGc1Gmt6PcR8p5pJoEsV2c8g==}
-
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-V+Pn3yTL0BHnqk9OHS0CGDB1rzpE4RKZDtIaVX6x1YToXKPv22h3d60d5ztag+ILCtGnapa4x61b7/znuXQACw==}
     engines: {node: '>=12'}
-
-  whatwg-url@5.0.0:
-    resolution: {integrity: sha512-QCWPqSiajlacOWyKQQuEq5ABSdqzju4iUTdr3fp5mz8GmVxv8Vuw2s7z+oELrvqM98SJTdLPHbE7EvYsTHtQ3g==}
 
   which-command@0.1.0:
     resolution: {integrity: sha512-8wqvKt/Q6XwqgYTjwzamDjzhq5jHpjnUFNuQdyLKxDjaHHxqTaswxbUHCA425jLKuTu3EW5JNn71Zu0tKLyYTg==}
@@ -8805,8 +8741,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  wrangler@4.176.2:
-    resolution: {integrity: sha512-Yu/5PLUCU6b5uaZLYXqZySAeGRgVOJqG0H2xEBf0aNrlzMB+aBbsqqN7PwpvBWtcYOFEVtLln3z8Icz125aFuA==}
+  wrangler@4.177.0:
+    resolution: {integrity: sha512-wjqrqaz+pqlu/VEbqDRcPL1ksh2a3AQAj6CtOWpbsuXvVNS35OrMb7XdhdpN1Nyqm38dtJGZcBOePqEQHNL9xQ==}
     engines: {node: '>=22.19.0'}
     hasBin: true
 
@@ -10684,7 +10620,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.21.2(next@16.5.3)(supports-color@10.2.2)(wrangler@4.176.2)':
+  '@opennextjs/cloudflare@1.21.2(next@16.5.3)(supports-color@10.2.2)(wrangler@4.177.0)':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
@@ -10697,7 +10633,7 @@ snapshots:
       next: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
       resolve.exports: 2.0.4
       ts-tqdm: 0.8.6
-      wrangler: 4.176.2(@types/node@26.6.12)(vitest@5.1.2)
+      wrangler: 4.177.0(@types/node@26.6.12)(vitest@5.1.2)
       yargs: 18.2.1
     transitivePeerDependencies:
       - '@types/diff'
@@ -11602,15 +11538,6 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node-fetch@2.6.13':
-    dependencies:
-      '@types/node': 26.6.12
-      form-data: 4.0.7
-
-  '@types/node@18.19.130':
-    dependencies:
-      undici-types: 5.26.5
-
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
@@ -11910,10 +11837,6 @@ snapshots:
   '@yuku-toolchain/win32-x64@0.30.2':
     optional: true
 
-  abort-controller@3.0.0:
-    dependencies:
-      event-target-shim: 5.0.1
-
   accepts@2.0.0:
     dependencies:
       mime-types: 3.0.2
@@ -11934,10 +11857,6 @@ snapshots:
       - supports-color
 
   agent-base@7.1.4: {}
-
-  agentkeepalive@4.6.0:
-    dependencies:
-      humanize-ms: 1.2.1
 
   ajv@6.15.0:
     dependencies:
@@ -12201,19 +12120,6 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
-
-  cloudflare@5.2.0:
-    dependencies:
-      '@types/node': 18.19.130
-      '@types/node-fetch': 2.6.13
-      abort-controller: 3.0.0
-      agentkeepalive: 4.6.0
-      form-data-encoder: 1.7.2
-      formdata-node: 4.4.1
-      node-fetch: 2.7.0
-    transitivePeerDependencies:
-      - '@types/encoding'
-      - encoding
 
   clsx@2.1.1: {}
 
@@ -12722,8 +12628,6 @@ snapshots:
 
   etag@1.8.1: {}
 
-  event-target-shim@5.0.1: {}
-
   execa@10.2.1:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
@@ -12879,8 +12783,6 @@ snapshots:
     optionalDependencies:
       debug: 4.4.3(supports-color@10.2.2)
 
-  form-data-encoder@1.7.2: {}
-
   form-data@4.0.7:
     dependencies:
       asynckit: 0.4.0
@@ -12888,11 +12790,6 @@ snapshots:
       es-set-tostringtag: 2.1.0
       hasown: 2.0.4
       mime-types: 2.1.35
-
-  formdata-node@4.4.1:
-    dependencies:
-      node-domexception: 1.0.0
-      web-streams-polyfill: 4.0.0-beta.3
 
   forwarded@0.2.0: {}
 
@@ -13235,10 +13132,6 @@ snapshots:
   human-id@4.2.2: {}
 
   human-signals@8.0.1: {}
-
-  humanize-ms@1.2.1:
-    dependencies:
-      ms: 2.1.3
 
   iconv-lite@0.7.3:
     dependencies:
@@ -14202,18 +14095,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  node-domexception@1.0.0: {}
-
   node-emoji@2.2.0:
     dependencies:
       '@sindresorhus/is': 4.6.0
       char-regex: 1.0.2
       emojilib: 2.4.0
       skin-tone: 2.0.0
-
-  node-fetch@2.7.0:
-    dependencies:
-      whatwg-url: 5.0.0
 
   node-gyp-build-optional-packages@5.1.1:
     dependencies:
@@ -15188,8 +15075,6 @@ snapshots:
 
   totalist@3.0.1: {}
 
-  tr46@0.0.3: {}
-
   trim-lines@3.0.1: {}
 
   trim-repeated@1.0.0:
@@ -15348,8 +15233,6 @@ snapshots:
     dependencies:
       '@quansync/fs': 1.1.0
       quansync: 1.0.0
-
-  undici-types@5.26.5: {}
 
   undici-types@8.9.0: {}
 
@@ -15543,16 +15426,7 @@ snapshots:
 
   web-namespaces@2.0.1: {}
 
-  web-streams-polyfill@4.0.0-beta.3: {}
-
-  webidl-conversions@3.0.1: {}
-
   whatwg-mimetype@3.0.0: {}
-
-  whatwg-url@5.0.0:
-    dependencies:
-      tr46: 0.0.3
-      webidl-conversions: 3.0.1
 
   which-command@0.1.0: {}
 
@@ -15576,7 +15450,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261217.1
       '@cloudflare/workerd-windows-64': 1.20261217.1
 
-  wrangler@4.176.2(@types/node@26.6.12)(vitest@5.1.2):
+  wrangler@4.177.0(@types/node@26.6.12)(vitest@5.1.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261217.1)
@@ -15584,7 +15458,6 @@ snapshots:
       '@cloudflare/workers-utils': 0.67.1(vitest@5.1.2)
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
-      cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
       miniflare: 5.20261217.1(@types/node@26.6.12)
@@ -15596,7 +15469,6 @@ snapshots:
       fsevents: 2.3.3
     transitivePeerDependencies:
       - '@types/bufferutil'
-      - '@types/encoding'
       - '@types/kerberos'
       - '@types/node'
       - '@types/unenv'
@@ -15604,7 +15476,6 @@ snapshots:
       - '@types/vitest'
       - '@types/workerd'
       - bufferutil
-      - encoding
       - kerberos
       - utf-8-validate
       - vitest
