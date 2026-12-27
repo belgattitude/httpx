@@ -295,8 +295,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       tinybench:
-        specifier: 6.2.5
-        version: 6.2.5
+        specifier: 6.2.6
+        version: 6.2.6
       type-fest:
         specifier: 6.0.3
         version: 6.0.3
@@ -653,8 +653,8 @@ importers:
         specifier: 14.3.0
         version: 14.3.0
       tinybench:
-        specifier: 6.2.5
-        version: 6.2.5
+        specifier: 6.2.6
+        version: 6.2.6
       type-fest:
         specifier: 6.0.3
         version: 6.0.3
@@ -1801,7 +1801,7 @@ importers:
         version: 0.18.5
       '@codspeed/vitest-plugin':
         specifier: 6.1.1
-        version: 6.1.1(debug@4.4.3)(supports-color@10.2.2)(tinybench@6.2.5)(vite@8.4.6)(vitest@5.1.2)
+        version: 6.1.1(debug@4.4.3)(supports-color@10.2.2)(tinybench@6.2.6)(vite@8.4.6)(vitest@5.1.2)
       '@size-limit/file':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
@@ -8205,8 +8205,8 @@ packages:
     resolution: {integrity: sha512-+kv4kQi0hwNMCP5SQ6NDbqcj1QaD2X8O4G8NjoUCMaGb5g65eItH5+Qf4kab0l8RPilgKxS64CIRyhtII8bKlQ==}
     engines: {node: '>=20'}
 
-  tinybench@6.2.5:
-    resolution: {integrity: sha512-4dSn8EzdzX9lIOxvVdnlkwd8YBshNQrcXc+E52B0zihbUlDMSFJp9iWFKRTOaXy8XAgFTt/4cRiSE0i8yIU0pg==}
+  tinybench@6.2.6:
+    resolution: {integrity: sha512-5q0DgcuZ6Mtnk5jf+SlKhUe0Bp11+Vmp8sJX8r/5tITbbsTrF/YXr+syJCTHU4GKj1Md/u1jHJQeAnN/ELvKxQ==}
     engines: {node: '>=20.0.0'}
 
   tinyexec@1.6.0:
@@ -9996,10 +9996,10 @@ snapshots:
       - debug
       - supports-color
 
-  '@codspeed/vitest-plugin@6.1.1(debug@4.4.3)(supports-color@10.2.2)(tinybench@6.2.5)(vite@8.4.6)(vitest@5.1.2)':
+  '@codspeed/vitest-plugin@6.1.1(debug@4.4.3)(supports-color@10.2.2)(tinybench@6.2.6)(vite@8.4.6)(vitest@5.1.2)':
     dependencies:
       '@codspeed/core': 6.1.1(debug@4.4.3)(supports-color@10.2.2)
-      tinybench: 6.2.5
+      tinybench: 6.2.6
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vitest: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(vite@8.4.6)
     transitivePeerDependencies:
@@ -15163,7 +15163,7 @@ snapshots:
     dependencies:
       real-require: 1.0.0
 
-  tinybench@6.2.5: {}
+  tinybench@6.2.6: {}
 
   tinyexec@1.6.0: {}
 
@@ -15524,7 +15524,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
-      tinybench: 6.2.5
+      tinybench: 6.2.6
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
