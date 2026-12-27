@@ -1,5 +1,23 @@
 # @httpx/lru
 
+## 0.22.0
+
+### Minor Changes
+
+- [#3111](https://github.com/belgattitude/httpx/pull/3111) [`b1db7be`](https://github.com/belgattitude/httpx/commit/b1db7be731008793a3dd26e4321921ac024e68ea) Thanks [@belgattitude](https://github.com/belgattitude)! - Add the `clockCacheMs` option to `TimeLruCache`: the time is read once and reused until a timer drops it, which makes `get()` about 3x faster. It takes a whole number of milliseconds from 1 to 10 (`ClockCacheMs` type), or `false`, the default.
+  
+  - With `false`, the clock is read on every expiry check: `get()`, `has()` and `peek()` don't return expired values. `get()` and `has()` remove expired entries and call `onEviction`; `peek()` returns `undefined` without removing the entry. Iteration doesn't check expiry and may still yield an expired entry until a lookup evicts it.
+  - When set, an expired entry can be returned about that much too long, or longer while the event loop is blocked (synchronous code, chained promises).
+  - `set()` always reads the clock: an entry keeps its whole ttl, even after a slow synchronous function in `getOrSet()`.
+  - No effect on Cloudflare Workers, where a timer is lost at the end of the request: they get a dedicated build selected by the `workerd` export condition. Wrangler selects it; if another tool bundles your Worker, configure that condition too. Without it, the timer can be lost and the cached clock can stay stale, so don't enable `clockCacheMs`.
+
+- [#3111](https://github.com/belgattitude/httpx/pull/3111) [`b1db7be`](https://github.com/belgattitude/httpx/commit/b1db7be731008793a3dd26e4321921ac024e68ea) Thanks [@belgattitude](https://github.com/belgattitude)! - `TimeLruCache` now uses an independent monotonic clock (`performance.now()`) for the ttl when the runtime provides one, instead of `Date.now()`. Runtimes without a usable `performance.now()` fall back to `Date.now()`, where system clock adjustments (ntp, manual changes) can expire entries early or keep them longer. Some runtimes, including deployed Cloudflare Workers, don't provide an independent performance clock.
+  
+  - `expiresAt()` still returns epoch milliseconds. It's computed from the current system time, and can differ by a millisecond between calls.
+  - **Tests with fake timers**: changing the date (`vi.setSystemTime()`) no longer expires the entries. Mock `performance` too, and use `vi.advanceTimersByTime()`. If `clockCacheMs` is enabled, fake `setTimeout` as well so advancing timers clears the cached clock.
+  - Reading this clock costs the same on Node, and about 5 ns more on Bun: `get()` is about 20% slower there. See `clockCacheMs` for faster reads.
+  - On some platforms, i.e. Linux, this clock stops while the system is suspended: the time asleep doesn't count in the ttl.
+
 ## 0.21.1
 
 ### Patch Changes
