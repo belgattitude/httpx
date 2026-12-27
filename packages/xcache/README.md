@@ -665,7 +665,7 @@ const xMemCache = new XMemCache({
 });
 ```
 
-It has no effect on [Cloudflare Workers](https://belgattitude.github.io/httpx/lru/api#clockcachems).
+It has no effect on [Cloudflare Workers](https://belgattitude.github.io/httpx/lru/api#clockcachems). See the [Cloudflare clock edge case](#cloudflare) for how deployed Workers affect ttl expiry.
 
 ### Configuration
 
@@ -861,8 +861,8 @@ By default no `Cache-Control` header is sent: a server memory cache shouldn't ma
 ```typescript
 const xcache = createHonoXCache({
   lru: { maxSize: 500, defaultTTL: 60_000 },
-  // 👇 max-age = remaining ttl of the server cache entry, so clients
-  //    never keep the response longer than the server does
+  // 👇 max-age = remaining ttl of the server cache entry, so the client
+  //    cache lifetime normally follows the server entry's remaining lifetime
   cacheControl: { maxAge: "ttl", scope: "private", staleWhileRevalidate: 30 },
   // → "Cache-Control: private, max-age=<remaining ttl>, stale-while-revalidate=30"
 });
@@ -888,6 +888,20 @@ app.get("/api/products/:id", (c) =>
 - `scope` defaults to `private`, shared caches (CDN) only cache when explicitly `public`.
 - A `Cache-Control` provided in `headers` always takes precedence.
 - Nothing is sent when the cache is bypassed (`enabled: false`). `304` responses keep the header.
+
+### Edge cases
+
+#### Clock changes and ETags
+
+The Hono helper's ETag includes the entry's creation timestamp. If the system clock moves backward and an entry expires according to the monotonic clock, a replacement response can get the same timestamp and ETag as the previous response. A conditional request can then receive `304 Not Modified` even though the response content changed.
+
+#### TTL-based `Cache-Control`
+
+With `maxAge: "ttl"`, the helper derives `max-age` from the server entry's reported expiry. That expiry is converted from the monotonic clock using wall-clock readings, so a pause between those readings or a system-clock adjustment can make the reported remaining ttl inaccurate. In particular, a backward clock adjustment can make a client `max-age` longer than the server entry's remaining lifetime; this is not a strict guarantee across clock changes. Setting `clockCacheMs: false` disables clock-read caching, but does not avoid these cases.
+
+#### Cloudflare
+
+In deployed Cloudflare Workers, `performance.now()` is intentionally reduced in precision and returns the time of the last I/O, just like `Date.now()`. It does not advance during code execution, so it is not an independent monotonic clock there and clock adjustments can affect XCache ttl expiry. See [Cloudflare's documentation](https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow).
 
 ### Client disconnects and timeouts
 

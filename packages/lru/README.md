@@ -334,11 +334,11 @@ JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check 
 | --- | --- | --- |
 | Returns | milliseconds since 1970 | milliseconds since the process or the page started |
 | Precision | whole milliseconds | fractions of a millisecond |
-| When the system clock is adjusted | jumps forward or backward | not affected |
+| When the system clock is adjusted | jumps forward or backward | not affected when the runtime provides an independent monotonic clock |
 | Can be stored, or compared with another process | yes | no |
 | Cost of a read | about 20 ns on Node, 19 ns on Bun | about 20 ns on Node, 24 ns on Bun |
 
-`performance.now()` is **monotonic**: it only moves forward, at a steady pace. `Date.now()` follows the clock of the system, which can be corrected at any time by the network time (NTP) or by hand. A ttl is a duration, so a correction makes it wrong:
+When the runtime provides an independent monotonic clock, `performance.now()` only moves forward, at a steady pace. `Date.now()` follows the clock of the system, which can be corrected at any time by the network time (NTP) or by hand. A ttl is a duration, so a correction makes it wrong:
 
 | With a ttl of 60 s, 10 s after `set()` | `Date.now()` | `performance.now()` |
 | --- | --- | --- |
