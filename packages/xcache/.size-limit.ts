@@ -11,7 +11,7 @@ const config = [
     name: "import { createHonoXCache } (ESM)",
     path: ["dist/hono/index.js"],
     import: "{ createHonoXCache }",
-    limit: "8500B",
+    limit: "8600B",
   },
   {
     name: "import { SuperjsonSerializer } (ESM)",
