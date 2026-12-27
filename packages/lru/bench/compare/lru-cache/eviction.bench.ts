@@ -7,8 +7,8 @@ const { lruMaxSizeHalf } = benchSeeds;
 
 const seeds = benchSeeds.getSeeds();
 const benchTtl = 6000; // 6 seconds
-describe(`LruCache.set() ${seeds.length} items / maxSize: ${lruMaxSizeHalf}`, () => {
-  test(`LruCache.set() ${seeds.length} items / maxSize: ${lruMaxSizeHalf}`, async ({
+describe(`@httpx/lru.set() ${seeds.length} items / maxSize: ${lruMaxSizeHalf}`, () => {
+  test(`@httpx/lru.set() ${seeds.length} items / maxSize: ${lruMaxSizeHalf}`, async ({
     bench,
   }) => {
     const lrus = getLruCaches({

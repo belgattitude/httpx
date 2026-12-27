@@ -7,8 +7,8 @@ const { maxSize } = benchSeeds;
 
 const seeds = benchSeeds.getSeeds();
 
-describe(`SieveCache.get() - ${seeds.length} items / maxSize: ${maxSize}`, () => {
-  test(`SieveCache.get() - ${seeds.length} items / maxSize: ${maxSize}`, async ({
+describe(`@httpx/sieve.get() - ${seeds.length} items / maxSize: ${maxSize}`, () => {
+  test(`@httpx/sieve.get() - ${seeds.length} items / maxSize: ${maxSize}`, async ({
     bench,
   }) => {
     const caches = getSieveCaches({
@@ -27,7 +27,7 @@ describe(`SieveCache.get() - ${seeds.length} items / maxSize: ${maxSize}`, () =>
           caches["@httpx/time-sieve"].cache.get(key);
         }
       }),
-      bench(`@httpx/time-sieve(ttlResolution: 1).get()`, () => {
+      bench(`@httpx/time-sieve(clockCacheMs: 1).get()`, () => {
         for (const { key } of seeds) {
           caches["@httpx/time-sieve-resolution"].cache.get(key);
         }

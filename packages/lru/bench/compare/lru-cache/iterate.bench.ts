@@ -5,8 +5,8 @@ import { getLruCaches } from "../../get-lru-caches";
 
 const seeds = benchSeeds.getSeeds();
 
-describe(`LruCache iterator - ${seeds.length} items`, () => {
-  test(`LruCache iterator - ${seeds.length} items`, async ({ bench }) => {
+describe(`@httpx/lru iterator - ${seeds.length} items`, () => {
+  test(`@httpx/lru iterator - ${seeds.length} items`, async ({ bench }) => {
     const lrus = getLruCaches({
       maxSize: seeds.length,
       prepopulate: seeds,

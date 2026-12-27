@@ -6,6 +6,7 @@ export { TimeSieveCache } from "./time-sieve-cache";
 export type { ITimeSieveCache } from "./time-sieve-cache.interface";
 export type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   SieveCacheHasOptions,
   SupportedCacheValues,
 } from "./types";

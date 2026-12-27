@@ -29,6 +29,11 @@
   "sideEffects": false,
   "exports": {
     ".": {
+      "workerd": {
+        "httpx-monorepo-source": "./src/index.workerd.ts",
+        "types": "./dist/index.workerd.d.ts",
+        "default": "./dist/index.workerd.js"
+      },
       "httpx-monorepo-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

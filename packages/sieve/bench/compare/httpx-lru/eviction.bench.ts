@@ -13,27 +13,27 @@ describe(`@httpx/sieve vs @httpx/lru: ${title}`, () => {
   test(`@httpx/sieve vs @httpx/lru: ${title}`, async ({ bench }) => {
     const caches = getHttpxCaches(cacheParams);
     await bench.compare(
-      bench(`SieveCache`, () => {
+      bench(`@httpx/sieve`, () => {
         for (const { key, value } of seeds) {
           caches.sieve.set(key, value);
         }
       }),
-      bench(`LruCache`, () => {
+      bench(`@httpx/lru`, () => {
         for (const { key, value } of seeds) {
           caches.lru.set(key, value);
         }
       }),
-      bench(`TimeSieveCache`, () => {
+      bench(`@httpx/time-sieve`, () => {
         for (const { key, value } of seeds) {
           caches.timeSieve.set(key, value);
         }
       }),
-      bench(`TimeSieveCache(ttlResolution: 1)`, () => {
+      bench(`@httpx/time-sieve(clockCacheMs: 1)`, () => {
         for (const { key, value } of seeds) {
           caches.timeSieveResolution.set(key, value);
         }
       }),
-      bench(`TimeLruCache`, () => {
+      bench(`@httpx/time-lru`, () => {
         for (const { key, value } of seeds) {
           caches.timeLru.set(key, value);
         }
