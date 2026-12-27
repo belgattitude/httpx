@@ -1,5 +1,12 @@
 # @httpx/memo-intl
 
+## 2.3.2
+
+### Patch Changes
+
+- Updated dependencies [[`b1db7be`](https://github.com/belgattitude/httpx/commit/b1db7be731008793a3dd26e4321921ac024e68ea), [`b1db7be`](https://github.com/belgattitude/httpx/commit/b1db7be731008793a3dd26e4321921ac024e68ea)]:
+  - @httpx/lru@0.22.0
+
 ## 2.3.1
 
 ### Patch Changes

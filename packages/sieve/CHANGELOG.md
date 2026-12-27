@@ -1,5 +1,38 @@
 # @httpx/sieve
 
+## 0.3.0
+
+### Minor Changes
+
+- [#3112](https://github.com/belgattitude/httpx/pull/3112) [`d3cc8ca`](https://github.com/belgattitude/httpx/commit/d3cc8ca35b5cfe7afe6ed593d303e2405d280dc0) Thanks [@belgattitude](https://github.com/belgattitude)! - **Breaking**: the `ttlResolution` option of `TimeSieveCache` is replaced by `clockCacheMs`, the name used by `@httpx/lru`. It works the same way, but only accepts whole milliseconds from 1 to 10 (`ClockCacheMs` type), or `false` (default).
+  
+  ```diff
+   new TimeSieveCache({
+     maxSize: 1000,
+     defaultTTL: 60_000,
+  -  ttlResolution: 1,
+  +  clockCacheMs: 1,
+   });
+  ```
+  
+  - Above 10, the constructor throws a `TypeError`: use 10 or less.
+  - In JavaScript, `ttlResolution` is now ignored: the clock is read on every expiry check.
+  - `params` returns `clockCacheMs` instead of `ttlResolution`.
+  - With `false` (the default), each expiry check reads the clock. With a value from 1 to 10, `get()`, `has()` and `peek()` may treat an expired item as live until the cached time is refreshed, or longer while the event loop is blocked. `set()` always reads a fresh time.
+  - The Cloudflare Workers build ignores `clockCacheMs` because timers are lost at the end of a request. Wrangler selects it with the `workerd` export condition; configure that condition when using another bundler.
+
+- [#3112](https://github.com/belgattitude/httpx/pull/3112) [`d3cc8ca`](https://github.com/belgattitude/httpx/commit/d3cc8ca35b5cfe7afe6ed593d303e2405d280dc0) Thanks [@belgattitude](https://github.com/belgattitude)! - `TimeSieveCache` now uses `performance.now()` for the ttl when available, falling back to `Date.now()` in runtimes without a usable performance clock. With an independent performance clock, adjustments of the system clock (ntp, manual changes) don't expire items early or keep them longer; the fallback follows those adjustments. Some performance clocks, including Node's on Linux, stop while the system is suspended, so suspended time may not count toward the ttl. Deployed Cloudflare Workers also don't provide an independent performance clock, so adjustments can affect ttl expiry there.
+  
+  - `expiresAt()` still returns epoch milliseconds. It is converted using the current system time and can differ by a millisecond between calls.
+  - **Tests with fake timers**: with a performance clock, changing the date (`vi.setSystemTime()`) no longer expires items. Mock `performance.now()` too and use `vi.advanceTimersByTime()`; when `clockCacheMs` is enabled, fake `setTimeout` as well so advancing timers clears the cached clock. The `Date.now()` fallback follows fake system time.
+  - Cloudflare Workers get a dedicated build that always reads the clock, with the `workerd` export condition. Wrangler selects it; other bundlers must configure the condition. In deployed Workers, `performance.now()` is not independent of `Date.now()`.
+
+### Patch Changes
+
+- [#3108](https://github.com/belgattitude/httpx/pull/3108) [`e747a94`](https://github.com/belgattitude/httpx/commit/e747a94b5be5ad68563e91c00be481d8b3100508) Thanks [@belgattitude](https://github.com/belgattitude)! - Fix items of `TimeSieveCache` that expired too early with `clockCacheMs`. `set()` and `getOrSet()` computed the expiry from the reused time, which is late when the event loop is blocked: after a synchronous function of 50 ms in `getOrSet()`, the item lost 50 ms of its ttl.
+  
+  They now always read a fresh clock value, so `set()` is a bit slower with `clockCacheMs`. `get()`, `has()` and `peek()` still reuse the time.
+
 ## 0.2.1
 
 ### Patch Changes
