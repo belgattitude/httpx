@@ -43,13 +43,15 @@ describe("matchesIfNoneMatch", () => {
 });
 
 describe("createWeakEtag", () => {
-  it("should create a weak etag from the key and creation time", () => {
-    const etag = createWeakEtag("key", 1000);
+  it("should create a stable weak etag for an entry identity", () => {
+    const entry = {};
+    const otherEntry = {};
+    const etag = createWeakEtag("key", entry);
 
-    expect(etag).toMatch(/^W\/"[0-9a-z]+-rs"$/);
-    expect(createWeakEtag("key", 1000)).toBe(etag);
-    expect(createWeakEtag("key", 1001)).not.toBe(etag);
-    expect(createWeakEtag("other", 1000)).not.toBe(etag);
+    expect(etag).toMatch(/^W\/"[0-9a-z]+-[0-9a-z]+-[0-9a-z]+"$/);
+    expect(createWeakEtag("key", entry)).toBe(etag);
+    expect(createWeakEtag("key", otherEntry)).not.toBe(etag);
+    expect(createWeakEtag("other", entry)).not.toBe(etag);
   });
 
   it("fnv1a32 should return a stable unsigned 32-bit hash", () => {

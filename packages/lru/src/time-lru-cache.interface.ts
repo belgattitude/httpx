@@ -1,6 +1,7 @@
 import type { ILruCache } from "./lru-cache.interface";
 import type {
   BaseCacheKeyTypes,
+  ClockCacheMs,
   EpochTimeInMilliseconds,
   LruCacheHasOptions,
   Milliseconds,
@@ -19,6 +20,8 @@ export interface ITimeLruCache<
     defaultTTL: Milliseconds;
     /** Maximum time to live, when set (caps defaultTTL and set ttl) */
     maxTTL?: Milliseconds;
+    /** Unless the clock is read on every access (false) */
+    clockCacheMs?: ClockCacheMs;
   };
 
   /**
@@ -194,6 +197,9 @@ export interface ITimeLruCache<
    *
    * Like peek, it doesn't mark the item as recently used nor evict
    * expired items.
+   *
+   * It's computed from the current system time, as the ttl relies on a
+   * monotonic clock: it can differ by a millisecond between calls.
    *
    * @example
    * ```typescript

@@ -19,6 +19,7 @@ describe("TimeSieveCache", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -109,6 +110,8 @@ describe("TimeSieveCache", () => {
     });
 
     it("should keep the whole ttl after a slow synchronous getOrSet()", () => {
+      // defined when the tests run on Cloudflare Workers
+      vi.stubGlobal("WebSocketPair", undefined);
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,
@@ -138,6 +141,8 @@ describe("TimeSieveCache", () => {
     });
 
     it("should not serve an entry set already expired", () => {
+      // defined when the tests run on Cloudflare Workers
+      vi.stubGlobal("WebSocketPair", undefined);
       const cache = new TimeSieveCache({
         maxSize: 2,
         defaultTTL: 60,

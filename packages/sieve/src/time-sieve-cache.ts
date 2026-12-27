@@ -308,7 +308,7 @@ export class TimeSieveCache<
     return now;
   }
 
-  /** Expiry time on the monotonic clock (see getNow) */
+  /** Expiry time on the clock used by getNow */
   #getExpiry(ttl: Milliseconds | undefined): Milliseconds {
     // Never the cached time: a late one would shorten the ttl, ie: getOrSet
     // with a slow synchronous function

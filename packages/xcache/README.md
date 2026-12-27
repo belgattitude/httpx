@@ -23,7 +23,7 @@ $ pnpm add @httpx/xcache
 - 🔁&nbsp; [Retries](#retries) with a random delay, off by default.
 - 🔥&nbsp; [Hono](#hono) helper: compressed responses sent as-is, ETag, Cache-Control.
 - 🧩&nbsp; [Effect](#effect) v3 service example.
-- 📐&nbsp; Lightweight (starts at [~4.8kB](#bundle-size), lru included).
+- 📐&nbsp; Lightweight (starts at [~4.9kB](#bundle-size), lru included).
 - 🛡️&nbsp; Tested on [node 22-26, bun, browser and cloudflare workers](#compatibility).
 - 🗝️&nbsp; Available in ESM.
 
@@ -651,6 +651,22 @@ await xMemCache.runAsync({ key: ["/api/data"], fn, ttl: 600_000 });
 
 `expiresIn` / `expiresAt` (stats, entry info) and the hono `cacheControl: { maxAge: "ttl" }` header reflect the capped ttl.
 
+### Clock cache
+
+The underlying `TimeLruCache` reads the clock on every expiry check by default (`lru.clockCacheMs: false`). Its `get()` and `has()` don't return expired entries and remove them; `peek()` returns `undefined` for an expired entry but doesn't remove it or call `onEviction`. Iteration can still yield expired entries. Set `lru.clockCacheMs` to reuse the time for a few milliseconds (from 1 to 10), when the entries are read a lot; a stale cached time can then let expiry-checking methods treat an expired entry as live until the timer refreshes it, or longer while the event loop is blocked:
+
+```typescript
+const xMemCache = new XMemCache({
+  lru: {
+    maxSize: 500,
+    defaultTTL: 60_000,
+    clockCacheMs: 1,
+  },
+});
+```
+
+It has no effect on [Cloudflare Workers](https://belgattitude.github.io/httpx/lru/api#clockcachems). See the [Cloudflare clock edge case](#cloudflare) for how deployed Workers affect ttl expiry.
+
 ### Configuration
 
 `getConfig()` returns the configuration of the instance, including the compressor options when set.
@@ -661,6 +677,7 @@ xMemCache.getConfig();
 //   namespace: "default",
 //   ttl: 120000,              // lru defaultTTL
 //   maxTTL: 50,               // lru maxTTL, when set
+//   clockCacheMs: 1,         // lru clockCacheMs, when set
 //   maxSize: 50,              // lru maxSize
 //   enabled: true,
 //   compressionEnabled: true, // false when disabled or without compressor
@@ -844,8 +861,8 @@ By default no `Cache-Control` header is sent: a server memory cache shouldn't ma
 ```typescript
 const xcache = createHonoXCache({
   lru: { maxSize: 500, defaultTTL: 60_000 },
-  // 👇 max-age = remaining ttl of the server cache entry, so clients
-  //    never keep the response longer than the server does
+  // 👇 max-age = remaining ttl of the server cache entry, so the client
+  //    cache lifetime normally follows the server entry's remaining lifetime
   cacheControl: { maxAge: "ttl", scope: "private", staleWhileRevalidate: 30 },
   // → "Cache-Control: private, max-age=<remaining ttl>, stale-while-revalidate=30"
 });
@@ -871,6 +888,20 @@ app.get("/api/products/:id", (c) =>
 - `scope` defaults to `private`, shared caches (CDN) only cache when explicitly `public`.
 - A `Cache-Control` provided in `headers` always takes precedence.
 - Nothing is sent when the cache is bypassed (`enabled: false`). `304` responses keep the header.
+
+### Edge cases
+
+#### ETags and clock changes
+
+The Hono helper assigns each cache entry a weak ETag revision, so a replacement entry gets a different validator even if the system clock moves backward or returns the same timestamp. The same validator is used for compressed and uncompressed responses of one entry. A new process gets a new validator namespace, so clients revalidate after a restart.
+
+#### TTL-based `Cache-Control`
+
+With `maxAge: "ttl"`, the helper derives `max-age` from the server entry's reported expiry. That expiry is converted from the monotonic clock using wall-clock readings, so a pause between those readings or a system-clock adjustment can make the reported remaining ttl inaccurate. In particular, a backward clock adjustment can make a client `max-age` longer than the server entry's remaining lifetime; this is not a strict guarantee across clock changes. Setting `clockCacheMs: false` disables clock-read caching, but does not avoid these cases.
+
+#### Cloudflare
+
+In deployed Cloudflare Workers, `performance.now()` is intentionally reduced in precision and returns the time of the last I/O, just like `Date.now()`. It does not advance during code execution, so it is not an independent monotonic clock there and clock adjustments can affect XCache ttl expiry. See [Cloudflare's documentation](https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow).
 
 ### Client disconnects and timeouts
 
@@ -1225,7 +1256,7 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 
 | Scenario (esm)                                         | Size (compressed) |
 | ------------------------------------------------------ | ----------------: |
-| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.82kB |
+| `import { XMemCache } from '@httpx/xcache`             |          ~ 4.93kB |
 | `import { createHonoXCache } from '@httpx/xcache/hono` |          ~ 8.42kB |
 
 ## Compatibility

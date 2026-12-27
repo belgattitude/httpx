@@ -13,7 +13,7 @@ The packages are compiled from TypeScript with [tsdown](https://tsdown.dev), whi
 - **Not minified**: the build only removes dead code (`minify: "dce-only"`). Your bundler minifies your app, and the published code stays readable.
 - **Tree-shakable**: every package declares `"sideEffects": false`, and has an entry point per feature, such as `@httpx/exception/serializer`. An import only brings the code it uses.
 - **Source maps** are published, except for `@httpx/assert`, which publishes one file per module.
-- **One build for every runtime**, unless a runtime has a faster native API. The `node`, `bun` or `workerd` export conditions then select a dedicated file, as in `@httpx/hash`, `@httpx/encode` and `@httpx/md5`.
+- **One build for every runtime**, unless a runtime has a faster native API or a limitation. The `node`, `bun` or `workerd` export conditions then select a dedicated file, as in `@httpx/hash`, `@httpx/encode`, `@httpx/md5` and `@httpx/lru`.
 
 ## Targets
 

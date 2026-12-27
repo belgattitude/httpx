@@ -1,5 +1,23 @@
 ## Upgrade
 
+### Changes in v0.22
+
+#### TimeLruCache uses a monotonic clock
+
+The ttl now relies on an independent `performance.now()` instead of `Date.now()` when the runtime provides one. If your tests use fake timers, mock `performance` too, and advance the time rather than setting the date:
+
+```typescript
+// before
+vi.useFakeTimers({ toFake: ["Date"] });
+vi.setSystemTime(Date.now() + 1000);
+
+// after
+vi.useFakeTimers({ toFake: ["performance", "Date", "setTimeout"] });
+vi.advanceTimersByTime(1000);
+```
+
+Include `setTimeout` when `clockCacheMs` is enabled (including through `XMemCache`'s `lru.clockCacheMs`) so advancing timers clears the cached clock. Runtimes without a usable `performance.now()` fall back to `Date.now()`; some runtimes, including deployed Cloudflare Workers, don't provide an independent performance clock.
+
 ### Breaking changes in v0.19
 
 #### TimeLruCache.expiresIn() removed
