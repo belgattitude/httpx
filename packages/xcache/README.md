@@ -891,9 +891,9 @@ app.get("/api/products/:id", (c) =>
 
 ### Edge cases
 
-#### Clock changes and ETags
+#### ETags and clock changes
 
-The Hono helper's ETag includes the entry's creation timestamp. If the system clock moves backward and an entry expires according to the monotonic clock, a replacement response can get the same timestamp and ETag as the previous response. A conditional request can then receive `304 Not Modified` even though the response content changed.
+The Hono helper assigns each cache entry a weak ETag revision, so a replacement entry gets a different validator even if the system clock moves backward or returns the same timestamp. The same validator is used for compressed and uncompressed responses of one entry. A new process gets a new validator namespace, so clients revalidate after a restart.
 
 #### TTL-based `Cache-Control`
 

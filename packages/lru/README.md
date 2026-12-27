@@ -56,7 +56,7 @@ lru.params; // 👈 { maxSize: 1000, defaultTTL: 60000, maxTTL: 50 }
 
 ### TimeLruCache clockCacheMs
 
-The clock is read on every access by default: an expired entry is never returned. Reading it costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
+By default, the clock is read on every expiry check, so `get()`, `has()` and `peek()` don't return expired entries. Iteration doesn't check expiry and may still yield expired entries until a lookup evicts them. Reading the clock costs more than the rest of a `get()`, so you can reuse the time for a few milliseconds (a whole number from `1` to `10`):
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
@@ -70,7 +70,7 @@ const lru = new TimeLruCache({
 
 An expired entry can then be returned about that much too long, or longer while the event loop is blocked. `set()` always reads the clock.
 
-The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before, without this condition, don't set `clockCacheMs`.
+The option has no effect on Cloudflare Workers, where a timer is lost at the end of the request. They get a dedicated build that always reads the clock, selected by the `workerd` export condition. Wrangler uses it. If your app is bundled by another tool before deployment, configure the `workerd` export condition too; without it, the timer can be lost and the cached clock can stay stale, so don't set `clockCacheMs`.
 
 ### TimeLruCache.getOrSet()
 
@@ -316,7 +316,7 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 
 ### About the TTL accuracy
 
-Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access by default, so an expired entry is never returned.
+Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every expiry check by default, so `get()`, `has()` and `peek()` don't return expired entries; iteration doesn't check expiry.
 
 `lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it by default ([clock configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html)). `TimeLruCache` does the same when you set [`clockCacheMs`](#timelrucache-clockcachems). It leaves a small gap:
 
@@ -347,10 +347,12 @@ When the runtime provides an independent monotonic clock, `performance.now()` on
 
 The choice is about correctness, not speed: the cost is the same on Node, and slightly higher on Bun. Two consequences:
 
-- `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted from the monotonic clock when you call it.
+- `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted using the current system time and the clock used for expiry when you call it.
 - On some platforms, i.e. Linux, the monotonic clock stops while the system is suspended: the time asleep doesn't count in the ttl.
 
 If the runtime doesn't provide `performance.now()` (or its `now` method isn't a function), `TimeLruCache` falls back to `Date.now()`. In that case, ttl expiry follows system-clock adjustments as shown in the `Date.now()` column instead of having the monotonic-clock behavior described above.
+
+In deployed Cloudflare Workers, `performance.now()` isn't an independent monotonic clock and can be affected by system-clock adjustments; see the [Cloudflare clock edge case](https://belgattitude.github.io/httpx/xcache#cloudflare).
 
 ### Why there is no updateAgeOnGet
 
@@ -362,15 +364,21 @@ When an idle time is what you want, call `set()` again after a `get()`. The inte
 
 #### Sessions
 
-Expire after 30 minutes without use, but never live more than 12 hours:
+Expire after 30 minutes without use and track a 12-hour max age with an elapsed-time clock:
 
 ```typescript
 import { TimeLruCache } from "@httpx/lru";
 
-type Session = { userId: string; createdAt: number };
+type Session = { userId: string; createdAtMonotonic: number };
+
+const sessionClockNow = (): number =>
+  (typeof performance === "object" && typeof performance?.now === "function"
+    ? performance
+    : Date
+  ).now();
 
 const IDLE_TTL = 30 * 60_000; // 30 minutes without use
-const MAX_AGE = 12 * 3_600_000; // 12 hours at most
+const MAX_AGE = 12 * 3_600_000; // 12 hours of elapsed time
 
 const sessions = new TimeLruCache<Session>({
   maxSize: 10_000,
@@ -382,7 +390,7 @@ const getSession = (id: string): Session | undefined => {
   if (session === undefined) {
     return undefined;
   }
-  const remaining = session.createdAt + MAX_AGE - Date.now();
+  const remaining = MAX_AGE - (sessionClockNow() - session.createdAtMonotonic);
   if (remaining <= 0) {
     sessions.delete(id);
     return undefined;
@@ -391,6 +399,8 @@ const getSession = (id: string): Session | undefined => {
   return session;
 };
 ```
+
+Record `createdAtMonotonic: sessionClockNow()` when creating each session. The `Date.now()` fallback follows system-clock adjustments; some monotonic clocks pause during system suspend (including on Linux), and deployed Cloudflare Workers don't provide an independent `performance.now()`. This is not a strict wall-clock or security deadline on every runtime.
 
 #### Clients or connections per tenant
 

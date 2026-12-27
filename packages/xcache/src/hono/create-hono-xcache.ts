@@ -391,7 +391,7 @@ export const createHonoXCache = <TTag extends string = string>(
     }
     // no etag when the cache is bypassed (would change on every request)
     if (etag && !bypassed) {
-      const tag = createWeakEtag(generatedKey, entry.createdAt);
+      const tag = createWeakEtag(generatedKey, entry);
       headers.ETag = tag;
       if (matchesIfNoneMatch(c.req.header("If-None-Match"), tag)) {
         return withVary(c.body(null, 304, headers));

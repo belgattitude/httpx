@@ -34,7 +34,7 @@ cache.set("duck", "quack"); // expires in a minute
 cache.set("cat", "meow", 5_000); // expires in 5 seconds
 ```
 
-An expired entry is never returned. It's removed when you access it, or when it gets evicted.
+Expiry-checking methods (`get()`, `has()` and `peek()`) don't return expired entries. They are removed when such a method checks them, or when they get evicted. Iteration doesn't check expiry and may still yield an expired entry until then.
 
 ## Get or create
 

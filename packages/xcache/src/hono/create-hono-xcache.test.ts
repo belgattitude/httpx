@@ -730,6 +730,90 @@ describe("createHonoXCache", () => {
     }
   });
 
+  it("should use distinct ETags for entries in separate caches", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(1000);
+    try {
+      const createResponse = async (version: number) => {
+        const xcache = createHonoXCache({
+          lru: { maxSize: 1, defaultTTL: 1_000 },
+          compression: false,
+        });
+        const app = new Hono();
+        app.get("/data", (c) =>
+          xcache.json(c, {
+            key: ["/data"],
+            fn: () => Promise.resolve({ version }),
+          })
+        );
+        return await app.request("/data");
+      };
+
+      const [first, second] = await Promise.all([
+        createResponse(1),
+        createResponse(2),
+      ]);
+
+      expect(first.headers.get("ETag")).not.toBe(second.headers.get("ETag"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([false, true] as const)(
+    "should not reuse an ETag after monotonic expiry and a clock rollback (compression: %s)",
+    async (compression) => {
+      vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout"] });
+      const start = 1_000_000;
+      vi.setSystemTime(start);
+      try {
+        let version = 0;
+        const xcache = createHonoXCache({
+          lru: { maxSize: 50, defaultTTL: 1_000, clockCacheMs: 1 },
+          ...(compression
+            ? {
+                compression: { minimumStringLength: 0, minimumByteSaving: 0 },
+              }
+            : { compression: false }),
+        });
+        const app = new Hono();
+        app.get("/data", (c) =>
+          xcache.json(c, {
+            key: ["/data"],
+            fn: () =>
+              Promise.resolve({ version: ++version, data: "x".repeat(5_000) }),
+          })
+        );
+
+        const first = await app.request("/data");
+        const etag = first.headers.get("ETag") ?? "";
+
+        expect(
+          Boolean(xcache.getEntryInfo({ key: ["/data"] })?.compression)
+        ).toBe(compression);
+
+        vi.setSystemTime(start - 1_001);
+        await vi.advanceTimersByTimeAsync(1_001);
+        const replacement = await app.request("/data", {
+          headers: { "If-None-Match": etag },
+        });
+
+        expect(replacement.status).toBe(200);
+        expect(replacement.headers.get("ETag")).not.toBe(etag);
+        await expect(replacement.json()).resolves.toMatchObject({ version: 2 });
+
+        const hit = await app.request("/data", {
+          headers: { "If-None-Match": replacement.headers.get("ETag") ?? "" },
+        });
+
+        expect(hit.status).toBe(304);
+        expect(hit.headers.get("ETag")).toBe(replacement.headers.get("ETag"));
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it("should not send an ETag when disabled", async () => {
     const { app } = createApp({ etag: false });
     const res = await app.request("/data");
