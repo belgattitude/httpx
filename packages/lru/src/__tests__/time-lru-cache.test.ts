@@ -15,6 +15,46 @@ describe("TimeLruCache", () => {
     vi.useRealTimers();
   });
 
+  describe("clock fallback", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it.each([
+      ["missing", undefined],
+      ["null", null],
+      ["without now", {}],
+      ["with a non-function now", { now: 1 }],
+    ])("should fall back to Date.now when performance is %s", (_, clock) => {
+      vi.stubGlobal("performance", clock);
+
+      for (const clockCacheMs of [false, 1] as const) {
+        const lru = new TimeLruCache({
+          maxSize: 1,
+          defaultTTL: 5,
+          clockCacheMs,
+        });
+        lru.set("key", "value");
+
+        expect(lru.get("key")).toBe("value");
+
+        vi.advanceTimersByTime(6);
+
+        expect(lru.get("key")).toBeUndefined();
+      }
+    });
+
+    it("should use performance.now when available", () => {
+      const now = vi.spyOn(performance, "now");
+      const lru = new TimeLruCache({ maxSize: 1, defaultTTL: 5 });
+      lru.set("key", "value");
+
+      expect(lru.get("key")).toBe("value");
+      expect(now).toHaveBeenCalledWith();
+    });
+  });
+
   describe("maxTTL", () => {
     it("should cap the defaultTTL and the ttl given to set / getOrSet", () => {
       const lru = new TimeLruCache({

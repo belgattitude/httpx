@@ -2,7 +2,7 @@
 "@httpx/lru": minor
 ---
 
-`TimeLruCache` now uses a monotonic clock (`performance.now()`) for the ttl, instead of `Date.now()`. Adjustments of the system clock (ntp, manual changes) no longer expire entries early, nor keep them longer.
+`TimeLruCache` now uses a monotonic clock (`performance.now()`) for the ttl when available, instead of `Date.now()`. Runtimes without a usable `performance.now()` fall back to `Date.now()`, where system clock adjustments (ntp, manual changes) can expire entries early or keep them longer.
 
 - `expiresAt()` still returns epoch milliseconds. It's computed from the current system time, and can differ by a millisecond between calls.
 - **Tests with fake timers**: changing the date (`vi.setSystemTime()`) no longer expires the entries. Mock `performance` too, and use `vi.advanceTimersByTime()`.

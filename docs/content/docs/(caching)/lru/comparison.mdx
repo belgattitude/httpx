@@ -36,7 +36,7 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 | Eviction | exact LRU | exact LRU | approximate (two generations) |
 | Entries held | `maxSize` | `max` | up to `2 × maxSize` |
 | TTL | `TimeLruCache` (`defaultTTL`, `maxTTL`, per item) | `ttl` option, per item | `maxAge` option, per item |
-| Clock | `performance.now()` on every access, or cached for `clockCacheMs` | `performance.now()`, cached for `ttlResolution` (1 ms) | `Date.now()` per item with an expiry |
+| Clock | `performance.now()` when available, on every access or cached for `clockCacheMs`; otherwise `Date.now()` | `performance.now()`, cached in 1 ms intervals by default ([configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html)) | `Date.now()` per item with an expiry |
 | Restart the ttl on read | no, [on purpose](#why-there-is-no-updateageonget) | `updateAgeOnGet` option | no |
 | Size (gzip) | ~0.7 KB, 1.3 KB for `TimeLruCache` | [~6.5 KB](https://bundlejs.com) | [~1.3 KB](https://bundlejs.com) |
 | Extras | `getOrSet`, `touchOnHas`, helpers | size limits, stale reads, async `fetch`, status... | `onEviction`, `peek`, `resize` |
@@ -45,17 +45,17 @@ oldCache { previous generation ... }     ← hit here = promote to cache, droppe
 
 Reading the clock is not free: `performance.now()` costs about 20 ns here, more than the rest of a `get()`. `TimeLruCache` pays it on every access by default, so an expired entry is never returned.
 
-`lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it (`ttlResolution`). `TimeLruCache` does the same when you set [`clockCacheMs`](/lru/api#clockcachems). It leaves a small gap:
+`lru-cache` avoids most of that cost by reading it once and reusing the value until a 1 ms timer clears it by default ([clock configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html)). `TimeLruCache` does the same when you set [`clockCacheMs`](/lru/api#clockcachems). It leaves a small gap:
 
 - an entry can still be served for up to about that time after its ttl has elapsed;
 - the cached time is only refreshed when the event loop gets to run the timer, so inside a long synchronous burst (a tight loop, a micro benchmark) or chained promises, the clock can stay frozen and entries do not expire during it;
 - it relies on timers (`setTimeout`, unref'd when the platform supports it).
 
-For caches with ttls of seconds or minutes this is irrelevant, and `clockCacheMs: 1` is a good choice when they are read a lot. To compare both libraries with the same accuracy, use it with the default `ttlResolution` of `lru-cache`, or set `ttlResolution: 0` in `lru-cache`.
+For caches with ttls of seconds or minutes this is irrelevant, and `clockCacheMs: 1` is a good choice when they are read a lot. It gives `TimeLruCache` a clock refresh interval similar to `lru-cache`'s 1 ms default; see [its clock configuration](https://isaacs.github.io/node-lru-cache/interfaces/LRUCache.OptionsBase.html) to adjust that library's behavior.
 
 ## Which clock is used
 
-JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check the expiry:
+JavaScript has two clocks, and `TimeLruCache` uses `performance.now()` to check expiry when available:
 
 |  | `Date.now()` | `performance.now()` |
 | --- | --- | --- |
@@ -76,6 +76,8 @@ The choice is about correctness, not speed: the cost is the same on Node, and sl
 
 - `expiresAt()` still returns a date (epoch milliseconds), to be stored or sent in a header. It's converted from the monotonic clock when you call it.
 - On some platforms, i.e. Linux, the monotonic clock stops while the system is suspended: the time asleep doesn't count in the ttl.
+
+If a runtime doesn't provide `performance.now()` (or its `now` method isn't a function), `TimeLruCache` falls back to `Date.now()`. In that case, ttl expiry follows system-clock adjustments as shown in the `Date.now()` column, rather than being monotonic.
 
 ## Why there is no updateAgeOnGet
 
