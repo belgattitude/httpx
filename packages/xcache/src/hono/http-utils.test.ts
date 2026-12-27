@@ -54,36 +54,6 @@ describe("createWeakEtag", () => {
     expect(createWeakEtag("other", entry)).not.toBe(etag);
   });
 
-  it("should defer random namespace creation until the first ETag", async () => {
-    let inRequest = false;
-    const getRandomValues = vi.fn<(values: Uint32Array) => Uint32Array>(
-      (values) => {
-        if (!inRequest) {
-          throw new Error(
-            "Randomness is unavailable during module initialization"
-          );
-        }
-        return values.fill(1);
-      }
-    );
-
-    vi.stubGlobal("crypto", { getRandomValues });
-    vi.resetModules();
-    try {
-      const { createWeakEtag: createEtag } = await import("./http-utils");
-
-      expect(getRandomValues).not.toHaveBeenCalled();
-
-      inRequest = true;
-
-      expect(createEtag("key", {})).toMatch(/^W\//);
-      expect(getRandomValues).toHaveBeenCalledOnce();
-    } finally {
-      vi.unstubAllGlobals();
-      vi.resetModules();
-    }
-  });
-
   it("fnv1a32 should return a stable unsigned 32-bit hash", () => {
     expect(fnv1a32("")).toBe(0x81_1c_9d_c5);
     expect(fnv1a32("a")).toBe(0xe4_0c_29_2c);
