@@ -1740,8 +1740,8 @@ importers:
         specifier: 4.30.0
         version: 4.30.0
       cbor-x:
-        specifier: 1.6.9
-        version: 1.6.9
+        specifier: 1.6.10
+        version: 1.6.10
       devalue:
         specifier: 6.0.4
         version: 6.0.4
@@ -5374,8 +5374,8 @@ packages:
     resolution: {integrity: sha512-TzVqd27cET6uizyL/AMP4fojQcoe2BGk5D5yAfj9rOyLOxn5qU9UOU5AeyL12wzzvCSWvNlR8G6GDZEHGjegvQ==}
     hasBin: true
 
-  cbor-x@1.6.9:
-    resolution: {integrity: sha512-LqGZeU6LFiq3pZMQfJ66MXCSChCeJvSFHhsLPFJ9Lr2fxPAdxFJ4juPSJZhaxzwgJwFvi75crSX9bPNqiiAxkw==}
+  cbor-x@1.6.10:
+    resolution: {integrity: sha512-VLHTozS01OtvcoB4A02jU+NDSPcxGH7yAJklhcGwv5Nxw376U6RTmANAI5b/Fz7okB1UG0paLCY8jkWUOnD1kQ==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-+rpdnBgVX++kHV4ouIgDKcJK61Dz8UjrA64K0b7G8ROj6PqdGVepbYI2Rr37q/5w19aSMtnUNinJ9gm21B6mgQ==}
@@ -12122,7 +12122,7 @@ snapshots:
       '@cbor-extract/cbor-extract-win32-x64': 2.2.3
     optional: true
 
-  cbor-x@1.6.9:
+  cbor-x@1.6.10:
     optionalDependencies:
       cbor-extract: 2.2.3
 
