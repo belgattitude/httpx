@@ -1,0 +1,279 @@
+{
+  "metadata": {
+    "conglomerate": "Procter & Gamble",
+    "total_entries": 29,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:8001090|8001841|8700216|3014260|4015600|5000174|7702018|4210201)\\d{6}|(?:0{1,2})?(?:037000|047400)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble Europe (Italy Hub)",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Procter & Gamble S.r.l.)",
+      "typical_usage_products": "Primary European home care, fabric care, and personal care lines",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble Europe (Italy Hub)",
+      "gs1_prefix": "8001841",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Procter & Gamble S.r.l.)",
+      "typical_usage_products": "Secondary European distribution prefix across P&G household and beauty brands",
+      "regex_pattern": "^[0-8]?8001841\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble Netherlands / Benelux",
+      "gs1_prefix": "8700216",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Procter & Gamble Nederland)",
+      "typical_usage_products": "Benelux & Western European retail distribution prefix across P&G categories",
+      "regex_pattern": "^[0-8]?8700216\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble France",
+      "gs1_prefix": "3014260",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Procter & Gamble France)",
+      "typical_usage_products": "French & Belgian grooming, oral care, and household products",
+      "regex_pattern": "^[0-8]?3014260\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble Germany",
+      "gs1_prefix": "4015600",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Procter & Gamble Service GmbH)",
+      "typical_usage_products": "German & Central European hair care, baby care, and personal care lines",
+      "regex_pattern": "^[0-8]?4015600\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble UK",
+      "gs1_prefix": "5000174",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Procter & Gamble UK)",
+      "typical_usage_products": "UK & Irish retail distribution prefix across P&G brands",
+      "regex_pattern": "^[0-8]?5000174\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Procter & Gamble USA",
+      "gs1_prefix": "037000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Procter & Gamble Company)",
+      "typical_usage_products": "Primary North American retail UPC prefix across all P&G divisions",
+      "regex_pattern": "^(?:0{1,2})?037000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ariel / Tide / Dash",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "Ariel pods, liquid detergents, and Dash laundry products sold in Belgium & Europe",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ariel / Tide / Dash",
+      "gs1_prefix": "8700216",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (Procter & Gamble)",
+      "typical_usage_products": "Benelux Ariel & Dash detergent multipacks and stain removers",
+      "regex_pattern": "^[0-8]?8700216\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Ariel / Tide / Dash",
+      "gs1_prefix": "037000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Procter & Gamble)",
+      "typical_usage_products": "North American Tide pods, liquid detergents, and Gain laundry products",
+      "regex_pattern": "^(?:0{1,2})?037000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lenor / Downy",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "Lenor fabric softeners and in-wash scent boosters across Europe",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Lenor / Downy",
+      "gs1_prefix": "037000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Procter & Gamble)",
+      "typical_usage_products": "North American Downy fabric conditioners and Bounce dryer sheets",
+      "regex_pattern": "^(?:0{1,2})?037000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Fairy / Dreft / Swiffer",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "Fairy/Dreft dishwashing liquids, dishwasher pods, and Swiffer dusters/mops",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Fairy / Dreft / Swiffer",
+      "gs1_prefix": "8700216",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (Procter & Gamble)",
+      "typical_usage_products": "Benelux Dreft dishwashing and laundry capsules",
+      "regex_pattern": "^[0-8]?8700216\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Mr. Clean / Mr. Propre",
+      "gs1_prefix": "8001841",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "Mr. Propre / Meister Proper multi-surface household cleaners",
+      "regex_pattern": "^[0-8]?8001841\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pampers",
+      "gs1_prefix": "4015600",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Procter & Gamble)",
+      "typical_usage_products": "European Pampers diapers, pants, and baby wipes",
+      "regex_pattern": "^[0-8]?4015600\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pampers",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "Southern & Western European Pampers multipacks and wipes",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Pampers",
+      "gs1_prefix": "037000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Procter & Gamble)",
+      "typical_usage_products": "North American Pampers Swaddlers, Cruisers, and Luvs diapers",
+      "regex_pattern": "^(?:0{1,2})?037000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Always & Tampax",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "European Always sanitary pads, liners, and Tampax tampons",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Always & Tampax",
+      "gs1_prefix": "4015600",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Procter & Gamble)",
+      "typical_usage_products": "Central & Western European Always Discreet and feminine care lines",
+      "regex_pattern": "^[0-8]?4015600\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Head & Shoulders / Pantene",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "European Head & Shoulders, Pantene, and Herbal Essences shampoos/conditioners",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Olay / Olaz",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (Procter & Gamble)",
+      "typical_usage_products": "European Olaz / Olay facial moisturizers and anti-aging skincare",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gillette & Venus",
+      "gs1_prefix": "3014260",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Gillette / P&G)",
+      "typical_usage_products": "European Gillette razors, blades, shaving gels, and Venus women's razors",
+      "regex_pattern": "^[0-8]?3014260\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gillette & Venus",
+      "gs1_prefix": "7702018",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Colombia / Global (Gillette / P&G)",
+      "typical_usage_products": "Global Gillette razor blade cartridges and disposable razors sold in Europe",
+      "regex_pattern": "^[0-8]?7702018\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gillette & Venus",
+      "gs1_prefix": "047400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Gillette Company / P&G)",
+      "typical_usage_products": "North American Gillette & Venus razors, cartridges, and shaving prep",
+      "regex_pattern": "^(?:0{1,2})?047400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Oral-B & Braun",
+      "gs1_prefix": "4210201",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Braun GmbH / Oral-B / P&G)",
+      "typical_usage_products": "Oral-B electric toothbrushes, replacement heads, and Braun grooming appliances",
+      "regex_pattern": "^[0-8]?4210201\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Oral-B & Braun",
+      "gs1_prefix": "3014260",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Oral-B / P&G)",
+      "typical_usage_products": "Oral-B toothpastes, manual toothbrushes, and dental floss across Europe",
+      "regex_pattern": "^[0-8]?3014260\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Vicks",
+      "gs1_prefix": "8001090",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy / Europe (P&G Health)",
+      "typical_usage_products": "European Vicks VapoRub, cough drops, and nasal sprays",
+      "regex_pattern": "^[0-8]?8001090\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Old Spice, Native & Mielle Organics",
+      "gs1_prefix": "037000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Procter & Gamble)",
+      "typical_usage_products": "Old Spice deodorants/body wash, Native personal care, and Mielle hair care",
+      "regex_pattern": "^(?:0{1,2})?037000\\d{6}$"
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "metadata": {
+    "conglomerate": "Nestlé",
+    "total_entries": 53,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:7613036|7613037|7613035|7613287|7613032|7630039|7640153|7610100|4005500|3033710|3023290|3045140|3179730|3179732|3021760|3154230|3415581|5900020|8445290|8445291|8712100|8901058|8002270|8000300)\\d{6}|(?:0{1,2})?(?:028000|050000|017800|038100|074780|049283|015000|013800|071921|074570|658010|850002)\\d{6}|(?:0{5,6})?(?:40055|80022)\\d{3})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Nestlé S.A. (Switzerland)",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (GS1 Switzerland)",
+      "typical_usage_products": "Primary European and international food, beverage, and culinary lines",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Nestlé S.A. (Switzerland)",
+      "gs1_prefix": "7613035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (GS1 Switzerland)",
+      "typical_usage_products": "European confectionery, beverages, and multi-market grocery SKUs",
+      "regex_pattern": "^[0-8]?7613035\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Nestlé USA",
+      "gs1_prefix": "028000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US retail grocery, beverages, and baking products",
+      "regex_pattern": "^(?:0{1,2})?028000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Nestlé USA",
+      "gs1_prefix": "050000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US coffee creamers (Coffee mate), soluble coffee, and culinary lines",
+      "regex_pattern": "^(?:0{1,2})?050000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nescafé",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "Nescafé Classic, Gold, Azera, and Dolce Gusto pods sold across Europe",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nescafé",
+      "gs1_prefix": "7613287",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "Nescafé Dolce Gusto capsules, instant mixes, and specialty coffee packs",
+      "regex_pattern": "^[0-8]?7613287\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nescafé",
+      "gs1_prefix": "028000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé USA)",
+      "typical_usage_products": "US-market Nescafé Taster's Choice, Clasico, and espresso concentrates",
+      "regex_pattern": "^(?:0{1,2})?028000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nespresso",
+      "gs1_prefix": "7630039",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé Nespresso S.A.)",
+      "typical_usage_products": "Nespresso Original & Vertuo coffee capsule sleeves sold globally",
+      "regex_pattern": "^[0-8]?7630039\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nespresso",
+      "gs1_prefix": "7640153",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé Nespresso S.A.)",
+      "typical_usage_products": "Nespresso boutique accessories, descaling kits, and limited-edition pods",
+      "regex_pattern": "^[0-8]?7640153\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "7613035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "European Nesquik chocolate powder tubs, biscuits, and multipacks",
+      "regex_pattern": "^[0-8]?7613035\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "8445290",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain / Benelux (Nestlé España / Nederland)",
+      "typical_usage_products": "Western European & Belgian Nesquik cocoa powder cans (300g–800g)",
+      "regex_pattern": "^[0-8]?8445290\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "8445291",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain / Benelux (Nestlé España / Nederland)",
+      "typical_usage_products": "Nesquik Family Packs and large refill pouches sold in Belgium and France",
+      "regex_pattern": "^[0-8]?8445291\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "3023290",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Lactalis Nestlé Produits Frais)",
+      "typical_usage_products": "Chilled Petit Nesquik dairy desserts and ready-to-drink chocolate milk",
+      "regex_pattern": "^[0-8]?3023290\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "5900020",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Poland / Europe (Cereal Partners Worldwide)",
+      "typical_usage_products": "Nesquik breakfast cereals and cereal bars across Belgium and Europe",
+      "regex_pattern": "^[0-8]?5900020\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nesquik",
+      "gs1_prefix": "028000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé USA)",
+      "typical_usage_products": "US Nesquik chocolate/strawberry powders, syrups, and RTD bottles",
+      "regex_pattern": "^(?:0{1,2})?028000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Purina",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé Purina PetCare Europe)",
+      "typical_usage_products": "Purina ONE, Felix, Gourmet, Friskies, and Pro Plan sold in Europe",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Purina",
+      "gs1_prefix": "017800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Purina PetCare)",
+      "typical_usage_products": "US Purina Dog Chow, Cat Chow, ONE, and Beneful dry/wet pet foods",
+      "regex_pattern": "^(?:0{1,2})?017800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Purina",
+      "gs1_prefix": "038100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Purina PetCare)",
+      "typical_usage_products": "US Purina Pro Plan, Friskies, Fancy Feast, and Tidy Cats",
+      "regex_pattern": "^(?:0{1,2})?038100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "KitKat & Smarties",
+      "gs1_prefix": "7613035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / UK (Nestlé Confectionery)",
+      "typical_usage_products": "International KitKat multipacks, Smarties tubes, and Aero (excludes US)",
+      "regex_pattern": "^[0-8]?7613035\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nestlé Dessert & Chocolate (Galak / Lion / Crunch EU)",
+      "gs1_prefix": "7613035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / France (Nestlé)",
+      "typical_usage_products": "European chocolate bars, baking chocolate blocks, and white chocolate (Galak/Milkybar)",
+      "regex_pattern": "^[0-8]?7613035\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nestlé Dessert & Chocolate (Galak / Lion / Crunch EU)",
+      "gs1_prefix": "3045140",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé France)",
+      "typical_usage_products": "French & Belgian Nestlé Dessert baking bars and tablets",
+      "regex_pattern": "^[0-8]?3045140\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nestea",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "European iced tea bottles and cans (where distributed by Nestlé)",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Stouffer's & Lean Cuisine",
+      "gs1_prefix": "013800",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé USA)",
+      "typical_usage_products": "US frozen entrées, mac & cheese, and single-serve frozen meals",
+      "regex_pattern": "^(?:0{1,2})?013800\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "DiGiorno & Hot Pockets",
+      "gs1_prefix": "071921",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé USA)",
+      "typical_usage_products": "US frozen pizzas and stuffed sandwiches",
+      "regex_pattern": "^(?:0{1,2})?071921\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Nestlé Toll House",
+      "gs1_prefix": "028000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé USA)",
+      "typical_usage_products": "US chocolate chips, baking morsels, and refrigerated cookie dough",
+      "regex_pattern": "^(?:0{1,2})?028000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "European bouillon cubes, Aroma seasoning bottles, and dried noodle packs",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "7613037",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "Benelux and European vegetable/meat bouillon cubes and soup mixes",
+      "regex_pattern": "^[0-8]?7613037\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "4005500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Maggi GmbH / Nestlé Deutschland)",
+      "typical_usage_products": "German Maggi Würze liquid seasoning, Fix recipe mixes, and instant soups",
+      "regex_pattern": "^[0-8]?4005500\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "40055",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Germany (Maggi GmbH)",
+      "typical_usage_products": "Small 100ml glass bottles of Maggi Würze liquid seasoning",
+      "regex_pattern": "^(?:0{5,6})?40055\\d{3}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "3033710",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé France)",
+      "typical_usage_products": "French & Belgian Arôme Maggi bottles, bouillons, and culinary sauces",
+      "regex_pattern": "^[0-8]?3033710\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "8445290",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain / Benelux (Nestlé España / Nederland)",
+      "typical_usage_products": "Dutch/Belgian liquid bouillons and flavor enhancers",
+      "regex_pattern": "^[0-8]?8445290\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Maggi",
+      "gs1_prefix": "8901058",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "India (Nestlé India Ltd.)",
+      "typical_usage_products": "Maggi 2-Minute Noodles, Masala-ae-Magic, and Indian sauces",
+      "regex_pattern": "^[0-8]?8901058\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Perrier",
+      "gs1_prefix": "3179730",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé Waters France / Source Perrier)",
+      "typical_usage_products": "Perrier glass bottles, cans, and multipacks bottled in Vergèze, France",
+      "regex_pattern": "^[0-8]?3179730\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Perrier",
+      "gs1_prefix": "3179732",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé Waters France / Source Perrier)",
+      "typical_usage_products": "Perrier 1L PET bottles and French/Benelux retail formats",
+      "regex_pattern": "^[0-8]?3179732\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Perrier",
+      "gs1_prefix": "7613032",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "International export SKUs of Source Perrier and Maison Perrier",
+      "regex_pattern": "^[0-8]?7613032\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Perrier",
+      "gs1_prefix": "074780",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Waters North America)",
+      "typical_usage_products": "US-market Perrier 750ml glass bottles and Maison Perrier flavored cans",
+      "regex_pattern": "^(?:0{1,2})?074780\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "San Pellegrino (S.Pellegrino)",
+      "gs1_prefix": "8002270",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Sanpellegrino S.p.A.)",
+      "typical_usage_products": "S.Pellegrino sparkling mineral water (500ml, 750ml, 1L) and Sanpellegrino fruit sodas (Limonata, Aranciata)",
+      "regex_pattern": "^[0-8]?8002270\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "San Pellegrino (S.Pellegrino)",
+      "gs1_prefix": "80022",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Italy (Sanpellegrino S.p.A.)",
+      "typical_usage_products": "Small single-serve Italian sodas and aperitivo bottles (e.g., Chinò, Sanbittèr)",
+      "regex_pattern": "^(?:0{5,6})?80022\\d{3}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "San Pellegrino (S.Pellegrino)",
+      "gs1_prefix": "049283",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Waters North America)",
+      "typical_usage_products": "US-market S.Pellegrino sparkling mineral water bottles and Essenza cans",
+      "regex_pattern": "^(?:0{1,2})?049283\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Vittel / Contrex / Hépar",
+      "gs1_prefix": "3179732",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé Waters France)",
+      "typical_usage_products": "French & Belgian still mineral waters (Vittel, Contrex, Hépar bottles & multipacks)",
+      "regex_pattern": "^[0-8]?3179732\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Vittel / Contrex / Hépar",
+      "gs1_prefix": "3021760",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Nestlé Waters France)",
+      "typical_usage_products": "Legacy Vittel & Contrex bottle formats and multipacks",
+      "regex_pattern": "^[0-8]?3021760\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Buitoni",
+      "gs1_prefix": "8000300",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Nestlé Italiana S.p.A.)",
+      "typical_usage_products": "Italian pasta, pasta sauces, and dry bakery items",
+      "regex_pattern": "^[0-8]?8000300\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Buitoni",
+      "gs1_prefix": "7613035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Nestlé)",
+      "typical_usage_products": "European refrigerated puff pastry, pizza dough, and fresh pasta",
+      "regex_pattern": "^[0-8]?7613035\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Herta",
+      "gs1_prefix": "3154230",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Herta SAS / Nestlé joint venture)",
+      "typical_usage_products": "Chilled doughs, Knacki sausages, and sliced deli meats in France & Benelux",
+      "regex_pattern": "^[0-8]?3154230\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Garden Gourmet",
+      "gs1_prefix": "7613036",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé S.A.)",
+      "typical_usage_products": "Plant-based burgers, schnitzels, and vegetarian chilled meals across Europe",
+      "regex_pattern": "^[0-8]?7613036\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Garden Gourmet",
+      "gs1_prefix": "8712100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Benelux (Nestlé Nederland)",
+      "typical_usage_products": "Regional Benelux chilled vegetarian meat alternatives",
+      "regex_pattern": "^[0-8]?8712100\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Thomy",
+      "gs1_prefix": "7610100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Nestlé Suisse S.A.)",
+      "typical_usage_products": "Swiss & German mayonnaise, mustard, and culinary sauces in tubes/jars",
+      "regex_pattern": "^[0-8]?7610100\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Thomy",
+      "gs1_prefix": "4005500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Nestlé Deutschland)",
+      "typical_usage_products": "German-market Thomy Les Sauces, mayonnaise, and cooking oils",
+      "regex_pattern": "^[0-8]?4005500\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Gerber",
+      "gs1_prefix": "015000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "Baby food jars, pouches, cereals, and infant snacks",
+      "regex_pattern": "^(?:0{1,2})?015000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Garden of Life",
+      "gs1_prefix": "658010",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Health Science)",
+      "typical_usage_products": "Organic protein powders, probiotics, and vitamins",
+      "regex_pattern": "^(?:0{1,2})?658010\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Vital Proteins",
+      "gs1_prefix": "850002",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Nestlé Health Science)",
+      "typical_usage_products": "Collagen peptides powders, capsules, and hydration mixes",
+      "regex_pattern": "^(?:0{1,2})?850002\\d{6}$"
+    },
+    {
+      "category": "Joint Venture",
+      "brand_entity": "Häagen-Dazs (Froneri)",
+      "gs1_prefix": "3415581",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France / Europe (Froneri - Nestlé JV)",
+      "typical_usage_products": "European Häagen-Dazs ice cream pints, multipacks, and stick bars",
+      "regex_pattern": "^[0-8]?3415581\\d{6}$"
+    },
+    {
+      "category": "Joint Venture",
+      "brand_entity": "Häagen-Dazs (Froneri)",
+      "gs1_prefix": "074570",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Froneri US - Nestlé JV)",
+      "typical_usage_products": "North American Häagen-Dazs ice cream pints and bars",
+      "regex_pattern": "^(?:0{1,2})?074570\\d{6}$"
+    }
+  ]
+}

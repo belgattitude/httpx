@@ -1,0 +1,297 @@
+{
+  "metadata": {
+    "conglomerate": "The Coca-Cola Company",
+    "total_entries": 31,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:5449000\\d{6}|5000112\\d{6}|8001120\\d{6}|5038862\\d{6}|5012547\\d{6}|5060166\\d{6}|5410126\\d{6}|4000415\\d{6})|(?:0{1,2})?(?:049000\\d{6}|025000\\d{6}|070847\\d{6}|8116200\\d{5}|8518180\\d{5}|021136\\d{6})|(?:0{5,6})?(?:54491\\d{3}))$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "The Coca-Cola Company (North America)",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "Primary US Coca-Cola, Diet Coke, Coke Zero, Sprite, and Fanta barcodes",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Coca-Cola Europacific Partners (Belgium / Benelux)",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (CCEP Belgium)",
+      "typical_usage_products": "Primary Western European Coca-Cola, Fanta, Sprite, and Fuze Tea codes",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Coca-Cola Europacific Partners (Belgium GTIN-8)",
+      "gs1_prefix": "54491",
+      "format": "GTIN-8",
+      "issuing_country_subsidiary": "Belgium & Luxembourg (CCEP Belgium)",
+      "typical_usage_products": "Small glass bottles (20cl HORECA) and single mini-cans across Europe",
+      "regex_pattern": "^(?:0{5,6})?54491\\d{3}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Coca-Cola Europacific Partners (Germany)",
+      "gs1_prefix": "5000112",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / UK (CCEP)",
+      "typical_usage_products": "European multipacks, cans, and regional sparkling beverages",
+      "regex_pattern": "^[0-8]?5000112\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Coca-Cola HBC / Italy",
+      "gs1_prefix": "8001120",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Coca-Cola HBC Italia)",
+      "typical_usage_products": "Italian-market Coca-Cola, Fanta, and Kinley bottles/cans",
+      "regex_pattern": "^[0-8]?8001120\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Coca-Cola / Coca-Cola Zero Sugar / Diet Coke",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "Standard European PET bottles (500ml–2L), cans (330ml), and multipacks",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Coca-Cola / Coca-Cola Zero Sugar / Diet Coke",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Coca-Cola Company)",
+      "typical_usage_products": "US 12oz cans, 20oz bottles, and fridge packs",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Fanta",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "European Fanta Orange, Lemon, Exotic, and Zero cans/bottles",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Fanta",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Coca-Cola Company)",
+      "typical_usage_products": "US Fanta fruit-flavored sodas",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sprite",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "European Sprite and Sprite Zero cans and PET bottles",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Sprite",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Coca-Cola Company)",
+      "typical_usage_products": "US Sprite cans and bottles",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Schweppes (Coca-Cola territories)",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / UK (CCEP)",
+      "typical_usage_products": "Schweppes Indian Tonic, Agrumes, and Ginger Ale in CCEP markets",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Fuze Tea",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "Fuze Tea Black Peach, Green Mango Chamomile, and sparkling iced teas",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Powerade",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "European Powerade Mountain Blast and sports drink bottles",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Powerade",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (The Coca-Cola Company)",
+      "typical_usage_products": "US Powerade sports drinks",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Minute Maid",
+      "gs1_prefix": "025000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Minute Maid / Coca-Cola)",
+      "typical_usage_products": "US Minute Maid orange juice, lemonades, and fruit punches",
+      "regex_pattern": "^(?:0{1,2})?025000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Minute Maid",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "European Minute Maid fruit juices in glass HORECA bottles and cartons",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Innocent Drinks",
+      "gs1_prefix": "5038862",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Innocent Ltd.)",
+      "typical_usage_products": "Innocent smoothies, super smoothies, and freshly squeezed juices",
+      "regex_pattern": "^[0-8]?5038862\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Costa Coffee",
+      "gs1_prefix": "5012547",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Costa Limited)",
+      "typical_usage_products": "Costa Coffee roast & ground bags, beans, pods, and RTD cans",
+      "regex_pattern": "^[0-8]?5012547\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Costa Coffee",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Europe (CCEP)",
+      "typical_usage_products": "European Costa Coffee ready-to-drink chilled cans distributed by CCEP",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Monster Energy (Strategic Partnership)",
+      "gs1_prefix": "5060166",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom / Europe (Monster Energy)",
+      "typical_usage_products": "European Monster Energy 500ml cans (Original, Ultra, Juiced)",
+      "regex_pattern": "^[0-8]?5060166\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Monster Energy (Strategic Partnership)",
+      "gs1_prefix": "070847",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Monster Beverage Corp.)",
+      "typical_usage_products": "US Monster Energy 16oz cans and multipacks",
+      "regex_pattern": "^(?:0{1,2})?070847\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Chaudfontaine",
+      "gs1_prefix": "5410126",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Chaudfontaine Monopole / CCEP)",
+      "typical_usage_products": "Chaudfontaine still and sparkling thermal mineral water bottles & multipacks",
+      "regex_pattern": "^[0-8]?5410126\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Aquarius",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Spain (CCEP)",
+      "typical_usage_products": "Aquarius Orange and Lemon isotonic/mineral beverages",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Apollinaris & Vio",
+      "gs1_prefix": "4000415",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Coca-Cola European Partners DE)",
+      "typical_usage_products": "German Apollinaris mineral water and Vio Still/Spritzig waters",
+      "regex_pattern": "^[0-8]?4000415\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Smartwater & Vitaminwater",
+      "gs1_prefix": "049000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Glacéau / Coca-Cola)",
+      "typical_usage_products": "US Glacéau Smartwater vapor-distilled water and Vitaminwater",
+      "regex_pattern": "^(?:0{1,2})?049000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Smartwater",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / UK (CCEP)",
+      "typical_usage_products": "European Glacéau Smartwater still and sparkling bottles",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Fairlife",
+      "gs1_prefix": "8116200",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Fairlife LLC / Coca-Cola)",
+      "typical_usage_products": "Ultra-filtered milk, Core Power protein shakes, and lactose-free dairy",
+      "regex_pattern": "^(?:0{1,2})?8116200\\d{5}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "BodyArmor",
+      "gs1_prefix": "8518180",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (BA Sports Nutrition / Coca-Cola)",
+      "typical_usage_products": "BodyArmor Sports Drink, Lyte, and Flash I.V. bottles",
+      "regex_pattern": "^(?:0{1,2})?8518180\\d{5}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Topo Chico",
+      "gs1_prefix": "021136",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Mexico / United States (Coca-Cola)",
+      "typical_usage_products": "Topo Chico sparkling mineral water glass bottles and Twist of Lime",
+      "regex_pattern": "^(?:0{1,2})?021136\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "AdeS",
+      "gs1_prefix": "5449000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Europe (CCEP)",
+      "typical_usage_products": "AdeS plant-based soy, almond, and oat drinks",
+      "regex_pattern": "^[0-8]?5449000\\d{6}$"
+    }
+  ]
+}

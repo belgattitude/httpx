@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "conglomerate": "Henkel",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:4015000|4015100|4015200|4015500|5410091)\\d{6}|(?:0{1,2})?(?:079340|082901|052400)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Henkel AG & Co. KGaA",
+      "gs1_prefix": "4015000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (GS1 Germany)",
+      "typical_usage_products": "Core German & European laundry detergents, household cleaners, and adhesives",
+      "regex_pattern": "^[0-8]?4015000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Henkel Benelux",
+      "gs1_prefix": "5410091",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium / Benelux (GS1 Belgium & Luxembourg)",
+      "typical_usage_products": "Belgian & Dutch laundry, home care, and personal care lines",
+      "regex_pattern": "^[0-8]?5410091\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Henkel North America",
+      "gs1_prefix": "079340",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (GS1 US)",
+      "typical_usage_products": "US consumer and construction adhesives",
+      "regex_pattern": "^(?:0{1,2})?079340\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Loctite & Pritt",
+      "gs1_prefix": "4015100",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Henkel Adhesive Technologies)",
+      "typical_usage_products": "Super glues, threadlockers, glue sticks, and correction rollers",
+      "regex_pattern": "^[0-8]?4015100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Loctite",
+      "gs1_prefix": "079340",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Henkel Corporation)",
+      "typical_usage_products": "North American Loctite super glue, spray adhesives, and sealants",
+      "regex_pattern": "^(?:0{1,2})?079340\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Persil (non-Unilever markets) & Dixan",
+      "gs1_prefix": "4015200",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany / Europe (Henkel Consumer Brands)",
+      "typical_usage_products": "Laundry detergents, pods, and fabric care across Germany, Benelux, and Europe",
+      "regex_pattern": "^[0-8]?4015200\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Schwarzkopf & Syoss",
+      "gs1_prefix": "4015500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Henkel Consumer Brands)",
+      "typical_usage_products": "Hair colorants, shampoos, conditioners, and styling products",
+      "regex_pattern": "^[0-8]?4015500\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Dial & Right Guard",
+      "gs1_prefix": "052400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Henkel North America)",
+      "typical_usage_products": "North American body washes, bar soaps, and deodorants",
+      "regex_pattern": "^(?:0{1,2})?052400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Super Glue / Henkel Adhesives US",
+      "gs1_prefix": "082901",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Henkel North America)",
+      "typical_usage_products": "Small-pack consumer glues and household bonding products",
+      "regex_pattern": "^(?:0{1,2})?082901\\d{6}$"
+    }
+  ]
+}

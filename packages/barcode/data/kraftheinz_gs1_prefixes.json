@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "conglomerate": "Kraft Heinz",
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:3033610|5000111|5000157|8001040|8710400|8710438|8715700)\\d{6}|(?:0{1,2})?(?:013000|013120|021000|043000|044700|054400|068100|087684|856769)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz North America",
+      "gs1_prefix": "021000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kraft Foods Group)",
+      "typical_usage_products": "Primary US Kraft cheeses, dressings, and grocery staples",
+      "regex_pattern": "^(?:0{1,2})?021000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz North America (Heinz)",
+      "gs1_prefix": "013000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (H.J. Heinz Company)",
+      "typical_usage_products": "Primary US Heinz ketchup, sauces, and condiments",
+      "regex_pattern": "^(?:0{1,2})?013000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz Europe (Netherlands)",
+      "gs1_prefix": "8715700",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (H.J. Heinz B.V.)",
+      "typical_usage_products": "Primary European & Benelux Heinz sauces, beans, and condiments",
+      "regex_pattern": "^[0-8]?8715700\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz UK",
+      "gs1_prefix": "5000157",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (H.J. Heinz Foods UK)",
+      "typical_usage_products": "UK Heinz Baked Beanz, soups, and ketchup",
+      "regex_pattern": "^[0-8]?5000157\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz France",
+      "gs1_prefix": "3033610",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Kraft Heinz France)",
+      "typical_usage_products": "French & Benelux sauces, mustards, and condiments",
+      "regex_pattern": "^[0-8]?3033610\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Kraft Heinz Canada",
+      "gs1_prefix": "068100",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada (Kraft Heinz Canada)",
+      "typical_usage_products": "Canadian Kraft Dinner, peanut butter, and condiments",
+      "regex_pattern": "^(?:0{1,2})?068100\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Heinz Ketchup & Sauces",
+      "gs1_prefix": "8715700",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands / Europe (H.J. Heinz B.V.)",
+      "typical_usage_products": "Heinz Tomato Ketchup, Seriously Good Mayonnaise, and BBQ sauces",
+      "regex_pattern": "^[0-8]?8715700\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Heinz Ketchup & Sauces",
+      "gs1_prefix": "013000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (H.J. Heinz Company)",
+      "typical_usage_products": "US Heinz Tomato Ketchup, mustard, and relish",
+      "regex_pattern": "^(?:0{1,2})?013000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Heinz Beanz & Soups",
+      "gs1_prefix": "5000157",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (H.J. Heinz Foods UK)",
+      "typical_usage_products": "Heinz Baked Beanz, canned pasta, and classic soups",
+      "regex_pattern": "^[0-8]?5000157\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Kraft Mac & Cheese / Singles",
+      "gs1_prefix": "021000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kraft Heinz)",
+      "typical_usage_products": "Kraft Macaroni & Cheese boxes, Velveeta, and Kraft Singles",
+      "regex_pattern": "^(?:0{1,2})?021000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Philadelphia (North America)",
+      "gs1_prefix": "021000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States / Canada (Kraft Heinz)",
+      "typical_usage_products": "North American Philadelphia cream cheese tubs and bricks (EU owned by Mondelēz)",
+      "regex_pattern": "^(?:0{1,2})?021000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Oscar Mayer",
+      "gs1_prefix": "044700",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Oscar Mayer / Kraft Heinz)",
+      "typical_usage_products": "Hot dogs, bacon, sliced deli meats, and Lunchables",
+      "regex_pattern": "^(?:0{1,2})?044700\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Jell-O & Kool-Aid",
+      "gs1_prefix": "043000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (General Foods / Kraft Heinz)",
+      "typical_usage_products": "Jell-O gelatin/pudding mixes, Kool-Aid drink mixes, and Maxwell House coffee",
+      "regex_pattern": "^(?:0{1,2})?043000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Capri Sun (North America distribution)",
+      "gs1_prefix": "087684",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kraft Heinz / Capri Sun)",
+      "typical_usage_products": "North American Capri Sun juice drink pouches",
+      "regex_pattern": "^(?:0{1,2})?087684\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Wijko & De Ruijter",
+      "gs1_prefix": "8710400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (De Ruijter / Kraft Heinz NL)",
+      "typical_usage_products": "Dutch chocolate sprinkles (hagelslag), vlokken, and Wijko satay sauces",
+      "regex_pattern": "^[0-8]?8710400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Karvan Cévitam & Roosvicee",
+      "gs1_prefix": "8710438",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Kraft Heinz Nederland)",
+      "typical_usage_products": "Dutch fruit syrups and concentrated fruit drinks",
+      "regex_pattern": "^[0-8]?8710438\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Honig",
+      "gs1_prefix": "8710400",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Netherlands (Honig / Kraft Heinz NL)",
+      "typical_usage_products": "Dutch dried soups, pasta, and meal mixes",
+      "regex_pattern": "^[0-8]?8710400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Benedicta",
+      "gs1_prefix": "3033610",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Benedicta / Kraft Heinz)",
+      "typical_usage_products": "French mayonnaise, béarnaise, and gourmet cold sauces",
+      "regex_pattern": "^[0-8]?3033610\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Plasmon",
+      "gs1_prefix": "8001040",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Italy (Plasmon / Kraft Heinz Italia)",
+      "typical_usage_products": "Italian baby biscuits, baby food jars, and infant pasta",
+      "regex_pattern": "^[0-8]?8001040\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "HP Sauce & Lea & Perrins",
+      "gs1_prefix": "5000111",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (HP Foods / Kraft Heinz)",
+      "typical_usage_products": "HP Brown Sauce and Lea & Perrins Worcestershire Sauce",
+      "regex_pattern": "^[0-8]?5000111\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Grey Poupon & A.1. Sauce",
+      "gs1_prefix": "054400",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Kraft Heinz)",
+      "typical_usage_products": "Grey Poupon Dijon mustard and A.1. Steak Sauce",
+      "regex_pattern": "^(?:0{1,2})?054400\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ore-Ida",
+      "gs1_prefix": "013120",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Ore-Ida / Kraft Heinz)",
+      "typical_usage_products": "Frozen French fries, Tater Tots, and hash browns",
+      "regex_pattern": "^(?:0{1,2})?013120\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Primal Kitchen",
+      "gs1_prefix": "856769",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Primal Kitchen / Kraft Heinz)",
+      "typical_usage_products": "Avocado oil mayonnaise, dressings, and paleo/keto sauces",
+      "regex_pattern": "^(?:0{1,2})?856769\\d{6}$"
+    }
+  ]
+}

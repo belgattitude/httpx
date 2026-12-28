@@ -1,0 +1,369 @@
+{
+  "metadata": {
+    "conglomerate": "Mondelēz International",
+    "total_entries": 39,
+    "schema_fields": [
+      "category",
+      "brand_entity",
+      "gs1_prefix",
+      "format",
+      "issuing_country_subsidiary",
+      "typical_usage_products",
+      "regex_pattern"
+    ],
+    "combined_prefix_regex": "^(?:[0-8]?(?:3017760|4008410|5000127|5010035|5020160|5201360|5410041|7040110|7310511|7614500|7622201|7622210|7622300|8410000|9300617)\\d{6}|(?:0{1,2})?(?:012546|044000|066721|070221|070462|722252|810291)\\d{6})$"
+  },
+  "prefixes": [
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (Europe)",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Mondelēz Europe GmbH)",
+      "typical_usage_products": "Primary European chocolate, biscuits, and confectionery SKUs across EU/Benelux",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (Europe)",
+      "gs1_prefix": "7622300",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Mondelēz Europe GmbH)",
+      "typical_usage_products": "European biscuit multipacks, seasonal confectionery, and cross-border lines",
+      "regex_pattern": "^[0-8]?7622300\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (Europe)",
+      "gs1_prefix": "7622201",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Mondelēz Europe GmbH)",
+      "typical_usage_products": "Newer European product launches, multipacks, and promotional SKUs",
+      "regex_pattern": "^[0-8]?7622201\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (US)",
+      "gs1_prefix": "044000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "Primary North American biscuit, cracker, and snack portfolio",
+      "regex_pattern": "^(?:0{1,2})?044000\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (US)",
+      "gs1_prefix": "070221",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "US chocolate, candy, and seasonal confectionery lines",
+      "regex_pattern": "^(?:0{1,2})?070221\\d{6}$"
+    },
+    {
+      "category": "Core Corporate",
+      "brand_entity": "Mondelēz International (Canada)",
+      "gs1_prefix": "066721",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "Canada (Mondelēz Canada Inc.)",
+      "typical_usage_products": "Canadian biscuits, crackers, and chocolate bars",
+      "regex_pattern": "^(?:0{1,2})?066721\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Milka",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Germany (Mondelēz Europe)",
+      "typical_usage_products": "Milka Alpine Milk chocolate tablets, Choco Moo, Tender, and seasonal eggs",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Milka",
+      "gs1_prefix": "7622300",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Germany (Mondelēz Europe)",
+      "typical_usage_products": "Milka multipacks, large 270g–300g tablets, and Choco Grain biscuits",
+      "regex_pattern": "^[0-8]?7622300\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Milka",
+      "gs1_prefix": "4008410",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Germany (Mondelēz Deutschland)",
+      "typical_usage_products": "Legacy German-market Milka tablets and seasonal pralines",
+      "regex_pattern": "^[0-8]?4008410\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Oreo",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "European Oreo rolls, Golden Oreo, Double Creme, and Choc'o Brownie",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Oreo",
+      "gs1_prefix": "8410000",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Spain (Mondelēz España)",
+      "typical_usage_products": "Oreo rolls and family packs produced in Spain for Western Europe",
+      "regex_pattern": "^[0-8]?8410000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Oreo",
+      "gs1_prefix": "044000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "North American Oreo sandwich cookies, Thins, and seasonal editions",
+      "regex_pattern": "^(?:0{1,2})?044000\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Toblerone",
+      "gs1_prefix": "7614500",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Toblerone / Mondelēz Schweiz)",
+      "typical_usage_products": "Classic Swiss Toblerone honey-almond nougat bars (100g, 200g, 360g)",
+      "regex_pattern": "^[0-8]?7614500\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Toblerone",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland (Mondelēz Europe)",
+      "typical_usage_products": "Toblerone Tiny bags, multipacks, and travel retail editions",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Toblerone",
+      "gs1_prefix": "070221",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "US-market Toblerone bars and gift boxes",
+      "regex_pattern": "^(?:0{1,2})?070221\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Philadelphia",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "Philadelphia cream cheese tubs sold across Belgium, France, and Germany",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Core Brand",
+      "brand_entity": "Philadelphia",
+      "gs1_prefix": "5000127",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Mondelēz UK)",
+      "typical_usage_products": "UK & Ireland Philadelphia soft cheese tubs and snack pots",
+      "regex_pattern": "^[0-8]?5000127\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "LU",
+      "gs1_prefix": "3017760",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "France (Mondelēz France Biscuits)",
+      "typical_usage_products": "French & Belgian LU biscuits: Petit Écolier, Pim's, Prince, Petit Beurre, Tuc",
+      "regex_pattern": "^[0-8]?3017760\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "LU",
+      "gs1_prefix": "5410041",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Mondelēz Belgium / LU Herentals)",
+      "typical_usage_products": "Belgian-produced LU biscuits: Cent Wafers, Bastogne, Cha-Cha, Prince",
+      "regex_pattern": "^[0-8]?5410041\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "LU",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "Pan-European LU biscuit ranges (Tuc, Mikado, Petit Écolier)",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Côte d'Or",
+      "gs1_prefix": "5410041",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Belgium (Mondelēz Belgium)",
+      "typical_usage_products": "Belgian Côte d'Or chocolate bars, Mignonnette, Bouchée, Chokotoff, and tablets",
+      "regex_pattern": "^[0-8]?5410041\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Côte d'Or",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Benelux (Mondelēz Europe)",
+      "typical_usage_products": "Cross-border Benelux/French Côte d'Or tablets and seasonal pralines",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Cadbury",
+      "gs1_prefix": "5020160",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Cadbury UK / Mondelēz)",
+      "typical_usage_products": "UK & Irish Cadbury Dairy Milk, Crunchie, Twirl, Wispa, and Heroes",
+      "regex_pattern": "^[0-8]?5020160\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Cadbury",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "European Cadbury Dairy Milk bars and multipacks",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Cadbury",
+      "gs1_prefix": "9300617",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Australia (Mondelēz Australia)",
+      "typical_usage_products": "Australian Cadbury Dairy Milk blocks, Freddo, and Caramello Koala",
+      "regex_pattern": "^[0-8]?9300617\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "belVita",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "belVita Breakfast biscuits, Soft Bakes, and Sandwich packs in Europe",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "belVita",
+      "gs1_prefix": "044000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "US belVita Breakfast biscuits and crunchy/soft-baked packs",
+      "regex_pattern": "^(?:0{1,2})?044000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Ritz / Triscuit / Wheat Thins",
+      "gs1_prefix": "044000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "North American savory crackers, Ritz Bits, and Triscuit",
+      "regex_pattern": "^(?:0{1,2})?044000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Chips Ahoy!",
+      "gs1_prefix": "044000",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "North American Chips Ahoy! chocolate chip cookies",
+      "regex_pattern": "^(?:0{1,2})?044000\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Daim & Marabou",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Sweden / Europe (Mondelēz Sverige)",
+      "typical_usage_products": "Daim crunchy almond caramel bars, Daim Minis, and Marabou chocolate",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Daim & Marabou",
+      "gs1_prefix": "7310511",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Sweden (Mondelēz Sverige AB)",
+      "typical_usage_products": "Swedish-market Marabou chocolate tablets and Aladdin praline boxes",
+      "regex_pattern": "^[0-8]?7310511\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Freia",
+      "gs1_prefix": "7040110",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Norway (Mondelēz Norge AS)",
+      "typical_usage_products": "Norwegian Freia Melkesjokolade, Kvikk Lunsj, and Twist bags",
+      "regex_pattern": "^[0-8]?7040110\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Halls & Trident",
+      "gs1_prefix": "7622210",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Switzerland / Europe (Mondelēz Europe)",
+      "typical_usage_products": "European Halls cough drops, Stimorol, Hollywood, and Trident chewing gum",
+      "regex_pattern": "^[0-8]?7622210\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Halls & Trident",
+      "gs1_prefix": "012546",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "North American Trident, Dentyne, Stride gum, and Halls drops",
+      "regex_pattern": "^(?:0{1,2})?012546\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Sour Patch Kids / Maynards Bassetts",
+      "gs1_prefix": "5010035",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "United Kingdom (Mondelēz UK)",
+      "typical_usage_products": "UK Maynards Bassetts Wine Gums, Jelly Babies, and Liquorice Allsorts",
+      "regex_pattern": "^[0-8]?5010035\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Sour Patch Kids / Maynards Bassetts",
+      "gs1_prefix": "070462",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Mondelēz Global LLC)",
+      "typical_usage_products": "North American Sour Patch Kids and Swedish Fish bags",
+      "regex_pattern": "^(?:0{1,2})?070462\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "CLIF Bar",
+      "gs1_prefix": "722252",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Clif Bar & Company)",
+      "typical_usage_products": "CLIF energy bars, LUNA bars, and CLIF Kid Zbar",
+      "regex_pattern": "^(?:0{1,2})?722252\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "Tate's Bake Shop",
+      "gs1_prefix": "810291",
+      "format": "UPC-A",
+      "issuing_country_subsidiary": "United States (Tate's Bake Shop)",
+      "typical_usage_products": "Crispy chocolate chip cookies and baked treats",
+      "regex_pattern": "^(?:0{1,2})?810291\\d{6}$"
+    },
+    {
+      "category": "Acquired Brand",
+      "brand_entity": "7Days",
+      "gs1_prefix": "5201360",
+      "format": "EAN-13",
+      "issuing_country_subsidiary": "Greece / Europe (Chipita / Mondelēz)",
+      "typical_usage_products": "7Days packaged croissants, Bake Rolls, and mini croissants across Europe",
+      "regex_pattern": "^[0-8]?5201360\\d{6}$"
+    }
+  ]
+}
