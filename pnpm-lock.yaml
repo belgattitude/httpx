@@ -200,7 +200,7 @@ overrides:
   undici@>=7.0.0 <7.30.1: 8.14.1
   zod@<4.6.7: 4.6.7
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
-  minimatch@>=11.0.6 <=11.0.9: 11.0.22
+  minimatch@>=11.0.6 <=11.0.9: 11.0.28
   terser@>=5.0.0 <5.51.3: 5.51.4
 
 importers:
@@ -3187,8 +3187,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@isaacs/nonrecursive-glob-match@1.1.11':
-    resolution: {integrity: sha512-SYuudtmKwkXgPMaD4T32JKERRbCHtggBcurFaWxl7yBpfsuBHeVx9xvlynx5elxnKPunmf5KrCO0M4wLzXYjXA==}
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-uhudjovfcFP3RruSpzyA8Te95zEXpwEraJRLvApzFegsSHw6fjlEIiKiaDg7Vcjs3lNUPgYjQEgs3dBRKl/N2g==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-Vgcbtrlk5BcuDFen+F+H7me3E2142GoW9vLpZtTLMw3QPdJVg7NvVBOcnXtp46lYoDhy9ve75s9IFlLiECumOg==}
@@ -7163,8 +7163,8 @@ packages:
     resolution: {integrity: sha512-zp8+CCkQKIwsfGu0vRd3wfdx69ZkF10vxB9Na/kpjGQ3dzo+mQjpm7uO1lJ57XqC8e6GOq7qxcxuPQglM1RoPw==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.23:
-    resolution: {integrity: sha512-B2n533lFt3gwT628jd9pJ8sdKN3oo3kIDZ2nGe1Xe3iTObsIERWTsOH/fRr69pGJ/6cA7h7wIdB5xWUU4Wa4hA==}
+  minimatch@11.0.28:
+    resolution: {integrity: sha512-/xPB0n0tU7iwM7ZoRjLYT0JtOyTFhxRgd9PGVjs0FsroRvBcTgdNvhkXSs6F5sVw7hx5R8reYDmahjsTnhRN/Q==}
     engines: {node: 20 || >=22}
 
   minipass@7.1.3:
@@ -10078,7 +10078,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.22
+      minimatch: 11.0.28
     transitivePeerDependencies:
       - supports-color
 
@@ -10399,7 +10399,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.11': {}
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -11612,7 +11612,7 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.22
+      minimatch: 11.0.28
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@7.1.2)
@@ -12565,7 +12565,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.22
+      minimatch: 11.0.28
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -12969,13 +12969,13 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.22
+      minimatch: 11.0.28
       minipass: 7.1.3
       path-scurry: 3.0.3
 
   glob@15.0.12:
     dependencies:
-      minimatch: 11.0.23
+      minimatch: 11.0.28
       path-scurry: 4.1.5
 
   globby@11.1.0:
@@ -14011,12 +14011,12 @@ snapshots:
 
   minimatch@11.0.22:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.11
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
-  minimatch@11.0.23:
+  minimatch@11.0.28:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.11
+      '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
   minipass@7.1.3: {}
