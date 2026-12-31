@@ -1582,8 +1582,8 @@ importers:
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       '@tanstack/query-core':
-        specifier: 5.108.11
-        version: 5.108.11
+        specifier: 5.109.0
+        version: 5.109.0
       browserslist:
         specifier: 4.30.0
         version: 4.30.0
@@ -1809,8 +1809,8 @@ importers:
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
       '@tanstack/eslint-plugin-query':
-        specifier: 5.108.11
-        version: 5.108.11(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.2)
+        specifier: 5.109.0
+        version: 5.109.0(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.2)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -4604,8 +4604,8 @@ packages:
       vue:
         optional: true
 
-  '@tanstack/eslint-plugin-query@5.108.11':
-    resolution: {integrity: sha512-vTkKzU5gTJlenC5N7UqtOydez/ivq7Rjbsn7L6Ml89qeWRwfkM3UZpNrEjzMqeDSLJ3jjeG+R2PdP++iEEmZzQ==}
+  '@tanstack/eslint-plugin-query@5.109.0':
+    resolution: {integrity: sha512-Cn/vZ3wYc+vcuoKSc43Cv9oQnMQwD6jrNd/v2PUgPczOoU4Cu2X7ooKcrGyynXCgQzupG0JIjJrfHcNAjw76kg==}
     peerDependencies:
       '@types/eslint': '*'
       '@types/typescript': '*'
@@ -4619,8 +4619,8 @@ packages:
       typescript:
         optional: true
 
-  '@tanstack/query-core@5.108.11':
-    resolution: {integrity: sha512-7TnqhtSwBU/koNnG7t/V0SVeJ6rOsmZ8R/UJWluQr27E87OUS6+uLxv/1HE/C08wYVqYbdxW+6VAO+2Rtbzwiw==}
+  '@tanstack/query-core@5.109.0':
+    resolution: {integrity: sha512-a3pBHf5Rd5A3PdvpaHPDnBUa/jJK6SRoHuH+MAIwomBJN3/djnMwNN07qv0rNM3kU5fiXCi7uREkAvU1bC85mg==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-6JedQnjTUgafUAAZlEqvf5WnpNfbacUqoaD7TaLuPjMfdzyeDBiRGkGqosFibKroL11T9bhbckvxFeGaO2sfnw==}
@@ -11419,7 +11419,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/d3-selection'
 
-  '@tanstack/eslint-plugin-query@5.108.11(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.2)':
+  '@tanstack/eslint-plugin-query@5.109.0(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.2)':
     dependencies:
       '@typescript-eslint/utils': 8.77.0(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.2)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -11433,7 +11433,7 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@tanstack/query-core@5.108.11': {}
+  '@tanstack/query-core@5.109.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
