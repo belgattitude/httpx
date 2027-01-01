@@ -1848,8 +1848,8 @@ importers:
         specifier: 0.85.0
         version: 0.85.0
       oxlint:
-        specifier: 1.99.0
-        version: 1.99.0(oxlint-tsgolint@7.1.2000)
+        specifier: 1.100.0
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
       oxlint-plugin-import-zod:
         specifier: 1.0.1
         version: 1.0.1
@@ -1876,7 +1876,7 @@ importers:
         version: 7.1.2
       ultracite:
         specifier: 8.4.2
-        version: 8.4.2(eslint@10.17.0)(oxfmt@0.85.0)(oxlint@1.99.0)
+        version: 8.4.2(eslint@10.17.0)(oxfmt@0.85.0)(oxlint@1.100.0)
       vite:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
@@ -3715,124 +3715,124 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/binding-android-arm-eabi@1.99.0':
-    resolution: {integrity: sha512-jFSQqgb3b/KwYUhzlylXvdgnhiwRdRZY8w4k+oSU7ZUUTlxTjVQCM9oFuBjIpZH01u+cEsSxDXwQHirfAN1O/A==}
+  '@oxlint/binding-android-arm-eabi@1.100.0':
+    resolution: {integrity: sha512-hD2KAmeoZG3hJtb6GZUuNTB/cPXl7Mwl/mUaIlXb+VZWZujD62drg57TA9HBDp8Dg8VzW69QJ89KXEbE/pvh5Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
 
-  '@oxlint/binding-android-arm64@1.99.0':
-    resolution: {integrity: sha512-p2RV3wpMOwSJP2IIgsC9cD95OZUJnZZydpa9LyepOlEZZmzmSoOEI67EF23suvPo0BCtzxu9YK2B4MoAOLdCWQ==}
+  '@oxlint/binding-android-arm64@1.100.0':
+    resolution: {integrity: sha512-yimvcj3jxfE7dDeZmYzHlPB92XUC/J+KhwS2orB78CAkler88PGeEhfnZ51bbh2+YZJDrwFcHEAQlkvmhDeKeA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@oxlint/binding-darwin-arm64@1.99.0':
-    resolution: {integrity: sha512-GC2ZkZZrHfKr6Wr7TofyaLRICPBTZhiG4vSbAWNdpvmtvRhr+1w+tWQ9X8LvQ851GJBY284Sj8hgdbWfwZyLWg==}
+  '@oxlint/binding-darwin-arm64@1.100.0':
+    resolution: {integrity: sha512-mJZez3t+V13vYqU0gwB8PM1odxuqDnrVNZKdQAgiapeeEhjcgQWXOycaq3jfOyjwDaAvr2FStX+nNclUilHdvQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@oxlint/binding-darwin-x64@1.99.0':
-    resolution: {integrity: sha512-Xt0QBW2KTHgdArt6l7EkSwNqEo/gWMbolIkpKVpasKqWLGIevELDrKpHEJGSqiP0P81lcfsrlwOOn9JmlsoQLQ==}
+  '@oxlint/binding-darwin-x64@1.100.0':
+    resolution: {integrity: sha512-jRndNF6RYKEx5S5iQk+DK+YhdqTg2LsO+L2xlVjT5Bd5bGj1PVA++NREsDnz7y/O/SY4348MNt/3pYS0PyR33g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@oxlint/binding-freebsd-x64@1.99.0':
-    resolution: {integrity: sha512-ZLF4m2o8LDaeoQRoGcSQEP77M9zvysvq7eOgXGkIszANjtOkz4vsbtsQERBu7JvP+8SqYIWcUmQE9DqDIgZjwQ==}
+  '@oxlint/binding-freebsd-x64@1.100.0':
+    resolution: {integrity: sha512-xsEXy5zC2GtBDAqXYJuvJVvOqfzYSMKjgi2YTJ/hc8LYZQwWqipB1d/5UYVrz/krs4B9ak/r8C8grsxKmoxNhQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.99.0':
-    resolution: {integrity: sha512-B8sKc0ccgWOs6NLYO0VLCY9RLcyUeNa3dTP/fRptdQhxD9t0bugTVLt+Duv2EeNxMhXLntxstgxlRrRUzzI/Sg==}
+  '@oxlint/binding-linux-arm-gnueabihf@1.100.0':
+    resolution: {integrity: sha512-uBaDnUfXF5J36aH3iBle0bK6nIhukyeSH1ogYL4p9NVcxJpJh7HTFq8dDFDLUicS+5qcMbwh7NZuyDrCAfm9eA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm-musleabihf@1.99.0':
-    resolution: {integrity: sha512-/N3Cn8qd/JBxHrg/b5GJIjSH8ajd38WJ7wR3AWs0ulf2fif63RS3BQC/Z+PH2cS2dDi1MIZGFKAtpSnRqMLPUA==}
+  '@oxlint/binding-linux-arm-musleabihf@1.100.0':
+    resolution: {integrity: sha512-TstM9qVEv78dz1zF/yb+OkcdBo1gF0/S6FA8MMFZeGtt3hL+2omaZds5s1uvtu4D5RS/1gJX4b2SK4HKWr+oGQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm64-gnu@1.99.0':
-    resolution: {integrity: sha512-NwJ7OvJ/4yEqzfeqxw9ehOR+OTf2mvylu3MYeVb9a08ExQajaMzQy6o/wGKDq/kzKCc2kL3rLJIKYKrwujrnTw==}
+  '@oxlint/binding-linux-arm64-gnu@1.100.0':
+    resolution: {integrity: sha512-rfwe1LaK2fZPysyAruhdJtLURv+xBl0Y3knjdkIGRezTAY090MWyNhdiHwZYr9/CiQ/9z/brlVqD9Wy8YI/rVg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-arm64-musl@1.99.0':
-    resolution: {integrity: sha512-NYmiTxtVzoq/lOGH92CEyOcKGrHiVcIIm9jf1y+0dhbdYwMjYLGEdfIarednHnYEuuC3kXEmeYBzaYrBwhobGA==}
+  '@oxlint/binding-linux-arm64-musl@1.100.0':
+    resolution: {integrity: sha512-5RiUYx4ICEZBfG3LmROuFlUKX37rYli9Ee4pK/XeVyb4rFiJkMFkNHpqQsfZlyPkkkikh9W7e+hlOIPrMFpyYw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-linux-ppc64-gnu@1.99.0':
-    resolution: {integrity: sha512-RBI6kHqNNQNJEoFECBzsKfb5c9z+2s6FMqagLBqAilmF5OIDStZGHKxOi0mkp/nZhl1utsi6xsUzp9DYXShPaQ==}
+  '@oxlint/binding-linux-ppc64-gnu@1.100.0':
+    resolution: {integrity: sha512-sl2ssEc8+EzJh/nD/+Ydu6JmRh3VjoEpzZ4o4dGD1Gxb/iYR7JzOJNMSs1MIzofXFqE+XsFVCQGk7QdBux+QUg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-gnu@1.99.0':
-    resolution: {integrity: sha512-om6dHek3i5ClhVaJusd57yv49DqtP+d+DFXInRCuy0vHDWvK80Tb2H0MUBO7AHy/UXZIQRbegA/ktSb0paTV+A==}
+  '@oxlint/binding-linux-riscv64-gnu@1.100.0':
+    resolution: {integrity: sha512-jusCml/4eEUaV4r72dTxxavJZJN4f7OAMGFdtYDl4nQXchYwJRplGiNGSNqLN/srgYzkHCQtYee7bL77zhl59w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-musl@1.99.0':
-    resolution: {integrity: sha512-V7Ybwl3L9PzQsYRt0/yZp3iN3LOvhore5URUQ5qU5uAGaF/DymJ1y3dIlPPnFl2bZfGdvwkGcS1GaFMg4KtXMw==}
+  '@oxlint/binding-linux-riscv64-musl@1.100.0':
+    resolution: {integrity: sha512-S+aF9XbWtamP34wnNXMmcV7TsCKTdH89+d/Vi58L/GpUaXVFruud0efQdI6CZTcewVcf1mTTUbMiS8E80qjCuA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-linux-s390x-gnu@1.99.0':
-    resolution: {integrity: sha512-/+5QCe34pbU0GI9+WM0Asx+srYO94fF/Ev5Qqmuc8DvkMzpKDNuJ5IP7zBQgFxlfwYUSKZ8lmVhyAobCgLtJrw==}
+  '@oxlint/binding-linux-s390x-gnu@1.100.0':
+    resolution: {integrity: sha512-Tdf6Ofh5HhpCNg2WrJmI3k+emUdDz3A03Q3abBr6GE1iE06xMUDPsWz22vlJX4iEOeqgxfcluAWIrLxyKXiYKg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-x64-gnu@1.99.0':
-    resolution: {integrity: sha512-2KAmU4g1psJvMAXp6BlLMUDgp2hd9sRfiv6ET71JAF/r6r1zlNBkXEC/ap0lQkjAoF4/oyYI5hf0n2gqNs1N9A==}
+  '@oxlint/binding-linux-x64-gnu@1.100.0':
+    resolution: {integrity: sha512-DZGq/fDBfmY35gTvAPaL+tDmr0LmnziuNMt+S56I8gejEPzsSc+Oo+k618HfW4HZB8TuE3Fl5HWurViiKZ5xTw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@oxlint/binding-linux-x64-musl@1.99.0':
-    resolution: {integrity: sha512-XDFHUh+vJMCN4Vc9Flmg8xrPJtIo0/cOl73itF23sTCb855cLRO5hLC9SmnHxfEjTc/5OxiHFzGoqiXYLapu8A==}
+  '@oxlint/binding-linux-x64-musl@1.100.0':
+    resolution: {integrity: sha512-B9YfC352UoG5DOSmKAKNx2KDX/UWde3eHshT+QNFABU6a216xVyfLfe9kQY8Y8E04Qn3a+ahLIcDlmK7djtH3A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@oxlint/binding-openharmony-arm64@1.99.0':
-    resolution: {integrity: sha512-e5bPeV3fsH3ruDv9vaEeXCW0Y7I+h6ZS7nm8TXXcaj03MCod4IM6W8Btq7dRhYnldqoBLD2LC/j4CH6an4vXrw==}
+  '@oxlint/binding-openharmony-arm64@1.100.0':
+    resolution: {integrity: sha512-p01Gbkylf+fF5DI/oT8kIToHnxsj3y01GUkawpNU8jFl4dMGafrJPYKwmuSp74ol2ITf5Xhf/uwclrAJL9xy5A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@oxlint/binding-win32-arm64-msvc@1.99.0':
-    resolution: {integrity: sha512-KXGw+0UNO2DuB5dpZ6nWQ/g+SUqzKONJPB/4lqi/s4lCCQsE+vrfaZjjCC/H++88equh0Yt5z7TVQ/udW9utQA==}
+  '@oxlint/binding-win32-arm64-msvc@1.100.0':
+    resolution: {integrity: sha512-tZuyvjHPb5sO/UQOosijaaS0Oc3qLIIxehMP6EvIi+bArNi+GdULO9VLStIy/H2h5KPuLC8eqIbLKmFoub/Rcw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@oxlint/binding-win32-ia32-msvc@1.99.0':
-    resolution: {integrity: sha512-SzKoeui97Xx8mf8RMvuEp6U9EbRCi7mlpnphw9L0ReWfhAF/nwr5dfvwCms8Rs2+XSM8iYloNYCgKeJROAORMQ==}
+  '@oxlint/binding-win32-ia32-msvc@1.100.0':
+    resolution: {integrity: sha512-WTDuT6s9hA3BIjoJXTo8KV2nBebhSgnl7CDU84Os4CwBeb7jashR1DuWFdcwW+o6TdWWB+Y1PImRF5o7//3oKw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ia32]
     os: [win32]
 
-  '@oxlint/binding-win32-x64-msvc@1.99.0':
-    resolution: {integrity: sha512-TgU1HRWeYKznZfHwh/TWfGzdlN6NuQ2X934Z/DKEBqOlVXSDMo64fNVezuh92G/0YJ2hPMM1BeMNM3IHmst6kw==}
+  '@oxlint/binding-win32-x64-msvc@1.100.0':
+    resolution: {integrity: sha512-idWQWMa/OFa3zq+fmLUIedOcsyeQCu4yIE9LCcAUPCJpzUJDcdgnz5d0lsnIA41pKW10VioZpLf8E/h06XpfZQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -7400,8 +7400,8 @@ packages:
     resolution: {integrity: sha512-iOpIQfr3RfLFiYHiHrvmv7mYN3H6XO+tPKHr3tJtcr451KCnMEEmKrPg24Y6pb4jFaR5C0KXZWlStNkXbxmstw==}
     hasBin: true
 
-  oxlint@1.99.0:
-    resolution: {integrity: sha512-h1K5OIqHpW0dt0bbDRXS9DlG+QCe8Hr1cWolzdXn8Frt/emegqOY29HrSlSKz2Ji2OvuxVQ12hN0jnXHGKqA4Q==}
+  oxlint@1.100.0:
+    resolution: {integrity: sha512-2ZdC+5ZtQob6eZvRu/qYOBOMKNUEeXvUSMar0gTbdqsxPP9dLuKN6c/tZNexHp96o1Y26ll5uWZx0wBKy5efRw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -10783,61 +10783,61 @@ snapshots:
   '@oxlint-tsgolint/win32-x64@7.1.2000':
     optional: true
 
-  '@oxlint/binding-android-arm-eabi@1.99.0':
+  '@oxlint/binding-android-arm-eabi@1.100.0':
     optional: true
 
-  '@oxlint/binding-android-arm64@1.99.0':
+  '@oxlint/binding-android-arm64@1.100.0':
     optional: true
 
-  '@oxlint/binding-darwin-arm64@1.99.0':
+  '@oxlint/binding-darwin-arm64@1.100.0':
     optional: true
 
-  '@oxlint/binding-darwin-x64@1.99.0':
+  '@oxlint/binding-darwin-x64@1.100.0':
     optional: true
 
-  '@oxlint/binding-freebsd-x64@1.99.0':
+  '@oxlint/binding-freebsd-x64@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.99.0':
+  '@oxlint/binding-linux-arm-gnueabihf@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-musleabihf@1.99.0':
+  '@oxlint/binding-linux-arm-musleabihf@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-gnu@1.99.0':
+  '@oxlint/binding-linux-arm64-gnu@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-musl@1.99.0':
+  '@oxlint/binding-linux-arm64-musl@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-ppc64-gnu@1.99.0':
+  '@oxlint/binding-linux-ppc64-gnu@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-gnu@1.99.0':
+  '@oxlint/binding-linux-riscv64-gnu@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-musl@1.99.0':
+  '@oxlint/binding-linux-riscv64-musl@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-s390x-gnu@1.99.0':
+  '@oxlint/binding-linux-s390x-gnu@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-gnu@1.99.0':
+  '@oxlint/binding-linux-x64-gnu@1.100.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-musl@1.99.0':
+  '@oxlint/binding-linux-x64-musl@1.100.0':
     optional: true
 
-  '@oxlint/binding-openharmony-arm64@1.99.0':
+  '@oxlint/binding-openharmony-arm64@1.100.0':
     optional: true
 
-  '@oxlint/binding-win32-arm64-msvc@1.99.0':
+  '@oxlint/binding-win32-arm64-msvc@1.100.0':
     optional: true
 
-  '@oxlint/binding-win32-ia32-msvc@1.99.0':
+  '@oxlint/binding-win32-ia32-msvc@1.100.0':
     optional: true
 
-  '@oxlint/binding-win32-x64-msvc@1.99.0':
+  '@oxlint/binding-win32-x64-msvc@1.100.0':
     optional: true
 
   '@oxlint/plugins@1.99.0': {}
@@ -14268,27 +14268,27 @@ snapshots:
       '@oxlint-tsgolint/win32-arm64': 7.1.2000
       '@oxlint-tsgolint/win32-x64': 7.1.2000
 
-  oxlint@1.99.0(oxlint-tsgolint@7.1.2000):
+  oxlint@1.100.0(oxlint-tsgolint@7.1.2000):
     optionalDependencies:
-      '@oxlint/binding-android-arm-eabi': 1.99.0
-      '@oxlint/binding-android-arm64': 1.99.0
-      '@oxlint/binding-darwin-arm64': 1.99.0
-      '@oxlint/binding-darwin-x64': 1.99.0
-      '@oxlint/binding-freebsd-x64': 1.99.0
-      '@oxlint/binding-linux-arm-gnueabihf': 1.99.0
-      '@oxlint/binding-linux-arm-musleabihf': 1.99.0
-      '@oxlint/binding-linux-arm64-gnu': 1.99.0
-      '@oxlint/binding-linux-arm64-musl': 1.99.0
-      '@oxlint/binding-linux-ppc64-gnu': 1.99.0
-      '@oxlint/binding-linux-riscv64-gnu': 1.99.0
-      '@oxlint/binding-linux-riscv64-musl': 1.99.0
-      '@oxlint/binding-linux-s390x-gnu': 1.99.0
-      '@oxlint/binding-linux-x64-gnu': 1.99.0
-      '@oxlint/binding-linux-x64-musl': 1.99.0
-      '@oxlint/binding-openharmony-arm64': 1.99.0
-      '@oxlint/binding-win32-arm64-msvc': 1.99.0
-      '@oxlint/binding-win32-ia32-msvc': 1.99.0
-      '@oxlint/binding-win32-x64-msvc': 1.99.0
+      '@oxlint/binding-android-arm-eabi': 1.100.0
+      '@oxlint/binding-android-arm64': 1.100.0
+      '@oxlint/binding-darwin-arm64': 1.100.0
+      '@oxlint/binding-darwin-x64': 1.100.0
+      '@oxlint/binding-freebsd-x64': 1.100.0
+      '@oxlint/binding-linux-arm-gnueabihf': 1.100.0
+      '@oxlint/binding-linux-arm-musleabihf': 1.100.0
+      '@oxlint/binding-linux-arm64-gnu': 1.100.0
+      '@oxlint/binding-linux-arm64-musl': 1.100.0
+      '@oxlint/binding-linux-ppc64-gnu': 1.100.0
+      '@oxlint/binding-linux-riscv64-gnu': 1.100.0
+      '@oxlint/binding-linux-riscv64-musl': 1.100.0
+      '@oxlint/binding-linux-s390x-gnu': 1.100.0
+      '@oxlint/binding-linux-x64-gnu': 1.100.0
+      '@oxlint/binding-linux-x64-musl': 1.100.0
+      '@oxlint/binding-openharmony-arm64': 1.100.0
+      '@oxlint/binding-win32-arm64-msvc': 1.100.0
+      '@oxlint/binding-win32-ia32-msvc': 1.100.0
+      '@oxlint/binding-win32-x64-msvc': 1.100.0
       oxlint-tsgolint: 7.1.2000
 
   p-limit@2.3.0:
@@ -15221,7 +15221,7 @@ snapshots:
 
   uint8array-extras@1.6.0: {}
 
-  ultracite@8.4.2(eslint@10.17.0)(oxfmt@0.85.0)(oxlint@1.99.0):
+  ultracite@8.4.2(eslint@10.17.0)(oxfmt@0.85.0)(oxlint@1.100.0):
     dependencies:
       '@clack/prompts': 1.9.0
       cli-truncate: 6.2.1
@@ -15245,7 +15245,7 @@ snapshots:
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       oxfmt: 0.85.0
-      oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
+      oxlint: 1.100.0(oxlint-tsgolint@7.1.2000)
 
   unconfig-core@7.5.0:
     dependencies:
