@@ -1755,8 +1755,8 @@ importers:
         specifier: 0.8.4
         version: 0.8.4
       hono:
-        specifier: 5.0.6
-        version: 5.0.6
+        specifier: 5.0.7
+        version: 5.0.7
       hono-v4:
         specifier: npm:hono@4.13.28
         version: hono@4.13.28
@@ -6443,6 +6443,10 @@ packages:
 
   hono@5.0.6:
     resolution: {integrity: sha512-6ecNXQAtwp//ZM86TrYC5CNgeb4xgoJ6a5KK17sCdd/yN1htIop+01r73kZ1ArHlyk8qhabX2a0LtpGa07EuWQ==}
+    engines: {node: '>=22.12.0'}
+
+  hono@5.0.7:
+    resolution: {integrity: sha512-CHgHLhaZ8VXFs+HBP/GFyeOQlq39MgXQbFO7tkUezMd5UzP/xtJt1faY+VQx3xt4ZTXc264FshVU9Ss1I1oQpA==}
     engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
@@ -13100,6 +13104,8 @@ snapshots:
   hono@4.13.28: {}
 
   hono@5.0.6: {}
+
+  hono@5.0.7: {}
 
   hookable@6.1.2: {}
 
