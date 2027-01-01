@@ -210,9 +210,13 @@ describe("TimeLruCache", () => {
       ).toBe(10);
     });
 
-    it.each(["get", "has", "peek"] as const)(
-      "should reuse the time in %s() until the timer runs",
-      (method) => {
+    it.each([
+      { method: "get", cached: "value", expired: undefined },
+      { method: "has", cached: true, expired: false },
+      { method: "peek", cached: "value", expired: undefined },
+    ] as const)(
+      "should reuse the time in $method() until the timer runs",
+      ({ method, cached, expired }) => {
         const lru = new TimeLruCache({
           maxSize: 2,
           defaultTTL: 5,
@@ -230,11 +234,11 @@ describe("TimeLruCache", () => {
         block(6);
 
         // expired, but the event loop is blocked
-        expect(lru[method]("key")).toBe(true);
+        expect(lru[method]("key")).toBe(cached);
 
         vi.advanceTimersByTime(1);
 
-        expect(lru[method]("key")).toBe(false);
+        expect(lru[method]("key")).toBe(expired);
       }
     );
 
