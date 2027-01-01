@@ -230,11 +230,11 @@ describe("TimeLruCache", () => {
         block(6);
 
         // expired, but the event loop is blocked
-        expect(lru[method]("key")).toBeTruthy();
+        expect(lru[method]("key")).toBe(true);
 
         vi.advanceTimersByTime(1);
 
-        expect(lru[method]("key")).toBeFalsy();
+        expect(lru[method]("key")).toBe(false);
       }
     );
 
