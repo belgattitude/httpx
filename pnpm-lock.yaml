@@ -202,7 +202,7 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.1: 7.1.2
   minimatch@>=11.0.6 <=11.0.9: 11.0.30
   terser@>=5.0.0 <5.51.3: 5.51.4
-  glob@>=9.2.0 <15.0.14: 15.0.14
+  glob@>=9.2.0 <15.0.14: 15.0.20
   minimatch@>=11.0.0 <11.0.25: 11.0.30
   ws@>=8.0.0 <8.23.4: 8.23.4
 
@@ -6378,10 +6378,6 @@ packages:
     resolution: {integrity: sha512-8h5hu4L1Ynh+jAYrqniMpmt0ifWG7udtE+OfTzlNYrVM9FdfO1oiJo7azXN9iA3GCdl//C+DAQUMfRwx92++6g==}
     engines: {node: '>=10.13.0'}
 
-  glob@15.0.14:
-    resolution: {integrity: sha512-JSPokDgblsRNqMaC5DXZ+DPtzBCT/F9+fZx7AySlAkljoyPnatCq+4v1DAC9ip5INuo1gEu8xAa8xWuz0/thYA==}
-    engines: {node: 20 || >=22}
-
   glob@15.0.20:
     resolution: {integrity: sha512-qHFz9QQg2bAvBaIaWCOX66yCCZyNQgNazu3bo/O0qyeqhnIuG0tS5EJ7xsWaggNEJXdrMNkLX9MZT0Klt7ot+w==}
     engines: {node: 20 || >=22}
@@ -10631,7 +10627,7 @@ snapshots:
       comment-json: 4.6.2
       enquirer: 2.4.1
       esbuild: 0.28.2
-      glob: 15.0.14
+      glob: 15.0.20
       next: 16.5.3(@babel/core@7.29.21)(@types/node@26.6.12)(@types/react-dom@19.3.0)(@types/react@19.3.4)(react-dom@19.3.1)(react@19.3.1)
       resolve.exports: 2.0.4
       ts-tqdm: 0.8.6
@@ -12966,11 +12962,6 @@ snapshots:
   glob-parent@6.0.2:
     dependencies:
       is-glob: 4.0.3
-
-  glob@15.0.14:
-    dependencies:
-      minimatch: 11.0.31
-      path-scurry: 4.1.8
 
   glob@15.0.20:
     dependencies:
