@@ -1,8 +1,63 @@
+import { createHash, randomBytes } from "node:crypto";
+
 import { md5 as npmHashWasmMd5 } from "hash-wasm";
 import SparkMd5 from "spark-md5";
 
+import { createMd5Hasher as createMd5HasherEcma } from "../src/ecmascript/md5-chunks-ecmascript.ts";
 import { md5 as md5Ecma } from "../src/ecmascript/md5-ecmascript.ts";
+import { createResumableMd5Hasher } from "../src/ecmascript/md5-hasher-ecmascript.ts";
+import {
+  createMd5Hasher as createMd5HasherNode,
+  md5FromChunks as md5FromChunksNode,
+} from "../src/nodejs/md5-chunks-nodejs.ts";
 import { md5 as md5Node } from "../src/nodejs/md5-nodejs.ts";
+
+describe("md5 hashers compared to node:crypto", () => {
+  // random bytes, including invalid utf-8, around the block sizes (<= 64k for
+  // getRandomValues in cloudflare workers)
+  const inputs = [0, 1, 55, 56, 63, 64, 65, 200, 4096, 65_003].map((n) =>
+    randomBytes(n)
+  );
+  const hashers = {
+    ecmascript: createMd5HasherEcma,
+    nodejs: createMd5HasherNode,
+    resumable: () => createResumableMd5Hasher(),
+  };
+
+  it.each(Object.entries(hashers))("%s hasher", (_name, create) => {
+    for (const bytes of inputs) {
+      const expected = createHash("md5").update(bytes).digest("hex");
+      for (const chunkSize of [1, 7, 64, 1000]) {
+        const hasher = create();
+        for (let pos = 0; pos < bytes.length; pos += chunkSize) {
+          hasher.update(bytes.subarray(pos, pos + chunkSize));
+        }
+
+        expect(hasher.digest()).toBe(expected);
+      }
+    }
+  });
+
+  it("nodejs hasher should keep hashing after a digest", () => {
+    const hasher = createMd5HasherNode().update(Buffer.from("hello"));
+
+    expect(hasher.digest()).toBe(md5Node("hello"));
+
+    hasher.update(Buffer.from(" world"));
+
+    expect(hasher.digest()).toBe(md5Node("hello world"));
+    // @ts-expect-error to test the runtime check
+    expect(() => hasher.update("hello")).toThrow(TypeError);
+  });
+
+  it("nodejs md5FromChunks", async () => {
+    const bytes = randomBytes(10_000);
+
+    await expect(
+      md5FromChunksNode([bytes.subarray(0, 333), bytes.subarray(333)])
+    ).resolves.toBe(createHash("md5").update(bytes).digest("hex"));
+  });
+});
 
 const isCloudflare =
   typeof navigator !== "undefined" &&

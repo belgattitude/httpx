@@ -7,9 +7,9 @@
 
 import { toUtf8 } from "../utils/to-utf8.ts";
 
-const hex_chr = "0123456789abcdef".split("");
-type NumberQuadlets = [number, number, number, number];
-type SixteenNumberArray = [
+const hex_chr = "0123456789abcdef";
+export type NumberQuadlets = [number, number, number, number];
+export type SixteenNumberArray = [
   number,
   number,
   number,
@@ -28,7 +28,7 @@ type SixteenNumberArray = [
   number,
 ];
 
-function md5cycle(x: NumberQuadlets, k: SixteenNumberArray): void {
+export function md5cycle(x: NumberQuadlets, k: SixteenNumberArray): void {
   let a = x[0];
   let b = x[1];
   let c = x[2];
@@ -236,7 +236,7 @@ function rhex(n: number): string {
   return s;
 }
 
-function hex(x: number[]): string {
+export function hex(x: number[]): string {
   const result: string[] = [];
   for (const element of x) {
     result.push(rhex(element));

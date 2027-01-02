@@ -19,6 +19,7 @@ pnpm add @httpx/md5
 - 🖖&nbsp; RFC1321 / NodeJs compatible md5 hashes with unicode support.
 - 🚀&nbsp; [Fast](#benchmarks) hash for small strings (2x-5x faster than [md5](https://www.npmjs.com/package/md5)).
 - ✨&nbsp; Use native crypto module on nodejs and bun (ultra fast).
+- 🧩&nbsp; [Chunked hashing](#chunked-hashing) for files and streams, with a [resumable](#resumable-hashing) variant.
 - 📐&nbsp; Lightweight for browsers usage ([~1.2Kb](#bundle-size))
 - 🛡️&nbsp; Tested on [node 20-25, bun, browser, cloudflare workers and runtime/edge](#compatibility).
 
@@ -32,6 +33,53 @@ const hash = md5("Hello: 🌍🚀✨🦄");
 // Hexadecimal RFC1321 / NodeJs string
 // '8f11a08695d43b4f737a9706dffbf208'
 ```
+
+### Chunked hashing
+
+To hash bytes received in chunks (files, uploads, streams), create a hasher and feed it `Uint8Array` chunks. The hash is the same as hashing all the bytes at once. On node and bun, the native `node:crypto` module is used.
+
+```ts
+import { createMd5Hasher } from "@httpx/md5";
+
+const hasher = createMd5Hasher();
+hasher.update(new Uint8Array([1, 2])).update(new Uint8Array([3]));
+
+hasher.digest(); // '5289df737df57326fcdd22597afb1fac'
+```
+
+- `digest()` doesn't reset the hasher: more bytes can be added afterwards.
+- `update()` only accepts a `Uint8Array` (or a node `Buffer`). To hash text, encode it first: `new TextEncoder().encode(text)`, or pipe a stream through a `TextEncoderStream`.
+
+`md5FromChunks` hashes every chunk of an array, a (async) generator, a node stream or a web `ReadableStream`:
+
+```ts
+import { md5FromChunks } from "@httpx/md5";
+
+const hash = await md5FromChunks(file.stream()); // browser File or Blob
+const hash2 = await md5FromChunks((await fetch(url)).body!);
+const hash3 = await md5FromChunks(createReadStream("file.bin")); // node
+```
+
+### Resumable hashing
+
+`createResumableMd5Hasher` can save its progress, to continue later in another request, worker or process. Useful for chunked or resumable uploads.
+
+```ts
+import { createResumableMd5Hasher } from "@httpx/md5";
+
+const hasher = createResumableMd5Hasher();
+hasher.update(firstPart);
+const state = hasher.exportState(); // Uint8Array of 24 to 87 bytes
+
+// later, maybe elsewhere
+const resumed = createResumableMd5Hasher(state);
+resumed.update(secondPart);
+resumed.digest(); // same as the md5 of firstPart + secondPart
+```
+
+- The state format is stable across versions and runtimes. Store it as is, or encode it, ie: in base64.
+- An invalid state throws a `TypeError`.
+- It's pure javascript on all runtimes: `node:crypto` can't export its state. Prefer `createMd5Hasher` when you don't need to resume.
 
 ## Considerations
 
@@ -127,9 +175,16 @@ Their performance is equivalent, that said on node, bun and edge runtimes, the n
 
 Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/md5/.size-limit.ts)
 
-| Scenario (esm)                    | Size (brotli) |
-| --------------------------------- | ------------: |
-| `import { md5 } from '@httpx/md5` |       ~ 1200B |
+| Scenario (esm)                                          | Size (brotli) |
+| ------------------------------------------------------- | ------------: |
+| `import { md5 } from '@httpx/md5'`                      |       ~ 1280B |
+| `import { createMd5Hasher } from '@httpx/md5'`          |       ~ 1470B |
+| `import { md5FromChunks } from '@httpx/md5'`            |       ~ 1560B |
+| `import { createResumableMd5Hasher } from '@httpx/md5'` |       ~ 1460B |
+| `import { md5 } from '@httpx/md5/nodejs'`               |        ~ 115B |
+| `import { createMd5Hasher } from '@httpx/md5/nodejs'`   |        ~ 150B |
+
+On node, bun and deno, `@httpx/md5` resolves to `@httpx/md5/nodejs`.
 
 ## Compatibility
 
