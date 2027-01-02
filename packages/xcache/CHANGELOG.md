@@ -1,5 +1,13 @@
 # @httpx/xcache
 
+## 0.25.1
+
+### Patch Changes
+
+- Updated dependencies [[`c72eecf`](https://github.com/belgattitude/httpx/commit/c72eecf7b56ebfbc5f8977bc5fa86404184edb2d)]:
+  - @httpx/encode@0.7.0
+  - @httpx/compress@0.8.2
+
 ## 0.25.0
 
 ### Minor Changes
