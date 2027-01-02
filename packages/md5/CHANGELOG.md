@@ -1,5 +1,46 @@
 # @httpx/md5
 
+## 1.3.0
+
+### Minor Changes
+
+- [#3146](https://github.com/belgattitude/httpx/pull/3146) [`c72eecf`](https://github.com/belgattitude/httpx/commit/c72eecf7b56ebfbc5f8977bc5fa86404184edb2d) Thanks [@belgattitude](https://github.com/belgattitude)! - Add chunked and resumable hashing, for files, uploads and streams. The hashes are the same as `md5()` and `node:crypto`.
+  
+  ```typescript
+  import {
+    createMd5Hasher,
+    createResumableMd5Hasher,
+    md5FromChunks,
+  } from "@httpx/md5";
+  
+  // Feed Uint8Array chunks, native node:crypto on node and bun
+  const hasher = createMd5Hasher();
+  hasher.update(chunk1).update(chunk2);
+  hasher.digest(); // hex string, the hasher can keep going
+  
+  // Any array, (async) generator, node stream or web ReadableStream
+  const hash = await md5FromChunks(file.stream());
+  
+  // Save the progress (24 to 87 bytes) and continue later, elsewhere
+  const state = createResumableMd5Hasher().update(part1).exportState();
+  createResumableMd5Hasher(state).update(part2).digest();
+  ```
+  
+  - Each function is a separate export: `import { md5 }` stays the same size (~1.27kB in browsers, ~115B on node).
+  - `update()` only accepts a `Uint8Array`: encode strings first, ie: with `TextEncoder`.
+
+- [#3146](https://github.com/belgattitude/httpx/pull/3146) [`c72eecf`](https://github.com/belgattitude/httpx/commit/c72eecf7b56ebfbc5f8977bc5fa86404184edb2d) Thanks [@belgattitude](https://github.com/belgattitude)! - `md5()` is faster on long and unicode strings in browsers and other runtimes without `node:crypto`. The hashes are the same.
+  
+  Strings longer than 64 characters or with non-ascii characters are now encoded to utf-8 bytes before hashing, instead of being converted to a binary string. Pure js, Node 26, compared to v1.2:
+  
+  | String  | 8 chars | 64 chars | 690 chars |  4kB | 1MB |
+  | ------- | ------: | -------: | --------: | ---: | --: |
+  | ascii   |     ~1x |     1.1x |      1.7x | 6.6x | 15x |
+  | unicode |    1.3x |       3x |      5.3x | 5.9x | 10x |
+  
+  - Ascii strings up to 64 characters are still hashed without encoding them, at about the same speed.
+  - `import { md5 }` is slightly smaller: ~1.27kB in browsers (was ~1.28kB).
+
 ## 1.2.1
 
 ### Patch Changes
