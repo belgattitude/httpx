@@ -493,6 +493,10 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | `import { Base64Atob } from '@httpx/encode/base64/base64.atob'` (deprecated) | ~ 930B |
 | `import { Base64Purejs } from '@httpx/encode/base64/base64.purejs'` | ~ 1.25kB |
 
+## Upgrade
+
+> Refer to the [UPGRADE.md](https://github.com/belgattitude/httpx/blob/main/packages/encode/UPGRADE.md) for detailed information.
+
 ## Compatibility
 
 | Level | CI | Description |

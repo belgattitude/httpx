@@ -1,0 +1,65 @@
+---
+title: Chunks and streams
+description: Encode or decode base64 received in chunks, and resume later.
+---
+
+To encode or decode data received in chunks (files, uploads, streams) without holding all of it in one string. The output and the errors are the same as with all the data at once, with the same [options](/encode/options).
+
+| Function | Returns |
+| --- | --- |
+| `createBase64ChunkEncoder(options?)` | `update(bytes): string`, `end(): string`, `exportState()` |
+| `createBase64ChunkDecoder(options?)` | `update(text): Uint8Array`, `end(): Uint8Array`, `exportState()` |
+| `base64EncodeChunks(chunks, options?)` | a `Promise` of the base64 string |
+| `base64DecodeChunks(chunks, options?)` | a `Promise` of the bytes |
+
+## Encoder and decoder
+
+Concatenate what `update()` and `end()` return:
+
+```typescript
+import { createBase64ChunkEncoder } from "@httpx/encode";
+
+const encoder = createBase64ChunkEncoder({ alphabet: "base64url" });
+let base64 = encoder.update(new Uint8Array([0xfb])); // "" (waits for 3 bytes)
+base64 += encoder.update(new Uint8Array([0xff, 0])); // "-_8A"
+base64 += encoder.end(); // "" (the padding, if any, is added by end())
+```
+
+- The encoder keeps the last 1 or 2 bytes that don't complete a group of 3. The decoder keeps the characters that don't complete a group of 4, and the group with the padding until `end()`.
+- `end()` applies `omitPadding` and `lastChunkHandling`, then resets the encoder or decoder, which can be reused.
+- An error is thrown by the `update()` or `end()` call that reads the invalid data. Whitespace is ignored.
+
+## From a stream
+
+`base64EncodeChunks` and `base64DecodeChunks` read an array, a (async) generator, a Node.js stream or a web `ReadableStream`:
+
+```typescript
+import { base64DecodeChunks, base64EncodeChunks } from "@httpx/encode";
+
+const base64 = await base64EncodeChunks(file.stream());
+
+const response = await fetch(url);
+const bytes = await base64DecodeChunks(
+  response.body!.pipeThrough(new TextDecoderStream())
+);
+```
+
+## Resume later
+
+Save `exportState()`, 0 to 2 bytes for the encoder and up to 4 characters for the decoder, and pass it back with the same options:
+
+```typescript
+import { createBase64ChunkEncoder } from "@httpx/encode";
+
+const encoder = createBase64ChunkEncoder();
+const first = encoder.update(firstPart);
+const state = encoder.exportState();
+
+// later, maybe elsewhere
+const resumed = createBase64ChunkEncoder({ state });
+const rest = resumed.update(secondPart) + resumed.end();
+```
+
+## Size
+
+They use the [implementation](/encode/implementations) selected for the runtime, and add about 250 bytes to `Base64`. Each function is a separate export: if you don't import them, they cost nothing.
