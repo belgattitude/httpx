@@ -283,10 +283,10 @@ const isNode =
   typeof process.versions?.node === "string" &&
   !isCloudflare;
 
-describe("chunk encoder inputs", () => {
-  it.runIf(typeof globalThis.Buffer === "function")(
-    "should copy the pending bytes of a reused Buffer",
-    async () => {
+describe.runIf(typeof globalThis.Buffer === "function")(
+  "chunk encoder with a reused Buffer",
+  () => {
+    test("should copy the pending bytes", async () => {
       const buffer = Buffer.from([1]);
       async function* generate() {
         yield buffer;
@@ -297,12 +297,14 @@ describe("chunk encoder inputs", () => {
       }
 
       await expect(base64EncodeChunks(generate())).resolves.toBe("AQI=");
-    }
-  );
+    });
+  }
+);
 
-  it.runIf(isNode)(
-    "should accept a Uint8Array from another realm",
-    async () => {
+describe.runIf(isNode)(
+  "chunk encoder with a Uint8Array from another realm",
+  () => {
+    test("should accept it, as input and as state", async () => {
       const { runInNewContext } = await import("node:vm");
       const foreign = runInNewContext(
         "new Uint8Array([1, 2, 3, 4])"
@@ -315,9 +317,11 @@ describe("chunk encoder inputs", () => {
 
       expect(encoder.update(foreign) + encoder.end()).toBe("AQIDBA==");
       expect(createBase64ChunkEncoder({ state }).end()).toBe("AQ==");
-    }
-  );
+    });
+  }
+);
 
+describe("chunk encoder inputs", () => {
   it("should reject other typed arrays and views", () => {
     const encoder = createBase64ChunkEncoder();
     for (const input of [
