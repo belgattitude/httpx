@@ -7,7 +7,11 @@ export default defineConfig({
   overrides: [
     {
       // Low-level md5 port: 32-bit bitwise math, utf-16 code units and indexed typed tuples are intended (must stay bit-exact)
-      files: ["src/ecmascript/md5-ecmascript.ts"],
+      files: [
+        "src/ecmascript/md5-ecmascript.ts",
+        "src/ecmascript/md5-hasher-ecmascript.ts",
+        "src/ecmascript/md5-core.ts",
+      ],
       rules: {
         "no-bitwise": "off",
         "unicorn/prefer-math-trunc": "off",

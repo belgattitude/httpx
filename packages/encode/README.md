@@ -132,6 +132,43 @@ Base64.decode("SGVsbG8=="); // 👈 throws (extra padding)
 Base64.decode("SGVsb"); // 👈 throws (dangling character)
 ```
 
+### Chunks and streams
+
+To encode or decode data received in chunks (files, uploads, streams), without holding all of it in memory as a single string. The output is the same as encoding or decoding everything at once, with the same options and errors.
+
+| Function | Description |
+| --- | --- |
+| `createBase64ChunkEncoder(options?)` | `update(bytes): string`, `end(): string`, `exportState()` |
+| `createBase64ChunkDecoder(options?)` | `update(text): Uint8Array`, `end(): Uint8Array`, `exportState()` |
+| `base64EncodeChunks(chunks, options?)` | Encode every chunk of a source to a string |
+| `base64DecodeChunks(chunks, options?)` | Decode every chunk of a source to bytes |
+
+```typescript
+import {
+  base64DecodeChunks,
+  base64EncodeChunks,
+  createBase64ChunkEncoder,
+} from "@httpx/encode";
+
+// 👇 Feed chunks, concatenate the outputs
+const encoder = createBase64ChunkEncoder({ alphabet: "base64url" });
+let base64 = encoder.update(new Uint8Array([0xfb])); // 👈 "" (waits for 3 bytes)
+base64 += encoder.update(new Uint8Array([0xff, 0])); // 👈 "-_8A"
+base64 += encoder.end(); // 👈 "" (the padding, if any, is added by end())
+
+// 👇 An array, a (async) generator, a node stream or a web ReadableStream
+const encoded = await base64EncodeChunks(file.stream());
+const bytes = await base64DecodeChunks(
+  response.body!.pipeThrough(new TextDecoderStream())
+);
+```
+
+- The encoder keeps the 1 or 2 last bytes that don't complete a 3-byte group, the decoder the characters that don't complete a 4-character group (and the padded group, until `end()`).
+- `end()` applies `omitPadding` and `lastChunkHandling`, then resets the encoder or decoder: it can be reused.
+- Errors are thrown by the `update()` or `end()` call that reads the invalid data.
+- To resume later, ie: in another request, save `exportState()` (0 to 2 bytes for the encoder, up to 4 characters for the decoder) and pass it back: `createBase64ChunkEncoder({ ...options, state })`.
+- They use the implementation selected for the runtime, and only add ~250B.
+
 ## Implementations
 
 `import { Base64 } from "@httpx/encode"` resolves to the fastest implementation for the runtime, based on the [benchmarks](#benchmarks):
@@ -450,9 +487,15 @@ Bundle size is tracked by a [size-limit configuration](https://github.com/belgat
 | `import { Base64 } from '@httpx/encode'` (bun, deno) | ~ 400B |
 | `import { Base64 } from '@httpx/encode'` (node) | ~ 1.1kB |
 | `import { Base64 } from '@httpx/encode'` (browser) | ~ 1.4kB |
+| `import { createBase64ChunkEncoder } from '@httpx/encode'` (browser) | ~ 1.65kB |
+| `import { base64EncodeChunks } from '@httpx/encode'` (browser) | ~ 1.75kB |
 | `import { Base64Uint8Array } from '@httpx/encode/base64/base64.uint8array'` | ~ 400B |
 | `import { Base64Atob } from '@httpx/encode/base64/base64.atob'` (deprecated) | ~ 930B |
 | `import { Base64Purejs } from '@httpx/encode/base64/base64.purejs'` | ~ 1.25kB |
+
+## Upgrade
+
+> Refer to the [UPGRADE.md](https://github.com/belgattitude/httpx/blob/main/packages/encode/UPGRADE.md) for detailed information.
 
 ## Compatibility
 

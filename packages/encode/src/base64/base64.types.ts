@@ -97,3 +97,79 @@ export interface Base64Encoder {
     options?: Base64DecodeOptions
   ) => Uint8Array<ArrayBuffer>;
 }
+
+/**
+ * Sources of chunks: an array, a (async) generator, a node stream or a web
+ * `ReadableStream`.
+ */
+export type Base64ChunkSource<T> =
+  | Iterable<T>
+  | AsyncIterable<T>
+  | ReadableStream<T>;
+
+export interface Base64ChunkEncoderOptions extends Base64EncodeOptions {
+  /**
+   * Resume from the `exportState()` of another encoder: its 0 to 2 pending
+   * bytes.
+   */
+  state?: Uint8Array;
+}
+
+/**
+ * Encodes bytes received in chunks to base64.
+ *
+ * Concatenating the strings returned by `update()` and `end()` gives the
+ * same result as encoding all the bytes at once.
+ */
+export interface Base64ChunkEncoder {
+  /**
+   * Encode the bytes, keeping the last 1 or 2 ones when they don't complete a
+   * 3-byte group (they are encoded by the next calls). Can return `""`.
+   *
+   * @throws TypeError if the input is not a Uint8Array
+   */
+  update: (bytes: Uint8Array) => string;
+  /**
+   * Encode the pending bytes, with the padding unless `omitPadding`. The
+   * encoder is then reset and can be reused.
+   */
+  end: () => string;
+  /**
+   * Save the pending bytes (0 to 2), to resume later with the `state` option.
+   */
+  exportState: () => Uint8Array<ArrayBuffer>;
+}
+
+export interface Base64ChunkDecoderOptions extends Base64DecodeOptions {
+  /** Resume from the `exportState()` of another decoder */
+  state?: string;
+}
+
+/**
+ * Decodes base64 text received in chunks to bytes.
+ *
+ * Concatenating the bytes returned by `update()` and `end()` gives the same
+ * result as decoding all the text at once, with the same validation.
+ */
+export interface Base64ChunkDecoder {
+  /**
+   * Decode the complete 4-character groups, keeping the rest for the next
+   * calls. Whitespace is ignored. Can return an empty Uint8Array.
+   *
+   * @throws Error when the text is not valid base64
+   * @throws TypeError if the input is not a string
+   */
+  update: (text: string) => Uint8Array<ArrayBuffer>;
+  /**
+   * Decode the pending characters, applying the padding and
+   * `lastChunkHandling` rules. The decoder is then reset and can be reused.
+   *
+   * @throws Error when the last chunk is not valid base64
+   */
+  end: () => Uint8Array<ArrayBuffer>;
+  /**
+   * Save the pending characters (at most 4), to resume later with the
+   * `state` option.
+   */
+  exportState: () => string;
+}

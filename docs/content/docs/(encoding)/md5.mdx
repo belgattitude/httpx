@@ -1,6 +1,6 @@
 ---
 title: "@httpx/md5"
-description: MD5 for small strings, synchronous on every runtime and native on Node.js and Bun.
+description: MD5 for strings, files and streams, synchronous on every runtime and native on Node.js and Bun.
 ---
 
 <PackageLinks name="md5" />
@@ -32,48 +32,85 @@ MD5 isn't secure: two inputs with the same hash can be made on purpose. Use it t
 
 The right one is selected by the exports of the package. To force one, import `@httpx/md5/nodejs` or `@httpx/md5/ecmascript`.
 
-## Performance
+## Files and streams
 
-The package targets short strings, up to about 8 kB, and many of them.
+To hash bytes received in chunks, create a hasher and feed it `Uint8Array` chunks. You get the same hash as with all the bytes at once, without holding them in memory.
+
+```typescript
+import { createMd5Hasher, md5FromChunks } from "@httpx/md5";
+
+const hasher = createMd5Hasher();
+hasher.update(new Uint8Array([1, 2])).update(new Uint8Array([3]));
+hasher.digest(); // "5289df737df57326fcdd22597afb1fac"
+
+// an array, a (async) generator, a node stream or a web ReadableStream
+await md5FromChunks(file.stream());
+```
+
+`digest()` doesn't reset the hasher, more bytes can be added afterwards. To hash text, encode it first with `TextEncoder`, or pipe a stream through a `TextEncoderStream`.
+
+### Resume later
+
+`createResumableMd5Hasher` saves its progress in 24 to 87 bytes, to continue in another request, worker or process. Useful for resumable uploads.
+
+```typescript
+import { createResumableMd5Hasher } from "@httpx/md5";
+
+const state = createResumableMd5Hasher().update(firstPart).exportState();
+
+// later, maybe elsewhere
+createResumableMd5Hasher(state).update(secondPart).digest();
+```
+
+It's JavaScript on every runtime, because Node's `crypto` can't export its state. Prefer `createMd5Hasher` when you don't need to resume.
+
+## Performance
 
 <BenchChart
   title="10,000 strings of 690 characters"
   unit="iterations/s, higher is better"
   panels={[
     {
-      title: "Node.js, Unicode",
+      title: "Node.js 26.15, Unicode",
       rows: [
-        ["@httpx/md5, native", 22.4828],
-        ["hash-wasm", 17.6759],
-        ["spark-md5", 5.9537],
-        ["@httpx/md5, JavaScript", 5.5168],
-        ["md5", 2.5922],
+        ["@httpx/md5, native", 59.7705],
+        ["hash-wasm", 49.2954],
+        ["@httpx/md5, JavaScript", 40.1971],
+        ["spark-md5", 11.1305],
+        ["md5", 8.0026],
       ],
     },
     {
-      title: "Node.js, ASCII",
+      title: "Node.js 26.15, ASCII",
       rows: [
-        ["hash-wasm", 31.665],
-        ["@httpx/md5, native", 31.0056],
-        ["spark-md5", 19.5659],
-        ["@httpx/md5, JavaScript", 18.5922],
-        ["md5", 3.1793],
+        ["@httpx/md5, native", 85.1704],
+        ["hash-wasm", 68.2148],
+        ["@httpx/md5, JavaScript", 54.5325],
+        ["spark-md5", 39.202],
+        ["md5", 11.9945],
       ],
     },
   ]}
 />
 
-- **[md5](https://www.npmjs.com/package/md5)** is the most popular package. It's slower and larger.
-- **[spark-md5](https://www.npmjs.com/package/spark-md5)** has the same speed in JavaScript, and never uses the native module.
+In JavaScript, ASCII strings up to 64 characters are hashed as they are. Longer or Unicode strings are encoded to UTF-8 bytes first, which is much faster on long strings.
+
+- **[md5](https://www.npmjs.com/package/md5)** is the most popular package. It's 3.5 to 5 times slower, and larger.
+- **[spark-md5](https://www.npmjs.com/package/spark-md5)** is 1.4 (ASCII) to 3.6 (Unicode) times slower in JavaScript, and never uses the native module.
 - **[hash-wasm](https://www.npmjs.com/package/hash-wasm)** is fast but asynchronous, and WebAssembly isn't easy to set up on every edge runtime.
 
 ## Bundle size
 
 Bundle size is tracked by a [size-limit configuration](https://github.com/belgattitude/httpx/blob/main/packages/md5/.size-limit.ts)
 
-| Scenario (esm)                     | Size (brotli) |
-| ---------------------------------- | ------------: |
-| `import { md5 } from '@httpx/md5'` |       ~ 1.3kB |
+| Scenario (esm)                                          | Size (brotli) |
+| ------------------------------------------------------- | ------------: |
+| `import { md5 } from '@httpx/md5'`                      |      ~ 1.27kB |
+| `import { createMd5Hasher } from '@httpx/md5'`          |       ~ 1.5kB |
+| `import { md5FromChunks } from '@httpx/md5'`            |       ~ 1.6kB |
+| `import { createResumableMd5Hasher } from '@httpx/md5'` |       ~ 1.5kB |
+
+On Node.js, Bun and Deno, the native versions are 115 to 260 bytes.
 
 ## Credits
 
