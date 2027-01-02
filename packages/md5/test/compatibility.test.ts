@@ -12,6 +12,30 @@ import {
 } from "../src/nodejs/md5-chunks-nodejs.ts";
 import { md5 as md5Node } from "../src/nodejs/md5-nodejs.ts";
 
+describe("md5 (ecmascript) string and bytes paths compared to node:crypto", () => {
+  // short ascii strings are hashed as is, others are encoded to bytes
+  const units = ["a", "é", "世", "🌍", "\uD800", "\uDFFF", "a\uD83D"];
+  const lengths = [0, 1, 55, 56, 63, 64, 65, 66, 127, 128, 129, 1000, 5000];
+
+  it.each(units)("with %j repeated", (unit) => {
+    for (const length of lengths) {
+      const text = unit.repeat(length);
+
+      expect(md5Ecma(text)).toBe(md5Node(text));
+    }
+  });
+
+  it("with ascii and a non-ascii character at any position", () => {
+    const ascii = "x".repeat(64);
+    for (let pos = 0; pos <= ascii.length; pos++) {
+      const text = `${ascii.slice(0, pos)}é${ascii.slice(pos)}`;
+
+      expect(md5Ecma(text)).toBe(md5Node(text));
+      expect(md5Ecma(ascii.slice(0, pos))).toBe(md5Node(ascii.slice(0, pos)));
+    }
+  });
+});
+
 describe("md5 hashers compared to node:crypto", () => {
   // random bytes, including invalid utf-8, around the block sizes (<= 64k for
   // getRandomValues in cloudflare workers)

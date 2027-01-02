@@ -24,5 +24,5 @@ const state = createResumableMd5Hasher().update(part1).exportState();
 createResumableMd5Hasher(state).update(part2).digest();
 ```
 
-- Each function is a separate export: `import { md5 }` stays the same size (~1.28kB in browsers, ~115B on node).
+- Each function is a separate export: `import { md5 }` stays the same size (~1.27kB in browsers, ~115B on node).
 - `update()` only accepts a `Uint8Array`: encode strings first, ie: with `TextEncoder`.

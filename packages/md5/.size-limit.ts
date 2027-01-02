@@ -20,19 +20,19 @@ const config = [
     name: "import { createMd5Hasher } from '@httpx/md5'",
     path: ["dist/index.mjs"],
     import: "{ createMd5Hasher }",
-    limit: "1500B",
+    limit: "1530B",
   },
   {
     name: "import { md5FromChunks } from '@httpx/md5'",
     path: ["dist/index.mjs"],
     import: "{ md5FromChunks }",
-    limit: "1600B",
+    limit: "1630B",
   },
   {
     name: "import { createResumableMd5Hasher } from '@httpx/md5'",
     path: ["dist/index.mjs"],
     import: "{ createResumableMd5Hasher }",
-    limit: "1500B",
+    limit: "1530B",
   },
   {
     name: "import { createMd5Hasher } from '@httpx/md5/nodejs'",

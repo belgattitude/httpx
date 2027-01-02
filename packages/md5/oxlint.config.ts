@@ -10,6 +10,7 @@ export default defineConfig({
       files: [
         "src/ecmascript/md5-ecmascript.ts",
         "src/ecmascript/md5-hasher-ecmascript.ts",
+        "src/ecmascript/md5-core.ts",
       ],
       rules: {
         "no-bitwise": "off",
