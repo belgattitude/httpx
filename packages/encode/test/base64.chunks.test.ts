@@ -15,7 +15,12 @@ import {
   createBase64ChunkDecoder,
   createBase64ChunkEncoder,
 } from "../src/index";
-import { testRealms } from "./test-realms";
+import * as IndexDefault from "../src/index";
+import * as IndexBrowser from "../src/index.browser";
+import * as IndexDefaultEntry from "../src/index.default";
+import * as IndexNode20 from "../src/index.node20";
+import * as IndexUint8 from "../src/index.uint8";
+import { isUint8ArrayBase64Supported, testRealms } from "./test-realms";
 
 // Seeded, reproducible pseudo random numbers (Park-Miller, exact in doubles)
 const createRandom = (seed: number) => {
@@ -266,6 +271,94 @@ describe("index exports", () => {
     ).toThrow(TypeError);
     expect(() => createBase64ChunkDecoder({ state: "Zm9vY" })).toThrow(
       TypeError
+    );
+  });
+});
+
+const isCloudflare =
+  typeof navigator !== "undefined" &&
+  navigator.userAgent === "Cloudflare-Workers";
+const isNode =
+  typeof process !== "undefined" &&
+  typeof process.versions?.node === "string" &&
+  !isCloudflare;
+
+describe("chunk encoder inputs", () => {
+  it.runIf(typeof globalThis.Buffer === "function")(
+    "should copy the pending bytes of a reused Buffer",
+    async () => {
+      const buffer = Buffer.from([1]);
+      async function* generate() {
+        yield buffer;
+        await Promise.resolve();
+        // Buffer.slice() returns a view: a kept view would now see 2
+        buffer[0] = 2;
+        yield buffer;
+      }
+
+      await expect(base64EncodeChunks(generate())).resolves.toBe("AQI=");
+    }
+  );
+
+  it.runIf(isNode)(
+    "should accept a Uint8Array from another realm",
+    async () => {
+      const { runInNewContext } = await import("node:vm");
+      const foreign = runInNewContext(
+        "new Uint8Array([1, 2, 3, 4])"
+      ) as Uint8Array;
+      const state = runInNewContext("new Uint8Array([1])") as Uint8Array;
+
+      expect(foreign instanceof Uint8Array).toBe(false);
+
+      const encoder = createBase64ChunkEncoder();
+
+      expect(encoder.update(foreign) + encoder.end()).toBe("AQIDBA==");
+      expect(createBase64ChunkEncoder({ state }).end()).toBe("AQ==");
+    }
+  );
+
+  it("should reject other typed arrays and views", () => {
+    const encoder = createBase64ChunkEncoder();
+    for (const input of [
+      new Int8Array(3),
+      new Uint8ClampedArray(3),
+      new DataView(new ArrayBuffer(3)),
+      { [Symbol.toStringTag]: "Uint8Array", length: 3 },
+    ]) {
+      // @ts-expect-error to test the runtime check
+      expect(() => encoder.update(input)).toThrow(TypeError);
+    }
+  });
+});
+
+const entries: [string, typeof IndexDefault][] = [
+  ["index", IndexDefault],
+  ["index.browser", IndexBrowser],
+  ["index.default", IndexDefaultEntry],
+  ...(typeof globalThis.Buffer === "function"
+    ? [["index.node20", IndexNode20] as [string, typeof IndexDefault]]
+    : []),
+  ...(isUint8ArrayBase64Supported
+    ? [["index.uint8", IndexUint8] as [string, typeof IndexDefault]]
+    : []),
+];
+
+describe.each(entries)("chunk functions exported by %s", (_name, entry) => {
+  const bytes = Uint8Array.from({ length: 100 }, (_, i) => i);
+  const text = Base64Purejs.fromUint8Array(bytes);
+
+  it("should encode and decode", async () => {
+    const encoder = entry.createBase64ChunkEncoder();
+    const decoder = entry.createBase64ChunkDecoder();
+
+    expect(encoder.update(bytes) + encoder.end()).toBe(text);
+    expect([...concat([decoder.update(text), decoder.end()])]).toStrictEqual([
+      ...bytes,
+    ]);
+    await expect(entry.base64EncodeChunks([bytes])).resolves.toBe(text);
+    await expect(entry.base64DecodeChunks([text])).resolves.toStrictEqual(
+      bytes
     );
   });
 });

@@ -19,6 +19,14 @@ const getGroupOptions = (options?: {
 }): { alphabet?: Base64Alphabet } =>
   options?.alphabet === undefined ? {} : { alphabet: options.alphabet };
 
+/**
+ * Whether the value is a Uint8Array (or a node Buffer), also from another
+ * realm (iframe, node:vm) where `instanceof Uint8Array` is false.
+ */
+const isUint8Array = (value: unknown): value is Uint8Array =>
+  ArrayBuffer.isView(value) &&
+  Object.prototype.toString.call(value) === "[object Uint8Array]";
+
 /** Call `fn` with every chunk of the source */
 const forEachChunk = async <T>(
   chunks: Base64ChunkSource<T>,
@@ -42,10 +50,7 @@ export const createChunkEncoder = (
   options?: Base64ChunkEncoderOptions
 ): Base64ChunkEncoder => {
   const state = options?.state;
-  if (
-    state !== undefined &&
-    !(state instanceof Uint8Array && state.length < 3)
-  ) {
+  if (state !== undefined && !(isUint8Array(state) && state.length < 3)) {
     throw new TypeError("Invalid base64 encoder state");
   }
   // padding is only added by end()
@@ -55,7 +60,7 @@ export const createChunkEncoder = (
 
   return {
     update: (bytes) => {
-      if (!(bytes instanceof Uint8Array)) {
+      if (!isUint8Array(bytes)) {
         throw new TypeError("Expected a Uint8Array");
       }
       let output = "";
@@ -76,7 +81,8 @@ export const createChunkEncoder = (
       if (end > pos) {
         output += base64.fromUint8Array(bytes.subarray(pos, end), groupOptions);
       }
-      pending = bytes.slice(end);
+      // a copy: Buffer.slice() returns a view, the caller may reuse the buffer
+      pending = new Uint8Array(bytes.subarray(end));
       return output;
     },
     end: () => {

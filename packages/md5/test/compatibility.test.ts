@@ -143,3 +143,41 @@ describe("compatibility with other libraries", () => {
     );
   });
 });
+
+describe.skipIf(isCloudflare)(
+  "md5 hashers with a Uint8Array from another realm",
+  () => {
+    test("should accept it, and reject other typed arrays", async () => {
+      const { runInNewContext } = await import("node:vm");
+      const foreign = runInNewContext(
+        "new Uint8Array([1, 2, 3])"
+      ) as Uint8Array;
+      const expected = createHash("md5")
+        .update(Buffer.from([1, 2, 3]))
+        .digest("hex");
+
+      expect(foreign instanceof Uint8Array).toBe(false);
+
+      for (const create of [
+        createMd5HasherEcma,
+        createMd5HasherNode,
+        createResumableMd5Hasher,
+      ]) {
+        expect(create().update(foreign).digest()).toBe(expected);
+        // @ts-expect-error to test the runtime check
+        expect(() => create().update(new Int8Array(3))).toThrow(TypeError);
+        expect(() =>
+          // @ts-expect-error to test the runtime check
+          create().update(new DataView(new ArrayBuffer(3)))
+        ).toThrow(TypeError);
+      }
+
+      const state = createResumableMd5Hasher().update(foreign).exportState();
+      const foreignState = runInNewContext(
+        `new Uint8Array([${state.join(",")}])`
+      ) as Uint8Array;
+
+      expect(createResumableMd5Hasher(foreignState).digest()).toBe(expected);
+    });
+  }
+);

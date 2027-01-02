@@ -114,7 +114,7 @@ const config = [
     path: ["dist/index.node20.js"],
     module: true,
     import: "{ createBase64ChunkEncoder }",
-    limit: "1410B",
+    limit: "1440B",
   },
   {
     name: "Only { createBase64ChunkDecoder } (index.node20)",
@@ -142,7 +142,7 @@ const config = [
     path: ["dist/index.uint8.js"],
     module: true,
     import: "{ createBase64ChunkEncoder }",
-    limit: "670B",
+    limit: "710B",
   },
   {
     name: "Only { createBase64ChunkDecoder } (index.uint8)",
@@ -156,7 +156,7 @@ const config = [
     path: ["dist/index.uint8.js"],
     module: true,
     import: "{ base64EncodeChunks }",
-    limit: "800B",
+    limit: "840B",
   },
   {
     name: "Only { base64DecodeChunks } (index.uint8)",
