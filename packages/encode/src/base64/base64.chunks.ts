@@ -32,11 +32,24 @@ const forEachChunk = async <T>(
   chunks: Base64ChunkSource<T>,
   fn: (chunk: T) => void
 ): Promise<void> => {
-  // Safari can't iterate a ReadableStream with for await
-  if ("getReader" in chunks && !(Symbol.asyncIterator in chunks)) {
+  // Safari can't iterate a ReadableStream with for await. A string source
+  // is iterable but not an object: `in` would throw.
+  if (
+    typeof chunks === "object" &&
+    "getReader" in chunks &&
+    !(Symbol.asyncIterator in chunks)
+  ) {
     const reader = (chunks as ReadableStream<T>).getReader();
-    for (let r = await reader.read(); !r.done; r = await reader.read()) {
-      fn(r.value);
+    try {
+      for (let r = await reader.read(); !r.done; r = await reader.read()) {
+        fn(r.value);
+      }
+    } catch (error) {
+      // like for await: cancel the source, keep the original error
+      await reader.cancel(error).catch(() => undefined);
+      throw error;
+    } finally {
+      reader.releaseLock();
     }
   } else {
     for await (const chunk of chunks as AsyncIterable<T>) {

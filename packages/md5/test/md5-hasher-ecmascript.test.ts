@@ -168,3 +168,54 @@ describe("md5FromChunks (ecmascript)", () => {
     ).resolves.toBe(md5(text));
   });
 });
+
+describe("md5FromChunks with a ReadableStream without async iterator", () => {
+  /** A stream, read through a Safari-like object without async iterator */
+  const createSource = (chunks: unknown[], close = true) => {
+    const cancelled: unknown[] = [];
+    const stream = new ReadableStream({
+      start(controller) {
+        for (const chunk of chunks) {
+          controller.enqueue(chunk);
+        }
+        if (close) {
+          controller.close();
+        }
+      },
+      cancel(reason) {
+        cancelled.push(reason);
+      },
+    });
+    const source = {
+      getReader: () => stream.getReader(),
+    } as unknown as ReadableStream<Uint8Array>;
+    return { cancelled, source, stream };
+  };
+
+  it("should release the reader lock", async () => {
+    const { source, stream } = createSource([encoder.encode("hello")]);
+
+    await expect(md5FromChunks(source)).resolves.toBe(md5("hello"));
+    expect(stream.locked).toBe(false);
+  });
+
+  it("should cancel the stream and keep the error of an invalid chunk", async () => {
+    const { cancelled, source, stream } = createSource(
+      [encoder.encode("hello"), "not bytes", encoder.encode("world")],
+      false
+    );
+
+    await expect(md5FromChunks(source)).rejects.toThrow(
+      "Expected a Uint8Array"
+    );
+    expect(cancelled).toHaveLength(1);
+    expect(cancelled[0]).toBeInstanceOf(TypeError);
+    expect(stream.locked).toBe(false);
+  });
+
+  it("should reject a string source with a clear error", async () => {
+    await expect(
+      md5FromChunks("hello" as unknown as Uint8Array[])
+    ).rejects.toThrow("Expected a Uint8Array");
+  });
+});

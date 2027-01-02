@@ -26,7 +26,8 @@ describe("md5 (ecmascript) string and bytes paths compared to node:crypto", () =
   });
 
   it("with ascii and a non-ascii character at any position", () => {
-    const ascii = "x".repeat(64);
+    // 63 + 1: every string stays in the short string path (<= 64)
+    const ascii = "x".repeat(63);
     for (let pos = 0; pos <= ascii.length; pos++) {
       const text = `${ascii.slice(0, pos)}é${ascii.slice(pos)}`;
 

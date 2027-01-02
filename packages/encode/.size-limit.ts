@@ -72,7 +72,7 @@ const config = [
     path: ["dist/index.js"],
     module: true,
     import: "{ base64EncodeChunks }",
-    limit: "2190B",
+    limit: "2230B",
   },
   {
     name: "Only { base64DecodeChunks } (index)",
@@ -100,7 +100,7 @@ const config = [
     path: ["dist/index.browser.js"],
     module: true,
     import: "{ base64EncodeChunks }",
-    limit: "1790B",
+    limit: "1830B",
   },
   {
     name: "Only { base64DecodeChunks } (index.browser)",
@@ -128,7 +128,7 @@ const config = [
     path: ["dist/index.node20.js"],
     module: true,
     import: "{ base64EncodeChunks }",
-    limit: "1550B",
+    limit: "1590B",
   },
   {
     name: "Only { base64DecodeChunks } (index.node20)",
@@ -156,14 +156,14 @@ const config = [
     path: ["dist/index.uint8.js"],
     module: true,
     import: "{ base64EncodeChunks }",
-    limit: "840B",
+    limit: "870B",
   },
   {
     name: "Only { base64DecodeChunks } (index.uint8)",
     path: ["dist/index.uint8.js"],
     module: true,
     import: "{ base64DecodeChunks }",
-    limit: "815B",
+    limit: "860B",
   },
 ] satisfies SizeLimitConfig;
 

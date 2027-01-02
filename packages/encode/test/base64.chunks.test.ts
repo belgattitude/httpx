@@ -366,3 +366,61 @@ describe.each(entries)("chunk functions exported by %s", (_name, entry) => {
     );
   });
 });
+
+describe("chunk sources", () => {
+  /** A stream, read through a Safari-like object without async iterator */
+  const createSource = <T>(chunks: unknown[], close = true) => {
+    const cancelled: unknown[] = [];
+    const stream = new ReadableStream({
+      start(controller) {
+        for (const chunk of chunks) {
+          controller.enqueue(chunk);
+        }
+        if (close) {
+          controller.close();
+        }
+      },
+      cancel(reason) {
+        cancelled.push(reason);
+      },
+    });
+    const source = {
+      getReader: () => stream.getReader(),
+    } as unknown as ReadableStream<T>;
+    return { cancelled, source, stream };
+  };
+
+  it("a string is an iterable of characters", async () => {
+    await expect(base64DecodeChunks("Zg==")).resolves.toStrictEqual(
+      new Uint8Array([0x66])
+    );
+  });
+
+  it("the reader lock is released", async () => {
+    const { source, stream } = createSource<string>(["Zg", "=="]);
+
+    await expect(base64DecodeChunks(source)).resolves.toStrictEqual(
+      new Uint8Array([0x66])
+    );
+    expect(stream.locked).toBe(false);
+  });
+
+  it("an invalid chunk cancels the stream, with the original error", async () => {
+    const { cancelled, source, stream } = createSource<Uint8Array>(
+      [
+        new Uint8Array([1]),
+        "not bytes",
+        // left open: workerd doesn't cancel a closed stream, even with queued chunks
+        new Uint8Array([2]),
+      ],
+      false
+    );
+
+    await expect(base64EncodeChunks(source)).rejects.toThrow(
+      "Expected a Uint8Array"
+    );
+    expect(cancelled).toHaveLength(1);
+    expect(cancelled[0]).toBeInstanceOf(TypeError);
+    expect(stream.locked).toBe(false);
+  });
+});

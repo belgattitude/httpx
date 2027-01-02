@@ -26,7 +26,7 @@ const config = [
     name: "import { md5FromChunks } from '@httpx/md5'",
     path: ["dist/index.mjs"],
     import: "{ md5FromChunks }",
-    limit: "1660B",
+    limit: "1700B",
   },
   {
     name: "import { createResumableMd5Hasher } from '@httpx/md5'",
@@ -47,7 +47,7 @@ const config = [
     name: "import { md5FromChunks } from '@httpx/md5/nodejs'",
     path: ["dist/nodejs/index.mjs"],
     import: "{ md5FromChunks }",
-    limit: "300B",
+    limit: "340B",
     modifyRolldownConfig: (config) => {
       return { ...config, platform: "node" };
     },
